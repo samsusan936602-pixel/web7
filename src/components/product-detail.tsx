@@ -2,25 +2,24 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Product } from "@/commerce/domain/types";
-import type { ProductVariant } from "@/data/catalog.schema";
 import { getDefaultAvailableVariant } from "@/commerce/catalog/queries";
 import { useCart } from "@/commerce/cart/cart-provider";
 import { formatPrice } from "@/lib/format";
 
 export function ProductDetail({
   product,
-  requestedVariantId,
 }: {
   product: Product;
-  requestedVariantId?: string;
 }) {
   const variants = product.variants ?? [];
   const images = product.images ?? [];
   const fallback = getDefaultAvailableVariant(product)!;
-  const requested = variants.find(({ id, available }) => id === requestedVariantId && available);
-  const [variant, setVariant] = useState<ProductVariant>(requested ?? fallback);
+  const searchParams = useSearchParams();
+  const requestedVariantId = searchParams.get("variant") ?? "";
+  const variant = variants.find(({ id, available }) => id === requestedVariantId && available) ?? fallback;
   const initialImage = Math.max(0, images.findIndex(({ id }) => id === variant.imageId));
   const [imageIndex, setImageIndex] = useState(initialImage);
   const [zoomed, setZoomed] = useState(false);
@@ -39,12 +38,12 @@ export function ProductDetail({
   }, [images.length]);
 
   useEffect(() => {
-    const url = new URL(window.location.href);
-    if (url.searchParams.get("variant") !== variant.id) {
+    if (requestedVariantId !== variant.id) {
+      const url = new URL(window.location.href);
       url.searchParams.set("variant", variant.id);
       window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
     }
-  }, [variant.id]);
+  }, [requestedVariantId, variant.id]);
 
   useEffect(() => {
     if (!zoomed) return;
@@ -62,17 +61,24 @@ export function ProductDetail({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [closeZoom, zoomed]);
 
-  const chooseVariant = (next: ProductVariant) => {
+  const chooseVariant = (next: (typeof variants)[number]) => {
     if (!next.available) return;
-    setVariant(next);
     const nextImage = images.findIndex(({ id }) => id === next.imageId);
     if (nextImage >= 0) setImageIndex(nextImage);
+    const url = new URL(window.location.href);
+    url.searchParams.set("variant", next.id);
+    window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
   };
 
   const currentImage = images[imageIndex];
 
   return (
-    <main className="product-page">
+    <main
+      className="product-page"
+      data-testid="product-detail"
+      data-requested-variant={requestedVariantId}
+      data-resolved-variant={variant.id}
+    >
       <header className="product-page-header">
         <Link className="brand-mark" href="/">SLOW<br />PAPER</Link>
         <Link className="product-back" href="/#shop">Back to catalog</Link>

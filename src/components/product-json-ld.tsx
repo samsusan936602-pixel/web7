@@ -18,7 +18,13 @@ type ProductJsonLd = {
 
 function joinOrigin(origin: string, path: string): string {
   if (!origin) return path;
-  return `${origin.replace(/\/$/, "")}/${path.replace(/^\//, "")}`;
+  try {
+    const parsed = new URL(origin);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return path;
+    return `${parsed.origin}/${path.replace(/^\//, "")}`;
+  } catch {
+    return path;
+  }
 }
 
 export function buildProductJsonLd(product: Product, origin: string): ProductJsonLd {
