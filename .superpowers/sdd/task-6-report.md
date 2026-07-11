@@ -10,7 +10,7 @@ Browser plugin was not available in this Codex session. The task plan explicitly
 
 - RED: the first desktop test failed because the initial `Letter Writing` filter rendered no cards while the only real product belongs to `Desk Writing`.
 - GREEN: after deriving the initial category from the first real product and separating the card content tracks, the desktop test passed.
-- Regression: the final five-test suite passed across four viewports plus the kit fallback interaction.
+- Regression: the final seven-test suite passed across four viewports, the kit fallback interaction, the production fail-closed source check, and the forced grid-fallback alignment check.
 - Adversarial data is rendered through the exported production `ProductCard` on a dedicated test-only route. The route is gated by `CATALOG_LAYOUT_TEST=1`, is absent from navigation, and does not alter generated catalog data or production facts.
 
 ## Flow Steps and Health
@@ -60,7 +60,7 @@ Screenshots generated in this run and manually opened to confirm the expected fi
 
 - The adversarial fixtures validate the production card rendering path, not additional merchandise facts.
 - Screenshots prove the Chromium rendering captured in this run; Safari/Firefox rendering was not tested.
-- The CSS includes explicit-row fallback sizing when subgrid is unavailable, but that fallback branch was not engine-tested in this run.
+- The CSS explicit-row fallback was forced and verified in Chromium; Safari, Firefox, older WebViews, and their native fallback behavior were not tested in this run.
 - No claim of full WCAG compliance is made from screenshots or Playwright geometry alone.
 
 ## Verification
@@ -78,7 +78,7 @@ Finished TypeScript in 15.4s
 ✓ Generating static pages using 6 workers (11/11) in 2.3s
 
 Running 5 tests using 1 worker
-5 passed (45.8s)
+7 passed (1.0m)
 found 0 vulnerabilities
 EXIT_CODES lint=0 tsc=0 build=0 playwright=0 audit=0
 ```
