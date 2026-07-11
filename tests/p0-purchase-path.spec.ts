@@ -8,6 +8,62 @@ test.beforeEach(async ({ page }) => {
   await page.reload();
 });
 
+test("catalog categories report truthful counts and empty states", async ({ page }) => {
+  const shop = page.locator("#shop");
+  const categories = ["Letter Writing", "Journaling", "Planner", "Desk Writing", "Gift Sets"];
+
+  for (const category of categories) {
+    await page.getByRole("button", { name: category, exact: true }).click();
+    await expect(shop.getByRole("heading", { name: new RegExp(category) })).toBeVisible();
+    await expect(shop.getByRole("status")).toHaveText(category === "Desk Writing" ? "1 product" : "0 products");
+
+    if (category === "Desk Writing") {
+      await expect(shop.locator(".product-card")).toHaveCount(1);
+      const product = shop.locator(".product-card");
+      await expect(product).toContainText("The Carousel Fountain Pen");
+      await expect(product).toContainText("Malibu Blush");
+      await expect(product.locator(".product-title-link")).toHaveAttribute(
+        "href",
+        "/products/limited-edition-the-carousel-fountain-pen-malibu-blush",
+      );
+    } else {
+      await expect(shop.locator(".product-card")).toHaveCount(0);
+      await expect(shop.getByText("No approved products are listed in this category yet.", { exact: true })).toBeVisible();
+      await expect(shop.getByRole("button", { name: "Browse Desk Writing", exact: true })).toBeVisible();
+    }
+  }
+});
+
+test("empty-state browse action returns to the real catalog with focus and scroll context", async ({ page }) => {
+  await page.getByRole("button", { name: "Letter Writing", exact: true }).click();
+  const browse = page.getByRole("button", { name: "Browse Desk Writing", exact: true });
+  await browse.click();
+
+  await expect(page.getByRole("button", { name: "Desk Writing", exact: true })).toHaveClass(/active/);
+  await expect(page.locator("#shop")).toBeInViewport();
+  await expect(page.locator("#shop")).toBeFocused();
+  await expect(page.locator("#shop .product-card")).toHaveCount(1);
+});
+
+test("production contains no unsupported kit commerce or invented kit contents", async ({ page }) => {
+  for (const unsupported of [
+    "Pen Pal Starter Kit",
+    "Journaling Starter Kit",
+    "Add kit to bag",
+    "Cotton letter sheets",
+    "Matching envelopes",
+    "Wax seal practice cards",
+    "Postal label sheet",
+    "Lay-flat journal",
+    "Washi tape trio",
+    "Sticker library",
+    "Ink pen and tabs",
+  ]) {
+    await expect(page.getByText(unsupported, { exact: true })).toHaveCount(0);
+  }
+  await expect(page.locator("#kits button")).toHaveCount(0);
+});
+
 test("the shopping bag is an accessible persistent variant-aware local preview", async ({ page }) => {
   const bagTrigger = page.getByRole("button", { name: "Open shopping bag" });
   await expect(bagTrigger).toContainText("0");

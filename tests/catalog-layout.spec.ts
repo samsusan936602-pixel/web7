@@ -163,13 +163,14 @@ for (const viewport of viewports) {
   });
 }
 
-test("kit fallback adds the real catalog product", async ({ page }) => {
+test("writing ritual remains editorial and has no unsupported kit commerce", async ({ page }) => {
   await page.goto("/");
   await dismissCookie(page);
   await page.locator("#kits").scrollIntoViewIfNeeded();
-  await page.getByLabel("Choose kit type").getByRole("button", { name: "Journaling" }).click();
-  await page.getByRole("button", { name: "Add kit to bag" }).click();
-  await expect(page.getByRole("complementary", { name: "Shopping bag" })).toContainText("Malibu Blush");
+  await expect(page.locator("#kits").getByRole("heading", { name: "Make room for the page." })).toBeVisible();
+  await expect(page.locator("#kits img")).toBeVisible();
+  await expect(page.locator("#kits button")).toHaveCount(0);
+  await expect(page.getByText("Add kit to bag", { exact: true })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

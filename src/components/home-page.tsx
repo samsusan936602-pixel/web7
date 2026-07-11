@@ -9,7 +9,6 @@ import {
   ArrowRight,
   CalendarBlank,
   CaretRight,
-  CheckCircle,
   Cookie,
   EnvelopeSimple,
   Gift,
@@ -47,6 +46,29 @@ const paymentMethods = [
   siPaypal,
   siApplepay
 ];
+
+const categoryCopy: Record<ProductCategory, { heading: string; description: string }> = {
+  "Letter Writing": {
+    heading: "Letter Writing",
+    description: "Approved paper goods for correspondence, gathered by category.",
+  },
+  Journaling: {
+    heading: "Journaling",
+    description: "Approved tools for keeping a considered record.",
+  },
+  Planner: {
+    heading: "Planner",
+    description: "Approved paper goods for plans and everyday notes.",
+  },
+  "Desk Writing": {
+    heading: "Desk Writing",
+    description: "Approved writing tools for the work at hand.",
+  },
+  "Gift Sets": {
+    heading: "Gift Sets",
+    description: "Approved sets selected for giving.",
+  },
+};
 
 function categoryIcon(category: ProductCategory) {
   switch (category) {
@@ -126,7 +148,6 @@ export function HomePage() {
   const [activeCategory, setActiveCategory] = useState<ProductCategory>(
     products[0]?.category ?? "Letter Writing"
   );
-  const [kitMode, setKitMode] = useState<"pen-pal" | "journaling">("pen-pal");
   const [newsletterState, setNewsletterState] = useState<"idle" | "success">("idle");
   const [cookieVisible, setCookieVisible] = useState(true);
 
@@ -134,11 +155,6 @@ export function HomePage() {
     () => products.filter((product) => product.category === activeCategory),
     [activeCategory]
   );
-
-  const kitProduct =
-    products.find((product) => product.handle.includes(kitMode)) ??
-    products.find((product) => product.category === "Gift Sets") ??
-    products[0];
 
   const reveal = () => ({});
 
@@ -150,6 +166,15 @@ export function HomePage() {
   function handleNewsletterSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setNewsletterState("success");
+  }
+
+  function browseDeskWriting() {
+    setActiveCategory("Desk Writing");
+    requestAnimationFrame(() => {
+      const shop = document.getElementById("shop");
+      shop?.focus({ preventScroll: true });
+      shop?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    });
   }
 
   return (
@@ -164,7 +189,7 @@ export function HomePage() {
           <a href="#shop">Shop</a>
           <a href="#letters">Letters</a>
           <a href="#journaling">Journaling</a>
-          <a href="#kits">Kits</a>
+          <a href="#kits">Ritual</a>
           <a href="#policies">Policies</a>
         </nav>
 
@@ -203,7 +228,7 @@ export function HomePage() {
               <ArrowRight size={18} weight="bold" />
             </a>
             <a className="secondary-cta" href="#kits">
-              Build a pen-pal kit
+              Shape a writing ritual
             </a>
           </div>
         </div>
@@ -231,27 +256,38 @@ export function HomePage() {
         })}
       </section>
 
-      <motion.section className="shop-section" id="shop" {...reveal()}>
-        <div className="section-heading compact">
-          <h2>Desk goods for slow correspondence.</h2>
-          <p>Lightweight, giftable pieces priced for discovery and repeat orders.</p>
+      <motion.section className="shop-section" id="shop" tabIndex={-1} {...reveal()}>
+        <div className="section-heading compact catalog-heading">
+          <div>
+            <h2>{categoryCopy[activeCategory].heading}</h2>
+            <p>{categoryCopy[activeCategory].description}</p>
+          </div>
+          <p className="result-count" role="status" aria-live="polite" aria-atomic="true">
+            {filteredProducts.length} {filteredProducts.length === 1 ? "product" : "products"}
+          </p>
         </div>
 
-        <div className="product-grid" aria-live="polite">
-          {filteredProducts.map((product) => <ProductCard product={product} onAdd={addToCart} key={product.id} />)}
-        </div>
+        {filteredProducts.length ? (
+          <div className="product-grid">
+            {filteredProducts.map((product) => <ProductCard product={product} onAdd={addToCart} key={product.id} />)}
+          </div>
+        ) : (
+          <div className="catalog-empty-state">
+            <p>No approved products are listed in this category yet.</p>
+            <button className="secondary-cta" type="button" onClick={browseDeskWriting}>Browse Desk Writing</button>
+          </div>
+        )}
       </motion.section>
 
       <motion.section className="letters-section" id="letters" {...reveal()}>
         <div className="letter-panel">
           <div className="letter-copy">
-            <h2>The writing ritual, made shippable.</h2>
+            <h2>The writing ritual, given room.</h2>
             <p>
-              Build a correspondence set with paper, envelopes, seals, prompts, and postal labels. Every SKU is
-              small, light, and ready for Shopify variant mapping.
+              Begin with a clear surface, unhurried attention, and a writing tool that feels comfortable in hand.
             </p>
             <a href="#kits" className="text-link">
-              Start with a kit
+              Explore the ritual
               <CaretRight size={17} weight="bold" />
             </a>
           </div>
@@ -274,60 +310,26 @@ export function HomePage() {
 
       <motion.section className="kit-section" id="kits" {...reveal()}>
         <div className="kit-control">
-          <h2>Build the first box.</h2>
-          <div className="segmented-control" aria-label="Choose kit type">
-            <button
-              className={kitMode === "pen-pal" ? "selected" : ""}
-              onClick={() => setKitMode("pen-pal")}
-              type="button"
-            >
-              Pen pal
-            </button>
-            <button
-              className={kitMode === "journaling" ? "selected" : ""}
-              onClick={() => setKitMode("journaling")}
-              type="button"
-            >
-              Journaling
-            </button>
-          </div>
+          <h2>Make room for the page.</h2>
         </div>
 
         <div className="kit-builder">
           <div className="kit-image">
             <Image
-              src={
-                kitMode === "pen-pal"
-                  ? "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1400&q=85"
-                  : "https://images.unsplash.com/photo-1543764807-703c3fea2c70?auto=format&fit=crop&w=1400&q=85"
-              }
-              alt={kitMode === "pen-pal" ? "Pen pal kit components." : "Journaling kit components."}
+              src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1400&q=85"
+              alt="A quiet desk prepared for writing."
               width={900}
               height={620}
             />
           </div>
           <div className="kit-details">
-            <p>{kitMode === "pen-pal" ? "Best for first letters" : "Best for daily pages"}</p>
-            <h3>{kitMode === "pen-pal" ? "Pen Pal Starter Kit" : "Journaling Starter Kit"}</h3>
+            <p>A simple writing ritual</p>
+            <h3>Begin with attention.</h3>
             <ul>
-              {(kitMode === "pen-pal"
-                ? ["Cotton letter sheets", "Matching envelopes", "Wax seal practice cards", "Postal label sheet"]
-                : ["Lay-flat journal", "Washi tape trio", "Sticker library", "Ink pen and tabs"]
-              ).map((item) => (
-                <li key={item}>
-                  <CheckCircle size={18} weight="fill" />
-                  {item}
-                </li>
-              ))}
+              <li>Clear a small place at the desk.</li>
+              <li>Choose the thought worth keeping.</li>
+              <li>Write slowly enough to notice the words.</li>
             </ul>
-            <button
-              className="primary-cta wide"
-              disabled={!kitProduct}
-              onClick={() => kitProduct && addToCart(kitProduct)}
-            >
-              Add kit to bag
-              <ShoppingBagOpen size={18} weight="bold" />
-            </button>
           </div>
         </div>
       </motion.section>
