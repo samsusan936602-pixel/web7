@@ -284,6 +284,7 @@ Commit: `feat: add truthful product detail page`. Review must compare every visi
 - Modify: `src/components/home-page.tsx`
 - Modify: `src/app/globals.css`
 - Modify: `tests/p0-purchase-path.spec.ts`
+- Modify: `tests/catalog-layout.spec.ts` (replace the obsolete kit-fallback commerce assertion that contradicts this task)
 - Modify: `tests/catalog-layout.spec.ts`
 
 **Interfaces:**
@@ -348,6 +349,8 @@ Use a complete `Record<ProductCategory, { heading: string; description: string }
 - [ ] **Step 4: Rewrite kit module as non-transactional editorial guidance.**
 
 Keep its existing layout and imagery, but rename it to writing-ritual guidance. Remove sellable kit names, package-content claims, price/add controls, and all Malibu fallback logic. Do not add a waitlist form or fake success state.
+
+Replace the prior catalog-layout test that expects `Add kit to bag` to add Malibu with a non-commerce editorial assertion. Keep every product-card layout, fixture ownership, and fallback-alignment assertion unchanged.
 
 - [ ] **Step 5: Verify GREEN and regression.**
 
