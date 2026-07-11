@@ -1,10 +1,13 @@
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
-import { mountFixture, cleanupOwnedFixture } from "./catalog-fixture-lifecycle.mjs";
+import { mountFixture, cleanupOwnedFixture, fixturePaths } from "./catalog-fixture-lifecycle.mjs";
 
-const source = resolve("tests/fixtures/catalog-layout-test-only");
-const target = resolve("src/app/catalog-layout-test-only");
-const statePath = resolve("test-results/catalog-layout-fixture-run.json");
+const { source, target, statePath } = fixturePaths({
+  workspaceRoot: process.cwd(),
+  sourceRoot: "tests/fixtures/catalog-layout-test-only",
+  targetRoot: "src/app/catalog-layout-test-only",
+  stateRoot: "test-results/catalog-layout-fixture-run.json"
+});
 const runId = process.env.CATALOG_FIXTURE_RUN_ID;
 if (!runId) throw new Error("CATALOG_FIXTURE_RUN_ID is required");
 const marker = mountFixture({ source, target, statePath, runId });

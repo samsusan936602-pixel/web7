@@ -123,3 +123,11 @@ The command was `npm run lint; npx tsc --noEmit; npm run build; npx playwright t
 - Cleanup now requires `expectedRunId`; it never falls back to the run ID found on disk. Marker and state must both match the current expected ID.
 - Regression coverage proves that a complete fixture owned by an old run survives a new run's startup refusal and the new teardown attempt. The same test then proves the actual old owner can clean it.
 - Final integrated result: `13 passed (56.5s)`, `Fixture cleanup: owned-fixture-verified`, `target_after=False`; TypeScript, production build, bundle scan, and audit all exited 0.
+
+## Order-Independent Lifecycle Closure
+
+- Lifecycle helpers now resolve source, target, and state paths from an explicit `workspaceRoot`; the live wrapper passes the repository root, while every lifecycle test passes its own unique OS temporary workspace.
+- Each unit-test sandbox asserts that its resolved target remains inside that temporary root and is not the live `src/app/catalog-layout-test-only` path.
+- Exact combined command with layout argument first ran lifecycle tests first and passed: `13 passed (1.4m)`, `target_after=False`.
+- Reverse argument command also passed: `13 passed (1.2m)`, `target_after=False`. Playwright's deterministic file ordering remained lifecycle-first in both invocations, reproducing the previously failing order without touching the live mount.
+- Final checks: lint, TypeScript, build, bundle scan, and audit all exited 0; production route list remained fixture-free and the temporary target was absent.

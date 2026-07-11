@@ -2,13 +2,15 @@ import { expect, test } from "playwright/test";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { cleanupOwnedFixture, mountFixture } from "./fixtures/catalog-fixture-lifecycle.mjs";
+import { cleanupOwnedFixture, fixturePaths, mountFixture } from "./fixtures/catalog-fixture-lifecycle.mjs";
 
 function sandbox() {
   const root = mkdtempSync(join(tmpdir(), "slow-paper-fixture-"));
-  const source = join(root, "source");
-  const target = join(root, "target");
-  const statePath = join(root, "state", "run.json");
+  const { source, target, statePath } = fixturePaths({
+    workspaceRoot: root, sourceRoot: "source", targetRoot: "target", stateRoot: "state/run.json"
+  });
+  const liveTarget = join(process.cwd(), "src", "app", "catalog-layout-test-only");
+  if (target === liveTarget || !target.startsWith(root)) throw new Error("Lifecycle sandbox resolved into the live workspace target");
   mkdirSync(source);
   writeFileSync(join(source, "page.tsx"), "fixture page");
   return { root, source, target, statePath };

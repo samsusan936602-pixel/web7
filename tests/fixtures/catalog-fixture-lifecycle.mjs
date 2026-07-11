@@ -5,6 +5,15 @@ import { join, resolve } from "node:path";
 const markerName = ".catalog-layout-fixture-owner.json";
 const schema = "slow-paper-catalog-fixture/v1";
 
+export function fixturePaths({ workspaceRoot, sourceRoot, targetRoot, stateRoot }) {
+  if (!workspaceRoot) throw new Error("workspaceRoot is required");
+  return {
+    source: resolve(workspaceRoot, sourceRoot),
+    target: resolve(workspaceRoot, targetRoot),
+    statePath: resolve(workspaceRoot, stateRoot)
+  };
+}
+
 function sha256(path) {
   return createHash("sha256").update(readFileSync(path)).digest("hex");
 }
