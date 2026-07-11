@@ -1,13 +1,16 @@
-import { cpSync, rmSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
+import { mountFixture, cleanupOwnedFixture } from "./catalog-fixture-lifecycle.mjs";
 
 const source = resolve("tests/fixtures/catalog-layout-test-only");
 const target = resolve("src/app/catalog-layout-test-only");
-const cleanup = () => rmSync(target, { recursive: true, force: true });
-
-cleanup();
-cpSync(source, target, { recursive: true });
+const statePath = resolve("test-results/catalog-layout-fixture-run.json");
+const marker = mountFixture({ source, target, statePath });
+const cleanup = () => {
+  const result = cleanupOwnedFixture({ target, statePath, expectedRunId: marker.runId });
+  if (!result.cleaned && result.reason !== "target-absent") console.error(`Fixture cleanup refused: ${result.reason}`);
+  return result;
+};
 
 const child = spawn(process.execPath, [resolve("node_modules/next/dist/bin/next"), "dev", "-H", "127.0.0.1", "--port", "3008"], {
   stdio: "inherit",
@@ -15,5 +18,4 @@ const child = spawn(process.execPath, [resolve("node_modules/next/dist/bin/next"
 });
 
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => child.kill(signal));
-child.on("exit", (code) => { cleanup(); process.exit(code ?? 0); });
-process.on("exit", cleanup);
+child.on("exit", (code) => { const result = cleanup(); process.exit(result.cleaned || result.reason === "target-absent" ? (code ?? 0) : 1); });

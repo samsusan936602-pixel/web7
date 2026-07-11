@@ -106,3 +106,12 @@ The command was `npm run lint; npx tsc --noEmit; npm run build; npx playwright t
 - Bundle scan: `BUNDLE_FIXTURE_MATCHES=0` for the fixture heading, long title, `TEST-OPTIONS`, and route name under `.next/static/chunks`.
 - Production request: `/catalog-layout-test-only` returned HTTP `404` on `next start` port 3009.
 - Post-run workspace: neither `src/app/catalog-layout-test-only` nor `src/components/catalog-layout-fixture.tsx` exists; cleanup is scoped only to the fixed temporary route target.
+
+## Fixture Ownership Safety Closure
+
+- Mount refuses to start whenever the target directory already exists; it never deletes or overwrites a pre-existing directory, including one with a stale or forged marker.
+- Each mount creates a random run ID and records schema, canonical source, exact expected filenames, and SHA-256 hashes in the target marker, with matching run state outside the target.
+- Cleanup requires matching schema/run ID/target state, the exact expected file set, and unchanged hashes. Missing state, invalid marker, ownership mismatch, modified fixture files, or any extra file causes cleanup refusal and preserves the directory for inspection.
+- Safety coverage passed: pre-existing unowned target preservation, verified owned cleanup, tampered-file preservation, extra-file preservation, and concurrent-start refusal without disturbing the owner.
+- Integrated run result: `12 passed (1.2m)`, teardown reported `Fixture cleanup: owned-fixture-verified`, and `target_after=False`.
+- Final production verification remained clean: build exit 0, `BUNDLE_FIXTURE_MATCHES=0`, audit found 0 vulnerabilities, and the temporary target was absent.

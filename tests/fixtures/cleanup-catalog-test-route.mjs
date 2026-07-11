@@ -1,6 +1,6 @@
-import { rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 
 export default async function cleanupCatalogTestRoute() {
-  rmSync(resolve("src/app/catalog-layout-test-only"), { recursive: true, force: true });
+  execFileSync(process.execPath, [resolve("tests/fixtures/cleanup-catalog-test-route-cli.mjs")], { stdio: "inherit" });
 }
