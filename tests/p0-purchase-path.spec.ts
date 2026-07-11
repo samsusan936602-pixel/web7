@@ -23,7 +23,7 @@ test("the shopping bag is an accessible persistent variant-aware local preview",
 
   await page.getByRole("button", { name: "Add to bag" }).click();
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByText("Medium", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("Malibu Blush / Medium Nib", { exact: true })).toBeVisible();
   await expect(dialog.getByText("SP-DW-0001-MALIBU-M", { exact: true })).toBeVisible();
   await expect(dialog.locator(".cart-footer strong")).toHaveText("$22.00");
   const checkout = dialog.getByRole("button", {
@@ -36,7 +36,7 @@ test("the shopping bag is an accessible persistent variant-aware local preview",
   await expect(dialog.locator(".cart-footer strong")).toHaveText("$44.00");
   await dialog.getByRole("button", { name: "Decrease quantity" }).click();
   await expect(dialog.getByText("1", { exact: true })).toBeVisible();
-  await dialog.getByRole("button", { name: "Remove Malibu Blush" }).click();
+  await dialog.getByRole("button", { name: /Remove The Carousel Fountain Pen/ }).click();
   await expect(dialog.getByText("Your bag is waiting for paper.")).toBeVisible();
 
   await page.keyboard.press("Escape");
@@ -48,12 +48,60 @@ test("the shopping bag is an accessible persistent variant-aware local preview",
   await expect(dialog.getByText("SP-DW-0001-MALIBU-M", { exact: true })).toBeVisible();
 });
 
+test("adding from the product card returns focus to that Add button", async ({ page }) => {
+  const add = page.getByRole("button", { name: "Add to bag" });
+  await add.click();
+  await expect(page.getByRole("dialog", { name: "Shopping bag" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(add).toBeFocused();
+});
+
+test("repeated successful actions produce distinct live-region updates", async ({ page }) => {
+  await page.evaluate(() => {
+    const updates: string[] = [];
+    const observer = new MutationObserver(() => {
+      const region = document.querySelector<HTMLElement>("[data-cart-announcement]");
+      if (region?.dataset.announcementSequence) updates.push(region.dataset.announcementSequence);
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true });
+    (window as typeof window & { __cartUpdates?: string[] }).__cartUpdates = updates;
+  });
+  await page.getByRole("button", { name: "Add to bag" }).click();
+  const dialog = page.getByRole("dialog", { name: "Shopping bag" });
+  await dialog.getByRole("button", { name: "Increase quantity" }).click();
+  await dialog.getByRole("button", { name: "Decrease quantity" }).click();
+  await dialog.getByRole("button", { name: "Increase quantity" }).click();
+  await expect.poll(() => page.evaluate(() => new Set((window as typeof window & { __cartUpdates?: string[] }).__cartUpdates).size)).toBeGreaterThanOrEqual(4);
+});
+
+test("drawer labels come from the resolved product and variant", async ({ page }) => {
+  await page.getByRole("button", { name: "Add to bag" }).click();
+  const dialog = page.getByRole("dialog", { name: "Shopping bag" });
+  await expect(dialog.getByText("Medium (1.0 mm)", { exact: true })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: /Remove The Carousel Fountain Pen/ })).toBeVisible();
+});
+
+test("hydration rejects stale, unknown, and unavailable Fine stored lines", async ({ page }) => {
+  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({
+    version: 1,
+    lines: [
+      { productId: "sp-dw-0001", localVariantId: "sp-dw-0001-f", quantity: 1 },
+      { productId: "missing", localVariantId: "missing", quantity: 1 },
+      { productId: "stale", localVariantId: "sp-dw-0001-m", quantity: 1 },
+    ],
+  })), storageKey);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Open shopping bag" })).toContainText("0");
+  await page.getByRole("button", { name: "Open shopping bag" }).click();
+  await expect(page.getByRole("dialog", { name: "Shopping bag" }).getByText("Your bag is waiting for paper.")).toBeVisible();
+});
+
 test("the shopping bag contains keyboard focus in both directions", async ({ page }) => {
   await page.getByRole("button", { name: "Add to bag" }).click();
   const close = page.getByRole("button", { name: "Close shopping bag" });
   await expect(close).toBeFocused();
   await page.keyboard.press("Shift+Tab");
-  await expect(page.getByRole("button", { name: "Remove Malibu Blush" })).toBeFocused();
+  await expect(page.getByRole("button", { name: /Remove The Carousel Fountain Pen/ })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(close).toBeFocused();
 });

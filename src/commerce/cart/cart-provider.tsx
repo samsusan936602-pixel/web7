@@ -11,6 +11,7 @@ import {
 } from "./domain";
 import { readStoredCart, writeStoredCart } from "./storage";
 import { EMPTY_LOCAL_CART, type LocalCartState } from "./types";
+import { reconcileCartHydration, type PendingCartMutation } from "./hydration";
 
 type CartProjection = ReturnType<typeof projectLocalCart>;
 
@@ -18,9 +19,10 @@ type CartContextValue = CartProjection & {
   state: LocalCartState;
   isOpen: boolean;
   announcement: string;
+  announcementSequence: number;
   openCart: () => void;
   closeCart: () => void;
-  addVariant: (localVariantId: string) => void;
+  addVariant: (localVariantId: string, trigger?: HTMLElement | null) => void;
   setQuantity: (localVariantId: string, quantity: number) => void;
   removeVariant: (localVariantId: string) => void;
   clearCart: () => void;
@@ -32,14 +34,25 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<LocalCartState>(EMPTY_LOCAL_CART);
   const [isOpen, setIsOpen] = useState(false);
   const [announcement, setAnnouncement] = useState("");
+  const [announcementSequence, setAnnouncementSequence] = useState(0);
   const [hydrated, setHydrated] = useState(false);
   const returnFocusRef = useRef<HTMLElement | null>(null);
+  const pendingMutationsRef = useRef<PendingCartMutation[]>([]);
+  const hydratedRef = useRef(false);
+
+  const announce = useCallback((message: string) => {
+    setAnnouncement(message);
+    setAnnouncementSequence((sequence) => sequence + 1);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;
-      setState(readStoredCart(window.localStorage));
+      const stored = readStoredCart(window.localStorage);
+      setState((current) => reconcileCartHydration(current, stored, pendingMutationsRef.current));
+      pendingMutationsRef.current = [];
+      hydratedRef.current = true;
       setHydrated(true);
     });
     return () => {
@@ -61,32 +74,37 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     window.requestAnimationFrame(() => returnFocusRef.current?.focus());
   }, []);
 
-  const addVariant = useCallback((localVariantId: string) => {
+  const addVariant = useCallback((localVariantId: string, trigger?: HTMLElement | null) => {
+    returnFocusRef.current = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    if (!hydratedRef.current) pendingMutationsRef.current.push({ type: "add", localVariantId });
     setState((current) => {
       const result = addLocalVariant(current, localVariantId);
-      setAnnouncement(result.message);
+      announce(result.message);
       if (result.ok) setIsOpen(true);
       return result.state;
     });
-  }, []);
+  }, [announce]);
 
   const setQuantity = useCallback((localVariantId: string, quantity: number) => {
+    if (!hydratedRef.current) pendingMutationsRef.current.push({ type: "set", localVariantId, quantity });
     setState((current) => {
       const result = setLocalQuantity(current, localVariantId, quantity);
-      setAnnouncement(result.message);
+      announce(result.message);
       return result.state;
     });
-  }, []);
+  }, [announce]);
 
   const removeVariant = useCallback((localVariantId: string) => {
+    if (!hydratedRef.current) pendingMutationsRef.current.push({ type: "remove", localVariantId });
     setState((current) => removeLocalVariant(current, localVariantId));
-    setAnnouncement("Removed from bag.");
-  }, []);
+    announce("Removed from bag.");
+  }, [announce]);
 
   const clearCart = useCallback(() => {
+    if (!hydratedRef.current) pendingMutationsRef.current.push({ type: "clear" });
     setState(clearLocalCart());
-    setAnnouncement("Bag cleared.");
-  }, []);
+    announce("Bag cleared.");
+  }, [announce]);
 
   const projection = useMemo(() => projectLocalCart(state), [state]);
   const value = useMemo<CartContextValue>(() => ({
@@ -94,13 +112,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     ...projection,
     isOpen,
     announcement,
+    announcementSequence,
     openCart,
     closeCart,
     addVariant,
     setQuantity,
     removeVariant,
     clearCart,
-  }), [state, projection, isOpen, announcement, openCart, closeCart, addVariant, setQuantity, removeVariant, clearCart]);
+  }), [state, projection, isOpen, announcement, announcementSequence, openCart, closeCart, addVariant, setQuantity, removeVariant, clearCart]);
 
   return (
     <CartContext.Provider value={value}>

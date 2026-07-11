@@ -9,7 +9,7 @@ import { formatPrice } from "@/lib/format";
 const focusableSelector = "button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
 
 export function CartDrawer() {
-  const { items, count, subtotal, isOpen, announcement, closeCart, setQuantity, removeVariant } = useCart();
+  const { items, count, subtotal, isOpen, announcement, announcementSequence, closeCart, setQuantity, removeVariant } = useCart();
   const drawerRef = useRef<HTMLElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -68,7 +68,8 @@ export function CartDrawer() {
               <Image src={product.image} alt="" width={86} height={104} />
               <div>
                 <h3>{product.title}</h3>
-                <p className="cart-variant">Medium</p>
+                <p className="cart-variant">{variant.title}</p>
+                {variant.options["Nib Size"] ? <p className="cart-variant-option">{variant.options["Nib Size"]}</p> : null}
                 <p className="cart-sku">{variant.sku}</p>
                 <p>{formatPrice(lineTotal)}</p>
                 <div className="cart-line-actions">
@@ -78,7 +79,7 @@ export function CartDrawer() {
                     <button onClick={() => setQuantity(line.localVariantId, line.quantity + 1)} aria-label="Increase quantity">+</button>
                   </div>
                   <button className="remove-line" onClick={() => removeVariant(line.localVariantId)}>
-                    Remove Malibu Blush
+                    Remove {product.title}
                   </button>
                 </div>
               </div>
@@ -97,7 +98,9 @@ export function CartDrawer() {
         <div><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div>
         <button className="primary-cta wide" disabled>Checkout is not enabled in this local preview.</button>
       </div>
-      <p className="sr-only" aria-live="polite">{announcement}</p>
+      <p className="sr-only" aria-live="polite" data-cart-announcement data-announcement-sequence={announcementSequence}>
+        <span key={announcementSequence}>{announcement}</span>
+      </p>
       </div>
     </aside>
   );

@@ -951,6 +951,7 @@ a:focus-visible {
 }
 
 .cart-line .cart-variant,
+.cart-line .cart-variant-option,
 .cart-line .cart-sku {
   margin: 5px 0;
   color: rgba(239, 229, 210, 0.72);

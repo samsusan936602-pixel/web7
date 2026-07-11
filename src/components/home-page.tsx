@@ -142,7 +142,8 @@ export function HomePage() {
   const reveal = () => ({});
 
   function addToCart(product: Product) {
-    if (product.defaultVariantId) addVariant(product.defaultVariantId);
+    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (product.defaultVariantId) addVariant(product.defaultVariantId, trigger);
   }
 
   function handleNewsletterSubmit(event: FormEvent<HTMLFormElement>) {
