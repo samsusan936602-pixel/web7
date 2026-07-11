@@ -5,7 +5,9 @@ import { mountFixture, cleanupOwnedFixture } from "./catalog-fixture-lifecycle.m
 const source = resolve("tests/fixtures/catalog-layout-test-only");
 const target = resolve("src/app/catalog-layout-test-only");
 const statePath = resolve("test-results/catalog-layout-fixture-run.json");
-const marker = mountFixture({ source, target, statePath });
+const runId = process.env.CATALOG_FIXTURE_RUN_ID;
+if (!runId) throw new Error("CATALOG_FIXTURE_RUN_ID is required");
+const marker = mountFixture({ source, target, statePath, runId });
 const cleanup = () => {
   const result = cleanupOwnedFixture({ target, statePath, expectedRunId: marker.runId });
   if (!result.cleaned && result.reason !== "target-absent") console.error(`Fixture cleanup refused: ${result.reason}`);

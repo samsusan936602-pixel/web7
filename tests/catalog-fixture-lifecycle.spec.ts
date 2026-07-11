@@ -31,7 +31,8 @@ test("verified owned fixture is cleaned", () => {
 for (const mode of ["tampered", "extra-file"] as const) test(`${mode} fixture is preserved`, () => {
   const box = sandbox(); mountFixture(box);
   writeFileSync(join(box.target, mode === "tampered" ? "page.tsx" : "user.txt"), mode);
-  expect(cleanupOwnedFixture(box).cleaned).toBe(false);
+  const state = JSON.parse(readFileSync(box.statePath, "utf8"));
+  expect(cleanupOwnedFixture({ ...box, expectedRunId: state.runId }).cleaned).toBe(false);
   expect(readFileSync(join(box.target, mode === "tampered" ? "page.tsx" : "user.txt"), "utf8")).toBe(mode);
   rmSync(box.root, { recursive: true, force: true });
 });
@@ -40,5 +41,15 @@ test("concurrent mount is refused without disturbing owner", () => {
   const box = sandbox(); const owner = mountFixture({ ...box, runId: "owner-run" });
   expect(() => mountFixture({ ...box, runId: "concurrent-run" })).toThrow(/target already exists/);
   expect(cleanupOwnedFixture({ ...box, expectedRunId: owner.runId }).cleaned).toBe(true);
+  rmSync(box.root, { recursive: true, force: true });
+});
+
+test("new teardown run cannot delete a complete old owned target", () => {
+  const box = sandbox();
+  mountFixture({ ...box, runId: "old-run" });
+  expect(() => mountFixture({ ...box, runId: "new-run" })).toThrow(/target already exists/);
+  expect(cleanupOwnedFixture({ ...box, expectedRunId: "new-run" })).toEqual({ cleaned: false, reason: "ownership-mismatch" });
+  expect(readFileSync(join(box.target, "page.tsx"), "utf8")).toBe("fixture page");
+  expect(cleanupOwnedFixture({ ...box, expectedRunId: "old-run" }).cleaned).toBe(true);
   rmSync(box.root, { recursive: true, force: true });
 });

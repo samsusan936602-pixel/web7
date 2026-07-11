@@ -15,6 +15,7 @@ function sourceManifest(source) {
     .map((entry) => [entry.name, sha256(join(source, entry.name))]));
 }
 
+/** @param {{source:string,target:string,statePath:string,runId?:string}} options */
 export function mountFixture({ source, target, statePath, runId = randomUUID() }) {
   if (existsSync(target)) throw new Error(`Refusing to mount: target already exists: ${target}`);
   const files = sourceManifest(source);
@@ -27,6 +28,7 @@ export function mountFixture({ source, target, statePath, runId = randomUUID() }
   return marker;
 }
 
+/** @param {{target:string,statePath:string,expectedRunId?:string}} options */
 export function cleanupOwnedFixture({ target, statePath, expectedRunId }) {
   if (!existsSync(target)) return { cleaned: false, reason: "target-absent" };
   if (!existsSync(statePath)) return { cleaned: false, reason: "state-absent" };
@@ -38,7 +40,8 @@ export function cleanupOwnedFixture({ target, statePath, expectedRunId }) {
   } catch {
     return { cleaned: false, reason: "invalid-ownership-record" };
   }
-  const runId = expectedRunId ?? state.runId;
+  if (typeof expectedRunId !== "string" || !expectedRunId) return { cleaned: false, reason: "expected-run-id-required" };
+  const runId = expectedRunId;
   if (state.schema !== schema || marker.schema !== schema || state.runId !== runId || marker.runId !== runId || resolve(state.target) !== resolve(target)) {
     return { cleaned: false, reason: "ownership-mismatch" };
   }

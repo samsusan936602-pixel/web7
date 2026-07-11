@@ -115,3 +115,11 @@ The command was `npm run lint; npx tsc --noEmit; npm run build; npx playwright t
 - Safety coverage passed: pre-existing unowned target preservation, verified owned cleanup, tampered-file preservation, extra-file preservation, and concurrent-start refusal without disturbing the owner.
 - Integrated run result: `12 passed (1.2m)`, teardown reported `Fixture cleanup: owned-fixture-verified`, and `target_after=False`.
 - Final production verification remained clean: build exit 0, `BUNDLE_FIXTURE_MATCHES=0`, audit found 0 vulnerabilities, and the temporary target was absent.
+
+## Current-Run Binding Closure
+
+- `playwright.config.ts` creates a fresh run ID during config evaluation, stores it in `metadata.catalogFixtureRunId`, and passes the identical value to the web server through `CATALOG_FIXTURE_RUN_ID`.
+- The wrapper refuses to mount without that current ID. Global teardown reads the current ID from `FullConfig.metadata` and passes it explicitly to the isolated cleanup process.
+- Cleanup now requires `expectedRunId`; it never falls back to the run ID found on disk. Marker and state must both match the current expected ID.
+- Regression coverage proves that a complete fixture owned by an old run survives a new run's startup refusal and the new teardown attempt. The same test then proves the actual old owner can clean it.
+- Final integrated result: `13 passed (56.5s)`, `Fixture cleanup: owned-fixture-verified`, `target_after=False`; TypeScript, production build, bundle scan, and audit all exited 0.

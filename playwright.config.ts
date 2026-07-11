@@ -1,8 +1,11 @@
 import { defineConfig } from "playwright/test";
+import { randomUUID } from "node:crypto";
 
 process.env.NO_PROXY = "127.0.0.1,localhost";
+const catalogFixtureRunId = randomUUID();
 
 export default defineConfig({
+  metadata: { catalogFixtureRunId },
   globalTeardown: "./tests/fixtures/cleanup-catalog-test-route.mjs",
   testDir: "./tests",
   fullyParallel: false,
@@ -17,6 +20,6 @@ export default defineConfig({
     url: "http://127.0.0.1:3008",
     reuseExistingServer: false,
     timeout: 120_000,
-    env: { ...process.env, NO_PROXY: "127.0.0.1,localhost" }
+    env: { ...process.env, NO_PROXY: "127.0.0.1,localhost", CATALOG_FIXTURE_RUN_ID: catalogFixtureRunId }
   }
 });
