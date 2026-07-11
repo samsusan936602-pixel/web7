@@ -136,6 +136,44 @@ test("the focus trap recovers when focus moves outside the open drawer", async (
 
 const productPath = "/products/limited-edition-the-carousel-fountain-pen-malibu-blush";
 
+test("the real product card image and title navigate and Back restores the selected catalog area", async ({ page }) => {
+  const deskWriting = page.getByRole("button", { name: "Desk Writing" });
+  await deskWriting.click();
+  await expect(deskWriting).toHaveClass(/active/);
+
+  const card = page.locator(".product-card").filter({ hasText: "The Carousel Fountain Pen — Malibu Blush" });
+  const mediaLink = card.locator("a.product-media");
+  const titleLink = card.locator(".product-title-link");
+  await expect(mediaLink).toHaveAttribute("href", productPath);
+  await expect(titleLink).toHaveAttribute("href", productPath);
+
+  await mediaLink.click();
+  await expect(page).toHaveURL(new RegExp(`${productPath}$`));
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(deskWriting).toHaveClass(/active/);
+  await expect(card).toBeInViewport();
+
+  await titleLink.click();
+  await expect(page).toHaveURL((url) => url.pathname === productPath);
+});
+
+test("a Medium PDP addition persists on home with the same bag count and subtotal", async ({ page }) => {
+  const card = page.locator(".product-card").filter({ hasText: "The Carousel Fountain Pen — Malibu Blush" });
+  await card.locator(".product-title-link").click();
+  await page.getByRole("button", { name: "Add Medium to bag" }).click();
+  const dialog = page.getByRole("dialog", { name: "Shopping bag" });
+  await expect(page.getByRole("button", { name: "Open shopping bag" })).toContainText("1");
+  await expect(dialog.locator(".cart-footer strong")).toHaveText("$22.00");
+  await page.keyboard.press("Escape");
+
+  await page.goBack();
+  const bagTrigger = page.getByRole("button", { name: "Open shopping bag" });
+  await expect(bagTrigger).toContainText("1");
+  await bagTrigger.click();
+  await expect(page.getByRole("dialog", { name: "Shopping bag" }).locator(".cart-footer strong")).toHaveText("$22.00");
+});
+
 test("the real product route resolves variants truthfully and adds Medium", async ({ page, request }) => {
   expect((await request.get(productPath)).status()).toBe(200);
   expect((await request.get("/products/not-a-real-product")).status()).toBe(404);

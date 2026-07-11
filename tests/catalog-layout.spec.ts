@@ -45,6 +45,19 @@ for (const viewport of viewports) {
     await expect(page.locator('.product-card[data-stock-status="sold-out"]')).toHaveCount(1);
     await expect(page.locator('.product-card[data-stock-status="sold-out"] .add-button')).toBeDisabled();
 
+    const fixtureLinks = cards.locator("a");
+    await expect(fixtureLinks).toHaveCount(8);
+    await expect(cards.first().locator("a.product-media")).toHaveAttribute("href", "/products/short");
+    await expect(cards.first().locator(".product-title-link")).toHaveAttribute("href", "/products/short");
+    await expect(fixtureLinks.locator("button")).toHaveCount(0);
+    await expect(cards.locator("a .add-button")).toHaveCount(0);
+    for (const link of await fixtureLinks.all()) {
+      const box = await link.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.width).toBeGreaterThanOrEqual(24);
+      expect(box!.height).toBeGreaterThanOrEqual(24);
+    }
+
     await page.waitForFunction(() =>
       [...document.querySelectorAll<HTMLImageElement>(".product-media img")].every((image) => image.complete && image.naturalWidth > 0)
     );

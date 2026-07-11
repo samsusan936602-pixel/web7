@@ -83,16 +83,17 @@ export function ProductCard({ product, onAdd }: { product: Product; onAdd: (prod
   const selectedVariant = product.variants?.find((variant) => variant.id === product.defaultVariantId);
   const optionLabels = selectedVariant ? Object.entries(selectedVariant.options) : [];
   const soldOut = product.stockStatus === "sold-out";
+  const productHref = `/products/${product.handle}`;
 
   return (
     <motion.article className="product-card" data-stock-status={product.stockStatus}>
-      <div className="product-media">
+      <Link className="product-media" href={productHref} aria-label={`View ${product.title}`}>
         <Image src={product.image} alt={product.imageAlt} fill sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 25vw" />
         <span className="stock-chip">{stockLabel(product)}</span>
-      </div>
+      </Link>
       <div className="product-title-row">
         <p>{product.category}</p>
-        <h3>{product.title}</h3>
+        <h3><Link className="product-title-link" href={productHref}>{product.title}</Link></h3>
       </div>
       <div className="product-price-row">
         <strong>{formatPrice(product.price)}</strong>
