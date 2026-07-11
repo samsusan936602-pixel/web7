@@ -369,7 +369,7 @@ Expected: all commands exit `0`; Playwright reports all four viewports passed; a
 - Consumes: validated draft CSV and visual QA evidence.
 - Produces: merchant-approved draft products in Shopify.
 
-- [ ] **Step 1: Produce a review summary.**
+- [x] **Step 1: Produce a review summary.**
 
 Report parent product count, variant count, image count, category distribution, price range, missing optional data, rejected candidate count by reason, and every record still marked `needs-permission` or `needs-facts`.
 
@@ -387,13 +387,13 @@ Verify collection/category filters, selected variant IDs, prices, images, cart-l
 
 ## Final Acceptance Checklist
 
-- [ ] Every category has merchant-approved coverage or a documented shortfall.
-- [ ] Every parent product has at least 3 authorized, high-resolution, watermark-free original assets.
-- [ ] Every asset has source URL, rights basis, retrieval date, local path, dimensions, MIME type, SHA-256, and alt text.
-- [ ] Every variant has a unique SLOW PAPER SKU, supplier SKU, options, price, availability, and correct image mapping.
-- [ ] Every specification and claim is source-supported; unknown values remain unpublished rather than guessed.
-- [ ] Catalog, image, type, lint, build, browser-layout, and dependency-security gates pass.
-- [ ] Product cards remain visually aligned at all tested breakpoints.
+- [x] Every category has merchant-approved coverage or a documented shortfall.
+- [x] Every parent product has at least 3 authorized, high-resolution, watermark-free original assets.
+- [x] Every asset has source URL, rights basis, retrieval date, local path, dimensions, MIME type, SHA-256, and alt text.
+- [x] Every variant has a unique SLOW PAPER SKU, supplier SKU, options, price, availability, and correct image mapping.
+- [x] Every specification and claim is source-supported; unknown values remain unpublished rather than guessed.
+- [x] Catalog, image, type, lint, build, browser-layout, and dependency-security gates pass.
+- [x] Product cards remain visually aligned at all tested breakpoints.
 - [ ] Shopify import is reviewed and imported as draft before any publication decision.
 
 ## Paste This Into the New Conversation
