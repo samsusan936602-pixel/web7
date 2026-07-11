@@ -14,44 +14,6 @@ async function dismissCookie(page: Page) {
   if (await reject.isVisible()) await reject.click();
 }
 
-async function installAdversarialCards(page: Page) {
-  await page.locator(".product-grid").evaluate((grid) => {
-    const source = grid.querySelector<HTMLElement>(".product-card");
-    if (!source) throw new Error("A real catalog card is required before installing test fixtures");
-
-    const fixtures = [
-      { title: "Ink", price: "$9.99", description: "A concise desk note.", stock: "In stock", fit: "cover" },
-      {
-        title: "The Extraordinarily Long Midnight Correspondence Fountain Pen Collection",
-        price: "$59.99 $49.99",
-        description: "A deliberately long description that spans several lines to verify that every action remains aligned across a demanding catalog row.",
-        stock: "Few left",
-        fit: "cover"
-      },
-      { title: "Portrait Notebook", price: "$24.00", description: "Portrait source image.", stock: "Sold out", fit: "contain" },
-      {
-        title: "Maximum Option Writing Set",
-        price: "$39.00",
-        description: "Color: Moon Blue · Size: Large · Nib: Fine · Set: Complete",
-        stock: "Preorder",
-        fit: "cover"
-      }
-    ];
-
-    grid.replaceChildren(
-      ...fixtures.map((fixture) => {
-        const card = source.cloneNode(true) as HTMLElement;
-        card.querySelector("h3")!.textContent = fixture.title;
-        card.querySelector("strong")!.textContent = fixture.price;
-        card.querySelector<HTMLElement>(".product-description")!.textContent = fixture.description;
-        card.querySelector<HTMLElement>(".stock-chip")!.textContent = fixture.stock;
-        card.querySelector<HTMLImageElement>(".product-media img")!.style.objectFit = fixture.fit;
-        return card;
-      })
-    );
-  });
-}
-
 test.beforeEach(async ({ page }) => {
   errors.length = 0;
   page.on("console", (message) => {
@@ -71,10 +33,38 @@ for (const viewport of viewports) {
     const drawer = page.getByRole("complementary", { name: "Shopping bag" });
     await expect(drawer).toBeVisible();
     await drawer.getByRole("button", { name: "Close shopping bag" }).click();
-    await installAdversarialCards(page);
+    await page.goto("/catalog-layout-test-only");
+    await expect(page.getByRole("heading", { name: "Catalog layout fixture" })).toBeVisible();
 
     const cards = page.locator(".product-card");
     await expect(cards).toHaveCount(4);
+    await expect(cards.locator(".product-price-row del")).toHaveCount(1);
+    await expect(cards.locator(".product-options").nth(3).locator("div")).toHaveCount(4);
+    await expect(page.locator('.product-card[data-stock-status="sold-out"]')).toHaveCount(1);
+    await expect(page.locator('.product-card[data-stock-status="sold-out"] .add-button')).toBeDisabled();
+
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll<HTMLImageElement>(".product-media img")].every((image) => image.complete && image.naturalWidth > 0)
+    );
+
+    const imageEvidence = await cards.locator(".product-media img").evaluateAll((images) =>
+      images.map((node) => {
+        const image = node as HTMLImageElement;
+        const rect = image.getBoundingClientRect();
+        return {
+          naturalRatio: image.naturalWidth / image.naturalHeight,
+          renderedRatio: rect.width / rect.height,
+          objectFit: getComputedStyle(image).objectFit
+        };
+      })
+    );
+    expect(imageEvidence.some((item) => item.naturalRatio > 1.2), "landscape intrinsic source").toBe(true);
+    expect(imageEvidence.some((item) => item.naturalRatio < 0.9), "portrait intrinsic source").toBe(true);
+    for (const item of imageEvidence) {
+      expect(item.objectFit).toBe("cover");
+      expect(item.renderedRatio).toBeGreaterThan(0.7);
+      expect(item.renderedRatio).toBeLessThan(0.9);
+    }
     const metrics = await page.evaluate(() => ({
       viewportWidth: document.documentElement.clientWidth,
       scrollWidth: document.documentElement.scrollWidth
@@ -92,8 +82,10 @@ for (const viewport of viewports) {
       expect(mediaBox).not.toBeNull();
       expect(Math.abs(imageBox!.width - mediaBox!.width)).toBeLessThanOrEqual(1);
       expect(Math.abs(imageBox!.height - mediaBox!.height)).toBeLessThanOrEqual(1);
-      expect(await image.evaluate((node) => ["cover", "contain"].includes(getComputedStyle(node).objectFit))).toBe(true);
-      for (const locator of [card.locator("h3"), card.locator(".product-price-row")]) {
+      for (const locator of [
+        card.locator("h3"), card.locator(".product-price-row"), card.locator(".product-description"),
+        card.locator(".product-options"), card.locator(".stock-chip"), card.locator(".add-button")
+      ]) {
         const clipping = await locator.evaluate((node) => ({
           horizontal: node.scrollWidth - node.clientWidth,
           vertical: node.scrollHeight - node.clientHeight
@@ -102,6 +94,13 @@ for (const viewport of viewports) {
         expect(clipping.vertical).toBeLessThanOrEqual(2);
       }
       await expect(card.locator(".stock-chip")).toBeVisible();
+      const chipStyle = await card.locator(".stock-chip").evaluate((node) => {
+        const style = getComputedStyle(node);
+        return { fontSize: parseFloat(style.fontSize), color: style.color, text: node.textContent?.trim() };
+      });
+      expect(chipStyle.fontSize).toBeGreaterThanOrEqual(12);
+      expect(chipStyle.color).not.toBe("rgba(0, 0, 0, 0)");
+      expect(chipStyle.text?.length).toBeGreaterThan(0);
     }
 
     const cardBoxes = await cards.evaluateAll((nodes) =>
@@ -120,13 +119,23 @@ for (const viewport of viewports) {
     }
 
     if (viewport.width >= 1200) {
-      for (const selector of [".product-media", ".product-title-row", ".product-price-row", ".product-description", ".add-button"]) {
+      for (const selector of [".product-media", ".product-title-row", ".product-price-row", ".product-description", ".product-options", ".add-button"]) {
         const tops = await cards.locator(selector).evaluateAll((nodes) =>
           nodes.map((node) => Math.round(node.getBoundingClientRect().top * 10) / 10)
         );
         expect(Math.max(...tops) - Math.min(...tops), `${selector} vertical alignment`).toBeLessThanOrEqual(2);
       }
     }
+
+    const fallbackRows = await cards.first().evaluate((card) => {
+      const style = getComputedStyle(card);
+      return { supportsSubgrid: CSS.supports("grid-template-rows", "subgrid"), rows: style.gridTemplateRows };
+    });
+    expect(fallbackRows.rows).not.toBe("none");
+    if (fallbackRows.supportsSubgrid) expect(fallbackRows.rows.split(" ").length).toBeGreaterThanOrEqual(6);
+
+    await cards.first().locator(".add-button").click();
+    await expect(page.getByRole("status")).toHaveText("Added Ink");
 
     expect(errors).toEqual([]);
 

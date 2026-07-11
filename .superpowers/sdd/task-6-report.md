@@ -11,25 +11,25 @@ Browser plugin was not available in this Codex session. The task plan explicitly
 - RED: the first desktop test failed because the initial `Letter Writing` filter rendered no cards while the only real product belongs to `Desk Writing`.
 - GREEN: after deriving the initial category from the first real product and separating the card content tracks, the desktop test passed.
 - Regression: the final five-test suite passed across four viewports plus the kit fallback interaction.
-- Adversarial data is installed only into the browser DOM after the real Malibu card is verified. It does not alter generated catalog data or production facts.
+- Adversarial data is rendered through the exported production `ProductCard` on a dedicated test-only route. The route is gated by `CATALOG_LAYOUT_TEST=1`, is absent from navigation, and does not alter generated catalog data or production facts.
 
 ## Flow Steps and Health
 
 1. **Load `/` and identify the storefront — Healthy.** The SLOW PAPER home page and meaningful hero content render without a framework overlay.
 2. **Reach the product area — Healthy.** The real “The Carousel Fountain Pen — Malibu Blush” card is present on initial load.
 3. **Exercise the product CTA — Healthy.** “Add to bag” opens the shopping-bag drawer, and the drawer closes normally.
-4. **Stress product-card layout — Healthy.** Test-only cards cover short/long titles, single/multiple prices, in-stock/low-stock/sold-out/preorder labels, cover/contain image fits, and maximum option copy.
+4. **Stress product-card layout — Healthy in tested Chromium.** Test-only `Product` inputs cover short/long titles, single/compare-at prices, in-stock/low-stock/sold-out/preorder behavior, intrinsic portrait/landscape sources, and four rendered option labels.
 5. **Exercise the kit fallback — Healthy.** Switching to Journaling and selecting “Add kit to bag” adds the real Malibu product fallback to the drawer.
 
 ## Responsive and Alignment Evidence
 
 - `1440x1000`: four cards share media, title, price, description, and CTA top positions within 2 px.
-- `1024x768`: two-column reflow has no horizontal overflow, card overlap, text clipping, or stretched media.
-- `768x1024`: two-column reflow remains readable and non-overlapping.
-- `390x844`: single-column reflow has no horizontal overflow, clipped title/price, overlap, or unreadable status label.
+- `1024x768`: automated Chromium geometry found no horizontal overflow, card overlap, or scroll clipping in tested card regions.
+- `768x1024`: the same automated geometry checks passed for the two-column reflow.
+- `390x844`: the same automated geometry checks passed for the single-column reflow.
 - Console errors and uncaught page errors: none in all test flows.
 
-Accepted and visually inspected screenshots:
+Screenshots generated in this run and manually opened to confirm the expected fixture state (not pixel-diff baselines):
 
 - `output/playwright/task6/desktop-1440x1000.png`
 - `output/playwright/task6/laptop-1024x768.png`
@@ -41,8 +41,8 @@ Accepted and visually inspected screenshots:
 ### Strengths
 
 - The product grid preserves the existing midnight editorial design and establishes a clear image → category/title → price → description → CTA reading order.
-- Stock states remain attached to the image and readable across all tested widths.
-- CTA placement is stable even under adversarial copy, reducing scanning friction.
+- Stock states remain attached to the image; automation confirms non-empty text, visibility, minimum 12px computed type, and no scroll clipping in Chromium.
+- CTA placement stayed aligned in the captured Chromium fixture under the tested copy lengths.
 - Responsive reflow is predictable: four, two, two, then one column.
 
 ### UX Risks
@@ -58,16 +58,36 @@ Accepted and visually inspected screenshots:
 
 ### Evidence Limits
 
-- The adversarial fixtures validate layout robustness, not additional merchandise facts.
+- The adversarial fixtures validate the production card rendering path, not additional merchandise facts.
 - Screenshots prove the Chromium rendering captured in this run; Safari/Firefox rendering was not tested.
+- The CSS includes explicit-row fallback sizing when subgrid is unavailable, but that fallback branch was not engine-tested in this run.
 - No claim of full WCAG compliance is made from screenshots or Playwright geometry alone.
 
 ## Verification
 
-All required gates exited `0`:
+Gate run recorded at `2026-07-11 19:46 +08:00`. The combined PowerShell runner printed the following terminal evidence:
 
-- `npm run lint`
-- `npx tsc --noEmit`
-- `npm run build`
-- `npx playwright test tests/catalog-layout.spec.ts` — 5 passed
-- `npm audit` — 0 vulnerabilities
+```text
+> web7@1.0.0 lint
+> eslint
+
+> web7@1.0.0 build
+> next build
+✓ Compiled successfully in 7.6s
+Finished TypeScript in 15.4s
+✓ Generating static pages using 6 workers (11/11) in 2.3s
+
+Running 5 tests using 1 worker
+5 passed (45.8s)
+found 0 vulnerabilities
+EXIT_CODES lint=0 tsc=0 build=0 playwright=0 audit=0
+```
+
+The command was `npm run lint; npx tsc --noEmit; npm run build; npx playwright test tests/catalog-layout.spec.ts; npm audit`, with each `$LASTEXITCODE` captured separately. Screenshots remain local run artifacts rather than committed visual-regression baselines.
+
+## Independent Review Remediation
+
+- I1 fixed: fixtures now render actual `Product` inputs through `ProductCard`, including intrinsic portrait/landscape sources, a real `<del>` compare-at branch, real stock-state behavior, a disabled sold-out CTA, and four real option label pairs.
+- I2 fixed: all viewports check document overflow, card intersections, clipping for title/price/description/options/status/CTA, state-label text and computed size, source and rendered image ratios with `object-fit: cover`, plus interaction and runtime errors.
+- I3 fixed: explicit grid row sizes are the baseline fallback; `@supports (grid-template-rows: subgrid)` upgrades modern engines to shared tracks. Chromium confirms the upgrade branch; fallback engine behavior remains an explicit evidence limit.
+- M1/M2 fixed: actual terminal excerpts and exit codes are recorded above, and screenshot wording now distinguishes manual observation from automated guarantees.

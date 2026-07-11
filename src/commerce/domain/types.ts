@@ -34,7 +34,7 @@ export type Product = {
   tags: string[];
   images?: CatalogImage[];
   variants?: ProductVariant[];
-  stockStatus: "in-stock" | "low-stock" | "preorder";
+  stockStatus: "in-stock" | "low-stock" | "preorder" | "sold-out";
 };
 
 export type CartLine = {

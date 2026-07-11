@@ -74,7 +74,51 @@ function stockLabel(product: Product) {
     return "Preorder";
   }
 
+  if (product.stockStatus === "sold-out") {
+    return "Sold out";
+  }
+
   return "In stock";
+}
+
+export function ProductCard({ product, onAdd }: { product: Product; onAdd: (product: Product) => void }) {
+  const selectedVariant = product.variants?.find((variant) => variant.id === product.defaultVariantId);
+  const optionLabels = selectedVariant ? Object.entries(selectedVariant.options) : [];
+  const soldOut = product.stockStatus === "sold-out";
+
+  return (
+    <motion.article className="product-card" data-stock-status={product.stockStatus}>
+      <div className="product-media">
+        <Image src={product.image} alt={product.imageAlt} fill sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 25vw" />
+        <span className="stock-chip">{stockLabel(product)}</span>
+      </div>
+      <div className="product-title-row">
+        <p>{product.category}</p>
+        <h3>{product.title}</h3>
+      </div>
+      <div className="product-price-row">
+        <strong>{formatPrice(product.price)}</strong>
+        {product.compareAtPrice ? <del>{formatPrice(product.compareAtPrice)}</del> : null}
+      </div>
+      <p className="product-description">{product.description}</p>
+      <dl
+        className="product-options"
+        aria-label={optionLabels.length ? `${product.title} options` : undefined}
+        aria-hidden={optionLabels.length ? undefined : true}
+      >
+          {optionLabels.map(([name, value]) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+      </dl>
+      <button className="add-button" disabled={soldOut} onClick={() => onAdd(product)}>
+        <Plus size={17} weight="bold" />
+        {soldOut ? "Sold out" : "Add to bag"}
+      </button>
+    </motion.article>
+  );
 }
 
 export function HomePage() {
@@ -227,32 +271,7 @@ export function HomePage() {
         </div>
 
         <div className="product-grid" aria-live="polite">
-          {filteredProducts.map((product) => (
-            <motion.article className="product-card" key={product.id} {...reveal()}>
-              <div className="product-media">
-                <Image
-                  src={product.image}
-                  alt={product.imageAlt}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 25vw"
-                />
-                <span className="stock-chip">{stockLabel(product)}</span>
-              </div>
-              <div className="product-title-row">
-                <p>{product.category}</p>
-                <h3>{product.title}</h3>
-              </div>
-              <div className="product-price-row">
-                <strong>{formatPrice(product.price)}</strong>
-                {product.compareAtPrice ? <del>{formatPrice(product.compareAtPrice)}</del> : null}
-              </div>
-              <p className="product-description">{product.description}</p>
-              <button className="add-button" onClick={() => addToCart(product)}>
-                <Plus size={17} weight="bold" />
-                Add to bag
-              </button>
-            </motion.article>
-          ))}
+          {filteredProducts.map((product) => <ProductCard product={product} onAdd={addToCart} key={product.id} />)}
         </div>
       </motion.section>
 
