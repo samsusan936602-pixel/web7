@@ -21,7 +21,8 @@
                                             "mimeType":  "image/jpeg",
                                             "sha256":  "001b0e02c781bfcedf2a3ae55fb2946bd108685a0b1e8931aa4777a28fd0109e",
                                             "alt":  "Malibu Blush pink Carousel fountain pen beside its illustrated box.",
-                                            "visualReview":  "passed at original detail on 2026-07-11; no watermark, platform badge, border, seller overlay, large promotional copy, or marketplace label observed"
+                                            "visualReview":  "passed at original detail on 2026-07-11; no watermark, platform badge, border, seller overlay, large promotional copy, or marketplace label observed",
+                                            "portalAllowlistPath":  "data/catalog/raw/fwp-portal-file-allowlist-2026-07-11.json"
                                         },
                                         {
                                             "localPath":  "public/products/limited-edition-the-carousel-fountain-pen-malibu-blush/02-uncapped-pen.jpg",
@@ -37,7 +38,8 @@
                                             "mimeType":  "image/jpeg",
                                             "sha256":  "6d32058027faae37700e86b83c2cc3f52e5926e834dda02270aa53efa8632c7e",
                                             "alt":  "Malibu Blush Carousel fountain pen shown uncapped on white.",
-                                            "visualReview":  "passed at original detail on 2026-07-11; no watermark, platform badge, border, seller overlay, large promotional copy, or marketplace label observed"
+                                            "visualReview":  "passed at original detail on 2026-07-11; no watermark, platform badge, border, seller overlay, large promotional copy, or marketplace label observed",
+                                            "portalAllowlistPath":  "data/catalog/raw/fwp-portal-file-allowlist-2026-07-11.json"
                                         },
                                         {
                                             "localPath":  "public/products/limited-edition-the-carousel-fountain-pen-malibu-blush/03-capped-pen.jpg",
@@ -53,7 +55,8 @@
                                             "mimeType":  "image/jpeg",
                                             "sha256":  "4cd3ef86d8d7b26ee2a9339b5a27fb4720dcf3023e28ad4c80fcf5a770d11165",
                                             "alt":  "Malibu Blush Carousel fountain pen shown capped on white.",
-                                            "visualReview":  "passed at original detail on 2026-07-11; no watermark, platform badge, border, seller overlay, large promotional copy, or marketplace label observed"
+                                            "visualReview":  "passed at original detail on 2026-07-11; no watermark, platform badge, border, seller overlay, large promotional copy, or marketplace label observed",
+                                            "portalAllowlistPath":  "data/catalog/raw/fwp-portal-file-allowlist-2026-07-11.json"
                                         },
                                         {
                                             "localPath":  "public/products/limited-edition-the-carousel-fountain-pen-malibu-blush/04-pen-nib-detail.jpg",
@@ -69,7 +72,8 @@
                                             "mimeType":  "image/jpeg",
                                             "sha256":  "6bf0afe0d2573d31d4da3b4f9b1de70ad8b26c180d74bf70319a35a2b7620653",
                                             "alt":  "Malibu Blush Carousel fountain pen with steel nib in close detail.",
-                                            "visualReview":  "passed at original detail on 2026-07-11; no watermark, platform badge, border, seller overlay, large promotional copy, or marketplace label observed"
+                                            "visualReview":  "passed at original detail on 2026-07-11; no watermark, platform badge, border, seller overlay, large promotional copy, or marketplace label observed",
+                                            "portalAllowlistPath":  "data/catalog/raw/fwp-portal-file-allowlist-2026-07-11.json"
                                         },
                                         {
                                             "localPath":  "public/products/limited-edition-the-carousel-fountain-pen-malibu-blush/05-pink-still-life.jpg",
@@ -85,7 +89,8 @@
                                             "mimeType":  "image/jpeg",
                                             "sha256":  "fdad65c76e1f522cc5ee335f9fc22ecfd2e06c8d33d1c922478b62b8ae982270",
                                             "alt":  "Malibu Blush Carousel fountain pen in a pink still-life scene.",
-                                            "visualReview":  "passed at original detail on 2026-07-11; no watermark, platform badge, border, seller overlay, large promotional copy, or marketplace label observed"
+                                            "visualReview":  "passed at original detail on 2026-07-11; no watermark, platform badge, border, seller overlay, large promotional copy, or marketplace label observed",
+                                            "portalAllowlistPath":  "data/catalog/raw/fwp-portal-file-allowlist-2026-07-11.json"
                                         }
                                     ]
                      }

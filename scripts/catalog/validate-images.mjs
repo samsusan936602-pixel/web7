@@ -14,7 +14,7 @@ async function inspectImage(buffer) {
   return { mimeType, width: metadata.width, height: metadata.height };
 }
 
-export async function validateImageManifest(products, { rootDir = process.cwd(), approvedHandles } = {}) {
+export async function validateImageManifest(products, { rootDir = process.cwd(), approvedHandles, approvedPortals, portalFileIds, portalSourceUrls } = {}) {
   const errors = [];
   const hashes = new Map();
   for (const product of products) {
@@ -24,7 +24,7 @@ export async function validateImageManifest(products, { rootDir = process.cwd(),
     const productHashes = new Set();
     for (const [index, image] of (product.images ?? []).entries()) {
       const label = `${product.handle ?? "unknown"} image ${index + 1}`;
-      for (const field of ["localPath", "width", "height", "mimeType", "sha256", "sourceUrl", "sourceProductUrl", "assetPortalUrl", "rightsBasis", "rightsEvidencePath", "rightsScope", "retrievedAt", "alt", "visualReview"]) {
+      for (const field of ["localPath", "width", "height", "mimeType", "sha256", "sourceUrl", "sourceProductUrl", "assetPortalUrl", "portalAllowlistPath", "rightsBasis", "rightsEvidencePath", "rightsScope", "retrievedAt", "alt", "visualReview"]) {
         if (image[field] === undefined || image[field] === null || image[field] === "") errors.push(`${label}: missing provenance field ${field}`);
       }
       for (const field of ["sourceUrl", "sourceProductUrl", "assetPortalUrl"]) {
@@ -37,6 +37,20 @@ export async function validateImageManifest(products, { rootDir = process.cwd(),
       if (!/^\d{4}-\d{2}-\d{2}$/.test(image.retrievedAt ?? "")) errors.push(`${label}: retrievedAt must be an ISO date`);
       if (image.rightsEvidencePath) {
         try { await access(path.resolve(rootDir, image.rightsEvidencePath)); } catch { errors.push(`${label}: rights evidence file is missing`); }
+      }
+      if (image.portalAllowlistPath) {
+        try { await access(path.resolve(rootDir, image.portalAllowlistPath)); } catch { errors.push(`${label}: portal allowlist evidence file is missing`); }
+      }
+      if (approvedPortals?.has(product.handle)) {
+        const approvedPortal = approvedPortals.get(product.handle);
+        if (image.assetPortalUrl !== approvedPortal) errors.push(`${label}: assetPortalUrl does not exactly match the approved candidate portal`);
+        let fileId;
+        try {
+          const source = new URL(image.sourceUrl);
+          if (source.hostname !== "drive.google.com" || source.pathname !== "/uc") throw new Error();
+          fileId = source.searchParams.get("id");
+        } catch { /* reported by membership gate below */ }
+        if (!fileId || !portalFileIds?.get(product.handle)?.has(fileId) || !portalSourceUrls?.get(product.handle)?.has(image.sourceUrl)) errors.push(`${label}: sourceUrl is not a member of the authorized asset portal allowlist`);
       }
       if (!image.localPath) continue;
       let buffer;
@@ -65,6 +79,19 @@ export async function validateImageManifest(products, { rootDir = process.cwd(),
   return { ok: errors.length === 0, errors, productCount: products.length, imageCount: products.reduce((sum, product) => sum + (product.images?.length ?? 0), 0) };
 }
 
+export function validateDisposition(manifest, approvedHandles) {
+  const errors = [];
+  const accepted = (manifest.products ?? []).map((product) => product.handle);
+  const blocked = (manifest.blockedProducts ?? []).map((product) => product.handle);
+  if (new Set(accepted).size !== accepted.length) errors.push("accepted handles contain duplicates");
+  if (new Set(blocked).size !== blocked.length) errors.push("blocked handles contain duplicates");
+  if (accepted.some((handle) => blocked.includes(handle))) errors.push("accepted and blocked handles are not mutually exclusive");
+  const represented = new Set([...accepted, ...blocked]);
+  for (const handle of approvedHandles) if (!represented.has(handle)) errors.push(`${handle}: approved source is neither accepted nor explicitly blocked`);
+  for (const handle of represented) if (!approvedHandles.has(handle)) errors.push(`${handle}: disposition is outside approved source scope`);
+  return errors;
+}
+
 async function main() {
   const rootDir = process.cwd();
   const manifestPath = process.argv[2] ?? "data/catalog/raw/fwp-image-inspection-manifest-2026-07-11.json";
@@ -72,13 +99,22 @@ async function main() {
   try { manifest = JSON.parse(await readFile(path.resolve(rootDir, manifestPath), "utf8")); }
   catch (error) { console.error(`FAIL unable to read manifest: ${error.message}`); process.exitCode = 1; return; }
   const candidates = JSON.parse(await readFile(path.resolve(rootDir, "data/catalog/raw/ferris-wheel-press-candidates-2026-07-11.json"), "utf8"));
-  const approvedHandles = new Set(candidates.candidates.filter((candidate) => candidate.status === "approved" && candidate.category === "Desk Writing").map((candidate) => candidate.handle));
-  const represented = new Set([...(manifest.products ?? []).map((product) => product.handle), ...(manifest.blockedProducts ?? []).map((product) => product.handle)]);
-  for (const handle of approvedHandles) if (!represented.has(handle)) { console.error(`FAIL ${handle}: approved source is neither accepted nor explicitly blocked`); process.exitCode = 1; return; }
+  const approvedCandidates = candidates.candidates.filter((candidate) => candidate.status === "approved" && candidate.category === "Desk Writing");
+  const approvedHandles = new Set(approvedCandidates.map((candidate) => candidate.handle));
+  const approvedPortals = new Map(approvedCandidates.map((candidate) => [candidate.handle, candidate.assetFolder]));
+  const allowlistPath = "data/catalog/raw/fwp-portal-file-allowlist-2026-07-11.json";
+  const allowlist = JSON.parse(await readFile(path.resolve(rootDir, allowlistPath), "utf8"));
+  for (const binding of allowlist.productBindings) {
+    if (approvedPortals.get(binding.handle) !== allowlist.portalUrl) { console.error(`FAIL ${binding.handle}: allowlist portal does not exactly match approved candidate assetFolder`); process.exitCode = 1; return; }
+  }
+  const portalFileIds = new Map(allowlist.productBindings.map((binding) => [binding.handle, new Set(binding.files.map((file) => file.fileId))]));
+  const portalSourceUrls = new Map(allowlist.productBindings.map((binding) => [binding.handle, new Set(binding.files.map((file) => file.sourceUrl))]));
+  const dispositionErrors = validateDisposition(manifest, approvedHandles);
+  if (dispositionErrors.length) { for (const error of dispositionErrors) console.error(`FAIL ${error}`); process.exitCode = 1; return; }
   for (const blocked of manifest.blockedProducts ?? []) {
     if (!approvedHandles.has(blocked.handle) || blocked.status !== "blocked" || typeof blocked.reason !== "string" || blocked.reason.length < 30) { console.error(`FAIL ${blocked.handle}: invalid blocked-product disposition`); process.exitCode = 1; return; }
   }
-  const result = await validateImageManifest(manifest.products, { rootDir, approvedHandles });
+  const result = await validateImageManifest(manifest.products, { rootDir, approvedHandles, approvedPortals, portalFileIds, portalSourceUrls });
   const recordedFiles = new Set((manifest.products ?? []).flatMap((product) => product.images.map((image) => path.normalize(image.localPath))));
   const productRoot = path.resolve(rootDir, "public/products");
   const diskFiles = (await readdir(productRoot, { recursive: true, withFileTypes: true })).filter((entry) => entry.isFile()).map((entry) => path.normalize(path.relative(rootDir, path.join(entry.parentPath, entry.name))));

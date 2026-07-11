@@ -5,7 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import sharp from "sharp";
 
-import { validateImageManifest } from "./validate-images.mjs";
+import { validateDisposition, validateImageManifest } from "./validate-images.mjs";
 
 const onePixelPng = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
@@ -90,4 +90,34 @@ test("rejects missing rights scope, rights evidence, and unapproved handles", as
   assert.match(result.errors.join("\n"), /not in approved source scope/);
   assert.match(result.errors.join("\n"), /rightsEvidencePath/);
   assert.match(result.errors.join("\n"), /rightsScope/);
+});
+
+test("rejects a Shopify CDN URL paired with an authorized Drive folder claim", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "catalog-image-test-"));
+  await mkdir(path.join(root, "docs"), { recursive: true });
+  await writeFile(path.join(root, "docs", "evidence.md"), "evidence");
+  const portal = "https://drive.google.com/drive/folders/approved-folder";
+  const images = [];
+  for (let i = 1; i <= 3; i++) {
+    const buffer = await sharp({ create: { width: 1600, height: 10, channels: 3, background: { r: i, g: 0, b: 0 } } }).jpeg().toBuffer();
+    const localPath = `public/products/sample/0${i}-view.jpg`;
+    await mkdir(path.dirname(path.join(root, localPath)), { recursive: true });
+    await writeFile(path.join(root, localPath), buffer);
+    images.push({ localPath, width: 1600, height: 10, mimeType: "image/jpeg", sha256: (await import("node:crypto")).createHash("sha256").update(buffer).digest("hex"), sourceUrl: i === 1 ? "https://cdn.shopify.com/not-authorized.jpg" : `https://drive.google.com/uc?id=file-${i}&export=download`, sourceProductUrl: "https://supplier.example/p", assetPortalUrl: portal, rightsBasis: "supplier-authorized", rightsEvidencePath: "docs/evidence.md", rightsScope: "official retailer portal local draft only", retrievedAt: "2026-07-11", alt: `Sample product view ${i}.`, visualReview: "passed" });
+  }
+  const result = await validateImageManifest([{ handle: "sample", images }], {
+    rootDir: root,
+    approvedHandles: new Set(["sample"]),
+    approvedPortals: new Map([["sample", portal]]),
+    portalFileIds: new Map([["sample", new Set(["file-1", "file-2", "file-3"])]]),
+    portalSourceUrls: new Map([["sample", new Set(["https://drive.google.com/uc?id=file-1&export=download", "https://drive.google.com/uc?id=file-2&export=download", "https://drive.google.com/uc?id=file-3&export=download"])]]),
+  });
+  assert.match(result.errors.join("\n"), /not a member of the authorized asset portal allowlist/);
+});
+
+test("accepted and blocked dispositions must be duplicate-free and exclusive", () => {
+  const errors = validateDisposition({ products: [{ handle: "same" }, { handle: "same" }], blockedProducts: [{ handle: "same" }, { handle: "same" }] }, new Set(["same"]));
+  assert.match(errors.join("\n"), /accepted handles contain duplicates/);
+  assert.match(errors.join("\n"), /blocked handles contain duplicates/);
+  assert.match(errors.join("\n"), /not mutually exclusive/);
 });
