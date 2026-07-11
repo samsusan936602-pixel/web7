@@ -14,7 +14,7 @@ export type ProductCategory =
 export type Product = {
   id: string;
   handle: string;
-  shopifyProductId: string;
+  shopifyProductId: string | null;
   defaultVariantId: string;
   title: string;
   category: ProductCategory;
