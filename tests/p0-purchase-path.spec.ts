@@ -135,6 +135,11 @@ test("the focus trap recovers when focus moves outside the open drawer", async (
 });
 
 const productPath = "/products/limited-edition-the-carousel-fountain-pen-malibu-blush";
+const mediumVariantId = "sp-dw-0001-m";
+
+function isCanonicalMediumProductUrl(url: URL) {
+  return url.pathname === productPath && url.searchParams.get("variant") === mediumVariantId;
+}
 
 test("the real product card image and title navigate and Back restores the selected catalog area", async ({ page }) => {
   const deskWriting = page.getByRole("button", { name: "Desk Writing" });
@@ -148,14 +153,15 @@ test("the real product card image and title navigate and Back restores the selec
   await expect(titleLink).toHaveAttribute("href", productPath);
 
   await mediaLink.click();
-  await expect(page).toHaveURL(new RegExp(`${productPath}$`));
+  await expect(page).toHaveURL(isCanonicalMediumProductUrl);
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
   await expect(deskWriting).toHaveClass(/active/);
   await expect(card).toBeInViewport();
 
+  await expect(titleLink).toHaveAttribute("href", productPath);
   await titleLink.click();
-  await expect(page).toHaveURL((url) => url.pathname === productPath);
+  await expect(page).toHaveURL(isCanonicalMediumProductUrl);
 });
 
 test("a Medium PDP addition persists on home with the same bag count and subtotal", async ({ page }) => {
