@@ -23,7 +23,6 @@ import {
   ShoppingBagOpen,
   Truck,
   UserCircle,
-  X
 } from "@phosphor-icons/react";
 import {
   siAmericanexpress,
@@ -39,8 +38,7 @@ import { categories, products } from "@/data/catalog";
 import { policies } from "@/data/policies";
 import type { Product, ProductCategory } from "@/commerce/domain/types";
 import { formatPrice } from "@/lib/format";
-
-type CartState = Record<string, number>;
+import { useCart } from "@/commerce/cart/cart-provider";
 
 const paymentMethods = [
   siVisa,
@@ -123,11 +121,10 @@ export function ProductCard({ product, onAdd }: { product: Product; onAdd: (prod
 
 export function HomePage() {
   const reduceMotion = useReducedMotion();
+  const { count: cartCount, isOpen: cartOpen, openCart, addVariant } = useCart();
   const [activeCategory, setActiveCategory] = useState<ProductCategory>(
     products[0]?.category ?? "Letter Writing"
   );
-  const [cartOpen, setCartOpen] = useState(false);
-  const [cart, setCart] = useState<CartState>({});
   const [kitMode, setKitMode] = useState<"pen-pal" | "journaling">("pen-pal");
   const [newsletterState, setNewsletterState] = useState<"idle" | "success">("idle");
   const [cookieVisible, setCookieVisible] = useState(true);
@@ -137,19 +134,6 @@ export function HomePage() {
     [activeCategory]
   );
 
-  const cartItems = useMemo(
-    () =>
-      Object.entries(cart)
-        .map(([productId, quantity]) => {
-          const product = products.find((item) => item.id === productId);
-          return product ? { product, quantity } : null;
-        })
-        .filter(Boolean) as Array<{ product: Product; quantity: number }>,
-    [cart]
-  );
-
-  const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
-  const cartSubtotal = cartItems.reduce((total, item) => total + item.product.price * item.quantity, 0);
   const kitProduct =
     products.find((product) => product.handle.includes(kitMode)) ??
     products.find((product) => product.category === "Gift Sets") ??
@@ -158,26 +142,7 @@ export function HomePage() {
   const reveal = () => ({});
 
   function addToCart(product: Product) {
-    setCart((current) => ({
-      ...current,
-      [product.id]: (current[product.id] ?? 0) + 1
-    }));
-    setCartOpen(true);
-  }
-
-  function updateQuantity(productId: string, delta: number) {
-    setCart((current) => {
-      const nextQuantity = Math.max(0, (current[productId] ?? 0) + delta);
-      const nextCart = { ...current };
-
-      if (nextQuantity === 0) {
-        delete nextCart[productId];
-      } else {
-        nextCart[productId] = nextQuantity;
-      }
-
-      return nextCart;
-    });
+    if (product.defaultVariantId) addVariant(product.defaultVariantId);
   }
 
   function handleNewsletterSubmit(event: FormEvent<HTMLFormElement>) {
@@ -208,7 +173,7 @@ export function HomePage() {
           <button className="icon-button" aria-label="Account">
             <UserCircle size={21} weight="regular" />
           </button>
-          <button className="bag-button" onClick={() => setCartOpen(true)} aria-label="Open shopping bag">
+          <button className="bag-button" onClick={openCart} aria-label="Open shopping bag">
             <ShoppingBagOpen size={20} weight="regular" />
             <span>{cartCount}</span>
           </button>
@@ -469,70 +434,6 @@ export function HomePage() {
           <p className="company-authorization">© 2026 ADVANINCH ONE. All Rights Reserved.</p>
         </div>
       </footer>
-
-      <AnimatePresence>
-        {cartOpen ? (
-          <motion.aside
-            className="cart-drawer"
-            aria-label="Shopping bag"
-            initial={reduceMotion ? false : { x: "100%" }}
-            animate={reduceMotion ? undefined : { x: 0 }}
-            exit={reduceMotion ? undefined : { x: "100%" }}
-            transition={{ duration: 0.38, ease: "easeOut" }}
-          >
-            <div className="cart-header">
-              <div>
-                <p>Demo bag</p>
-                <h2>{cartCount} item{cartCount === 1 ? "" : "s"}</h2>
-              </div>
-              <button className="icon-button" onClick={() => setCartOpen(false)} aria-label="Close shopping bag">
-                <X size={20} weight="bold" />
-              </button>
-            </div>
-
-            {cartItems.length ? (
-              <div className="cart-lines">
-                {cartItems.map(({ product, quantity }) => (
-                  <article key={product.id} className="cart-line">
-                    <Image src={product.image} alt="" width={86} height={104} />
-                    <div>
-                      <h3>{product.title}</h3>
-                      <p>{formatPrice(product.price)}</p>
-                      <div className="quantity-control">
-                        <button onClick={() => updateQuantity(product.id, -1)} aria-label={`Remove one ${product.title}`}>
-                          -
-                        </button>
-                        <span>{quantity}</span>
-                        <button onClick={() => updateQuantity(product.id, 1)} aria-label={`Add one ${product.title}`}>
-                          +
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <div className="empty-cart">
-                <EnvelopeSimple size={34} weight="regular" />
-                <h3>Your bag is waiting for paper.</h3>
-                <p>Add a kit or a desk favorite to preview the cart drawer.</p>
-              </div>
-            )}
-
-            <div className="cart-footer">
-              <div>
-                <span>Subtotal</span>
-                <strong>{formatPrice(cartSubtotal)}</strong>
-              </div>
-              <button className="primary-cta wide" disabled={!cartItems.length}>
-                Continue to checkout
-                <ArrowRight size={18} weight="bold" />
-              </button>
-              <p>Demo only. Live checkout will use Shopify cart and checkout URL.</p>
-            </div>
-          </motion.aside>
-        ) : null}
-      </AnimatePresence>
 
       <AnimatePresence>
         {cookieVisible && !cartOpen ? (

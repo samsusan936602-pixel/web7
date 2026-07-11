@@ -883,6 +883,10 @@ a:focus-visible {
   box-shadow: var(--shadow);
 }
 
+.cart-dialog {
+  display: contents;
+}
+
 .cart-header,
 .cart-footer {
   padding: 22px;
@@ -944,6 +948,32 @@ a:focus-visible {
   margin: 6px 0 14px;
   color: var(--moon);
   font-weight: 800;
+}
+
+.cart-line .cart-variant,
+.cart-line .cart-sku {
+  margin: 5px 0;
+  color: rgba(239, 229, 210, 0.72);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cart-line-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.remove-line {
+  border: 0;
+  padding: 4px;
+  color: var(--moon);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .quantity-control {

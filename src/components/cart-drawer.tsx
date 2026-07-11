@@ -1,0 +1,104 @@
+"use client";
+
+import { EnvelopeSimple, X } from "@phosphor-icons/react";
+import Image from "next/image";
+import { useEffect, useRef } from "react";
+import { useCart } from "@/commerce/cart/cart-provider";
+import { formatPrice } from "@/lib/format";
+
+const focusableSelector = "button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
+
+export function CartDrawer() {
+  const { items, count, subtotal, isOpen, announcement, closeCart, setQuantity, removeVariant } = useCart();
+  const drawerRef = useRef<HTMLElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    closeRef.current?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeCart();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = Array.from(drawerRef.current?.querySelectorAll<HTMLElement>(focusableSelector) ?? []);
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, closeCart]);
+
+  if (!isOpen) return null;
+
+  return (
+    <aside
+      ref={drawerRef}
+      className="cart-drawer"
+      aria-label="Shopping bag"
+    >
+      <div className="cart-dialog" role="dialog" aria-modal="true" aria-labelledby="shopping-bag-heading">
+      <div className="cart-header">
+        <div>
+          <p>Local bag</p>
+          <h2 id="shopping-bag-heading">Shopping bag</h2>
+          <p>{count} item{count === 1 ? "" : "s"}</p>
+        </div>
+        <button ref={closeRef} className="icon-button" onClick={closeCart} aria-label="Close shopping bag">
+          <X size={20} weight="bold" />
+        </button>
+      </div>
+
+      {items.length ? (
+        <div className="cart-lines">
+          {items.map(({ line, product, variant, lineTotal }) => (
+            <article key={line.localVariantId} className="cart-line">
+              <Image src={product.image} alt="" width={86} height={104} />
+              <div>
+                <h3>{product.title}</h3>
+                <p className="cart-variant">Medium</p>
+                <p className="cart-sku">{variant.sku}</p>
+                <p>{formatPrice(lineTotal)}</p>
+                <div className="cart-line-actions">
+                  <div className="quantity-control">
+                    <button onClick={() => setQuantity(line.localVariantId, line.quantity - 1)} aria-label="Decrease quantity">-</button>
+                    <span>{line.quantity}</span>
+                    <button onClick={() => setQuantity(line.localVariantId, line.quantity + 1)} aria-label="Increase quantity">+</button>
+                  </div>
+                  <button className="remove-line" onClick={() => removeVariant(line.localVariantId)}>
+                    Remove Malibu Blush
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div className="empty-cart">
+          <EnvelopeSimple size={34} weight="regular" />
+          <h3>Your bag is waiting for paper.</h3>
+          <p>Add a desk favorite to preview your local bag.</p>
+        </div>
+      )}
+
+      <div className="cart-footer">
+        <div><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div>
+        <button className="primary-cta wide" disabled>Checkout is not enabled in this local preview.</button>
+      </div>
+      <p className="sr-only" aria-live="polite">{announcement}</p>
+      </div>
+    </aside>
+  );
+}
