@@ -133,3 +133,64 @@ test("the focus trap recovers when focus moves outside the open drawer", async (
   await page.keyboard.press("Shift+Tab");
   await expect(remove).toBeFocused();
 });
+
+const productPath = "/products/limited-edition-the-carousel-fountain-pen-malibu-blush";
+
+test("the real product route resolves variants truthfully and adds Medium", async ({ page, request }) => {
+  expect((await request.get(productPath)).status()).toBe(200);
+  expect((await request.get("/products/not-a-real-product")).status()).toBe(404);
+
+  await page.goto(productPath);
+  await expect(page.getByRole("button", { name: /^View product image/ })).toHaveCount(5);
+  const medium = page.getByRole("radio", { name: /Medium/ });
+  const fine = page.getByRole("radio", { name: /Fine/ });
+  await expect(medium).toBeChecked();
+  await expect(fine).toBeDisabled();
+  await expect(page.getByText("Fine (0.7 mm) is unavailable.", { exact: true })).toBeVisible();
+  await expect(page.getByText("SP-DW-0001-MALIBU-M", { exact: true })).toBeVisible();
+  await medium.click();
+  await expect(page).toHaveURL(/\?variant=sp-dw-0001-m$/);
+  await page.getByRole("button", { name: "Add Medium to bag" }).click();
+  await expect(page.getByRole("dialog", { name: "Shopping bag" }).getByText("SP-DW-0001-MALIBU-M", { exact: true })).toBeVisible();
+});
+
+for (const query of ["missing", "sp-dw-0001-f"]) {
+  test(`the ${query} variant query falls back without cart mutation`, async ({ page }) => {
+    await page.goto(`${productPath}?variant=${query}`);
+    await expect(page.getByRole("radio", { name: /Medium/ })).toBeChecked();
+    await expect(page).toHaveURL(new RegExp(`\\?variant=sp-dw-0001-m$`));
+    await expect(page.getByRole("button", { name: "Open shopping bag" })).toContainText("0");
+  });
+}
+
+test("the gallery supports keyboard and pointer navigation", async ({ page }) => {
+  await page.goto(productPath);
+  const hero = page.getByTestId("product-gallery-main");
+  const thumbnails = page.getByRole("button", { name: /^View product image/ });
+  await thumbnails.nth(1).focus();
+  await page.keyboard.press("Enter");
+  await expect(hero).toHaveAttribute("data-image-index", "1");
+  await page.keyboard.press("ArrowRight");
+  await expect(hero).toHaveAttribute("data-image-index", "2");
+  await page.keyboard.press("ArrowLeft");
+  await expect(hero).toHaveAttribute("data-image-index", "1");
+  await hero.dispatchEvent("pointerdown", { clientX: 280, pointerId: 1, pointerType: "touch" });
+  await hero.dispatchEvent("pointerup", { clientX: 80, pointerId: 1, pointerType: "touch" });
+  await expect(hero).toHaveAttribute("data-image-index", "2");
+});
+
+test("the zoom dialog traps focus, closes on Escape, and restores focus", async ({ page }) => {
+  await page.goto(productPath);
+  const zoom = page.getByRole("button", { name: "Zoom product image" });
+  await zoom.click();
+  const dialog = page.getByRole("dialog", { name: "Zoomed product image" });
+  const close = dialog.getByRole("button", { name: "Close zoomed image" });
+  await expect(close).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(close).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(close).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(zoom).toBeFocused();
+});

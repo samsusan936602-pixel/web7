@@ -1,0 +1,178 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { Product } from "@/commerce/domain/types";
+import type { ProductVariant } from "@/data/catalog.schema";
+import { getDefaultAvailableVariant } from "@/commerce/catalog/queries";
+import { useCart } from "@/commerce/cart/cart-provider";
+import { formatPrice } from "@/lib/format";
+
+export function ProductDetail({
+  product,
+  requestedVariantId,
+}: {
+  product: Product;
+  requestedVariantId?: string;
+}) {
+  const variants = product.variants ?? [];
+  const images = product.images ?? [];
+  const fallback = getDefaultAvailableVariant(product)!;
+  const requested = variants.find(({ id, available }) => id === requestedVariantId && available);
+  const [variant, setVariant] = useState<ProductVariant>(requested ?? fallback);
+  const initialImage = Math.max(0, images.findIndex(({ id }) => id === variant.imageId));
+  const [imageIndex, setImageIndex] = useState(initialImage);
+  const [zoomed, setZoomed] = useState(false);
+  const { count, openCart, addVariant } = useCart();
+  const zoomTriggerRef = useRef<HTMLButtonElement>(null);
+  const closeZoomRef = useRef<HTMLButtonElement>(null);
+  const pointerStartRef = useRef<number | null>(null);
+
+  const closeZoom = useCallback(() => {
+    setZoomed(false);
+    window.requestAnimationFrame(() => zoomTriggerRef.current?.focus({ preventScroll: true }));
+  }, []);
+
+  const selectImage = useCallback((index: number) => {
+    setImageIndex((index + images.length) % images.length);
+  }, [images.length]);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("variant") !== variant.id) {
+      url.searchParams.set("variant", variant.id);
+      window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+    }
+  }, [variant.id]);
+
+  useEffect(() => {
+    if (!zoomed) return;
+    closeZoomRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeZoom();
+      } else if (event.key === "Tab") {
+        event.preventDefault();
+        closeZoomRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [closeZoom, zoomed]);
+
+  const chooseVariant = (next: ProductVariant) => {
+    if (!next.available) return;
+    setVariant(next);
+    const nextImage = images.findIndex(({ id }) => id === next.imageId);
+    if (nextImage >= 0) setImageIndex(nextImage);
+  };
+
+  const currentImage = images[imageIndex];
+
+  return (
+    <main className="product-page">
+      <header className="product-page-header">
+        <Link className="brand-mark" href="/">SLOW<br />PAPER</Link>
+        <Link className="product-back" href="/#shop">Back to catalog</Link>
+        <button className="bag-button" type="button" aria-label="Open shopping bag" onClick={openCart}>
+          Bag <span>{count}</span>
+        </button>
+      </header>
+
+      <div className="product-detail-layout">
+        <section className="product-gallery" aria-label="Product gallery">
+          <div
+            className="product-gallery-main"
+            data-testid="product-gallery-main"
+            data-image-index={imageIndex}
+            tabIndex={0}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowRight") selectImage(imageIndex + 1);
+              if (event.key === "ArrowLeft") selectImage(imageIndex - 1);
+            }}
+            onPointerDown={(event) => { pointerStartRef.current = event.clientX; }}
+            onPointerUp={(event) => {
+              if (pointerStartRef.current === null) return;
+              const distance = event.clientX - pointerStartRef.current;
+              if (Math.abs(distance) >= 50) selectImage(imageIndex + (distance < 0 ? 1 : -1));
+              pointerStartRef.current = null;
+            }}
+          >
+            <Image src={currentImage.src} alt={currentImage.alt} width={currentImage.width} height={currentImage.height} priority />
+            <button ref={zoomTriggerRef} className="gallery-zoom" type="button" aria-label="Zoom product image" onClick={() => setZoomed(true)}>Zoom</button>
+          </div>
+          <div className="product-thumbnails" aria-label="Choose product image">
+            {images.map((image, index) => (
+              <button
+                type="button"
+                key={image.id}
+                aria-label={`View product image ${index + 1}`}
+                aria-pressed={index === imageIndex}
+                onClick={() => selectImage(index)}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowRight") selectImage(imageIndex + 1);
+                  if (event.key === "ArrowLeft") selectImage(imageIndex - 1);
+                }}
+              >
+                <Image src={image.src} alt="" width={96} height={96} />
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <article className="product-facts">
+          <p className="product-eyebrow">{product.vendor}</p>
+          <h1>{product.title}</h1>
+          <p className="product-detail-price">{formatPrice(variant.price)}</p>
+          <p className="product-detail-description">{product.description}</p>
+
+          <fieldset className="variant-picker">
+            <legend>Nib Size</legend>
+            <div>
+              {variants.map((option) => {
+                const label = option.options["Nib Size"] ?? option.title;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={option.id === variant.id}
+                    disabled={!option.available}
+                    onClick={() => chooseVariant(option)}
+                  >{label}</button>
+                );
+              })}
+            </div>
+          </fieldset>
+          {variants.filter(({ available }) => !available).map((option) => (
+            <p className="variant-unavailable" key={option.id}>{option.options["Nib Size"]} is unavailable.</p>
+          ))}
+          <p className="product-sku">Local catalog SKU: <strong>{variant.sku}</strong></p>
+          <button className="primary-cta product-add" type="button" onClick={(event) => addVariant(variant.id, event.currentTarget)}>
+            Add {variant.options["Nib Size"]?.split(" ")[0]} to bag
+          </button>
+
+          <section className="product-source-facts">
+            <h2>Materials</h2>
+            <ul>{product.materials.map((material) => <li key={material}>{material}</li>)}</ul>
+            <h2>Specifications</h2>
+            <dl>{product.specifications?.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+            <h2>Source notes</h2>
+            <p>{product.safetyNotes.length ? product.safetyNotes.join(" ") : "No additional source warnings were recorded for this product."}</p>
+          </section>
+        </article>
+      </div>
+
+      {zoomed ? (
+        <div className="zoom-backdrop">
+          <section className="zoom-dialog" role="dialog" aria-modal="true" aria-label="Zoomed product image">
+            <button ref={closeZoomRef} className="icon-button zoom-close" type="button" aria-label="Close zoomed image" onClick={closeZoom}>Close</button>
+            <Image src={currentImage.src} alt={currentImage.alt} width={currentImage.width} height={currentImage.height} />
+          </section>
+        </div>
+      ) : null}
+    </main>
+  );
+}
