@@ -1,0 +1,339 @@
+{
+  "scope": "Discovery candidate metadata only; never an accepted/reviewed asset manifest",
+  "generatedAt": "2026-07-11",
+  "products": [
+    {
+      "handle": "the-carousel-fountain-pen-french-vanilla",
+      "sourceProductUrl": "https://ferriswheelpress.com/products/the-carousel-fountain-pen-french-vanilla",
+      "approvedAssetPortalUrl": "https://drive.google.com/drive/folders/1FZ-IKi6qAtP4gS5wGnDcPaGX9eV5npE7?usp=sharing",
+      "status": "discovered-unreviewed",
+      "assets": [
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/products/FWP-Carousel-Product-Shot-French-Vanilla-EDIT_69674c4a-4aec-4ae3-aea4-7c604a8e6f12.jpg?v=1778690796",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-Carousel-Group-Shot-Laying-Posted-EDIT_b8de2d34-4169-4cc1-9dbc-533370f521bf.jpg?v=1778690817",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-Carousel-Roundabout-Writing-Sample-After-Hours_b8640c5e-c95b-4b60-8c19-1a9943bbd3e4.png?v=1765309929",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-Carousel-Swatches_dcf25950-9c0a-437e-98e9-130800883a34.png?v=1778690894",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        }
+      ]
+    },
+    {
+      "handle": "the-carousel-fountain-pen-granite-guardians",
+      "sourceProductUrl": "https://ferriswheelpress.com/products/the-carousel-fountain-pen-granite-guardians",
+      "approvedAssetPortalUrl": "https://drive.google.com/drive/folders/1FZ-IKi6qAtP4gS5wGnDcPaGX9eV5npE7?usp=sharing",
+      "status": "discovered-unreviewed",
+      "assets": [
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-GraniteGuardians-Carousel.jpg?v=1778736607",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-GraniteGuardians-Carousel2.jpg?v=1778736628",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-GraniteGuardians-Carousel3.jpg?v=1773759387",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-GraniteGuardians-Carousel4.jpg?v=1778736667",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-Carousel-Roundabout-Writing-Sample-After-Hours.png?v=1765309884",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-GraniteGuardians-Surreal2_dfdf9b7e-d07d-4843-accb-a6085d149a4f.jpg?v=1778736706",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-GraniteGuardians-Surreal3_527eff52-0c9f-49f1-935e-e3a4d26816f9.jpg?v=1778736727",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-GraniteGuardians-Product_36131c93-10b6-4f4b-9456-321dba512a0b.jpg?v=1778736747",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        }
+      ]
+    },
+    {
+      "handle": "the-carousel-fountain-pen-lost-in-the-leaves",
+      "sourceProductUrl": "https://ferriswheelpress.com/products/the-carousel-fountain-pen-lost-in-the-leaves",
+      "approvedAssetPortalUrl": "https://drive.google.com/drive/folders/1FZ-IKi6qAtP4gS5wGnDcPaGX9eV5npE7?usp=sharing",
+      "status": "discovered-unreviewed",
+      "assets": [
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-LostInTheLeaves-Carousel.jpg?v=1778743787",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-LostInTheLeaves-Carousel2.jpg?v=1778743806",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-LostInTheLeaves-Carousel3.jpg?v=1765309879",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-LostInTheLeaves-Carousel4.jpg?v=1778743845",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-Carousel-Roundabout-Writing-Sample-After-Hours_babb224d-5954-4518-a3a0-8a01a4462dd3.png?v=1765309878",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-LostInTheLeaves-Product_69c03427-d9f3-4c68-b798-e24d3876324f.jpg?v=1778743882",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-LostInTheLeaves-Product2_0d0ba081-8623-4398-ac21-3ea35e676dd1.jpg?v=1778743902",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-LostInTheLeaves-Surreal_1ba8743d-211f-4ba8-b13a-eb4cb4caf08c.jpg?v=1778743921",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        }
+      ]
+    },
+    {
+      "handle": "limited-edition-the-carousel-fountain-pen-malibu-blush",
+      "sourceProductUrl": "https://ferriswheelpress.com/products/limited-edition-the-carousel-fountain-pen-malibu-blush",
+      "approvedAssetPortalUrl": "https://drive.google.com/drive/folders/1FZ-IKi6qAtP4gS5wGnDcPaGX9eV5npE7?usp=sharing",
+      "status": "discovered-unreviewed",
+      "assets": [
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-MB-Carousel.jpg?v=1778705146",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-MB-Carousel3.jpg?v=1778705165",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-MB-Carousel2.jpg?v=1684856985",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-MB-Carousel-Product.jpg?v=1778705202",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-MB-Carousel-Product3.jpg?v=1778705222",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-MB-Carousel-Product2.jpg?v=1778705244",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-MB-Carousel-Product4-v2.jpg?v=1778705265",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-MB-Carousel-Surreal.jpg?v=1778705288",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-MB-BundleSurreal_ef977dfe-c86e-4f06-bcb7-2de22dfff8cc.jpg?v=1778705310",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-Carousel-Writing-Sample_1_3069d1ba-6bb3-4b09-a9c0-8da59e76b870.jpg?v=1778705328",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        }
+      ]
+    },
+    {
+      "handle": "amaretto-aces",
+      "sourceProductUrl": "https://ferriswheelpress.com/products/amaretto-aces",
+      "approvedAssetPortalUrl": "https://drive.google.com/drive/folders/1SGqaxrxU9w_MP2v5bgbxYEOWoyo7uS3Y?usp=sharing",
+      "status": "discovered-unreviewed",
+      "assets": [
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/imgi_10_FWP-AmarettoAcesProduct_800x800_099e9f48-c6ca-476f-babe-ea8fba785be2.jpg?v=1778748412",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/imgi_11_2025-FWP-CAL-Swatch-AmarettoAces_800x800_62a11d66-37ab-4662-abf2-8e83ac18d3a2.jpg?v=1778748430",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/imgi_12_2025-FWP-CAL-Writing-Sample-AmarettoAces_800x800_35f9cf53-7cd0-4f4a-b2b7-0aa7d280c6ee.jpg?v=1778748448",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/imgi_13_FWP-AmarettoAcesProduct1_800x800_00c65ce7-94f4-492b-86cc-0bf9c63f83c5.jpg?v=1778748466",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/imgi_14_FWP-AmarettoAcesProduct2_800x800_a7829b70-ec59-48b2-a413-3f18ccf52da1.jpg?v=1778748483",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/imgi_15_FWP-AmarettoAcesProduct3_800x800_37f2e672-c366-4006-957d-aaada44f6f6d.jpg?v=1778748501",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/imgi_17_FWP-AmarettoAcesProduct4_800x800_7f188204-025b-47e7-a48f-6cc582d348d7.jpg?v=1778748596",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/imgi_16_FWP-AmarettoAcesProduct5_800x800_8d64a32d-1870-4481-ae4f-f2e90ac82edd.jpg?v=1778748537",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-AmarettoAces-Surreal.jpg?v=1778748558",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-AmarettoAcesSupport.jpg?v=1778748580",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-AmarettoAces-Product.jpg?v=1778748599",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-AmarettoAces-Surreal2.jpg?v=1778748619",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-CalligraphyCollectionSupport.jpg?v=1778748641",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-OctCalligraphy-Product2_34b13623-e9b7-4b7d-a018-9e201af54cba.jpg?v=1778748659",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        }
+      ]
+    },
+    {
+      "handle": "the-carousel-inkwell-sunset-gold",
+      "sourceProductUrl": "https://ferriswheelpress.com/products/the-carousel-inkwell-sunset-gold",
+      "approvedAssetPortalUrl": "https://drive.google.com/drive/folders/1vgJ8YWAtESBzRBmH3Vnh2iHpvmVgSZab?usp=sharing",
+      "status": "discovered-unreviewed",
+      "assets": [
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-Sunset-Inkwell.jpg?v=1778736126",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-Sunset-Inkwell2.jpg?v=1778736146",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-Sunset-Inkwell3.jpg?v=1778736167",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-Sunset-Inkwell4.jpg?v=1778736187",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-Sunset-Inkwell5.jpg?v=1778736208",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-Sunset-Inkwell6.jpg?v=1778736227",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-Sunset-Inkwell7.jpg?v=1778736247",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-Sunset-Inkwell8.jpg?v=1778736269",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-Sunset-Inkwell9.jpg?v=1778736290",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-Sunset-Inkwell10.jpg?v=1778736309",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-SunsetInkwell-Product.jpg?v=1778736329",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-SunsetInkwell-Surreal.jpg?v=1778736348",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        },
+        {
+          "sourceUrl": "https://cdn.shopify.com/s/files/1/2492/5486/files/FWP-SunsetInkwell-Surreal2.jpg?v=1778736368",
+          "rightsStatus": "unreviewed-not-approved",
+          "note": "Discovery only. Product-page CDN coverage is not established by the current portal-specific rights evidence."
+        }
+      ]
+    }
+  ]
+}

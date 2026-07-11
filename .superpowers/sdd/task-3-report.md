@@ -46,3 +46,31 @@ PASS products=6 images=29 missing-provenance=0 duplicate-hashes=0 below-1600=0
 ```
 
 The collection helper is reproducible via `node scripts/catalog/collect-fwp-images.mjs`. It limits input to approved FWP Desk Writing rows, rejects undecodable images and files below 1600 px, and records deterministic local paths and provenance.
+
+## Independent-review correction (2026-07-11)
+
+This section supersedes the earlier 29-image result above. The independent review correctly found that header parsing was not full decoding, the distinct-angle/provenance gates were incomplete, the collection helper could overwrite curation, one shared nib graphic was unsuitable, and the recorded permission did not specifically cover consumer product-page CDN fallback files.
+
+The authoritative accepted set is now **one parent and five images**:
+
+| Parent handle | Accepted images | Longest-side range | Source |
+|---|---:|---:|---|
+| `limited-edition-the-carousel-fountain-pen-malibu-blush` | 5 | 4160–5160 px | Explicitly linked FWP retailer Google Drive asset portal |
+
+The nib writing-example graphic and all local CDN fallback files were removed. Five other approved-source parents are explicitly `blocked` in the reviewed manifest because the authorized portal did not expose three exact qualifying assets for them and the current evidence does not cover CDN fallback. This is a documented shortfall, not a claim that those public CDN files are infringing.
+
+`sharp` now performs metadata inspection and complete raw-pixel decode. Its exact dependency is isolated in `scripts/catalog/package.json` and lockfile so the catalog tooling does not modify or take ownership of the user's untracked website package files. The validator additionally enforces HTTPS provenance URLs, approved-handle scope, rights basis, meaningful rights scope, an existing rights-evidence file, passed visual review, descriptive alt text, ISO retrieval date, structured duplicate notes, at least three distinct hashes per parent, and a disposition for every approved source row.
+
+The collector now writes only `fwp-image-collection-candidates-2026-07-11.json`. Candidate CDN URLs are labelled `unreviewed-not-approved`; it never writes `public/products` or the manually reviewed manifest. Its regression test proves a rerun replaces stale discovery output while preserving separate curated review data.
+
+Fresh corrected verification:
+
+```text
+> node --test scripts/catalog/collect-fwp-images.test.mjs scripts/catalog/validate-images.test.mjs
+tests 6
+pass 6
+fail 0
+
+> node scripts/catalog/validate-images.mjs
+PASS products=1 images=5 missing-provenance=0 duplicate-hashes=0 below-1600=0
+```
