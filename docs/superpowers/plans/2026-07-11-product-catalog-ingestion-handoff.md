@@ -274,7 +274,7 @@ Use consistent labels and units: dimensions in both millimeters and inches where
 
 Write original, concise English copy in the existing “Letters After Midnight” brand voice. Never copy supplier marketing paragraphs verbatim. Preserve factual accuracy and avoid unsupported sustainability, archival-quality, non-toxic, safety, or performance claims.
 
-- [ ] **Step 4: Implement hard validation.**
+- [x] **Step 4: Implement hard validation.**
 
 The validator must exit nonzero for duplicate handles/SKUs, missing supplier IDs, missing source URLs, unsupported rights bases, missing images, missing variants, prices outside `$9.99–59.99`, empty option values, missing specifications, missing safety notes where the source supplies warnings, or categories outside the five-value union.
 

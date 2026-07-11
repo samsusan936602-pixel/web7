@@ -1,0 +1,118 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const CATEGORIES = ["Letter Writing", "Journaling", "Planner", "Desk Writing", "Gift Sets"];
+const RIGHTS = ["supplier-authorized", "manufacturer-authorized", "licensed-library", "merchant-owned"];
+const SKU_PATTERN = /^SP-(LW|JR|PL|DW|GS)-[A-Z0-9-]+$/;
+
+export function validateCatalog(catalog) {
+  const errors = [];
+  const handles = new Set();
+  const skus = new Set();
+  const ids = new Set();
+
+  if (!Array.isArray(catalog)) return ["catalog must be an array"];
+
+  for (const [productIndex, product] of catalog.entries()) {
+    const at = `product[${productIndex}]`;
+    requireText(product.id, `${at}.id`, errors);
+    if (ids.has(product.id)) errors.push(`${at}.id duplicate product ID: ${product.id}`);
+    ids.add(product.id);
+    requireText(product.handle, `${at}.handle`, errors);
+    if (handles.has(product.handle)) errors.push(`${at}.handle duplicate handle: ${product.handle}`);
+    handles.add(product.handle);
+    if (!CATEGORIES.includes(product.category)) errors.push(`${at}.category unsupported category: ${product.category}`);
+    for (const field of ["title", "vendor", "supplierProductId", "sourceProductUrl", "sourceRetrievedAt", "rightsNote", "description"]) {
+      requireText(product[field], `${at}.${field}`, errors);
+    }
+    if (!isHttpUrl(product.sourceProductUrl)) errors.push(`${at}.sourceProductUrl must be an HTTP(S) URL`);
+    requireArray(product.materials, `${at}.materials`, errors);
+    requireArray(product.specifications, `${at}.specifications`, errors);
+    for (const [index, specification] of (product.specifications ?? []).entries()) {
+      requireText(specification?.label, `${at}.specifications[${index}].label`, errors);
+      requireText(specification?.value, `${at}.specifications[${index}].value`, errors);
+    }
+    if (Array.isArray(product.sourceWarnings) && product.sourceWarnings.length && !(product.safetyNotes?.length)) {
+      errors.push(`${at}.safetyNotes required because source warnings are declared`);
+    }
+
+    requireArray(product.images, `${at}.images`, errors);
+    const imageIds = new Set();
+    for (const [imageIndex, image] of (product.images ?? []).entries()) {
+      const imageAt = `${at}.images[${imageIndex}]`;
+      for (const field of ["id", "src", "localPath", "alt", "mimeType", "sha256", "sourceUrl"]) {
+        requireText(image?.[field], `${imageAt}.${field}`, errors);
+      }
+      if (imageIds.has(image?.id)) errors.push(`${imageAt}.id duplicate image ID: ${image?.id}`);
+      imageIds.add(image?.id);
+      if (!RIGHTS.includes(image?.rightsBasis)) errors.push(`${imageAt}.rightsBasis unsupported rightsBasis: ${image?.rightsBasis}`);
+      if (!isHttpUrl(image?.sourceUrl)) errors.push(`${imageAt}.sourceUrl must be an HTTP(S) URL`);
+      if (!Number.isInteger(image?.width) || image.width <= 0 || !Number.isInteger(image?.height) || image.height <= 0) {
+        errors.push(`${imageAt} width and height must be positive integers`);
+      }
+    }
+
+    requireArray(product.variants, `${at}.variants`, errors);
+    for (const [variantIndex, variant] of (product.variants ?? []).entries()) {
+      const variantAt = `${at}.variants[${variantIndex}]`;
+      for (const field of ["id", "sku", "supplierSku", "title"]) requireText(variant?.[field], `${variantAt}.${field}`, errors);
+      if (variant?.sku && (!SKU_PATTERN.test(variant.sku) || variant.sku.length > 48)) errors.push(`${variantAt}.sku invalid SKU format or length`);
+      if (variant?.sku && skus.has(variant.sku)) errors.push(`${variantAt}.sku duplicate SKU: ${variant.sku}`);
+      if (variant?.sku) skus.add(variant.sku);
+      if (!variant?.options || typeof variant.options !== "object" || Array.isArray(variant.options) || !Object.keys(variant.options).length) {
+        errors.push(`${variantAt}.options must contain at least one option`);
+      } else {
+        for (const [name, value] of Object.entries(variant.options)) {
+          if (!name.trim() || typeof value !== "string" || !value.trim()) errors.push(`${variantAt}.option ${name || "<empty>"} has an empty value`);
+        }
+      }
+      if (typeof variant?.price !== "number" || variant.price < 9.99 || variant.price > 59.99) errors.push(`${variantAt}.price must be between 9.99 and 59.99 USD`);
+      if (typeof variant?.compareAtPrice !== "number" || variant.compareAtPrice < variant.price || variant.compareAtPrice > 59.99) {
+        errors.push(`${variantAt}.compareAtPrice must be present, at least price, and no more than 59.99 USD`);
+      }
+      if (typeof variant?.available !== "boolean") errors.push(`${variantAt}.available must be boolean`);
+      if (!variant?.imageId || !imageIds.has(variant.imageId)) errors.push(`${variantAt}.imageId must map to a product image`);
+    }
+  }
+  return errors;
+}
+
+function requireText(value, field, errors) {
+  if (typeof value !== "string" || !value.trim()) errors.push(`${field} is required`);
+}
+
+function requireArray(value, field, errors) {
+  if (!Array.isArray(value) || value.length === 0) errors.push(`${field} must be a non-empty array`);
+}
+
+function isHttpUrl(value) {
+  if (typeof value !== "string" || !value) return false;
+  try { return ["http:", "https:"].includes(new URL(value).protocol); } catch { return false; }
+}
+
+function summarize(catalog) {
+  const variants = catalog.reduce((sum, product) => sum + (product.variants?.length ?? 0), 0);
+  const images = catalog.reduce((sum, product) => sum + (product.images?.length ?? 0), 0);
+  const totals = Object.fromEntries(CATEGORIES.map((category) => [category, 0]));
+  for (const product of catalog) if (categoryOwn(totals, product.category)) totals[product.category] += 1;
+  return `products=${catalog.length} variants=${variants} images=${images} categories=${JSON.stringify(totals)}`;
+}
+
+function categoryOwn(object, key) { return Object.prototype.hasOwnProperty.call(object, key); }
+
+const isCli = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isCli) {
+  const catalogPath = path.resolve(process.argv[2] ?? "data/catalog/normalized/products.json");
+  let catalog;
+  try { catalog = JSON.parse(fs.readFileSync(catalogPath, "utf8")); }
+  catch (error) { console.error(`FAIL unable to read catalog: ${error.message}`); process.exitCode = 1; }
+  if (catalog) {
+    const errors = validateCatalog(catalog);
+    if (errors.length) {
+      for (const error of errors) console.error(`ERROR ${error}`);
+      console.error(`FAIL ${summarize(catalog)} validation-errors=${errors.length}`);
+      process.exitCode = 1;
+    } else console.log(`PASS ${summarize(catalog)} validation-errors=0`);
+  }
+}
