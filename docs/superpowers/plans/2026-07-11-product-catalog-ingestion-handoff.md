@@ -387,6 +387,8 @@ Verify collection/category filters, selected variant IDs, prices, images, cart-l
 
 ## Final Acceptance Checklist
 
+For the asset, variant, and specification checks below, “every” is scoped to records admitted to `data/catalog/normalized/products.json`; source-register candidates that remain `needs-permission`, `needs-facts`, or rejected are excluded and remain unpublished.
+
 - [x] Every category has merchant-approved coverage or a documented shortfall.
 - [x] Every parent product has at least 3 authorized, high-resolution, watermark-free original assets.
 - [x] Every asset has source URL, rights basis, retrieval date, local path, dimensions, MIME type, SHA-256, and alt text.

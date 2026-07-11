@@ -116,8 +116,17 @@ test("rejects a Shopify CDN URL paired with an authorized Drive folder claim", a
 });
 
 test("accepted and blocked dispositions must be duplicate-free and exclusive", () => {
-  const errors = validateDisposition({ products: [{ handle: "same" }, { handle: "same" }], blockedProducts: [{ handle: "same" }, { handle: "same" }] }, new Set(["same"]));
+  const errors = validateDisposition({ products: [{ handle: "same" }, { handle: "same" }], blockedProducts: [{ handle: "same" }, { handle: "same" }] }, new Set(["same"]), new Set(["same"]));
   assert.match(errors.join("\n"), /accepted handles contain duplicates/);
   assert.match(errors.join("\n"), /blocked handles contain duplicates/);
   assert.match(errors.join("\n"), /not mutually exclusive/);
+});
+
+test("blocked dispositions must correspond to needs-permission sources", () => {
+  const errors = validateDisposition(
+    { products: [{ handle: "approved" }], blockedProducts: [{ handle: "blocked" }] },
+    new Set(["approved"]),
+    new Set(["blocked"]),
+  );
+  assert.deepEqual(errors, []);
 });

@@ -79,16 +79,17 @@ export async function validateImageManifest(products, { rootDir = process.cwd(),
   return { ok: errors.length === 0, errors, productCount: products.length, imageCount: products.reduce((sum, product) => sum + (product.images?.length ?? 0), 0) };
 }
 
-export function validateDisposition(manifest, approvedHandles) {
+export function validateDisposition(manifest, approvedHandles, needsPermissionHandles = new Set()) {
   const errors = [];
   const accepted = (manifest.products ?? []).map((product) => product.handle);
   const blocked = (manifest.blockedProducts ?? []).map((product) => product.handle);
   if (new Set(accepted).size !== accepted.length) errors.push("accepted handles contain duplicates");
   if (new Set(blocked).size !== blocked.length) errors.push("blocked handles contain duplicates");
   if (accepted.some((handle) => blocked.includes(handle))) errors.push("accepted and blocked handles are not mutually exclusive");
-  const represented = new Set([...accepted, ...blocked]);
-  for (const handle of approvedHandles) if (!represented.has(handle)) errors.push(`${handle}: approved source is neither accepted nor explicitly blocked`);
-  for (const handle of represented) if (!approvedHandles.has(handle)) errors.push(`${handle}: disposition is outside approved source scope`);
+  for (const handle of approvedHandles) if (!accepted.includes(handle)) errors.push(`${handle}: approved source is not accepted`);
+  for (const handle of accepted) if (!approvedHandles.has(handle)) errors.push(`${handle}: accepted disposition is outside approved source scope`);
+  for (const handle of needsPermissionHandles) if (!blocked.includes(handle)) errors.push(`${handle}: needs-permission source is not explicitly blocked`);
+  for (const handle of blocked) if (!needsPermissionHandles.has(handle)) errors.push(`${handle}: blocked disposition is outside needs-permission source scope`);
   return errors;
 }
 
@@ -100,7 +101,9 @@ async function main() {
   catch (error) { console.error(`FAIL unable to read manifest: ${error.message}`); process.exitCode = 1; return; }
   const candidates = JSON.parse(await readFile(path.resolve(rootDir, "data/catalog/raw/ferris-wheel-press-candidates-2026-07-11.json"), "utf8"));
   const approvedCandidates = candidates.candidates.filter((candidate) => candidate.status === "approved" && candidate.category === "Desk Writing");
+  const needsPermissionCandidates = candidates.candidates.filter((candidate) => candidate.status === "needs-permission" && candidate.category === "Desk Writing");
   const approvedHandles = new Set(approvedCandidates.map((candidate) => candidate.handle));
+  const needsPermissionHandles = new Set(needsPermissionCandidates.map((candidate) => candidate.handle));
   const approvedPortals = new Map(approvedCandidates.map((candidate) => [candidate.handle, candidate.assetFolder]));
   const allowlistPath = "data/catalog/raw/fwp-portal-file-allowlist-2026-07-11.json";
   const allowlist = JSON.parse(await readFile(path.resolve(rootDir, allowlistPath), "utf8"));
@@ -109,10 +112,10 @@ async function main() {
   }
   const portalFileIds = new Map(allowlist.productBindings.map((binding) => [binding.handle, new Set(binding.files.map((file) => file.fileId))]));
   const portalSourceUrls = new Map(allowlist.productBindings.map((binding) => [binding.handle, new Set(binding.files.map((file) => file.sourceUrl))]));
-  const dispositionErrors = validateDisposition(manifest, approvedHandles);
+  const dispositionErrors = validateDisposition(manifest, approvedHandles, needsPermissionHandles);
   if (dispositionErrors.length) { for (const error of dispositionErrors) console.error(`FAIL ${error}`); process.exitCode = 1; return; }
   for (const blocked of manifest.blockedProducts ?? []) {
-    if (!approvedHandles.has(blocked.handle) || blocked.status !== "blocked" || typeof blocked.reason !== "string" || blocked.reason.length < 30) { console.error(`FAIL ${blocked.handle}: invalid blocked-product disposition`); process.exitCode = 1; return; }
+    if (!needsPermissionHandles.has(blocked.handle) || blocked.status !== "blocked" || typeof blocked.reason !== "string" || blocked.reason.length < 30) { console.error(`FAIL ${blocked.handle}: invalid blocked-product disposition`); process.exitCode = 1; return; }
   }
   const result = await validateImageManifest(manifest.products, { rootDir, approvedHandles, approvedPortals, portalFileIds, portalSourceUrls });
   const recordedFiles = new Set((manifest.products ?? []).flatMap((product) => product.images.map((image) => path.normalize(image.localPath))));

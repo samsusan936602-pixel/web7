@@ -2,7 +2,7 @@
 
 Research date: 2026-07-11  
 Target selling-price gate: USD 9.99–59.99  
-Asset action: **Ferris Wheel Press Desk Writing source approved for Task 3 inspection; all Designphil rows remain stopped.**
+Asset action: **Only Malibu Blush remains approved after Task 3 inspection. Five other Ferris Wheel Press Desk Writing candidates are `needs-permission` because the authorized portal did not expose three exact qualifying assets; all Designphil rows remain stopped.**
 
 ## Ferris Wheel Press source-gate extension
 
@@ -16,9 +16,9 @@ The official retailer portal explicitly authorizes stores to download its high-q
 | Desk Writing | 6 | 6 | 0 | 0 |
 | Gift Sets | 4 | 0 | 4 | 6 |
 
-Only the six `approved` Ferris Wheel Press rows may enter Task 3. Task 3 must inspect the linked asset folders and reject any file below 1600 px, watermarked, non-distinct, or otherwise unsuitable. Product-page image counts establish that at least three views are likely available; they do not waive file-level validation.
+Task 3 inspected the six initially approved Ferris Wheel Press rows. Only Malibu Blush exposed at least three exact qualifying authorized assets and remains `approved`. French Vanilla, Granite Guardians, Lost in the Leaves, Amaretto Aces, and Sunset Gold are now `needs-permission`; product-page CDN assets may not substitute for missing authorized-portal assets.
 
-The approval basis combines Ferris Wheel Press's official retailer website-use permission with the merchant's 2026-07-11 attestation that SLOW PAPER is acting within an authorized/cooperating retailer relationship. The attestation is not described as supplier-side account evidence. These rows are approved only for Task 3 inspection and local draft preview; Shopify import and public publication remain prohibited at this gate.
+The rights basis combines Ferris Wheel Press's official retailer website-use permission with the merchant's 2026-07-11 attestation that SLOW PAPER is acting within an authorized/cooperating retailer relationship. The attestation is not described as supplier-side account evidence. Malibu Blush is approved only for local draft preview. The other five inspected rows require source-specific permission or qualifying portal assets. Shopify import and public publication remain prohibited at this gate.
 
 ## Corrected gate result
 

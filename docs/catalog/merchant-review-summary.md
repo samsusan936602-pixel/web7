@@ -42,7 +42,7 @@ Both normalized variants omit `compareAtPrice` and `barcode` because the supplie
 
 ## Source-register records requiring action
 
-There are **no rows currently marked `needs-permission`**. This does not expand the local-draft-only rights scope above.
+Five rows are marked `needs-permission`: French Vanilla, Granite Guardians, Lost in the Leaves, Amaretto Aces, and The Carousel Inkwell — Sunset Gold. Their facts were reviewed, but the authorized retailer portal did not expose three exact qualifying product assets and product-page CDN fallback is outside the recorded permission. None is normalized or included in the Shopify CSV.
 
 Six rows are marked `needs-facts`:
 
@@ -57,7 +57,7 @@ Six rows are marked `needs-facts`:
 
 None of these six records is normalized or included in the Shopify CSV.
 
-## Approved-source parents blocked before normalization
+## Needs-permission parents blocked before normalization
 
 Five Ferris Wheel Press parents remain blocked because the authorized retailer portal did not expose at least three exact qualifying assets for each product, and the product-page CDN fallback is outside the recorded source-specific permission evidence:
 
@@ -81,14 +81,20 @@ These five explain the Desk Writing normalized shortfall despite six source-regi
 | Desk Writing | 6 |
 | Gift Sets | 4 |
 
-Reason counts are multi-label (one candidate may contribute to more than one reason):
+Exact reason counts from `data/catalog/rejected-products.json` are multi-label (one candidate contributes one permission reason and one missing-facts reason):
 
 | Rejection reason | Count |
 |---|---:|
 | Commercial image permission not established | 28 |
-| Required commercial/specification/image facts incomplete | 28 |
+| Required price, inventory, SKU and image-dimension facts incomplete | 6 |
+| Required USD price, export inventory, parent SKU and image-dimension facts incomplete | 4 |
+| Required USD price, export inventory and image-dimension facts incomplete | 6 |
+| Required USD price, live inventory, SKU and image-dimension facts incomplete | 6 |
+| Required USD price, export inventory, complete variant IDs and image-dimension facts incomplete | 1 |
+| Required USD price, export inventory, complete item codes and image-dimension facts incomplete | 1 |
+| Required USD price, export inventory, exact contents, item codes and image-dimension facts incomplete | 4 |
 
-The exact candidate URLs and per-record wording remain in `data/catalog/rejected-products.json` and `docs/catalog/source-register.csv`.
+The seven missing-facts reason counts sum to 28. Exact candidate URLs and per-record reason assignments remain in `data/catalog/rejected-products.json` and `docs/catalog/source-register.csv`.
 
 ## Category decision required from merchant
 
