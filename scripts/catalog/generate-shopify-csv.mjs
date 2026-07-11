@@ -8,7 +8,6 @@ export const SHOPIFY_HEADERS = [
   "Variant SKU", "Variant Grams", "Variant Inventory Tracker", "Variant Inventory Qty", "Variant Inventory Policy",
   "Variant Fulfillment Service", "Variant Price", "Variant Compare At Price", "Variant Requires Shipping", "Variant Taxable",
   "Variant Barcode", "Image Src", "Image Position", "Image Alt Text", "Variant Image", "Status",
-  "Image Local Path (Review Only)", "Variant Image Local Path (Review Only)",
 ];
 
 function escapeHtml(value) { return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;"); }
@@ -25,8 +24,8 @@ export function buildShopifyCsv(products) {
       const row = blankRow();
       Object.assign(row, {
         Handle: product.handle, Title: index === 0 ? product.title : "", "Body (HTML)": index === 0 ? `<p>${escapeHtml(product.description)}</p>` : "",
-        Vendor: index === 0 ? product.vendor : "", "Product Category": index === 0 ? product.category : "", Type: index === 0 ? product.category : "",
-        Tags: index === 0 ? product.tags.join(", ") : "", Published: "FALSE", "Variant SKU": variant.sku,
+        Vendor: index === 0 ? product.vendor : "", "Product Category": "", Type: index === 0 ? product.category : "",
+        Tags: index === 0 ? [...new Set([...product.tags, product.category])].join(", ") : "", Published: "FALSE", "Variant SKU": variant.sku,
         "Variant Grams": variant.weightGrams ?? "", "Variant Inventory Tracker": "shopify", "Variant Inventory Qty": variant.available ? "1" : "0",
         "Variant Inventory Policy": "deny", "Variant Fulfillment Service": "manual", "Variant Price": variant.price.toFixed(2),
         "Variant Compare At Price": variant.compareAtPrice == null ? "" : variant.compareAtPrice.toFixed(2), "Variant Requires Shipping": "TRUE",
@@ -35,18 +34,18 @@ export function buildShopifyCsv(products) {
       options.forEach((name, optionIndex) => { row[`Option${optionIndex + 1} Name`] = name; row[`Option${optionIndex + 1} Value`] = variant.options[name] ?? ""; });
       if (index === 0) {
         const image = product.images[0];
-        row["Image Position"] = "1"; row["Image Alt Text"] = image.alt; row["Image Local Path (Review Only)"] = image.localPath;
+        row["Image Src"] = image.sourceUrl; row["Image Position"] = "1"; row["Image Alt Text"] = image.alt;
       }
       const variantImage = imageById.get(variant.imageId);
-      if (variantImage) row["Variant Image Local Path (Review Only)"] = variantImage.localPath;
+      if (variantImage) row["Variant Image"] = variantImage.sourceUrl;
       rows.push(row);
     }
     product.images.slice(1).forEach((image, imageIndex) => {
       const row = blankRow();
-      Object.assign(row, { Handle: product.handle, Published: "FALSE", "Image Position": String(imageIndex + 2), "Image Alt Text": image.alt, Status: "draft", "Image Local Path (Review Only)": image.localPath });
+      Object.assign(row, { Handle: product.handle, Published: "FALSE", "Image Src": image.sourceUrl, "Image Position": String(imageIndex + 2), "Image Alt Text": image.alt, Status: "draft" });
       rows.push(row);
     });
-    if (product.images.length) blockers.push(`${product.handle}: Shopify Image Src/Variant Image require a public URL; local product paths are review-only and must be hosted before import.`);
+    blockers.push(`${product.handle}: merchant approval is required before Shopify import or publication; this file creates draft/unpublished records only.`);
   }
   const csv = `${SHOPIFY_HEADERS.join(",")}\r\n${rows.map((row) => SHOPIFY_HEADERS.map((header) => csvCell(row[header])).join(",")).join("\r\n")}\r\n`;
   return { rows, blockers, csv };
