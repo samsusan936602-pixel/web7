@@ -1,4 +1,5 @@
 import type { Product } from "@/commerce/domain/types";
+import type { ProductVariant } from "@/data/catalog.schema";
 
 type ProductJsonLd = {
   "@context": "https://schema.org";
@@ -25,6 +26,17 @@ function joinOrigin(origin: string, path: string): string {
   } catch {
     return path;
   }
+}
+
+/** Shared pure projection for URL-driven PDP variant selection. */
+export function resolveProductDetailVariant(
+  product: Product,
+  requestedVariantId?: string,
+): ProductVariant | undefined {
+  const variants = product.variants ?? [];
+  return variants.find(({ id, available }) => id === requestedVariantId && available)
+    ?? variants.find(({ id, available }) => id === product.defaultVariantId && available)
+    ?? variants.find(({ available }) => available);
 }
 
 export function buildProductJsonLd(product: Product, origin: string): ProductJsonLd {

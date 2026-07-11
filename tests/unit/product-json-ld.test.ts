@@ -18,8 +18,12 @@ type JsonLdProjection = {
   brand: { name: string };
   offers: Array<Record<string, string>>;
 };
-const { buildProductJsonLd } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`) as {
+const { buildProductJsonLd, resolveProductDetailVariant } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`) as {
   buildProductJsonLd: (product: NonNullable<ReturnType<typeof findProductByHandle>>, origin: string) => JsonLdProjection;
+  resolveProductDetailVariant: (
+    product: NonNullable<ReturnType<typeof findProductByHandle>>,
+    requestedVariantId?: string,
+  ) => NonNullable<NonNullable<ReturnType<typeof findProductByHandle>>["variants"]>[number] | undefined;
 };
 
 test("projects only verified product facts into Product JSON-LD", () => {
@@ -67,4 +71,20 @@ test("rejects non-HTTP origins rather than emitting unsafe image URLs", () => {
 
   assert.deepEqual(buildProductJsonLd(product, "ftp://files.example.test").image, localPaths);
   assert.deepEqual(buildProductJsonLd(product, "opaque-origin").image, localPaths);
+});
+
+test("resolves a requested non-default available variant and safely falls back", () => {
+  const real = findProductByHandle("limited-edition-the-carousel-fountain-pen-malibu-blush")!;
+  const defaultVariant = { ...real.variants![1], id: "local-default", imageId: "image-default" };
+  const requestedVariant = { ...real.variants![1], id: "local-requested", sku: "LOCAL-REQUESTED", imageId: "image-requested" };
+  const unavailableVariant = { ...real.variants![0], id: "local-unavailable" };
+  const product = {
+    ...real,
+    defaultVariantId: defaultVariant.id,
+    variants: [defaultVariant, requestedVariant, unavailableVariant],
+  };
+
+  assert.equal(resolveProductDetailVariant(product, requestedVariant.id), requestedVariant);
+  assert.equal(resolveProductDetailVariant(product, unavailableVariant.id), defaultVariant);
+  assert.equal(resolveProductDetailVariant(product, "local-missing"), defaultVariant);
 });

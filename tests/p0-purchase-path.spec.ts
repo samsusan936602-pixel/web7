@@ -156,9 +156,6 @@ test("the real product route resolves variants truthfully and adds Medium", asyn
 
 test("direct navigation consumes the valid local variant query on initial render", async ({ page }) => {
   await page.goto(`${productPath}?variant=sp-dw-0001-m`);
-  const detail = page.getByTestId("product-detail");
-  await expect(detail).toHaveAttribute("data-requested-variant", "sp-dw-0001-m");
-  await expect(detail).toHaveAttribute("data-resolved-variant", "sp-dw-0001-m");
   await expect(page.getByRole("radio", { name: /Medium/ })).toBeChecked();
   await expect(page.getByTestId("product-gallery-main")).toHaveAttribute("data-image-index", "3");
   await expect(page.getByText("SP-DW-0001-MALIBU-M", { exact: true })).toBeVisible();

@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Product } from "@/commerce/domain/types";
-import { getDefaultAvailableVariant } from "@/commerce/catalog/queries";
 import { useCart } from "@/commerce/cart/cart-provider";
 import { formatPrice } from "@/lib/format";
+import { resolveProductDetailVariant } from "@/components/product-json-ld";
 
 export function ProductDetail({
   product,
@@ -16,10 +16,9 @@ export function ProductDetail({
 }) {
   const variants = product.variants ?? [];
   const images = product.images ?? [];
-  const fallback = getDefaultAvailableVariant(product)!;
   const searchParams = useSearchParams();
   const requestedVariantId = searchParams.get("variant") ?? "";
-  const variant = variants.find(({ id, available }) => id === requestedVariantId && available) ?? fallback;
+  const variant = resolveProductDetailVariant(product, requestedVariantId)!;
   const initialImage = Math.max(0, images.findIndex(({ id }) => id === variant.imageId));
   const [imageIndex, setImageIndex] = useState(initialImage);
   const [zoomed, setZoomed] = useState(false);
@@ -73,12 +72,7 @@ export function ProductDetail({
   const currentImage = images[imageIndex];
 
   return (
-    <main
-      className="product-page"
-      data-testid="product-detail"
-      data-requested-variant={requestedVariantId}
-      data-resolved-variant={variant.id}
-    >
+    <main className="product-page">
       <header className="product-page-header">
         <Link className="brand-mark" href="/">SLOW<br />PAPER</Link>
         <Link className="product-back" href="/#shop">Back to catalog</Link>
