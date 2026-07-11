@@ -14,7 +14,7 @@ export default defineConfig({
   webServer: {
     command: "npm run dev -- --port 3008",
     url: "http://127.0.0.1:3008",
-    reuseExistingServer: true,
+    reuseExistingServer: false,
     timeout: 120_000,
     env: { ...process.env, CATALOG_LAYOUT_TEST: "1", NO_PROXY: "127.0.0.1,localhost" }
   }

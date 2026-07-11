@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "playwright/test";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 const viewports = [
   { name: "desktop", width: 1440, height: 1000 },
@@ -156,4 +158,29 @@ test("kit fallback adds the real catalog product", async ({ page }) => {
   await page.getByRole("button", { name: "Add kit to bag" }).click();
   await expect(page.getByRole("complementary", { name: "Shopping bag" })).toContainText("Malibu Blush");
   expect(errors).toEqual([]);
+});
+
+test("production source fails the fixture route closed", () => {
+  const source = readFileSync(resolve("src/app/catalog-layout-test-only/page.tsx"), "utf8");
+  expect(source).toContain('process.env.NODE_ENV === "production"');
+  expect(source).toContain("notFound()");
+});
+
+test("explicit grid fallback aligns every production card region", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/catalog-layout-test-only?fallback=1");
+  const cards = page.locator(".product-card");
+  await expect(cards).toHaveCount(4);
+  for (const selector of [".product-media", ".product-title-row", ".product-price-row", ".product-description", ".product-options", ".add-button"]) {
+    const tops = await cards.locator(selector).evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().top));
+    expect(Math.max(...tops) - Math.min(...tops), `${selector} fallback alignment`).toBeLessThanOrEqual(2);
+    for (const node of await cards.locator(selector).all()) {
+      const clipping = await node.evaluate((element) => ({ x: element.scrollWidth - element.clientWidth, y: element.scrollHeight - element.clientHeight }));
+      expect(clipping.x).toBeLessThanOrEqual(2);
+      expect(clipping.y).toBeLessThanOrEqual(2);
+    }
+  }
+  const computed = await cards.first().evaluate((card) => ({ rows: getComputedStyle(card).gridTemplateRows, row: getComputedStyle(card).gridRow }));
+  expect(computed.rows.split(" ")).toHaveLength(6);
+  expect(computed.row).not.toContain("span 6");
 });

@@ -47,10 +47,10 @@ const fixtures: Product[] = [
   })
 ];
 
-export function CatalogLayoutFixture() {
+export function CatalogLayoutFixture({ forceFallback = false }: { forceFallback?: boolean }) {
   const [added, setAdded] = useState("");
   return (
-    <main className="site catalog-layout-fixture">
+    <main className={forceFallback ? "site catalog-layout-fixture force-grid-fallback" : "site catalog-layout-fixture"}>
       <section className="shop-section">
         <h1>Catalog layout fixture</h1>
         <p role="status">{added}</p>

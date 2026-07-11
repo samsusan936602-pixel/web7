@@ -91,3 +91,10 @@ The command was `npm run lint; npx tsc --noEmit; npm run build; npx playwright t
 - I2 fixed: all viewports check document overflow, card intersections, clipping for title/price/description/options/status/CTA, state-label text and computed size, source and rendered image ratios with `object-fit: cover`, plus interaction and runtime errors.
 - I3 fixed: explicit grid row sizes are the baseline fallback; `@supports (grid-template-rows: subgrid)` upgrades modern engines to shared tracks. Chromium confirms the upgrade branch; fallback engine behavior remains an explicit evidence limit.
 - M1/M2 fixed: actual terminal excerpts and exit codes are recorded above, and screenshot wording now distinguishes manual observation from automated guarantees.
+
+## Final Important-Finding Closure
+
+- The fixture route now fails closed whenever `NODE_ENV === "production"`, even if `CATALOG_LAYOUT_TEST=1` is inherited. A production `next start` smoke check on port 3009 with that variable deliberately set returned HTTP `404` for `/catalog-layout-test-only`.
+- Playwright uses `reuseExistingServer: false` and supplies its test environment explicitly, preventing an ambient port-3008 process from silently becoming the test target.
+- The fallback uses six explicit tracks sized for the supported maximum fixture (`auto 132px auto 110px 58px auto`). The fixture-only `force-grid-fallback` class disables subgrid so Chromium actually exercises the fallback. All six region tops aligned within 2 px and every region passed scroll-clipping checks.
+- Final rerun: `npm run lint` exit 0; `npx tsc --noEmit` exit 0; Playwright `7 passed (1.0m)` exit 0; build compiled in 5.6s and TypeScript completed in 10.0s, exit 0; audit reported `found 0 vulnerabilities`, exit 0.
