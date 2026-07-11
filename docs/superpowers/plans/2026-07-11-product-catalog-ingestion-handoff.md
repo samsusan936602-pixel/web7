@@ -226,23 +226,23 @@ Before normalization, each category must have at least 6 approved parent product
 - Consumes: approved asset URLs from `source-register.csv`.
 - Produces: deterministic local assets with dimensions, MIME type, SHA-256, alt text, source URL, and rights basis.
 
-- [ ] **Step 1: Download only approved original assets.**
+- [x] **Step 1: Download only approved original assets.**
 
 Use filenames such as `01-hero-ivory-letter-set.webp`, never query-string filenames or random hashes. Preserve the original file separately in `data/catalog/raw` only when the license permits retention.
 
-- [ ] **Step 2: Validate every file.**
+- [x] **Step 2: Validate every file.**
 
 The image validator must fail when: the file does not decode, MIME and extension disagree, the longest side is below 1600 px, width/height is missing, SHA-256 is duplicated across different products without an explicit shared-asset note, provenance is absent, or fewer than 3 images exist for a product.
 
-- [ ] **Step 3: Perform visual review at 100% scale.**
+- [x] **Step 3: Perform visual review at 100% scale.**
 
 Check focus, compression, color consistency, crop safety, embedded logos/text, marketplace badges, watermarks, and whether images actually show the listed variant. Automated checks do not replace this visual gate.
 
-- [ ] **Step 4: Write descriptive alt text.**
+- [x] **Step 4: Write descriptive alt text.**
 
 Alt text must identify the product and visible variant without keyword stuffing; example: `Ivory A5 cotton letter set with matching envelopes and midnight-blue border.` Decorative lifestyle images may use concise scene descriptions.
 
-- [ ] **Step 5: Run the image gate.**
+- [x] **Step 5: Run the image gate.**
 
 Run:
 
