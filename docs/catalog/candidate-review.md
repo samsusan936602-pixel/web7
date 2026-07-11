@@ -6,15 +6,15 @@ Asset action: **Only Malibu Blush remains approved after Task 3 inspection. Five
 
 ## Ferris Wheel Press source-gate extension
 
-The official retailer portal explicitly authorizes stores to download its high-quality product photos and use them on retail websites, promotional social media, or in store. Six Desk Writing parents now pass the pre-download source gate. Two Journaling and four Gift Sets parents remain `needs-facts`; licensed Gift Sets also need territory/channel confirmation. Letter Writing and Planner have no Ferris Wheel Press candidate that meets this gate.
+The official retailer portal explicitly authorizes stores to download its high-quality product photos and use them on retail websites, promotional social media, or in store. After file-level inspection, one Desk Writing parent remains approved and five require source-specific image permission or qualifying portal assets. Two Journaling and four Gift Sets parents remain `needs-facts`; licensed Gift Sets also need territory/channel confirmation. Letter Writing and Planner have no Ferris Wheel Press candidate that meets this gate.
 
-| Category | New candidates | Approved | Needs facts | Approved shortfall to 6 |
-|---|---:|---:|---:|---:|
-| Letter Writing | 0 | 0 | 0 | 6 |
-| Journaling | 2 | 0 | 2 | 6 |
-| Planner | 0 | 0 | 0 | 6 |
-| Desk Writing | 6 | 6 | 0 | 0 |
-| Gift Sets | 4 | 0 | 4 | 6 |
+| Category | New candidates | Approved | Needs permission | Needs facts | Approved shortfall to 6 |
+|---|---:|---:|---:|---:|---:|
+| Letter Writing | 0 | 0 | 0 | 0 | 6 |
+| Journaling | 2 | 0 | 0 | 2 | 6 |
+| Planner | 0 | 0 | 0 | 0 | 6 |
+| Desk Writing | 6 | 1 | 5 | 0 | 5 |
+| Gift Sets | 4 | 0 | 0 | 4 | 6 |
 
 Task 3 inspected the six initially approved Ferris Wheel Press rows. Only Malibu Blush exposed at least three exact qualifying authorized assets and remains `approved`. French Vanilla, Granite Guardians, Lost in the Leaves, Amaretto Aces, and Sunset Gold are now `needs-permission`; product-page CDN assets may not substitute for missing authorized-portal assets.
 

@@ -67,7 +67,7 @@ Five Ferris Wheel Press parents remain blocked because the authorized retailer p
 4. `amaretto-aces`
 5. `the-carousel-inkwell-sunset-gold`
 
-These five explain the Desk Writing normalized shortfall despite six source-register rows being labelled `approved`: only Malibu Blush passed the image and normalization gates.
+These five explain the Desk Writing normalized shortfall: the source register now records one `approved` row and five `needs-permission` rows, and only Malibu Blush passed the image and normalization gates.
 
 ## Rejected candidates
 
