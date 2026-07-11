@@ -1,0 +1,15 @@
+{
+  "supplier": "Ferris Wheel Press",
+  "reviewedAt": "2026-07-11",
+  "method": "Product-specific safety audit of the official product facts retained in the official response evidence and the reviewed official candidate record; absence is recorded only as no warning observed, not as a safety claim.",
+  "products": [
+    {
+      "handle": "limited-edition-the-carousel-fountain-pen-malibu-blush",
+      "supplierProductId": "6767942860894",
+      "sourceProductUrl": "https://ferriswheelpress.com/products/limited-edition-the-carousel-fountain-pen-malibu-blush",
+      "sourceEvidencePath": "data/catalog/raw/ferris-wheel-press-official-response-evidence-2026-07-11.json",
+      "decision": "no-warnings-observed",
+      "warnings": []
+    }
+  ]
+}

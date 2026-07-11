@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { test } from "node:test";
 
 import { validateCatalog } from "./validate-catalog.mjs";
@@ -18,15 +21,15 @@ const image = (id = "img-1") => ({
 
 const product = (overrides = {}) => ({
   id: "sp-dw-0001",
-  handle: "test-fountain-pen",
-  title: "Test Fountain Pen",
+  handle: "limited-edition-the-carousel-fountain-pen-malibu-blush",
+  title: "The Carousel Fountain Pen — Malibu Blush",
   category: "Desk Writing",
   vendor: "Test Supplier",
-  supplierProductId: "supplier-product-1",
-  sourceProductUrl: "https://supplier.example/products/test-fountain-pen",
+  supplierProductId: "6767942860894",
+  sourceProductUrl: "https://ferriswheelpress.com/products/limited-edition-the-carousel-fountain-pen-malibu-blush",
   sourceRetrievedAt: "2026-07-11",
   sourceEvidencePath: "data/catalog/raw/ferris-wheel-press-official-response-evidence-2026-07-11.json",
-  safetyEvidencePath: "data/catalog/raw/ferris-wheel-press-candidates-2026-07-11.json",
+  safetyEvidencePath: "data/catalog/raw/fwp-safety-evidence-2026-07-11.json",
   sourceWarnings: [],
   rightsNote: "Supplier-authorized retailer asset for local draft preview.",
   description: "A quiet pen for notes written after the room goes still.",
@@ -88,6 +91,44 @@ test("rejects missing supplier product ID and auditable evidence paths", () => {
 test("rejects evidence paths that do not resolve to recorded files", () => {
   const errors = validateCatalog([product({ safetyEvidencePath: "data/catalog/raw/not-recorded.json" })]);
   assert(errors.some((error) => error.includes("safetyEvidencePath")));
+});
+
+test("rejects safety evidence that does not semantically match the product", () => {
+  const errors = validateCatalog([product({ supplierProductId: "mismatched-supplier-id" })]);
+  assert(errors.some((error) => error.includes("safety evidence")));
+});
+
+test("rejects a false empty warning declaration when audited evidence contains a warning", () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "catalog-safety-"));
+  const evidencePath = path.join(directory, "safety.json");
+  fs.writeFileSync(evidencePath, JSON.stringify({ products: [{
+    handle: product().handle,
+    supplierProductId: product().supplierProductId,
+    sourceProductUrl: product().sourceProductUrl,
+    sourceEvidencePath: product().sourceEvidencePath,
+    decision: "warnings-observed",
+    warnings: ["Keep away from fabric."],
+  }] }));
+  try {
+    const errors = validateCatalog([product({ safetyEvidencePath: evidencePath })]);
+    assert(errors.some((error) => error.includes("sourceWarnings")));
+    assert(errors.some((error) => error.includes("safetyNotes")));
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("rejects absent and empty options objects", () => {
+  const absent = { ...product().variants[0] };
+  delete absent.options;
+  const empty = { ...product().variants[0], sku: "SP-DW-0001-BLUSH-M", options: {} };
+  assert(validateCatalog([product({ variants: [absent] })]).some((error) => error.includes("options")));
+  assert(validateCatalog([product({ variants: [empty] })]).some((error) => error.includes("options")));
+});
+
+test("rejects a price above 59.99 USD", () => {
+  const variant = { ...product().variants[0], price: 60 };
+  assert(validateCatalog([product({ variants: [variant] })]).some((error) => error.includes("price")));
 });
 
 test("rejects missing images, variants, specifications, and materials", () => {

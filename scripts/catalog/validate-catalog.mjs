@@ -33,6 +33,7 @@ export function validateCatalog(catalog, { allowEmpty = false } = {}) {
         errors.push(`${at}.${field} must resolve to an auditable evidence file`);
       }
     }
+    validateEvidence(product, at, errors);
     requireArray(product.materials, `${at}.materials`, errors);
     requireArray(product.specifications, `${at}.specifications`, errors);
     for (const [index, specification] of (product.specifications ?? []).entries()) {
@@ -97,6 +98,46 @@ function requireArray(value, field, errors) {
 function isHttpUrl(value) {
   if (typeof value !== "string" || !value) return false;
   try { return ["http:", "https:"].includes(new URL(value).protocol); } catch { return false; }
+}
+
+function readJson(filePath) {
+  try { return JSON.parse(fs.readFileSync(path.resolve(filePath), "utf8")); }
+  catch { return undefined; }
+}
+
+function validateEvidence(product, at, errors) {
+  if (!product.sourceEvidencePath || !product.safetyEvidencePath) return;
+  const source = readJson(product.sourceEvidencePath);
+  const response = source?.responses?.find((entry) =>
+    entry.handle === product.handle &&
+    String(entry.fields?.id) === String(product.supplierProductId) &&
+    entry.factPage === product.sourceProductUrl
+  );
+  if (!response) errors.push(`${at}.source evidence does not match handle, supplierProductId, and sourceProductUrl`);
+
+  const safety = readJson(product.safetyEvidencePath);
+  const audit = safety?.products?.find((entry) =>
+    entry.handle === product.handle &&
+    String(entry.supplierProductId) === String(product.supplierProductId) &&
+    entry.sourceProductUrl === product.sourceProductUrl &&
+    entry.sourceEvidencePath === product.sourceEvidencePath
+  );
+  if (!audit || !["no-warnings-observed", "warnings-observed"].includes(audit.decision) || !Array.isArray(audit.warnings)) {
+    errors.push(`${at}.safety evidence does not semantically match the product and source evidence`);
+    return;
+  }
+  if (audit.decision === "no-warnings-observed" && audit.warnings.length) {
+    errors.push(`${at}.safety evidence decision conflicts with recorded warnings`);
+  }
+  if (audit.decision === "warnings-observed" && !audit.warnings.length) {
+    errors.push(`${at}.safety evidence must record observed warning text`);
+  }
+  if (JSON.stringify(product.sourceWarnings) !== JSON.stringify(audit.warnings)) {
+    errors.push(`${at}.sourceWarnings must exactly match audited safety evidence warnings`);
+  }
+  if (audit.warnings.length && !(product.safetyNotes?.length)) {
+    errors.push(`${at}.safetyNotes required because audited safety evidence contains warnings`);
+  }
 }
 
 function summarize(catalog) {
