@@ -262,15 +262,15 @@ Expected: exit `0`, report zero missing provenance records, zero duplicate hashe
 - Consumes: approved source facts and validated local images.
 - Produces: publication-ready `CatalogProduct[]` records.
 
-- [ ] **Step 1: Normalize variants without collapsing distinctions.**
+- [x] **Step 1: Normalize variants without collapsing distinctions.**
 
 Create one variant per sellable option combination. Attach the correct image by `imageId`; keep supplier SKU in `supplierSku`; generate the stable SLOW PAPER SKU using the naming rules.
 
-- [ ] **Step 2: Normalize measurable specifications.**
+- [x] **Step 2: Normalize measurable specifications.**
 
 Use consistent labels and units: dimensions in both millimeters and inches where customer-facing, weight in grams, volume in milliliters, paper weight in gsm, tape length in meters, and counts as integer pieces/sheets/pages.
 
-- [ ] **Step 3: Rewrite product copy.**
+- [x] **Step 3: Rewrite product copy.**
 
 Write original, concise English copy in the existing “Letters After Midnight” brand voice. Never copy supplier marketing paragraphs verbatim. Preserve factual accuracy and avoid unsupported sustainability, archival-quality, non-toxic, safety, or performance claims.
 
@@ -278,7 +278,7 @@ Write original, concise English copy in the existing “Letters After Midnight�
 
 The validator must exit nonzero for duplicate handles/SKUs, missing supplier IDs, missing source URLs, unsupported rights bases, missing images, missing variants, prices outside `$9.99–59.99`, empty option values, missing specifications, missing safety notes where the source supplies warnings, or categories outside the five-value union.
 
-- [ ] **Step 5: Run the catalog gate.**
+- [x] **Step 5: Run the catalog gate.**
 
 ```powershell
 node scripts/catalog/validate-catalog.mjs

@@ -45,6 +45,9 @@ export type CatalogProduct = {
   supplierProductId: string;
   sourceProductUrl: string;
   sourceRetrievedAt: string;
+  sourceEvidencePath: string;
+  safetyEvidencePath: string;
+  sourceWarnings: string[];
   rightsNote: string;
   description: string;
   materials: string[];

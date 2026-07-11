@@ -1,1 +1,106 @@
-[]
+[
+  {
+    "id": "sp-dw-0001",
+    "handle": "limited-edition-the-carousel-fountain-pen-malibu-blush",
+    "title": "The Carousel Fountain Pen — Malibu Blush",
+    "category": "Desk Writing",
+    "vendor": "Ferris Wheel Press",
+    "supplierProductId": "6767942860894",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/limited-edition-the-carousel-fountain-pen-malibu-blush",
+    "sourceRetrievedAt": "2026-07-11",
+    "sourceEvidencePath": "data/catalog/raw/ferris-wheel-press-official-response-evidence-2026-07-11.json",
+    "safetyEvidencePath": "data/catalog/raw/ferris-wheel-press-candidates-2026-07-11.json",
+    "sourceWarnings": [],
+    "rightsNote": "Supplier-authorized retailer assets approved for SLOW PAPER local draft storefront preparation only; publication and Shopify import remain outside the recorded permission scope.",
+    "description": "A blush-pink fountain pen for notes that begin after midnight. Choose a fine or medium steel nib; the acrylic-blend body uses a standard international converter.",
+    "materials": [
+      "Acrylic-blend body",
+      "Steel nib"
+    ],
+    "safetyNotes": [],
+    "specifications": [
+      { "label": "Nib Width — Fine", "value": "0.7 mm" },
+      { "label": "Nib Width — Medium", "value": "1.0 mm" },
+      { "label": "Length — Capped and Posted", "value": "128 mm (5.04 in)" },
+      { "label": "Filling System", "value": "Standard international converter" },
+      { "label": "Weight", "value": "44 g" }
+    ],
+    "tags": ["fountain pen", "pink", "steel nib", "converter"],
+    "images": [
+      {
+        "id": "sp-dw-0001-img-01",
+        "src": "/products/limited-edition-the-carousel-fountain-pen-malibu-blush/01-pen-and-box.jpg",
+        "localPath": "public/products/limited-edition-the-carousel-fountain-pen-malibu-blush/01-pen-and-box.jpg",
+        "alt": "Malibu Blush pink Carousel fountain pen beside its illustrated box.",
+        "width": 4160, "height": 4160, "mimeType": "image/jpeg",
+        "sha256": "001b0e02c781bfcedf2a3ae55fb2946bd108685a0b1e8931aa4777a28fd0109e",
+        "sourceUrl": "https://drive.google.com/uc?id=1aBNwvHcXRkxIdetqG2a3h_cFxyknDS1X&export=download",
+        "rightsBasis": "supplier-authorized"
+      },
+      {
+        "id": "sp-dw-0001-img-02",
+        "src": "/products/limited-edition-the-carousel-fountain-pen-malibu-blush/02-uncapped-pen.jpg",
+        "localPath": "public/products/limited-edition-the-carousel-fountain-pen-malibu-blush/02-uncapped-pen.jpg",
+        "alt": "Malibu Blush Carousel fountain pen shown uncapped on white.",
+        "width": 4160, "height": 4160, "mimeType": "image/jpeg",
+        "sha256": "6d32058027faae37700e86b83c2cc3f52e5926e834dda02270aa53efa8632c7e",
+        "sourceUrl": "https://drive.google.com/uc?id=1E8ue7a-RewnD2Zfe5sHW4GXFkG1T--IC&export=download",
+        "rightsBasis": "supplier-authorized"
+      },
+      {
+        "id": "sp-dw-0001-img-03",
+        "src": "/products/limited-edition-the-carousel-fountain-pen-malibu-blush/03-capped-pen.jpg",
+        "localPath": "public/products/limited-edition-the-carousel-fountain-pen-malibu-blush/03-capped-pen.jpg",
+        "alt": "Malibu Blush Carousel fountain pen shown capped on white.",
+        "width": 4160, "height": 5160, "mimeType": "image/jpeg",
+        "sha256": "4cd3ef86d8d7b26ee2a9339b5a27fb4720dcf3023e28ad4c80fcf5a770d11165",
+        "sourceUrl": "https://drive.google.com/uc?id=1AdwEYAcUVkalSE1BsKE7AFNT8KcAqqFT&export=download",
+        "rightsBasis": "supplier-authorized"
+      },
+      {
+        "id": "sp-dw-0001-img-04",
+        "src": "/products/limited-edition-the-carousel-fountain-pen-malibu-blush/04-pen-nib-detail.jpg",
+        "localPath": "public/products/limited-edition-the-carousel-fountain-pen-malibu-blush/04-pen-nib-detail.jpg",
+        "alt": "Malibu Blush Carousel fountain pen with steel nib in close detail.",
+        "width": 4160, "height": 5160, "mimeType": "image/jpeg",
+        "sha256": "6bf0afe0d2573d31d4da3b4f9b1de70ad8b26c180d74bf70319a35a2b7620653",
+        "sourceUrl": "https://drive.google.com/uc?id=1mdT1-dENd3ALy0lQtIxkoFNCefsiLyVF&export=download",
+        "rightsBasis": "supplier-authorized"
+      },
+      {
+        "id": "sp-dw-0001-img-05",
+        "src": "/products/limited-edition-the-carousel-fountain-pen-malibu-blush/05-pink-still-life.jpg",
+        "localPath": "public/products/limited-edition-the-carousel-fountain-pen-malibu-blush/05-pink-still-life.jpg",
+        "alt": "Malibu Blush Carousel fountain pen in a pink still-life scene.",
+        "width": 4160, "height": 4160, "mimeType": "image/jpeg",
+        "sha256": "fdad65c76e1f522cc5ee335f9fc22ecfd2e06c8d33d1c922478b62b8ae982270",
+        "sourceUrl": "https://drive.google.com/uc?id=1hZiwfn1NYbe21nlrgbcpoJmPRGVQHYl-&export=download",
+        "rightsBasis": "supplier-authorized"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-dw-0001-f",
+        "sku": "SP-DW-0001-MALIBU-F",
+        "supplierSku": "CRSL-F-MB",
+        "title": "Malibu Blush / Fine Nib",
+        "options": { "Color/Design": "Malibu Blush", "Nib Size": "Fine (0.7 mm)" },
+        "price": 22,
+        "available": false,
+        "weightGrams": 44,
+        "imageId": "sp-dw-0001-img-04"
+      },
+      {
+        "id": "sp-dw-0001-m",
+        "sku": "SP-DW-0001-MALIBU-M",
+        "supplierSku": "CRSL-M-MB",
+        "title": "Malibu Blush / Medium Nib",
+        "options": { "Color/Design": "Malibu Blush", "Nib Size": "Medium (1.0 mm)" },
+        "price": 22,
+        "available": true,
+        "weightGrams": 44,
+        "imageId": "sp-dw-0001-img-04"
+      }
+    ]
+  }
+]

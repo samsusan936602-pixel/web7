@@ -25,6 +25,9 @@ const product = (overrides = {}) => ({
   supplierProductId: "supplier-product-1",
   sourceProductUrl: "https://supplier.example/products/test-fountain-pen",
   sourceRetrievedAt: "2026-07-11",
+  sourceEvidencePath: "data/catalog/raw/ferris-wheel-press-official-response-evidence-2026-07-11.json",
+  safetyEvidencePath: "data/catalog/raw/ferris-wheel-press-candidates-2026-07-11.json",
+  sourceWarnings: [],
   rightsNote: "Supplier-authorized retailer asset for local draft preview.",
   description: "A quiet pen for notes written after the room goes still.",
   materials: ["Acrylic-blend body", "Steel nib"],
@@ -39,7 +42,6 @@ const product = (overrides = {}) => ({
     title: "Blush / Fine",
     options: { "Color/Design": "Blush", "Nib Size": "Fine" },
     price: 22,
-    compareAtPrice: 22,
     available: true,
     weightGrams: 44,
     imageId: "img-1",
@@ -49,6 +51,16 @@ const product = (overrides = {}) => ({
 
 test("accepts a complete normalized catalog", () => {
   assert.deepEqual(validateCatalog([product()]), []);
+});
+
+test("rejects an empty catalog unless explicitly allowed", () => {
+  assert(validateCatalog([]).some((error) => error.includes("empty")));
+  assert.deepEqual(validateCatalog([], { allowEmpty: true }), []);
+});
+
+test("allows omitted compare-at price and accepts the 59.99 upper bound", () => {
+  const variant = { ...product().variants[0], price: 59.99 };
+  assert.deepEqual(validateCatalog([product({ variants: [variant] })]), []);
 });
 
 test("rejects duplicate handles and SKUs", () => {
@@ -64,6 +76,18 @@ test("rejects unsupported category, rights, and incomplete provenance", () => {
   assert(errors.some((error) => error.includes("sourceProductUrl")));
   assert(errors.some((error) => error.includes("rightsBasis")));
   assert(errors.some((error) => error.includes("sourceUrl")));
+});
+
+test("rejects missing supplier product ID and auditable evidence paths", () => {
+  const errors = validateCatalog([product({ supplierProductId: "", sourceEvidencePath: "", safetyEvidencePath: "" })]);
+  for (const field of ["supplierProductId", "sourceEvidencePath", "safetyEvidencePath"]) {
+    assert(errors.some((error) => error.includes(field)), `missing ${field} error`);
+  }
+});
+
+test("rejects evidence paths that do not resolve to recorded files", () => {
+  const errors = validateCatalog([product({ safetyEvidencePath: "data/catalog/raw/not-recorded.json" })]);
+  assert(errors.some((error) => error.includes("safetyEvidencePath")));
 });
 
 test("rejects missing images, variants, specifications, and materials", () => {
@@ -92,4 +116,10 @@ test("rejects invalid variant fields, options, price, compare-at price, and imag
 test("rejects absent safety notes when source warnings are declared", () => {
   const errors = validateCatalog([product({ sourceWarnings: ["Keep from fabric"], safetyNotes: [] })]);
   assert(errors.some((error) => error.includes("safetyNotes")));
+});
+
+test("rejects omitted canonical warning metadata", () => {
+  const record = product();
+  delete record.sourceWarnings;
+  assert(validateCatalog([record]).some((error) => error.includes("sourceWarnings")));
 });

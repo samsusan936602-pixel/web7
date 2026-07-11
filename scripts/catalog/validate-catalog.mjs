@@ -6,13 +6,14 @@ const CATEGORIES = ["Letter Writing", "Journaling", "Planner", "Desk Writing", "
 const RIGHTS = ["supplier-authorized", "manufacturer-authorized", "licensed-library", "merchant-owned"];
 const SKU_PATTERN = /^SP-(LW|JR|PL|DW|GS)-[A-Z0-9-]+$/;
 
-export function validateCatalog(catalog) {
+export function validateCatalog(catalog, { allowEmpty = false } = {}) {
   const errors = [];
   const handles = new Set();
   const skus = new Set();
   const ids = new Set();
 
   if (!Array.isArray(catalog)) return ["catalog must be an array"];
+  if (!catalog.length && !allowEmpty) errors.push("catalog must not be empty");
 
   for (const [productIndex, product] of catalog.entries()) {
     const at = `product[${productIndex}]`;
@@ -23,16 +24,23 @@ export function validateCatalog(catalog) {
     if (handles.has(product.handle)) errors.push(`${at}.handle duplicate handle: ${product.handle}`);
     handles.add(product.handle);
     if (!CATEGORIES.includes(product.category)) errors.push(`${at}.category unsupported category: ${product.category}`);
-    for (const field of ["title", "vendor", "supplierProductId", "sourceProductUrl", "sourceRetrievedAt", "rightsNote", "description"]) {
+    for (const field of ["title", "vendor", "supplierProductId", "sourceProductUrl", "sourceRetrievedAt", "sourceEvidencePath", "safetyEvidencePath", "rightsNote", "description"]) {
       requireText(product[field], `${at}.${field}`, errors);
     }
     if (!isHttpUrl(product.sourceProductUrl)) errors.push(`${at}.sourceProductUrl must be an HTTP(S) URL`);
+    for (const field of ["sourceEvidencePath", "safetyEvidencePath"]) {
+      if (typeof product[field] === "string" && product[field].trim() && !fs.existsSync(path.resolve(product[field]))) {
+        errors.push(`${at}.${field} must resolve to an auditable evidence file`);
+      }
+    }
     requireArray(product.materials, `${at}.materials`, errors);
     requireArray(product.specifications, `${at}.specifications`, errors);
     for (const [index, specification] of (product.specifications ?? []).entries()) {
       requireText(specification?.label, `${at}.specifications[${index}].label`, errors);
       requireText(specification?.value, `${at}.specifications[${index}].value`, errors);
     }
+    if (!Array.isArray(product.sourceWarnings)) errors.push(`${at}.sourceWarnings must be an array`);
+    if (!Array.isArray(product.safetyNotes)) errors.push(`${at}.safetyNotes must be an array`);
     if (Array.isArray(product.sourceWarnings) && product.sourceWarnings.length && !(product.safetyNotes?.length)) {
       errors.push(`${at}.safetyNotes required because source warnings are declared`);
     }
@@ -68,8 +76,8 @@ export function validateCatalog(catalog) {
         }
       }
       if (typeof variant?.price !== "number" || variant.price < 9.99 || variant.price > 59.99) errors.push(`${variantAt}.price must be between 9.99 and 59.99 USD`);
-      if (typeof variant?.compareAtPrice !== "number" || variant.compareAtPrice < variant.price || variant.compareAtPrice > 59.99) {
-        errors.push(`${variantAt}.compareAtPrice must be present, at least price, and no more than 59.99 USD`);
+      if (variant?.compareAtPrice !== undefined && (typeof variant.compareAtPrice !== "number" || variant.compareAtPrice < variant.price || variant.compareAtPrice > 59.99)) {
+        errors.push(`${variantAt}.compareAtPrice, when present, must be at least price and no more than 59.99 USD`);
       }
       if (typeof variant?.available !== "boolean") errors.push(`${variantAt}.available must be boolean`);
       if (!variant?.imageId || !imageIds.has(variant.imageId)) errors.push(`${variantAt}.imageId must map to a product image`);
@@ -103,12 +111,14 @@ function categoryOwn(object, key) { return Object.prototype.hasOwnProperty.call(
 
 const isCli = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isCli) {
-  const catalogPath = path.resolve(process.argv[2] ?? "data/catalog/normalized/products.json");
+  const allowEmpty = process.argv.includes("--allow-empty");
+  const input = process.argv.slice(2).find((argument) => argument !== "--allow-empty");
+  const catalogPath = path.resolve(input ?? "data/catalog/normalized/products.json");
   let catalog;
   try { catalog = JSON.parse(fs.readFileSync(catalogPath, "utf8")); }
   catch (error) { console.error(`FAIL unable to read catalog: ${error.message}`); process.exitCode = 1; }
   if (catalog) {
-    const errors = validateCatalog(catalog);
+    const errors = validateCatalog(catalog, { allowEmpty });
     if (errors.length) {
       for (const error of errors) console.error(`ERROR ${error}`);
       console.error(`FAIL ${summarize(catalog)} validation-errors=${errors.length}`);

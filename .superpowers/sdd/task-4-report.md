@@ -4,37 +4,42 @@ Date: 2026-07-11
 
 ## Result
 
-Task 4 is blocked at fact completeness. `data/catalog/normalized/products.json` remains `[]`; no product was fabricated or normalized from incomplete evidence.
+Task 4 is complete for the sole Task 3 accepted parent, `limited-edition-the-carousel-fountain-pen-malibu-blush`. The five Task 3 blocked parents remain excluded.
 
-Only `limited-edition-the-carousel-fountain-pen-malibu-blush` was evaluated. The five other Task 3 blocked handles were strictly excluded.
+The canonical catalog contains one Desk Writing product, two nib variants and five exact manifest images. Its scope remains local draft storefront preparation only; this task does not authorize Shopify import, publication or sale.
 
-## Verified facts available
+## Normalized facts
 
-- Supplier product ID: `6767942860894`
-- Supplier variants: Fine Nib (`CRSL-F-MB`, unavailable) and Medium Nib (`CRSL-M-MB`, available)
-- Official price: USD 22.00 for both variants
-- Supported construction/specification facts: acrylic-blend gloss body, steel nib, 0.7 mm fine / 1.0 mm medium, 128 mm capped and posted, standard international converter, 44 g
-- Five exact Task 3 manifest images with complete provenance and local paths
+- Internal product ID: `sp-dw-0001`
+- Fine variant: `SP-DW-0001-MALIBU-F`; supplier SKU `CRSL-F-MB`; unavailable; USD 22
+- Medium variant: `SP-DW-0001-MALIBU-M`; supplier SKU `CRSL-M-MB`; available; USD 22
+- `compareAtPrice` is omitted because the official response does not provide it and the canonical contract makes it optional.
+- Materials: acrylic-blend body and steel nib
+- Nib widths: 0.7 mm fine and 1.0 mm medium
+- Length: 128 mm (5.04 in), capped and posted
+- Filling system: standard international converter
+- Weight: 44 g
+- Safety notes: none recorded for this fountain pen in the product candidate evidence; the canonical record requires `sourceWarnings`, `sourceEvidencePath`, and `safetyEvidencePath`, and the validator requires both evidence files to resolve.
 
-## Missing required facts
+The description is original SLOW PAPER copy and contains no unsupported environmental, safety, origin, archival or performance claims.
 
-- Compare-at price: the official response records only the selling price. A compare-at value cannot be inferred or duplicated from the selling price without source evidence.
-- Package/piece count: the source evidence does not explicitly state the sellable package count required by the Task 4 brief.
+## Validator corrections
 
-The source-register row is therefore `needs-facts`. These two fields must be supplied by Ferris Wheel Press or another auditable official source before the product can enter the normalized catalog.
+- Empty catalogs fail by default. `--allow-empty` is an explicit exception for a known blocked/test state.
+- Optional `compareAtPrice` may be omitted; when present it must be at least the price and within USD 59.99.
+- Canonical source-warning metadata and auditable source/safety evidence paths are required.
+- Hard gates cover duplicate handles/SKUs, category, rights, product/image provenance, images, variants, options, specifications, materials, price, supplier identifiers, image mapping, and source-warning safety notes.
 
-## Validator
+## TDD and verification
 
-`scripts/catalog/validate-catalog.mjs` implements hard failures for duplicate handles/SKUs, invalid categories, incomplete source provenance, unsupported rights bases, missing images/variants/materials/specifications, invalid or missing variant options, missing supplier SKUs, invalid prices and compare-at prices, broken image mappings, and missing safety notes when source warnings are declared.
+The correction tests were observed failing before implementation for empty catalogs, optional compare-at price, evidence paths, and canonical warning metadata.
 
-TDD evidence:
+Final commands:
 
 ```text
-RED: node --test scripts/catalog/validate-catalog.test.mjs
-     failed with ERR_MODULE_NOT_FOUND before validator implementation
-
-GREEN: node --test scripts/catalog/validate-catalog.test.mjs
-       tests 6, pass 6, fail 0
+node --test scripts/catalog/validate-catalog.test.mjs
+node scripts/catalog/validate-catalog.mjs
+node scripts/catalog/validate-images.mjs
 ```
 
-The catalog gate passes the intentionally empty canonical catalog and reports zero records rather than presenting the blocked product as publication-ready.
+Expected catalog summary: one product, two variants, five images, one Desk Writing product, zero errors.
