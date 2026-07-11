@@ -10,8 +10,8 @@ Browser plugin was not available in this Codex session. The task plan explicitly
 
 - RED: the first desktop test failed because the initial `Letter Writing` filter rendered no cards while the only real product belongs to `Desk Writing`.
 - GREEN: after deriving the initial category from the first real product and separating the card content tracks, the desktop test passed.
-- Regression: the final seven-test suite passed across four viewports, the kit fallback interaction, the production fail-closed source check, and the forced grid-fallback alignment check.
-- Adversarial data is rendered through the exported production `ProductCard` on a dedicated test-only route. The route is gated by `CATALOG_LAYOUT_TEST=1`, is absent from navigation, and does not alter generated catalog data or production facts.
+- Regression: the final seven-test suite passed across four viewports, the kit fallback interaction, the fixture-source ownership check, and the forced grid-fallback alignment check.
+- Adversarial data lives under `tests/fixtures` and is rendered through the exported production `ProductCard`. The Playwright server wrapper temporarily mounts the route, while global teardown removes that exact route directory; normal and production builds have no fixture route or fixture module in `src`.
 
 ## Flow Steps and Health
 
@@ -94,7 +94,15 @@ The command was `npm run lint; npx tsc --noEmit; npm run build; npx playwright t
 
 ## Final Important-Finding Closure
 
-- The fixture route now fails closed whenever `NODE_ENV === "production"`, even if `CATALOG_LAYOUT_TEST=1` is inherited. A production `next start` smoke check on port 3009 with that variable deliberately set returned HTTP `404` for `/catalog-layout-test-only`.
+- The fixture route and component were removed from the production app graph. A clean production build listed no test route, `rg` found zero fixture titles, SKUs, or route names in `.next/static/chunks`, and a production `next start` smoke check returned HTTP `404` for `/catalog-layout-test-only`.
 - Playwright uses `reuseExistingServer: false` and supplies its test environment explicitly, preventing an ambient port-3008 process from silently becoming the test target.
 - The fallback uses six explicit tracks sized for the supported maximum fixture (`auto 132px auto 110px 58px auto`). The fixture-only `force-grid-fallback` class disables subgrid so Chromium actually exercises the fallback. All six region tops aligned within 2 px and every region passed scroll-clipping checks.
 - Final rerun: `npm run lint` exit 0; `npx tsc --noEmit` exit 0; Playwright `7 passed (1.0m)` exit 0; build compiled in 5.6s and TypeScript completed in 10.0s, exit 0; audit reported `found 0 vulnerabilities`, exit 0.
+
+## Production Bundle Isolation Closure
+
+- Playwright rerun: `7 passed (1.6m)` and `route_exists_after=False`.
+- Clean production build: 10 static/SSG pages, with no `/catalog-layout-test-only` route.
+- Bundle scan: `BUNDLE_FIXTURE_MATCHES=0` for the fixture heading, long title, `TEST-OPTIONS`, and route name under `.next/static/chunks`.
+- Production request: `/catalog-layout-test-only` returned HTTP `404` on `next start` port 3009.
+- Post-run workspace: neither `src/app/catalog-layout-test-only` nor `src/components/catalog-layout-fixture.tsx` exists; cleanup is scoped only to the fixed temporary route target.

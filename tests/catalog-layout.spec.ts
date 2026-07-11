@@ -160,10 +160,12 @@ test("kit fallback adds the real catalog product", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("production source fails the fixture route closed", () => {
-  const source = readFileSync(resolve("src/app/catalog-layout-test-only/page.tsx"), "utf8");
-  expect(source).toContain('process.env.NODE_ENV === "production"');
-  expect(source).toContain("notFound()");
+test("fixture source is owned outside the production app graph", () => {
+  const source = readFileSync(resolve("tests/fixtures/catalog-layout-test-only/fixture-client.tsx"), "utf8");
+  const config = readFileSync(resolve("playwright.config.ts"), "utf8");
+  expect(source).toContain("Catalog layout fixture");
+  expect(config).toContain("start-catalog-test-server.mjs");
+  expect(config).toContain("reuseExistingServer: false");
 });
 
 test("explicit grid fallback aligns every production card region", async ({ page }) => {

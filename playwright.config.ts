@@ -3,6 +3,7 @@ import { defineConfig } from "playwright/test";
 process.env.NO_PROXY = "127.0.0.1,localhost";
 
 export default defineConfig({
+  globalTeardown: "./tests/fixtures/cleanup-catalog-test-route.mjs",
   testDir: "./tests",
   fullyParallel: false,
   workers: 1,
@@ -12,10 +13,10 @@ export default defineConfig({
     trace: "retain-on-failure"
   },
   webServer: {
-    command: "npm run dev -- --port 3008",
+    command: "node tests/fixtures/start-catalog-test-server.mjs",
     url: "http://127.0.0.1:3008",
     reuseExistingServer: false,
     timeout: 120_000,
-    env: { ...process.env, CATALOG_LAYOUT_TEST: "1", NO_PROXY: "127.0.0.1,localhost" }
+    env: { ...process.env, NO_PROXY: "127.0.0.1,localhost" }
   }
 });
