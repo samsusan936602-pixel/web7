@@ -2,7 +2,21 @@
 
 Research date: 2026-07-11  
 Target selling-price gate: USD 9.99–59.99  
-Asset action: **STOP — no product images may be downloaded.**
+Asset action: **Ferris Wheel Press Desk Writing source approved for Task 3 inspection; all Designphil rows remain stopped.**
+
+## Ferris Wheel Press source-gate extension
+
+The official retailer portal explicitly authorizes stores to download its high-quality product photos and use them on retail websites, promotional social media, or in store. Six Desk Writing parents now pass the pre-download source gate. Two Journaling and four Gift Sets parents remain `needs-facts`; licensed Gift Sets also need territory/channel confirmation. Letter Writing and Planner have no Ferris Wheel Press candidate that meets this gate.
+
+| Category | New candidates | Approved | Needs facts | Approved shortfall to 6 |
+|---|---:|---:|---:|---:|
+| Letter Writing | 0 | 0 | 0 | 6 |
+| Journaling | 2 | 0 | 2 | 6 |
+| Planner | 0 | 0 | 0 | 6 |
+| Desk Writing | 6 | 6 | 0 | 0 |
+| Gift Sets | 4 | 0 | 4 | 6 |
+
+Only the six `approved` Ferris Wheel Press rows may enter Task 3. Task 3 must inspect the linked asset folders and reject any file below 1600 px, watermarked, non-distinct, or otherwise unsuitable. Product-page image counts establish that at least three views are likely available; they do not waive file-level validation.
 
 ## Corrected gate result
 
