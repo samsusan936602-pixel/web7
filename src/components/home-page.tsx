@@ -79,7 +79,9 @@ function stockLabel(product: Product) {
 
 export function HomePage() {
   const reduceMotion = useReducedMotion();
-  const [activeCategory, setActiveCategory] = useState<ProductCategory>("Letter Writing");
+  const [activeCategory, setActiveCategory] = useState<ProductCategory>(
+    products[0]?.category ?? "Letter Writing"
+  );
   const [cartOpen, setCartOpen] = useState(false);
   const [cart, setCart] = useState<CartState>({});
   const [kitMode, setKitMode] = useState<"pen-pal" | "journaling">("pen-pal");
@@ -236,12 +238,13 @@ export function HomePage() {
                 />
                 <span className="stock-chip">{stockLabel(product)}</span>
               </div>
-              <div className="product-body">
-                <div>
-                  <p>{product.category}</p>
-                  <h3>{product.title}</h3>
-                </div>
+              <div className="product-title-row">
+                <p>{product.category}</p>
+                <h3>{product.title}</h3>
+              </div>
+              <div className="product-price-row">
                 <strong>{formatPrice(product.price)}</strong>
+                {product.compareAtPrice ? <del>{formatPrice(product.compareAtPrice)}</del> : null}
               </div>
               <p className="product-description">{product.description}</p>
               <button className="add-button" onClick={() => addToCart(product)}>

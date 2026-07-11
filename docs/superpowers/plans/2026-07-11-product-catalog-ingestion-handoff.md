@@ -334,19 +334,19 @@ Expected: exit `0` after the second generation pass.
 - Consumes: generated product data with variable title lengths, prices, badges, and images.
 - Produces: aligned product cards and responsive evidence.
 
-- [ ] **Step 1: Add adversarial layout fixtures.**
+- [x] **Step 1: Add adversarial layout fixtures.**
 
 Ensure the test catalog includes representative short/long titles, single/multiple prices, sold-out/low-stock states, portrait/landscape source images, and products with the maximum supported option count.
 
-- [ ] **Step 2: Assert row alignment.**
+- [x] **Step 2: Assert row alignment.**
 
 At desktop width, compare bounding boxes for card media, title row, price row, description row, and CTA row. Allow no more than 2 px vertical variance among cards in the same grid row.
 
-- [ ] **Step 3: Verify responsive layouts.**
+- [x] **Step 3: Verify responsive layouts.**
 
 Run Playwright at `1440×1000`, `1024×768`, `768×1024`, and `390×844`. Confirm no horizontal overflow, no clipped title/price, no image distortion, no card overlap, and readable variant/state labels.
 
-- [ ] **Step 4: Run the full gate.**
+- [x] **Step 4: Run the full gate.**
 
 ```powershell
 npm run lint
