@@ -1,49 +1,52 @@
-# SLOW PAPER candidate review — download gate
+# SLOW PAPER candidate review — corrected download gate
 
 Research date: 2026-07-11  
 Target selling-price gate: USD 9.99–59.99  
-Asset action: **STOP — no product images may be downloaded yet.**
+Asset action: **STOP — no product images may be downloaded.**
 
-## Gate result
+## Corrected gate result
 
-Thirty parent-product candidates were found on official Designphil/MIDORI/MD PAPER PRODUCTS pages, six in each required category. None is approved. Designphil's official Terms of Use says unauthorized duplication, reposting, distribution, and commercial activity involving site content are prohibited. The public wholesale page identifies distributors and a contact route, but it does not grant rights to reuse product photography.
+This review counts official product families as parents and keeps color, design, size, layout, and material choices as variants where the official page groups them. Twenty-eight credible parent candidates were identified. All 28 are rejected from ingestion under Task 2 Step 3 because commercial image permission is not established and required facts remain incomplete. Rejection is reversible only after new supplier evidence is reviewed; rejected rows must not flow into later tasks.
 
-| Category | Candidates | Approved | Needs permission | Shortfall to 6 approved |
-|---|---:|---:|---:|---:|
-| Letter Writing | 6 | 0 | 6 | 6 |
-| Journaling | 6 | 0 | 6 | 6 |
-| Planner | 6 | 0 | 6 | 6 |
-| Desk Writing | 6 | 0 | 6 | 6 |
-| Gift Sets | 6 | 0 | 6 | 6 |
+| Category | Credible parent candidates | Approved | Rejected | Candidate-family shortfall to 6 | Approved shortfall to 6 |
+|---|---:|---:|---:|---:|---:|
+| Letter Writing | 6 | 0 | 6 | 0 | 6 |
+| Journaling | 6 | 0 | 6 | 0 | 6 |
+| Planner | 6 | 0 | 6 | 0 | 6 |
+| Desk Writing | 6 | 0 | 6 | 0 | 6 |
+| Gift Sets | 4 | 0 | 4 | 2 | 6 |
 
-## Official sources reviewed
+The category gate is not met. Gift Sets also has a pre-approval research shortfall of two credible parents. No arbitrary multipack, notebook three-pack, or historical anniversary item is used to fill that gap.
 
-- MIDORI letter sets: https://www.midori-japan.co.jp/english/products/letter-writing-set/
-- MIDORI diary lineup: https://www.midori-japan.co.jp/english/products/diary/
-- MIDORI clips: https://www.midori-japan.co.jp/english/products/clips/
-- MIDORI paintable stamps: https://www.midori-japan.co.jp/english/products/stamp/
-- MD PAPER PRODUCTS lineup: https://md.midori-japan.co.jp/en/products/
-- MD Notebook Light: https://md.midori-japan.co.jp/en/products/mdnote-light/
-- MIDORI 70th anniversary sets (historical): https://www.midori-japan.co.jp/70th/english/items/set/
-- Designphil Terms of Use: https://www.designphil.co.jp/english/terms-of-use/
-- Designphil official wholesale contacts: https://www.designphil.co.jp/english/wholesale/
+## Parent candidates and official boundaries
 
-All were accessed 2026-07-11. Candidate-level names, IDs, status, and risks are in `source-register.csv`.
+- **Letter Writing (6):** Letterpress; Letterpress Die-cut; Animals; Animals Die-cut; Gift Color; Letter Set Multipack. These are official page sections/families; individual colors and designs remain variants.
+- **Journaling (6):** MD Notebook; MD Notebook Thick; MD Notebook Journal; MD Notebook Journal Codex 1 Day 1 Page; MD Notebook Light; MD Notebook Cotton. Sizes and layouts remain variants.
+- **Planner (6):** Book Style Diary; Pocket Diary; Double Schedule; Flat Diary; Plus Stand Diary; Gradation Diary. Colors, sizes, designs, and formats remain variants.
+- **Desk Writing (6):** MD Fountain Pen; MD Dip Pen; MD Bottled Ink; MD Pen Case; MD Pen Rest Wood; MD Pen Rest Glass. These align with the fountain pen, ink, pen case, and pen stand/rest acquisition families. Ink colors, pen-case formats, and pen-rest finishes remain variants.
+- **Gift Sets (4):** MD Notebook A5 Clear Cover Set; MD Notebook A5 Paper Cover Set; MD Notebook A5 Leather Cover Set; MD Notebook Paper Hard Cover Set [A5]. The official gift guide explicitly sells these as named sets; they plausibly fit journaling starter sets. Exact contents still require facts.
 
-## Candidate list
+Candidate-level official names, URLs, parent/variant evidence, category rationale, and published item codes are stored in `data/catalog/raw/designphil-parent-candidates-2026-07-11.json`. Every `researchId` is explicitly local; it is not a supplier ID.
 
-- **Letter Writing (6):** Letterpress Die-cut Wreath Red; Wreath Blue; Strawberry; Lemon; Letter Set Gift Color White; Gift Color Blue.
-- **Journaling (6):** MD Notebook; MD Notebook Thick; MD Notebook Journal; MD Notebook Journal Codex; MD Notebook Light; MD Notebook Cotton.
-- **Planner (6):** 2026 Book Style Diary; Pocket Diary; Double Schedule; Flat Diary; Plus Stand Diary; Gradation Diary.
-- **Desk Writing (6):** Paintable Rotating Stamp Flower; Ribbon; List; P-51 Clips; Paper Index Clip; MD Pen Case.
-- **Gift Sets (6):** Letter Set Multipack Geometry; Multipack Red; MD Notebook Light A5 3-pack; historical 70th MD Fountain Pen and Ink Set; Card and Envelope Set; Paintable Stamp Set.
+## Official sources accessed 2026-07-11
 
-## Risks and required merchant follow-up
+- https://www.midori-japan.co.jp/english/products/letter-writing-set/
+- https://www.midori-japan.co.jp/english/products/diary/
+- https://md.midori-japan.co.jp/en/products/
+- https://md.midori-japan.co.jp/en/products/md-dip-pen/
+- https://md.midori-japan.co.jp/en/products/md-bottled-ink/
+- https://md.midori-japan.co.jp/en/products/md-pen-case/
+- https://md-product.com/en/products/md-fountain-pen
+- https://md-product.com/en/collections/special-feature-pen-rest
+- https://md-product.com/en/pages/gift
+- https://www.designphil.co.jp/english/terms-of-use/
+- https://www.designphil.co.jp/english/wholesale/
 
-1. **Rights:** 30/30 candidates need written commercial image-reuse permission or access to a supplier/media portal with explicit terms. Website availability does not imply reuse permission.
-2. **Price:** no candidate has a verified SLOW PAPER USD selling price. The $9.99–59.99 gate cannot yet be evaluated.
-3. **Availability:** public manufacturer editorial pages do not establish live wholesale inventory. The three 70th-anniversary candidates are historical 2021 limited editions and are particularly high risk.
-4. **Facts:** supplier SKU, variant mapping, weight, safety/warnings, and full specifications are incomplete for many candidates. Missing fields remain `needs-facts` in notes; nothing was inferred.
-5. **Images:** no official page reviewed establishes that at least three distinct, unwatermarked images per parent are licensed for commercial reuse and at least 1600 px on the longest side.
+## Blocking risks
 
-Proceed only after Designphil or its authorized distributor supplies written permission, a licensed asset feed/portal, current price/inventory data, complete supplier SKU/specification data, and qualifying original image dimensions.
+1. **Rights:** no reviewed source grants SLOW PAPER commercial reuse of product images. `rights_basis` is therefore `none - permission not established`.
+2. **Required facts:** USD selling price, export/wholesale inventory, complete supplier IDs/SKUs, exact set contents, and qualifying image dimensions remain incomplete across the candidate pool.
+3. **Images:** authorization, at least three distinct views per parent, watermark-free status, and minimum 1600 px longest edge are unverified. No image URL was registered and no file was downloaded.
+4. **Gift Sets:** only four credible official journaling sets were found. Two more credible parent families and then six approved parents are still required.
+
+Do not begin Task 3 until new candidates or rejected candidates have explicit permission plus complete facts and are deliberately changed to `approved` after merchant review.
