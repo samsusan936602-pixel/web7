@@ -33,3 +33,12 @@ The decision and limitations are recorded in `docs/catalog/rights-evidence/ferri
 The retailer portal currently emits an access-denied notice despite exposing the permission text and folder links. Task 3 must verify folder accessibility and each original file's dimensions, MIME, watermark status, distinctness, and product match. No image was copied into `public/products` in this task.
 
 The two Journaling candidates are unavailable and missing facts. The four Gift Sets are available but remain blocked by missing material/packaging facts and licensed-product territory/channel confirmation. No qualifying Letter Writing or Planner candidates were found from this supplier.
+
+## Gate review remediation
+
+The review's Critical and Important findings were addressed after the merchant's explicit statements were re-read in context:
+
+- The rights record now transparently identifies the 2026-07-11 merchant attestation that SLOW PAPER is acting within an authorized/cooperating retailer relationship. It does not claim a Ferris Wheel Press email, contract, account approval, or independently verified onboarding.
+- The six non-licensed approvals combine that attestation with Ferris Wheel Press's direct public permission for retailer website use. Scope is limited to Task 3 asset inspection and local draft preview. Shopify import and public publication remain prohibited.
+- A concise reproducibility artifact now records each official `.js` endpoint, retrieval timestamp, HTTP status/content type, response byte length, SHA-256, factual product fields, and fact-page URL without copying marketing prose: `data/catalog/raw/ferris-wheel-press-official-response-evidence-2026-07-11.json`.
+- Licensed Gift Sets remain `needs-facts` pending territory/channel confirmation; unavailable Journaling products remain blocked.

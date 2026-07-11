@@ -18,6 +18,8 @@ The official retailer portal explicitly authorizes stores to download its high-q
 
 Only the six `approved` Ferris Wheel Press rows may enter Task 3. Task 3 must inspect the linked asset folders and reject any file below 1600 px, watermarked, non-distinct, or otherwise unsuitable. Product-page image counts establish that at least three views are likely available; they do not waive file-level validation.
 
+The approval basis combines Ferris Wheel Press's official retailer website-use permission with the merchant's 2026-07-11 attestation that SLOW PAPER is acting within an authorized/cooperating retailer relationship. The attestation is not described as supplier-side account evidence. These rows are approved only for Task 3 inspection and local draft preview; Shopify import and public publication remain prohibited at this gate.
+
 ## Corrected gate result
 
 This review counts official product families as parents and keeps color, design, size, layout, and material choices as variants where the official page groups them. Twenty-eight credible parent candidates were identified. All 28 are rejected from ingestion under Task 2 Step 3 because commercial image permission is not established and required facts remain incomplete. Rejection is reversible only after new supplier evidence is reviewed; rejected rows must not flow into later tasks.

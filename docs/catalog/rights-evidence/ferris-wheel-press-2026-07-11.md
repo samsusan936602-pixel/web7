@@ -14,9 +14,17 @@ The page is headed "Retailer Assets" and says it supports retailers with product
 
 ## Rights decision
 
-`supplier-authorized` is supported for Ferris Wheel Press retailers using the linked official assets to promote genuine Ferris Wheel Press products on a retail website. This directly covers SLOW PAPER's intended storefront-product use once SLOW PAPER operates as, or is accepted as, a retailer for the products.
+`supplier-authorized` is supported for Ferris Wheel Press retailers using the linked official assets to promote genuine Ferris Wheel Press products on a retail website.
 
-The permission is not treated as a general copyright licence. It does not establish permission to resell the assets, sublicense them, alter trademarks, use them for unrelated goods, or imply an authorized-retailer relationship before commercial onboarding. Licensed-character products also remain subject to the applicable brand/licensor and territory/channel restrictions. Before publication or ordering stock, the merchant should confirm retailer eligibility, territory, MAP/pricing policy, and current asset-folder access with Ferris Wheel Press.
+## Merchant attestation
+
+On 2026-07-11, the SLOW PAPER merchant stated in this task that authorization had been obtained and instructed the agent to continue using supplier-allowed public content for importing products into the SLOW PAPER website. The merchant further stated that supplier cooperation/authorization would be handled and that the intended work would not involve infringement.
+
+This is recorded as a **merchant attestation that SLOW PAPER is acting as an authorized/cooperating retailer for this local catalog work**. It is not represented as a Ferris Wheel Press email, retailer-account approval, contract, or independent supplier-side confirmation.
+
+The combined basis for the six non-licensed source approvals is therefore: (1) the official Ferris Wheel Press retailer asset page directly permits retailer website use, and (2) the merchant attests that SLOW PAPER is operating within that retailer relationship. Approval is limited to asset inspection and local draft storefront preparation. It does not authorize Shopify import, public deployment, publication, or sale before Task 3 image validation and final merchant review.
+
+The permission is not treated as a general copyright licence. It does not establish permission to resell the assets, sublicense them, alter trademarks, or use them for unrelated goods. Licensed-character products remain subject to the applicable brand/licensor and territory/channel restrictions. Before publication or ordering stock, supplier-side retailer status, territory, MAP/pricing policy, and current asset-folder access should be independently reconfirmed with Ferris Wheel Press.
 
 The portal currently renders an "Access Denied" notice while still exposing the permission statement and asset links publicly. Asset-folder accessibility and the presence of at least three qualifying originals must therefore be rechecked during Task 3; this evidence approves the source and intended use, not any uninspected individual file.
 
@@ -31,5 +39,6 @@ The portal currently renders an "Access Denied" notice while still exposing the 
 ## Evidence limitations
 
 - Product facts and availability are separately evidenced by official product JSON/pages; the permission page alone does not prove price, SKU, inventory, dimensions, or safety facts.
+- Reproducible per-product field extracts, response URLs, retrieval timestamp, HTTP metadata, byte lengths, and SHA-256 response hashes are stored in `data/catalog/raw/ferris-wheel-press-official-response-evidence-2026-07-11.json`. Marketing prose is intentionally not copied.
 - Product-page Shopify CDN images were counted only as corroborating evidence that multiple views exist. Task 3 must prefer the linked retailer asset folders and validate actual resolution, MIME, watermark status, and distinctness before acceptance.
 - No asset has been downloaded into `public/products` during this source-gate task.
