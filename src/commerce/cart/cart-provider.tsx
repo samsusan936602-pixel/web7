@@ -11,7 +11,30 @@ import {
 } from "./domain";
 import { readStoredCart, writeStoredCart } from "./storage";
 import { EMPTY_LOCAL_CART, type LocalCartState } from "./types";
-import { reconcileCartHydration, type PendingCartMutation } from "./hydration";
+
+type PendingCartMutation =
+  | { type: "add"; localVariantId: string }
+  | { type: "set"; localVariantId: string; quantity: number }
+  | { type: "remove"; localVariantId: string }
+  | { type: "clear" };
+
+function reconcileCartHydration(
+  stored: LocalCartState,
+  pending: PendingCartMutation[],
+): LocalCartState {
+  return pending.reduce((current, mutation) => {
+    switch (mutation.type) {
+      case "add":
+        return addLocalVariant(current, mutation.localVariantId).state;
+      case "set":
+        return setLocalQuantity(current, mutation.localVariantId, mutation.quantity).state;
+      case "remove":
+        return removeLocalVariant(current, mutation.localVariantId);
+      case "clear":
+        return clearLocalCart(current);
+    }
+  }, stored);
+}
 
 type CartProjection = ReturnType<typeof projectLocalCart>;
 
@@ -50,7 +73,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     queueMicrotask(() => {
       if (cancelled) return;
       const stored = readStoredCart(window.localStorage);
-      setState((current) => reconcileCartHydration(current, stored, pendingMutationsRef.current));
+      setState(() => reconcileCartHydration(stored, pendingMutationsRef.current));
       pendingMutationsRef.current = [];
       hydratedRef.current = true;
       setHydrated(true);

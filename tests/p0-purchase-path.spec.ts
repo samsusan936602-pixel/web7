@@ -96,6 +96,19 @@ test("hydration rejects stale, unknown, and unavailable Fine stored lines", asyn
   await expect(page.getByRole("dialog", { name: "Shopping bag" }).getByText("Your bag is waiting for paper.")).toBeVisible();
 });
 
+test("a stored line plus an immediate add persists the combined quantity", async ({ page }) => {
+  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({
+    version: 1,
+    lines: [{ productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 1 }],
+  })), storageKey);
+  await page.reload();
+  await page.getByRole("button", { name: "Add to bag" }).click();
+  const dialog = page.getByRole("dialog", { name: "Shopping bag" });
+  await expect(dialog.locator(".quantity-control span")).toHaveText("2");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Open shopping bag" })).toContainText("2");
+});
+
 test("the shopping bag contains keyboard focus in both directions", async ({ page }) => {
   await page.getByRole("button", { name: "Add to bag" }).click();
   const close = page.getByRole("button", { name: "Close shopping bag" });
@@ -104,4 +117,19 @@ test("the shopping bag contains keyboard focus in both directions", async ({ pag
   await expect(page.getByRole("button", { name: /Remove The Carousel Fountain Pen/ })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(close).toBeFocused();
+});
+
+test("the focus trap recovers when focus moves outside the open drawer", async ({ page }) => {
+  await page.getByRole("button", { name: "Add to bag" }).click();
+  const close = page.getByRole("button", { name: "Close shopping bag" });
+  const remove = page.getByRole("button", { name: /Remove The Carousel Fountain Pen/ });
+  const outside = page.getByRole("button", { name: "Search" });
+
+  await outside.focus();
+  await page.keyboard.press("Tab");
+  await expect(close).toBeFocused();
+
+  await outside.focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(remove).toBeFocused();
 });
