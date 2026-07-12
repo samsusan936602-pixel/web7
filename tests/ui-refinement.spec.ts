@@ -69,3 +69,33 @@ test("the featured product becomes one readable unclipped column at 390px", asyn
   await expect(card.locator(".add-button")).toBeVisible();
   await card.screenshot({ path: "output/playwright/ui-task1/mobile-featured-product.png" });
 });
+
+for (const viewport of [
+  { name: "desktop", width: 1440, height: 1000 },
+  { name: "laptop", width: 1024, height: 768 },
+  { name: "tablet", width: 768, height: 1024 },
+  { name: "mobile", width: 390, height: 844 },
+]) {
+  test(`newsletter and editorial preview are truthful and typography-led at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    const newsletter = page.locator(".newsletter-section");
+    const editorial = page.locator("#kits");
+
+    await expect(newsletter.getByRole("heading", { name: "Send yourself a better inbox." })).toBeVisible();
+    await expect(newsletter.getByText("The midnight list is not open yet.", { exact: true })).toBeVisible();
+    await expect(newsletter.locator("input, form, button")).toHaveCount(0);
+    await expect(editorial.locator("img")).toHaveCount(0);
+    await expect(editorial).toHaveAttribute("data-presentation", "typography-led");
+
+    const minimumCopySize = await page.locator(".editorial-copy").evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
+    expect(minimumCopySize).toBeGreaterThanOrEqual(14);
+    const width = await page.evaluate(() => ({ client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+    expect(width.scroll).toBeLessThanOrEqual(width.client);
+
+    await page.screenshot({
+      path: `output/playwright/ui-task2/${viewport.name}-newsletter-editorial.png`,
+      fullPage: true,
+    });
+  });
+}

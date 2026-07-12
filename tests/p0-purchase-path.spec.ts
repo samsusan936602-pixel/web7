@@ -73,14 +73,16 @@ test("production makes no launch, incoming-stock, or waitlist promises", async (
 });
 
 test("newsletter and footer expose no unsupported transaction or authorization claims", async ({ page }) => {
-  await expect(page.getByText("Newsletter signup is unavailable in this local preview.", { exact: true })).toBeVisible();
+  const newsletter = page.locator(".newsletter-section");
+  await expect(newsletter.getByText("The midnight list is not open yet.", { exact: true })).toBeVisible();
+  await expect(newsletter.locator("input, form, button")).toHaveCount(0);
+  await expect(newsletter.getByText(/join|success|waitlist|opening date/i)).toHaveCount(0);
   await expect(page.getByText(/You are on the list/)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Payment methods" })).toHaveCount(0);
   for (const brand of ["Visa", "Mastercard", "American Express", "PayPal", "Apple Pay"]) {
     await expect(page.getByLabel(brand, { exact: true })).toHaveCount(0);
   }
   await expect(page.getByText(/ADVANINCH ONE|All Rights Reserved/)).toHaveCount(0);
-  await expect(page.locator(".newsletter-form button")).toBeDisabled();
 });
 
 test("the shopping bag is an accessible persistent variant-aware local preview", async ({ page }) => {

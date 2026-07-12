@@ -287,28 +287,22 @@ export function HomePage() {
         </div>
       </motion.section>
 
-      <motion.section className="kit-section" id="kits" {...reveal()}>
+      <motion.section className="kit-section" id="kits" data-presentation="typography-led" {...reveal()}>
         <div className="kit-control">
           <h2>Make room for the page.</h2>
         </div>
 
         <div className="kit-builder">
-          <div className="kit-image">
-            <Image
-              src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1400&q=85"
-              alt="A quiet desk prepared for writing."
-              width={900}
-              height={620}
-            />
+          <div className="editorial-lead">
+            <p>Notes on attention</p>
+            <blockquote>“A page asks for less speed and more notice.”</blockquote>
           </div>
           <div className="kit-details">
             <p>A simple writing ritual</p>
             <h3>Begin with attention.</h3>
-            <ul>
-              <li>Clear a small place at the desk.</li>
-              <li>Choose the thought worth keeping.</li>
-              <li>Write slowly enough to notice the words.</li>
-            </ul>
+            <p className="editorial-copy">
+              Clear a small place at the desk. Choose the thought worth keeping, then write slowly enough to notice the words.
+            </p>
           </div>
         </div>
       </motion.section>
@@ -362,13 +356,10 @@ export function HomePage() {
           <h2>Send yourself a better inbox.</h2>
           <p>Letter prompts and quiet desk rituals. No fake urgency.</p>
         </div>
-        <div className="newsletter-form">
-          <label htmlFor="email">Email address</label>
-          <div>
-            <input id="email" type="email" name="email" disabled placeholder="reader@example.com" />
-            <button type="button" disabled>Join list</button>
-          </div>
-          <p>Newsletter signup is unavailable in this local preview.</p>
+        <div className="newsletter-notice">
+          <p className="newsletter-kicker">Newsletter preview</p>
+          <p className="newsletter-status">The midnight list is not open yet.</p>
+          <p>Signup is unavailable in this local preview.</p>
         </div>
       </motion.section>
 
