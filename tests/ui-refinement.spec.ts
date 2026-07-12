@@ -102,6 +102,12 @@ for (const viewport of [
     const viewportHeight = page.viewportSize()!.height;
     expect(galleryBox).not.toBeNull();
     expect(galleryBox!.height).toBeLessThan(viewportHeight - 24);
+    if (viewport.width === 1024) {
+      const addBox = await page.getByRole("button", { name: "Add Medium to bag" }).boundingBox();
+      expect(addBox).not.toBeNull();
+      expect(addBox!.y).toBeGreaterThanOrEqual(-1);
+      expect(addBox!.y + addBox!.height).toBeLessThanOrEqual(viewport.height + 1);
+    }
     await capturePdpEvidence(page, viewport.name);
   });
 }

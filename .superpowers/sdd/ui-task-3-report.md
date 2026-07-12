@@ -65,3 +65,11 @@ Visual inspection found no clipping, overlap, framework overlay, or document ove
 - `.superpowers/sdd/ui-task-3-report.md`
 
 No new assets, product data, claims, Shopify integration, or unrelated untracked files were added.
+
+## Follow-up: laptop-height purchase action
+
+A review at 1024×768 found that the initial Add Medium action extended below the viewport. A browser-first regression now requires its bounding box to remain within the top and bottom viewport edges with a 1px tolerance.
+
+- RED: button bottom measured 784.02px against a maximum accepted 769px.
+- Fix: at 981–1100px only, PDP top padding now resolves to 42px instead of 61.44px. No text size, facts, gallery behavior, or mobile rules were reduced or hidden.
+- GREEN: the complete action is visible in the refreshed `output/playwright/ui-task3/laptop-pdp-top.png`; the focused 1024px tests pass.
