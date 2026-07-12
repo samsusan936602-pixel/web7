@@ -4,6 +4,7 @@ out/
 output/
 dist/
 coverage/
+.worktrees/
 *.log
 .env
 .env.*
