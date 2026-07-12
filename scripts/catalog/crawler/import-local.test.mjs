@@ -374,6 +374,18 @@ test("committed cleanup resumes after file marker or directory marker was alread
   await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true }); assert.equal(await existsForTest(manifestPath), false);
 });
 
+test("committed marker-only restart rejects unrelated contained marker content and preserves it", async (t) => {
+  const paths = await setup(t); const transactionId = "forged-marker-only"; const products = path.join(paths.publicRoot, "products");
+  const destination = path.join(products, "user-directory"); await mkdir(destination); const token = hashBytes(destination).slice(0, 16);
+  const staging = path.join(products, `.import-directory-${transactionId}-${token}`); const marker = path.join(destination, `.import-owner-${transactionId}`);
+  const temp = path.join(staging, `.manifest-${transactionId}.json`); const userBytes = Buffer.from("user-owned-marker-content"); await writeFile(marker, userBytes);
+  const manifestHash = hashBytes(Buffer.from(canonicalJson([])));
+  await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "committed", transactionId, actions: [{ type: "media", mode: "directory",
+    destination, existed: false, createdByTransaction: true, files: [], hash: manifestHash, marker, staging, temp, status: "applied" }] });
+  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /marker proof mismatch/i);
+  assert.deepEqual(await readFile(marker), userBytes);
+});
+
 test("a parent junction race after mkdir is rejected before media temp or link creation", async (t) => {
   const paths = await setup(t); const before = await snapshot(paths); const parent = path.join(paths.publicRoot, "products", "blue-ink"); const outside = path.join(paths.root, "race-outside"); await mkdir(outside);
   let raced = false;

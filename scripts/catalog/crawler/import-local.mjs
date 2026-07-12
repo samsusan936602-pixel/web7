@@ -75,6 +75,10 @@ async function fsyncDirectory(directory) {
 }
 
 function sealJournal(payload) { return { ...payload, checksum: sha256(canonicalJson(payload)) }; }
+function directoryMarkerBytes(transactionId, action) {
+  return Buffer.from(canonicalJson({ schemaVersion: 1, transactionId, action: "media-directory",
+    destinationHash: sha256(path.resolve(action.destination)), manifestHash: action.hash }));
+}
 function parseJournal(bytes) {
   let journal; try { journal = JSON.parse(bytes); } catch { throw new Error("transaction journal is malformed or partial"); }
   const keys = Object.keys(journal).sort().join(",");
@@ -86,6 +90,9 @@ function parseJournal(bytes) {
     const expected = action.type === "media" ? "createdByTransaction,destination,existed,files,hash,marker,mode,staging,status,temp,type" : "backup,destination,hash,previousHash,status,temp,type";
     if (!action || Object.keys(action).sort().join(",") !== expected || !["planned", "backup-ready", "applied"].includes(action.status) ||
         !["media", "replace"].includes(action.type) || !HASH.test(action.hash ?? "")) throw new Error("transaction journal action is malformed");
+    if (action.type === "media" && (typeof action.createdByTransaction !== "boolean" || typeof action.existed !== "boolean" ||
+        typeof action.destination !== "string" || typeof action.marker !== "string" || typeof action.temp !== "string" || !Array.isArray(action.files)))
+      throw new Error("transaction journal media action types are malformed");
   }
   return journal;
 }
@@ -186,6 +193,8 @@ async function recover(journalPath, scope) {
         if (await exists(action.marker)) {
           await resolvedInside(publicRoot, action.destination, "committed media directory"); await resolvedInside(publicRoot, action.marker, "committed ownership marker");
           const markerInfo = await lstat(action.marker); if (!markerInfo.isFile() || markerInfo.isSymbolicLink()) throw new Error("committed ownership marker is invalid");
+          const markerBytes = await readVerified(action.marker, publicRoot, "committed ownership marker");
+          if (!markerBytes.equals(directoryMarkerBytes(journal.transactionId, action))) throw new Error("committed ownership marker proof mismatch");
           await unlink(action.marker);
         }
         if (await exists(manifest)) {
@@ -218,7 +227,8 @@ async function recover(journalPath, scope) {
           const marker = path.join(directory, path.basename(action.marker)); const manifest = path.join(directory, path.basename(action.temp));
           if (!await exists(marker) || !await exists(manifest)) return false;
           await resolvedInside(publicRoot, marker, "transaction directory marker");
-          return sha256(await readVerified(manifest, publicRoot, "transaction directory manifest")) === action.hash;
+          const markerBytes = await readVerified(marker, publicRoot, "transaction directory marker");
+          return markerBytes.equals(directoryMarkerBytes(journal.transactionId, action)) && sha256(await readVerified(manifest, publicRoot, "transaction directory manifest")) === action.hash;
         };
         if (await exists(action.destination) && await owned(action.destination)) await rm(action.destination, { recursive: true });
         if (await exists(action.staging)) {
@@ -396,7 +406,7 @@ export async function importApprovedCandidates({ approvalPath, candidateRoot, ca
           await fault(`before-media-mkdir-${index}`); await mkdir(action.staging); const identity = await ownedDirectory(action.staging, publicRoot, null, "new media staging");
           await fault(`after-media-mkdir-unverified-${index}`); await ownedDirectory(action.staging, publicRoot, identity, "new media staging after mkdir hook");
           await fault(`before-media-temp-write-${index}`);
-          await syncedOwnedWrite(action.staging, publicRoot, identity, path.join(action.staging, path.basename(action.marker)), transactionId, fault, `media-marker-${index}`);
+          await syncedOwnedWrite(action.staging, publicRoot, identity, path.join(action.staging, path.basename(action.marker)), directoryMarkerBytes(transactionId, action), fault, `media-marker-${index}`);
           await syncedOwnedWrite(action.staging, publicRoot, identity, action.temp, action.manifestBytes, fault, `media-manifest-${index}`);
           for (let fileIndex = 0; fileIndex < action.bytes.length; fileIndex++) {
             const file = action.bytes[fileIndex]; await syncedOwnedWrite(action.staging, publicRoot, identity, path.join(action.staging, file.name), file.bytes, fault, `media-file-${index}-${fileIndex}`);
