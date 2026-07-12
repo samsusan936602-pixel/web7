@@ -71,6 +71,16 @@ test('ignores unrelated hydration JSON and recognizes only marked product roots'
   assert.equal(result.evidence.title[0].path, 'scripts[1].$.title');
 });
 
+test('rejects an unmarked nested product-shaped hydration record', () => {
+  const hydration = script('application/json', {
+    product: { title: 'Analytics configuration', images: ['https://tracker.example/pixel.gif'] }
+  });
+  const result = extractGenericProduct(hydration, 'https://shop.example/item');
+  assert.equal(result.fields.title, null);
+  assert.deepEqual(result.images, []);
+  assert.deepEqual(result.evidence, {});
+});
+
 test('keeps mixed major/minor price evidence unresolved even when numerically similar', () => {
   const ld = script('application/ld+json', { '@type': 'Product', name: 'P', offers: { price: '24.00', priceCurrency: 'USD' } });
   const embedded = script('application/json', { product: { id: 1, title: 'P', variants: [{ id: 1, price: 2400, currency: 'USD' }] } });
@@ -129,4 +139,17 @@ test('bounds aggregate scripts, graph nodes, variants, images, and traversal dep
   let deep = { '@type': 'Product', name: 'too deep' };
   for (let i = 0; i < 22; i += 1) deep = { '@graph': [deep] };
   assert.equal(extractGenericProduct(script('application/ld+json', deep), 'https://shop.example/item').fields.title, null);
+});
+
+test('caps JSON-LD offers and aggregate evidence candidates', () => {
+  const offers = Array.from({ length: 20_000 }, (_, index) => ({
+    price: String(index)
+  }));
+  const result = extractGenericProduct(script('application/ld+json', {
+    '@type': 'Product', name: 'Offer flood', offers
+  }), 'https://shop.example/item');
+  assert.equal(result.evidence.price.length <= 256, true);
+  assert.equal(Object.values(result.evidence).flat().length <= 1_024, true);
+  assert.equal(result.warnings.some(({ code }) => code === 'offer-limit'), true);
+  assert.equal(result.warnings.some(({ code }) => code === 'evidence-limit'), true);
 });

@@ -2,9 +2,10 @@ import * as cheerio from 'cheerio';
 
 const LIMITS = Object.freeze({
   html: 2_000_000, scripts: 64, scriptBytes: 1_000_000, aggregateScriptBytes: 1_500_000,
-  graphNodes: 128, depth: 20, variants: 256, images: 256
+  graphNodes: 128, depth: 20, offers: 256, variants: 256, images: 256, evidence: 128
 });
 const SCALAR_FIELDS = ['title', 'description', 'sku', 'price', 'currency', 'url'];
+const EVIDENCE_COUNT = Symbol('evidenceCount');
 
 function emptyResult(warnings = []) {
   return {
@@ -35,8 +36,13 @@ function warnOnce(warnings, code, extra = {}) {
   }
 }
 
-function addCandidate(evidence, field, source, path, value, metadata = {}) {
-  (evidence[field] ??= []).push({ source, path, value, ...metadata });
+function addCandidate(result, field, source, path, value, metadata = {}) {
+  if ((result[EVIDENCE_COUNT] ?? 0) >= LIMITS.evidence) {
+    warnOnce(result.warnings, 'evidence-limit');
+    return;
+  }
+  result[EVIDENCE_COUNT] = (result[EVIDENCE_COUNT] ?? 0) + 1;
+  (result.evidence[field] ??= []).push({ source, path, value, ...metadata });
 }
 
 function collectProductNodes(value, rootPath, state, depth = 0) {
@@ -67,7 +73,13 @@ function collectProductNodes(value, rootPath, state, depth = 0) {
 
 function embeddedProduct(parsed) {
   if (!isRecord(parsed)) return null;
-  if (isRecord(parsed.product)) return { product: parsed.product, path: '$.product' };
+  if (isRecord(parsed.product)) {
+    const product = parsed.product;
+    const identified = product.type === 'product' || product['@type'] === 'Product'
+      || isText(product.id) || Number.isFinite(product.id)
+      || Array.isArray(product.variants) || isRecord(product.offers) || Array.isArray(product.offers);
+    return identified ? { product, path: '$.product' } : null;
+  }
   const marker = parsed.type === 'product' || parsed['@type'] === 'Product';
   return marker && (isText(parsed.id) || Number.isFinite(parsed.id)) ? { product: parsed, path: '$' } : null;
 }
@@ -83,23 +95,24 @@ function addImage(value, pageUrl, source, path, result) {
   const numericWidth = isRecord(value) ? Number(value.width) : NaN;
   const width = Number.isFinite(numericWidth) && numericWidth >= 0 ? numericWidth : null;
   result.images.push({ url, width, source, path });
-  addCandidate(result.evidence, 'images', source, path, value);
+  addCandidate(result, 'images', source, path, value);
 }
 
 function readJsonLdProduct(product, basePath, source, pageUrl, result) {
   for (const [field, key] of [['title', 'name'], ['description', 'description'], ['sku', 'sku']]) {
-    if (isText(product[key])) addCandidate(result.evidence, field, source, `${basePath}.${key}`, product[key]);
+    if (isText(product[key])) addCandidate(result, field, source, `${basePath}.${key}`, product[key]);
   }
   const offers = Array.isArray(product.offers) ? product.offers : product.offers === undefined ? [] : [product.offers];
-  offers.forEach((offer, index) => {
+  if (offers.length > LIMITS.offers) warnOnce(result.warnings, 'offer-limit');
+  offers.slice(0, LIMITS.offers).forEach((offer, index) => {
     if (!isRecord(offer)) return;
     const offerPath = `${basePath}.offers[${index}]`;
     if (isText(offer.price) || Number.isFinite(offer.price)) {
-      addCandidate(result.evidence, 'price', source, `${offerPath}.price`, offer.price, { scale: 'major' });
+      addCandidate(result, 'price', source, `${offerPath}.price`, offer.price, { scale: 'major' });
     }
-    if (isText(offer.priceCurrency)) addCandidate(result.evidence, 'currency', source, `${offerPath}.priceCurrency`, offer.priceCurrency);
+    if (isText(offer.priceCurrency)) addCandidate(result, 'currency', source, `${offerPath}.priceCurrency`, offer.priceCurrency);
     const url = safeUrl(offer.url, pageUrl);
-    if (url) addCandidate(result.evidence, 'url', source, `${offerPath}.url`, url);
+    if (url) addCandidate(result, 'url', source, `${offerPath}.url`, url);
   });
   const imageValues = Array.isArray(product.image) ? product.image : product.image === undefined ? [] : [product.image];
   imageValues.forEach((image, index) => addImage(image, pageUrl, source, `${basePath}.image[${index}]`, result));
@@ -107,10 +120,10 @@ function readJsonLdProduct(product, basePath, source, pageUrl, result) {
 
 function readEmbeddedProduct(product, basePath, source, pageUrl, result) {
   for (const [field, key] of [['title', 'title'], ['description', 'description'], ['sku', 'sku']]) {
-    if (isText(product[key])) addCandidate(result.evidence, field, source, `${basePath}.${key}`, product[key]);
+    if (isText(product[key])) addCandidate(result, field, source, `${basePath}.${key}`, product[key]);
   }
   const productUrl = safeUrl(product.url, pageUrl);
-  if (productUrl) addCandidate(result.evidence, 'url', source, `${basePath}.url`, productUrl);
+  if (productUrl) addCandidate(result, 'url', source, `${basePath}.url`, productUrl);
   if (Array.isArray(product.variants)) {
     for (let index = 0; index < product.variants.length; index += 1) {
       if (result.variants.length >= LIMITS.variants) {
@@ -129,9 +142,9 @@ function readEmbeddedProduct(product, basePath, source, pageUrl, result) {
         price, priceScale: price === null ? null : 'minor', currency,
         available: typeof variant.available === 'boolean' ? variant.available : null
       });
-      addCandidate(result.evidence, 'variants', source, path, variant);
-      if (price !== null) addCandidate(result.evidence, 'price', source, `${path}.price`, price, { scale: 'minor' });
-      if (currency !== null) addCandidate(result.evidence, 'currency', source, `${path}.currency`, currency);
+      addCandidate(result, 'variants', source, path, variant);
+      if (price !== null) addCandidate(result, 'price', source, `${path}.price`, price, { scale: 'minor' });
+      if (currency !== null) addCandidate(result, 'currency', source, `${path}.currency`, currency);
     }
   }
   const images = Array.isArray(product.images) ? product.images : [];
