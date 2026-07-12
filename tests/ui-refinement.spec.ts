@@ -152,23 +152,36 @@ test("PDP tablet evidence remains unclipped at 768px", async ({ page }) => {
 
 const categoryNames = ["Letter Writing", "Journaling", "Planner", "Desk Writing", "Gift Sets"];
 
+async function dismissCookieBanner(page: Page) {
+  const rejectCookies = page.getByRole("button", { name: "Reject nonessential cookies" });
+  if (await rejectCookies.isVisible()) await rejectCookies.click();
+}
+
 test("mobile category dock is a keyboard-operable horizontal scroller without page overflow", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await dismissCookieBanner(page);
   const dock = page.getByRole("region", { name: "Shop categories" });
   const buttons = dock.getByRole("button");
 
   await expect(buttons).toHaveCount(5);
   await expect(buttons).toHaveText(categoryNames);
-  await expect(dock.locator("svg")).toHaveCount(5);
+  for (const category of categoryNames) {
+    const button = dock.getByRole("button", { name: category, exact: true });
+    await expect(button).toHaveCount(1);
+    await expect(button.locator("svg")).toHaveCount(1);
+  }
+  await expect(dock.locator('.category-tab[aria-pressed="true"]')).toHaveCount(1);
   const geometry = await buttons.evaluateAll((nodes) => nodes.map((node) => {
     const box = node.getBoundingClientRect();
     return { top: box.top, width: box.width, height: box.height };
   }));
   expect(new Set(geometry.map(({ top }) => Math.round(top))).size).toBe(1);
   for (const box of geometry) {
-    expect(box.height).toBeGreaterThanOrEqual(44);
-    expect(box.width).toBeGreaterThanOrEqual(112);
+    expect(box.height).toBeGreaterThanOrEqual(57);
+    expect(box.height).toBeLessThanOrEqual(59);
+    expect(box.width).toBeGreaterThanOrEqual(135);
+    expect(box.width).toBeLessThanOrEqual(137);
   }
   const overflow = await dock.evaluate((node) => ({
     clientWidth: node.clientWidth,
@@ -184,6 +197,18 @@ test("mobile category dock is a keyboard-operable horizontal scroller without pa
 
   await buttons.first().click();
   await expect(buttons.first()).toHaveClass(/active/);
+  await expect(buttons.first()).toHaveAttribute("aria-pressed", "true");
+  await expect(buttons.nth(3)).toHaveAttribute("aria-pressed", "false");
+  const selectedBackground = await buttons.first().evaluate((node) => getComputedStyle(node).backgroundColor);
+  await buttons.nth(1).hover();
+  expect(await buttons.nth(1).evaluate((node) => getComputedStyle(node).backgroundColor)).not.toBe(selectedBackground);
+  await buttons.first().focus();
+  await page.keyboard.press("Tab");
+  await expect(buttons.nth(1)).toBeFocused();
+  expect(await buttons.nth(1).evaluate((node) => getComputedStyle(node).backgroundColor)).not.toBe(selectedBackground);
+  await expect(buttons.nth(1)).toHaveCSS("outline-style", "solid");
+  await page.mouse.move(0, 0);
+  await buttons.first().focus();
   await dock.screenshot({ path: "output/playwright/ui-task4/mobile-first-category.png" });
   const pageY = await page.evaluate(() => scrollY);
   await buttons.first().focus();
@@ -191,6 +216,9 @@ test("mobile category dock is a keyboard-operable horizontal scroller without pa
   await expect(buttons.last()).toBeFocused();
   await page.keyboard.press("Space");
   await expect(buttons.last()).toHaveClass(/active/);
+  await expect(buttons.last()).toHaveAttribute("aria-pressed", "true");
+  await expect(buttons.first()).toHaveAttribute("aria-pressed", "false");
+  await expect(dock.locator('.category-tab[aria-pressed="true"]')).toHaveCount(1);
   await expect(page.locator("#shop").getByRole("heading", { name: "Gift Sets", exact: true })).toBeVisible();
   await expect.poll(() => buttons.last().evaluate((node) => {
     const item = node.getBoundingClientRect();
@@ -216,9 +244,34 @@ for (const viewport of [
   test(`category dock preserves its non-mobile layout at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto("/");
+    await dismissCookieBanner(page);
     const dock = page.getByRole("region", { name: "Shop categories" });
-    await expect(dock.getByRole("button")).toHaveCount(5);
+    const buttons = dock.getByRole("button");
+    await expect(buttons).toHaveCount(5);
     expect(await dock.evaluate((node) => node.scrollWidth)).toBeLessThanOrEqual(await dock.evaluate((node) => node.clientWidth));
+    await buttons.first().click();
+    await expect(buttons.first()).toHaveAttribute("aria-pressed", "true");
+    const geometry = await buttons.evaluateAll((nodes) => nodes.map((node) => {
+      const box = node.getBoundingClientRect();
+      return { top: Math.round(box.top), left: Math.round(box.left), width: box.width };
+    }));
+    if (viewport.width <= 1024) {
+      expect(geometry[0].top).toBe(geometry[1].top);
+      expect(geometry[2].top).toBe(geometry[3].top);
+      expect(geometry[0].top).toBeLessThan(geometry[2].top);
+      expect(geometry[2].top).toBeLessThan(geometry[4].top);
+      expect(geometry[4].width).toBeGreaterThan(geometry[0].width * 1.9);
+    } else {
+      expect(new Set(geometry.map(({ top }) => top)).size).toBe(1);
+      expect(Math.max(...geometry.map(({ width }) => width)) - Math.min(...geometry.map(({ width }) => width))).toBeLessThanOrEqual(1);
+    }
+    await expect.poll(async () => {
+      const [selectedBackground, unselectedBackground] = await Promise.all([
+        buttons.first().evaluate((node) => getComputedStyle(node).backgroundColor),
+        buttons.nth(1).evaluate((node) => getComputedStyle(node).backgroundColor),
+      ]);
+      return selectedBackground !== unselectedBackground;
+    }).toBe(true);
     await dock.screenshot({ path: `output/playwright/ui-task4/${viewport.name}-category-dock.png` });
   });
 }

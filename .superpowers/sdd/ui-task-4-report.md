@@ -40,3 +40,14 @@ The browser/server emitted existing informational warnings about `FORCE_COLOR`, 
 - `.superpowers/sdd/ui-task-4-report.md`
 
 No catalog data, Shopify behavior, or assets were changed.
+
+## Blocking Review Follow-up
+
+The selected category now exposes `aria-pressed="true"`, with exactly one pressed button at a time and activation transferring the state. Oxblood fill is exclusive to `.category-tab.active`; an unselected hover uses a subtle navy treatment, while keyboard focus receives an inset paper-colored outline without adopting selected fill.
+
+The acceptance coverage now verifies each exact category label owns one SVG, exact mobile 136px by 58px geometry (one-pixel tolerance), distinct computed backgrounds for selected versus hovered/focused unselected buttons, and pressed-state transfer. It also fixes the responsive contract explicitly: 768px and 1024px use two columns with the final category spanning the last row, while 1440px uses five equal cells in one row.
+
+All Task 4 screenshot paths were re-captured after dismissing the cookie banner. Follow-up TDD began red because no button exposed `aria-pressed`; an additional red run identified the missing 1024px two-column category layout. Final verification:
+
+- Task 4 focused Chromium tests — 4 passed.
+- Full Chromium `ui-refinement`, `p0-purchase-path`, and `catalog-layout` suites — 45 passed.

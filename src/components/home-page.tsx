@@ -233,6 +233,7 @@ export function HomePage() {
           return (
             <button
               key={category}
+              aria-pressed={activeCategory === category}
               className={activeCategory === category ? "category-tab active" : "category-tab"}
               onClick={() => setActiveCategory(category)}
               onFocus={revealCategory}
