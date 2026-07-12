@@ -101,6 +101,10 @@ An importable product must have a canonical source URL, title, vendor, currency,
 
 Public SKUs, specifications, options, variant prices, and availability are collected when present. Missing fields remain `null` or empty and are surfaced in review. Inventory quantities are not inferred from an `in stock` label. A public availability flag is stored as source evidence, not as a logistics promise.
 
+The local storefront taxonomy expands to `Fountain Pens`, `Inks`, `Ballpoint & Rollerball Pens`, `Paper`, `Desk Accessories`, `Leather Accessories`, `Refills & Converters`, and `Gift Sets`. Source product types are mapped only through reviewed, deterministic rules. An unmapped type stays in `needs-input` instead of being forced into an inaccurate category.
+
+The catalog validator accepts a source-evidenced non-negative price expressed in the candidate currency and removes the existing artificial USD 59.99 ceiling. Currency is explicit; the importer does not perform an unstated currency conversion.
+
 Variant identity is based on the source's public identifier when available. A local deterministic identifier may be generated for internal references, but it must never be represented as a supplier SKU or Shopify GID.
 
 ## Image policy
@@ -156,6 +160,8 @@ It does not automatically approve candidates, add another source, modify Shopify
 
 - Unknown or disallowed sources cannot be crawled.
 - Ferris Wheel Press own-brand product candidates include all publicly evidenced SKUs, specifications, variants, prices, availability states, and highest-resolution eligible images.
+- Approved products use the expanded storefront taxonomy, while unmapped source types remain outside the production catalog.
+- Source-evidenced non-negative prices are accepted without the former USD 59.99 ceiling, and currency is never inferred or silently converted.
 - Licensed and third-party-IP products are blocked before review.
 - Missing or conflicting facts are visible and never fabricated.
 - Re-running a crawl is resumable and does not duplicate candidates.
