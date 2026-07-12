@@ -70,6 +70,80 @@ test("the featured product becomes one readable unclipped column at 390px", asyn
   await card.screenshot({ path: "output/playwright/ui-task1/mobile-featured-product.png" });
 });
 
+const productPath = "/products/limited-edition-the-carousel-fountain-pen-malibu-blush";
+
+async function capturePdpEvidence(page: Page, name: string) {
+  await page.screenshot({ path: `output/playwright/ui-task3/${name}-pdp-top.png` });
+  await page.locator(".product-source-facts").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `output/playwright/ui-task3/${name}-pdp-info.png` });
+}
+
+for (const viewport of [
+  { name: "desktop", width: 1440, height: 1000, maximumTitleSize: 73.8 },
+  { name: "laptop", width: 1024, height: 768, maximumTitleSize: 55.3 },
+]) {
+  test(`PDP gallery and facts form a compact sticky composition at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto(productPath);
+
+    const gallery = page.locator(".product-gallery");
+    const facts = page.locator(".product-facts");
+    const titleSize = await facts.locator("h1").evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
+    expect(titleSize).toBeLessThanOrEqual(viewport.maximumTitleSize);
+    expect(titleSize).toBeGreaterThanOrEqual(viewport.maximumTitleSize * 0.9);
+    await expect(gallery).toHaveCSS("position", "sticky");
+    expect(await gallery.evaluate((node) => parseFloat(getComputedStyle(node).top))).toBeGreaterThanOrEqual(12);
+    await expect(page.locator(".product-page-header .product-back")).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Store / Desk Writing");
+    await expect(page.locator(".product-status")).toContainText("Available");
+    await expect(page.locator(".product-status")).toContainText("SP-DW-0001-MALIBU-M");
+
+    const galleryBox = await gallery.boundingBox();
+    const viewportHeight = page.viewportSize()!.height;
+    expect(galleryBox).not.toBeNull();
+    expect(galleryBox!.height).toBeLessThan(viewportHeight - 24);
+    await capturePdpEvidence(page, viewport.name);
+  });
+}
+
+test("PDP mobile thumbnails snap without overflow and specifications stack", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(productPath);
+
+  const rail = page.locator(".product-thumbnails");
+  const thumbnails = rail.getByRole("button", { name: /^View product image/ });
+  const sizes = await thumbnails.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().width));
+  expect(sizes).toHaveLength(5);
+  for (const size of sizes) expect(size).toBeGreaterThanOrEqual(64);
+  for (const size of sizes) expect(size).toBeLessThanOrEqual(72);
+  await expect(rail).toHaveCSS("overflow-x", "auto");
+  expect(await rail.evaluate((node) => getComputedStyle(node).scrollSnapType)).toContain("x");
+  await thumbnails.nth(1).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(thumbnails.nth(2)).toBeFocused();
+  await expect(thumbnails.nth(2)).toHaveAttribute("aria-pressed", "true");
+
+  const specification = page.locator(".product-source-facts dl div").first();
+  const [labelBox, valueBox] = await Promise.all([
+    specification.locator("dt").boundingBox(),
+    specification.locator("dd").boundingBox(),
+  ]);
+  expect(labelBox).not.toBeNull();
+  expect(valueBox).not.toBeNull();
+  expect(valueBox!.y).toBeGreaterThanOrEqual(labelBox!.y + labelBox!.height);
+  const width = await page.evaluate(() => ({ client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+  expect(width.scroll).toBeLessThanOrEqual(width.client);
+  await capturePdpEvidence(page, "mobile");
+});
+
+test("PDP tablet evidence remains unclipped at 768px", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto(productPath);
+  const width = await page.evaluate(() => ({ client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+  expect(width.scroll).toBeLessThanOrEqual(width.client);
+  await capturePdpEvidence(page, "tablet");
+});
+
 for (const viewport of [
   { name: "desktop", width: 1440, height: 1000 },
   { name: "laptop", width: 1024, height: 768 },

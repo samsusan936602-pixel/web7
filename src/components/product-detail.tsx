@@ -82,7 +82,6 @@ export function ProductDetail({
     <main className="product-page">
       <header className="product-page-header">
         <Link className="brand-mark" href="/">SLOW<br />PAPER</Link>
-        <Link className="product-back" href="/#shop">Back to catalog</Link>
         <button className="bag-button" type="button" aria-label="Open shopping bag" onClick={openCart}>
           Bag <span>{count}</span>
         </button>
@@ -122,11 +121,11 @@ export function ProductDetail({
                 onKeyDown={(event) => {
                   if (event.key === "ArrowRight") {
                     event.preventDefault();
-                    selectAndFocusThumbnail(imageIndex + 1);
+                    selectAndFocusThumbnail(index + 1);
                   }
                   if (event.key === "ArrowLeft") {
                     event.preventDefault();
-                    selectAndFocusThumbnail(imageIndex - 1);
+                    selectAndFocusThumbnail(index - 1);
                   }
                 }}
               >
@@ -166,10 +165,12 @@ export function ProductDetail({
           {variants.filter(({ available }) => !available).map((option) => (
             <p className="variant-unavailable" key={option.id}>{option.options["Nib Size"]} is unavailable.</p>
           ))}
-          <p className={variant.available ? "variant-available" : "variant-unavailable"}>
-            {variant.available ? "Available" : "Unavailable"}
-          </p>
-          <p className="product-sku">Local catalog SKU: <strong>{variant.sku}</strong></p>
+          <div className="product-status" aria-label="Product availability and local SKU">
+            <p className={variant.available ? "variant-available" : "variant-unavailable"}>
+              {variant.available ? "Available" : "Unavailable"}
+            </p>
+            <p className="product-sku">Local catalog SKU: <strong>{variant.sku}</strong></p>
+          </div>
           <button className="primary-cta product-add" type="button" onClick={(event) => addVariant(variant.id, event.currentTarget)}>
             Add {variant.options["Nib Size"]?.split(" ")[0]} to bag
           </button>
