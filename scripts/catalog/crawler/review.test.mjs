@@ -10,10 +10,12 @@ const make = (record) => {
   const candidate = { ...record.candidate, status: record.status, reasons: record.reasons, evidence: record.evidence };
   return { ...record, candidate, revision: revision(candidate) };
 };
+const prior = (candidate) => ({ revision: revision(candidate), candidate });
 const records = () => [
   make({ source: "fwp", id: "ready", status: "reviewable", reasons: [],
     evidence: [{ field: "title", url: "https://example.test/ready" }], candidate: { source: "fwp", id: "ready", title: "Ready", price: "20.00" },
-    previous: { revision: "0".repeat(64), candidate: { title: "Old", price: "20.00" } } }),
+    previous: prior({ source: "fwp", id: "ready", status: "reviewable", reasons: [],
+      evidence: [{ field: "title", url: "https://example.test/old" }], title: "Old", price: "20.00" }) }),
   make({ source: "fwp", id: "input", status: "needs-input", reasons: ["missing currency"],
     evidence: [{ field: "price", url: "https://example.test/input" }], candidate: { source: "fwp", id: "input", title: "Input" } }),
   make({ source: "fwp", id: "blocked", status: "blocked", reasons: ["licensed character"],
@@ -75,7 +77,7 @@ test("rejects modified manifests, candidates, wrong sources, and malformed appro
   const manifest = buildReviewManifest(records());
   const readyRevision = manifest.records.find(({ id }) => id === "ready").revision;
   const modifiedManifest = structuredClone(manifest); modifiedManifest.records[0].reasons.push("changed after review");
-  assert.throws(() => validateApproval(modifiedManifest, approval(manifest, [readyRevision])), /modified manifest/i);
+  assert.throws(() => validateApproval(modifiedManifest, approval(manifest, [readyRevision])), /modified manifest|candidate artifact/i);
   const modifiedCandidate = structuredClone(manifest); modifiedCandidate.records[0].candidate.title = "Changed";
   modifiedCandidate.revision = buildReviewManifest(records()).revision;
   assert.throws(() => validateApproval(modifiedCandidate, approval(manifest, [readyRevision])), /modified manifest|candidate/i);
@@ -108,18 +110,45 @@ test("change summaries distinguish absent, null, addition, removal, and replacem
   value.candidate = { source: "fwp", id: "ready", status: value.status, reasons: value.reasons, evidence: value.evidence,
     stayedNull: null, becameNull: null, added: null };
   value.revision = revision(value.candidate);
-  value.previous = { revision: "0".repeat(64), candidate: { stayedNull: null, becameNull: "value", removed: null } };
+  value.previous = prior({ source: "fwp", id: "ready", status: "reviewable", reasons: [], evidence: value.evidence,
+    stayedNull: null, becameNull: "value", removed: null });
   const changes = buildReviewManifest([value]).records[0].changes;
   assert.deepEqual(changes, [
     { path: "/added", operation: "add", before: { present: false }, after: { present: true, value: null } },
     { path: "/becameNull", operation: "replace", before: { present: true, value: "value" }, after: { present: true, value: null } },
-    { path: "/evidence", operation: "add", before: { present: false }, after: { present: true, value: value.evidence } },
-    { path: "/id", operation: "add", before: { present: false }, after: { present: true, value: "ready" } },
-    { path: "/reasons", operation: "add", before: { present: false }, after: { present: true, value: [] } },
-    { path: "/removed", operation: "remove", before: { present: true, value: null }, after: { present: false } },
-    { path: "/source", operation: "add", before: { present: false }, after: { present: true, value: "fwp" } },
-    { path: "/status", operation: "add", before: { present: false }, after: { present: true, value: "reviewable" } }
+    { path: "/removed", operation: "remove", before: { present: true, value: null }, after: { present: false } }
   ]);
+});
+
+test("rejects fabricated or cross-identity previous candidate artifacts", () => {
+  for (const mutate of [
+    (record) => { record.previous.revision = "0".repeat(64); },
+    (record) => { record.previous.candidate.source = "other"; },
+    (record) => { record.previous.candidate.id = "other"; },
+    (record) => { record.previous.candidate.evidence = "malformed"; record.previous.revision = revision(record.previous.candidate); }
+  ]) {
+    const values = records(); mutate(values[0]);
+    assert.throws(() => buildReviewManifest(values), /previous.*artifact|revision|identity|evidence/i);
+  }
+});
+
+test("approval rejects self-consistent manifests with malformed or duplicate normalized records and summaries", () => {
+  const original = buildReviewManifest(records());
+  const readyRevision = original.records.find(({ id }) => id === "ready").revision;
+  const malformed = [
+    (manifest) => { manifest.records[0].status = "approved"; manifest.records[0].candidate.status = "approved";
+      manifest.records[0].revision = revision(manifest.records[0].candidate); },
+    (manifest) => { manifest.records.push(structuredClone(manifest.records[0])); },
+    (manifest) => { manifest.records[1].revision = manifest.records[0].revision; },
+    (manifest) => { manifest.summary.reviewable = 99; },
+    (manifest) => { manifest.records[0].unexpected = true; }
+  ];
+  for (const mutate of malformed) {
+    const manifest = structuredClone(original); mutate(manifest);
+    const payload = structuredClone(manifest); delete payload.revision;
+    manifest.revision = revision(payload);
+    assert.throws(() => validateApproval(manifest, approval(manifest, [readyRevision])), /manifest|record|status|duplicate|summary|shape|revision/i);
+  }
 });
 
 test("uses locale-independent Unicode code-unit ordering in hashed collections", () => {

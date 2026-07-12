@@ -40,6 +40,17 @@ function assertArtifactBinding(record) {
     throw new Error("review status, reasons, or evidence does not match the candidate artifact");
 }
 
+function assertCandidateArtifact(candidate, revision, source, id, label) {
+  if (!candidate || typeof candidate !== "object") throw new TypeError(`${label} candidate artifact is malformed`);
+  if (!HASH.test(revision ?? "") || hash(candidate) !== revision) throw new Error(`${label} candidate artifact revision mismatch`);
+  if (candidate.source !== source || candidate.id !== id) throw new Error(`${label} candidate artifact identity mismatch`);
+  if (!STATUSES.has(candidate.status)) throw new TypeError(`${label} candidate artifact status is malformed`);
+  if (!Array.isArray(candidate.reasons) || candidate.reasons.some((reason) => typeof reason !== "string" || !reason.trim()))
+    throw new TypeError(`${label} candidate artifact reasons are malformed`);
+  if (candidate.status !== "reviewable" && candidate.reasons.length === 0) throw new TypeError(`${label} candidate artifact requires reasons`);
+  if (!Array.isArray(candidate.evidence) || candidate.evidence.length === 0) throw new TypeError(`${label} candidate artifact evidence is malformed`);
+}
+
 function normalizeRecord(record) {
   if (!record || typeof record !== "object") throw new TypeError("review record must be an object");
   if (!SAFE_ID.test(record.source ?? "") || !SAFE_ID.test(record.id ?? "")) throw new TypeError("review record requires safe source and id");
@@ -54,12 +65,14 @@ function normalizeRecord(record) {
   const previous = record.previous ?? null;
   if (previous !== null && (!HASH.test(previous.revision ?? "") || !previous.candidate || typeof previous.candidate !== "object"))
     throw new TypeError("previous candidate revision is malformed");
+  if (previous) assertCandidateArtifact(previous.candidate, previous.revision, record.source, record.id, "previous");
   const normalized = {
     source: record.source, id: record.id, revision: record.revision, status: record.status,
     reasons: [...record.reasons].sort(compareCodeUnits),
     evidence: record.evidence.map(canonicalClone).sort((a, b) => compareCodeUnits(canonicalJson(a), canonicalJson(b))),
     candidate: canonicalClone(record.candidate),
     previousRevision: previous?.revision ?? null,
+    previousCandidate: previous ? canonicalClone(previous.candidate) : null,
     changes: previous ? changes(previous.candidate, record.candidate) : []
   };
   return normalized;
@@ -70,10 +83,13 @@ export function buildReviewManifest(records) {
   const normalized = records.map(normalizeRecord).sort((a, b) =>
     compareCodeUnits(a.source, b.source) || compareCodeUnits(a.id, b.id) || compareCodeUnits(a.revision, b.revision));
   const identities = new Set();
+  const revisions = new Set();
   for (const record of normalized) {
     const identity = `${record.source}\0${record.id}`;
     if (identities.has(identity)) throw new Error(`duplicate candidate identity: ${record.source}/${record.id}`);
+    if (revisions.has(record.revision)) throw new Error(`duplicate candidate revision: ${record.revision}`);
     identities.add(identity);
+    revisions.add(record.revision);
   }
   const summary = { reviewable: 0, "needs-input": 0, blocked: 0 };
   for (const record of normalized) summary[record.status]++;
@@ -98,10 +114,14 @@ function assertApprovalShape(approval) {
 
 export function validateApproval(manifest, approval) {
   if (!manifest || typeof manifest !== "object" || !HASH.test(manifest.revision ?? "")) throw new TypeError("manifest is malformed");
-  const { revision, ...payload } = manifest;
-  if (hash(payload) !== revision) throw new Error("modified manifest does not match its revision");
   if (!Array.isArray(manifest.records)) throw new TypeError("manifest records are malformed");
-  for (const record of manifest.records) assertArtifactBinding(record);
+  const rebuilt = buildReviewManifest(manifest.records.map((record) => ({
+    source: record.source, id: record.id, revision: record.revision, status: record.status,
+    reasons: record.reasons, evidence: record.evidence, candidate: record.candidate,
+    previous: record.previousRevision === null ? null : { revision: record.previousRevision, candidate: record.previousCandidate }
+  })));
+  if (canonicalJson(rebuilt) !== canonicalJson(manifest)) throw new Error("manifest shape, summary, records, or revision is not canonical");
+  const { revision } = manifest;
   assertApprovalShape(approval);
   if (approval.manifestRevision !== revision) throw new Error("approval names a stale or different manifest revision");
   if (!manifest.sources.includes(approval.source)) throw new Error("approval names a different or unknown source");

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { lstat, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -115,4 +116,30 @@ test("falls back to revision hash and uses Unicode code-unit ordering", async (t
   for (const input of inputs.reverse()) results.push(await writeCandidateRevision(input, root));
   const expected = results.map(({ revision }) => revision).sort().at(-1);
   assert.equal((await readCurrentCandidate("ferris-wheel-press", "ink-1", root)).revision, expected);
+});
+
+test("rejects hash-named symlink revision entries without reading or returning outside paths", async (t) => {
+  const { parent, root } = await sandbox(t);
+  const value = candidate();
+  const bytes = canonicalJson(value);
+  const revision = createHash("sha256").update(bytes).digest("hex");
+  const outside = path.join(parent, "outside.json");
+  await writeFile(outside, bytes);
+  const revisions = path.join(root, value.source, value.id, "revisions");
+  await mkdir(revisions, { recursive: true });
+  const planted = path.join(revisions, `${revision}.json`);
+  let outsideMarker = outside;
+  try { await symlink(outside, planted, "file"); }
+  catch (error) {
+    if (error.code !== "EPERM") throw error;
+    const outsideDirectory = path.join(parent, "outside-directory");
+    await mkdir(outsideDirectory);
+    outsideMarker = path.join(outsideDirectory, "candidate.json");
+    await writeFile(outsideMarker, bytes);
+    await symlink(outsideDirectory, planted, "junction");
+  }
+  await assert.rejects(writeCandidateRevision(value, root), /regular|symbolic link|reparse/i);
+  await assert.rejects(readCurrentCandidate(value.source, value.id, root), /regular|symbolic link|reparse/i);
+  assert.equal((await lstat(planted)).isSymbolicLink(), true);
+  assert.equal(await readFile(outsideMarker, "utf8"), bytes);
 });

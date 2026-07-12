@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { link, lstat, mkdir, open, readFile, readdir, rm } from "node:fs/promises";
+import { link, lstat, mkdir, open, readdir, realpath, rm } from "node:fs/promises";
 import path from "node:path";
 
 const SAFE_ID = /^(?!\.\.?$)[^<>:"/\\|?*\u0000-\u001f]{1,128}$/u;
@@ -88,6 +88,32 @@ async function atomicPublish(file, bytes) {
   }
 }
 
+function assertContained(root, target) {
+  const relative = path.relative(root, target);
+  if (relative === "" || (!relative.startsWith(`..${path.sep}`) && relative !== ".." && !path.isAbsolute(relative))) return;
+  throw new Error(`candidate revision escapes candidate root: ${target}`);
+}
+
+async function readVerifiedFile(file, root) {
+  const before = await lstat(file);
+  if (!before.isFile() || before.isSymbolicLink()) throw new Error(`candidate revision must be a regular non-symbolic file: ${file}`);
+  const resolvedRoot = await realpath(root);
+  const resolvedFile = await realpath(file);
+  assertContained(resolvedRoot, resolvedFile);
+  const handle = await open(file, "r");
+  try {
+    const opened = await handle.stat();
+    if (!opened.isFile()) throw new Error(`candidate revision must open as a regular file: ${file}`);
+    const after = await lstat(file);
+    if (!after.isFile() || after.isSymbolicLink() || before.dev !== after.dev || before.ino !== after.ino ||
+        opened.dev !== after.dev || opened.ino !== after.ino)
+      throw new Error(`candidate revision changed or became a symbolic link/reparse entry: ${file}`);
+    const containedAgain = await realpath(file);
+    assertContained(resolvedRoot, containedAgain);
+    return await handle.readFile("utf8");
+  } finally { await handle.close(); }
+}
+
 export async function writeCandidateRevision(candidate, root) {
   if (!candidate || typeof candidate !== "object") throw new TypeError("candidate must be an object");
   const { source, id } = candidate;
@@ -103,7 +129,7 @@ export async function writeCandidateRevision(candidate, root) {
   const revisionPath = path.join(revisionsDir, `${revision}.json`);
   const created = await atomicPublish(revisionPath, bytes);
   if (!created) {
-    const existing = await readFile(revisionPath, "utf8");
+    const existing = await readVerifiedFile(revisionPath, resolvedRoot);
     if (existing !== bytes) throw new Error("candidate revision hash collision: existing artifact does not match canonical content");
   }
   return { source, id, revision, path: revisionPath, created };
@@ -126,7 +152,7 @@ export async function readCurrentCandidate(source, id, root) {
   for (const name of names.sort(compareCodeUnits)) {
     if (!/^[a-f0-9]{64}\.json$/.test(name)) continue;
     const file = path.join(revisionsDir, name);
-    const bytes = await readFile(file, "utf8");
+    const bytes = await readVerifiedFile(file, path.resolve(root));
     const expected = name.slice(0, -5);
     if (createHash("sha256").update(bytes).digest("hex") !== expected) throw new Error(`candidate revision artifact hash mismatch: ${name}`);
     const candidate = JSON.parse(bytes);
