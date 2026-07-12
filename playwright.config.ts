@@ -1,4 +1,4 @@
-import { defineConfig } from "playwright/test";
+import { defineConfig, devices } from "playwright/test";
 import { randomUUID } from "node:crypto";
 
 process.env.NO_PROXY = "127.0.0.1,localhost";
@@ -8,9 +8,14 @@ export default defineConfig({
   metadata: { catalogFixtureRunId },
   globalTeardown: "./tests/fixtures/cleanup-catalog-test-route.mjs",
   testDir: "./tests",
+  testMatch: "**/*.spec.ts",
   fullyParallel: false,
   workers: 1,
   reporter: "line",
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "firefox", use: { ...devices["Desktop Firefox"] } }
+  ],
   use: {
     baseURL: "http://127.0.0.1:3008",
     trace: "retain-on-failure"
