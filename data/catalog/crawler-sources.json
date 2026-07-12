@@ -1,0 +1,12 @@
+{
+  "sources": [
+    {
+      "host": "ferriswheelpress.com",
+      "collection": "/collections/all",
+      "productPrefix": "/products/",
+      "delay": 750,
+      "concurrency": 1,
+      "genericFallback": true
+    }
+  ]
+}
