@@ -71,3 +71,21 @@ test("read filters stored lines and write serializes only version and lines", ()
     lines: state.lines,
   });
 });
+
+test("storage access failures fall back safely without throwing", () => {
+  const deniedRead: StorageLike = {
+    getItem() {
+      throw new Error("storage access denied");
+    },
+    setItem() {},
+  };
+  const deniedWrite: StorageLike = {
+    getItem() { return null; },
+    setItem() {
+      throw new Error("quota exceeded");
+    },
+  };
+
+  assert.deepEqual(readStoredCart(deniedRead), EMPTY_LOCAL_CART);
+  assert.equal(writeStoredCart(deniedWrite, EMPTY_LOCAL_CART), false);
+});

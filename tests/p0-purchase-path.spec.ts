@@ -71,6 +71,17 @@ test("production makes no launch, incoming-stock, or waitlist promises", async (
   }
 });
 
+test("newsletter and footer expose no unsupported transaction or authorization claims", async ({ page }) => {
+  await expect(page.getByText("Newsletter signup is unavailable in this local preview.", { exact: true })).toBeVisible();
+  await expect(page.getByText(/You are on the list/)).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Payment methods" })).toHaveCount(0);
+  for (const brand of ["Visa", "Mastercard", "American Express", "PayPal", "Apple Pay"]) {
+    await expect(page.getByLabel(brand, { exact: true })).toHaveCount(0);
+  }
+  await expect(page.getByText(/ADVANINCH ONE|All Rights Reserved/)).toHaveCount(0);
+  await expect(page.locator(".newsletter-form button")).toBeDisabled();
+});
+
 test("the shopping bag is an accessible persistent variant-aware local preview", async ({ page }) => {
   const bagTrigger = page.getByRole("button", { name: "Open shopping bag" });
   await expect(bagTrigger).toContainText("0");
@@ -197,6 +208,20 @@ test("the focus trap recovers when focus moves outside the open drawer", async (
   await expect(remove).toBeFocused();
 });
 
+test("removing the last line immediately moves focus to the dialog Close button", async ({ page }) => {
+  await page.getByRole("button", { name: "Add to bag" }).click();
+  const dialog = page.getByRole("dialog", { name: "Shopping bag" });
+  await dialog.getByRole("button", { name: /Remove The Carousel Fountain Pen/ }).click();
+  await expect(dialog.getByRole("button", { name: "Close shopping bag" })).toBeFocused();
+});
+
+test("decrementing the last unit immediately moves focus to the dialog Close button", async ({ page }) => {
+  await page.getByRole("button", { name: "Add to bag" }).click();
+  const dialog = page.getByRole("dialog", { name: "Shopping bag" });
+  await dialog.getByRole("button", { name: "Decrease quantity" }).click();
+  await expect(dialog.getByRole("button", { name: "Close shopping bag" })).toBeFocused();
+});
+
 const productPath = "/products/limited-edition-the-carousel-fountain-pen-malibu-blush";
 const mediumVariantId = "sp-dw-0001-m";
 
@@ -248,10 +273,14 @@ test("the real product route resolves variants truthfully and adds Medium", asyn
   expect((await request.get("/products/not-a-real-product")).status()).toBe(404);
 
   await page.goto(productPath);
+  const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
+  await expect(breadcrumb.getByRole("link", { name: "Store" })).toHaveAttribute("href", "/");
+  await expect(breadcrumb.getByRole("link", { name: "Desk Writing" })).toHaveAttribute("href", "/#shop");
   await expect(page.getByRole("button", { name: /^View product image/ })).toHaveCount(5);
   const medium = page.getByRole("radio", { name: /Medium/ });
   const fine = page.getByRole("radio", { name: /Fine/ });
   await expect(medium).toBeChecked();
+  await expect(page.getByText("Available", { exact: true })).toBeVisible();
   await expect(fine).toBeDisabled();
   await expect(page.getByText("Fine (0.7 mm) is unavailable.", { exact: true })).toBeVisible();
   await expect(page.getByText("SP-DW-0001-MALIBU-M", { exact: true })).toBeVisible();
@@ -287,8 +316,10 @@ test("the gallery supports keyboard and pointer navigation", async ({ page }) =>
   await expect(hero).toHaveAttribute("data-image-index", "1");
   await page.keyboard.press("ArrowRight");
   await expect(hero).toHaveAttribute("data-image-index", "2");
+  await expect(thumbnails.nth(2)).toBeFocused();
   await page.keyboard.press("ArrowLeft");
   await expect(hero).toHaveAttribute("data-image-index", "1");
+  await expect(thumbnails.nth(1)).toBeFocused();
   await hero.dispatchEvent("pointerdown", { clientX: 280, pointerId: 1, pointerType: "touch" });
   await hero.dispatchEvent("pointerup", { clientX: 80, pointerId: 1, pointerType: "touch" });
   await expect(hero).toHaveAttribute("data-image-index", "2");

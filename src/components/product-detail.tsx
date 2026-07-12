@@ -26,6 +26,7 @@ export function ProductDetail({
   const zoomTriggerRef = useRef<HTMLButtonElement>(null);
   const closeZoomRef = useRef<HTMLButtonElement>(null);
   const pointerStartRef = useRef<number | null>(null);
+  const thumbnailRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const closeZoom = useCallback(() => {
     setZoomed(false);
@@ -34,6 +35,12 @@ export function ProductDetail({
 
   const selectImage = useCallback((index: number) => {
     setImageIndex((index + images.length) % images.length);
+  }, [images.length]);
+
+  const selectAndFocusThumbnail = useCallback((index: number) => {
+    const nextIndex = (index + images.length) % images.length;
+    setImageIndex(nextIndex);
+    thumbnailRefs.current[nextIndex]?.focus();
   }, [images.length]);
 
   useEffect(() => {
@@ -106,14 +113,21 @@ export function ProductDetail({
           <div className="product-thumbnails" aria-label="Choose product image">
             {images.map((image, index) => (
               <button
+                ref={(element) => { thumbnailRefs.current[index] = element; }}
                 type="button"
                 key={image.id}
                 aria-label={`View product image ${index + 1}`}
                 aria-pressed={index === imageIndex}
                 onClick={() => selectImage(index)}
                 onKeyDown={(event) => {
-                  if (event.key === "ArrowRight") selectImage(imageIndex + 1);
-                  if (event.key === "ArrowLeft") selectImage(imageIndex - 1);
+                  if (event.key === "ArrowRight") {
+                    event.preventDefault();
+                    selectAndFocusThumbnail(imageIndex + 1);
+                  }
+                  if (event.key === "ArrowLeft") {
+                    event.preventDefault();
+                    selectAndFocusThumbnail(imageIndex - 1);
+                  }
                 }}
               >
                 <Image src={image.src} alt="" width={96} height={96} />
@@ -123,6 +137,9 @@ export function ProductDetail({
         </section>
 
         <article className="product-facts">
+          <nav aria-label="Breadcrumb">
+            <Link href="/">Store</Link> / <Link href="/#shop">Desk Writing</Link>
+          </nav>
           <p className="product-eyebrow">{product.vendor}</p>
           <h1>{product.title}</h1>
           <p className="product-detail-price">{formatPrice(variant.price)}</p>
@@ -149,6 +166,9 @@ export function ProductDetail({
           {variants.filter(({ available }) => !available).map((option) => (
             <p className="variant-unavailable" key={option.id}>{option.options["Nib Size"]} is unavailable.</p>
           ))}
+          <p className={variant.available ? "variant-available" : "variant-unavailable"}>
+            {variant.available ? "Available" : "Unavailable"}
+          </p>
           <p className="product-sku">Local catalog SKU: <strong>{variant.sku}</strong></p>
           <button className="primary-cta product-add" type="button" onClick={(event) => addVariant(variant.id, event.currentTarget)}>
             Add {variant.options["Nib Size"]?.split(" ")[0]} to bag

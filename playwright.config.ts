@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "playwright/test";
+import { firefox } from "playwright";
 import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
 
 process.env.NO_PROXY = "127.0.0.1,localhost";
 const catalogFixtureRunId = randomUUID();
@@ -14,7 +16,9 @@ export default defineConfig({
   reporter: "line",
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "firefox", use: { ...devices["Desktop Firefox"] } }
+    ...(existsSync(firefox.executablePath())
+      ? [{ name: "firefox", use: { ...devices["Desktop Firefox"] } }]
+      : []),
   ],
   use: {
     baseURL: "http://127.0.0.1:3008",

@@ -2,7 +2,7 @@
 
 ## Result
 
-The local Chromium engineering gate passed. Firefox is configured but was not executable in this environment because its Playwright browser binary is absent. No browser was installed or downloaded. WebKit was not configured because no installed binary was available to smoke-test. No production CSS or application code changed.
+The final P0 local engineering gate passed in Chromium. Firefox remains a named project only when `firefox.executablePath()` exists; its Playwright binary is absent on this machine, so no Firefox behavior is claimed. No browser was installed or downloaded. WebKit is not configured.
 
 ## Commands and exit codes
 
@@ -30,7 +30,29 @@ The local Chromium engineering gate passed. Firefox is configured but was not ex
 | `npm run lint` (strengthened clipping review) | 0 | Passed. |
 | `npx tsc --noEmit` (strengthened clipping review) | 0 | Passed. |
 
-The default unqualified `npx playwright test` remains expected to attempt both named projects. It was not represented as green locally because Firefox cannot launch here. The passing local full browser command was intentionally Chromium-only.
+The default unqualified `npx playwright test` now selects installed projects only. On this machine it selected Chromium and passed 40/40 after a clean `.next` cache start. A separate explicit Chromium full run passed 39/40 because the pre-existing Back-scroll viewport assertion flaked; the same case then passed 3/3 in isolation. The explicit Chromium visual gate passed 4/4. Firefox was not selected or executed because its executable is absent.
+
+## Final review fix-wave verification
+
+| Command | Exit | Evidence |
+| --- | ---: | --- |
+| `node --experimental-strip-types --test tests/unit/cart-storage.test.ts tests/unit/playwright-config.test.ts` (RED) | 1 | Storage denial and missing-Firefox project selection both failed for the intended reasons. |
+| Focused Chromium final-review grep (RED) | 1 | 5/5 focused browser cases failed for the intended missing behavior. |
+| `node --experimental-strip-types --test tests/unit/cart-storage.test.ts tests/unit/playwright-config.test.ts` (GREEN) | 0 | 5/5 passed. |
+| Focused Chromium final-review grep (GREEN) | 0 | 5/5 passed. |
+| `npm run test:unit` | 0 | 17/17 passed; existing Node module-type warnings remain. |
+| `npm run lint` | 0 | Passed. |
+| `npx tsc --noEmit` | 0 | Passed. |
+| `npm run build` | 0 | Passed; 11 static pages generated and the real PDP route listed. |
+| Catalog test command | 0 | 27/27 passed. |
+| Catalog and image validators | 0 | 1 product, 2 variants, 5 images; zero validation/provenance/duplicate/size errors. |
+| Storefront and Shopify draft generators, twice, then `git diff --exit-code` | 0 | Deterministic; no tracked catalog/output change. No import or publication occurred. |
+| `npm audit` | 0 | 0 vulnerabilities. |
+| `npx playwright test --reporter=line` (fresh cache) | 0 | 40/40 Chromium tests passed; fixture cleanup verified. Firefox was absent and not selected. |
+| `npx playwright test tests/p0-visual.spec.ts --project=chromium --reporter=line` | 0 | 4/4 passed. |
+| `npx playwright test --project=chromium --reporter=line` | 1 | 39/40 passed; only the existing Back-scroll viewport assertion flaked. |
+| Focused Back-scroll case with `--repeat-each=3` | 0 | 3/3 passed immediately afterward. |
+| Production bundle/fixture isolation scan | 0 | 9 files reference the real handle; zero fixture-route, fixture-heading, fixture-SKU, or invented-kit markers; temporary fixture route absent. |
 
 ## Browser and viewport coverage
 

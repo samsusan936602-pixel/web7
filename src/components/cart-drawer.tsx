@@ -78,11 +78,17 @@ export function CartDrawer() {
                 <p>{formatPrice(lineTotal)}</p>
                 <div className="cart-line-actions">
                   <div className="quantity-control">
-                    <button onClick={() => setQuantity(line.localVariantId, line.quantity - 1)} aria-label="Decrease quantity">-</button>
+                    <button onClick={() => {
+                      setQuantity(line.localVariantId, line.quantity - 1);
+                      if (line.quantity === 1) closeRef.current?.focus();
+                    }} aria-label="Decrease quantity">-</button>
                     <span>{line.quantity}</span>
                     <button onClick={() => setQuantity(line.localVariantId, line.quantity + 1)} aria-label="Increase quantity">+</button>
                   </div>
-                  <button className="remove-line" onClick={() => removeVariant(line.localVariantId)}>
+                  <button className="remove-line" onClick={() => {
+                    removeVariant(line.localVariantId);
+                    closeRef.current?.focus();
+                  }}>
                     Remove {product.title}
                   </button>
                 </div>

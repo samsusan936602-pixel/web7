@@ -9,18 +9,23 @@ export type StorageLike = {
 };
 
 export function readStoredCart(storage: StorageLike): LocalCartState {
-  const serialized = storage.getItem(LOCAL_CART_STORAGE_KEY);
-  if (serialized === null) return EMPTY_LOCAL_CART;
   try {
+    const serialized = storage.getItem(LOCAL_CART_STORAGE_KEY);
+    if (serialized === null) return EMPTY_LOCAL_CART;
     return hydrateLocalCart(JSON.parse(serialized) as unknown);
   } catch {
     return EMPTY_LOCAL_CART;
   }
 }
 
-export function writeStoredCart(storage: StorageLike, state: LocalCartState): void {
-  storage.setItem(LOCAL_CART_STORAGE_KEY, JSON.stringify({
-    version: state.version,
-    lines: state.lines,
-  }));
+export function writeStoredCart(storage: StorageLike, state: LocalCartState): boolean {
+  try {
+    storage.setItem(LOCAL_CART_STORAGE_KEY, JSON.stringify({
+      version: state.version,
+      lines: state.lines,
+    }));
+    return true;
+  } catch {
+    return false;
+  }
 }

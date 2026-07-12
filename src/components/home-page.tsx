@@ -23,14 +23,7 @@ import {
   Truck,
   UserCircle,
 } from "@phosphor-icons/react";
-import {
-  siAmericanexpress,
-  siApplepay,
-  siMastercard,
-  siPaypal,
-  siVisa
-} from "simple-icons";
-import { FormEvent, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { categories, products } from "@/data/catalog";
@@ -38,14 +31,6 @@ import { policies } from "@/data/policies";
 import type { Product, ProductCategory } from "@/commerce/domain/types";
 import { formatPrice } from "@/lib/format";
 import { useCart } from "@/commerce/cart/cart-provider";
-
-const paymentMethods = [
-  siVisa,
-  siMastercard,
-  siAmericanexpress,
-  siPaypal,
-  siApplepay
-];
 
 const categoryCopy: Record<ProductCategory, { heading: string; description: string }> = {
   "Letter Writing": {
@@ -148,7 +133,6 @@ export function HomePage() {
   const [activeCategory, setActiveCategory] = useState<ProductCategory>(
     products[0]?.category ?? "Letter Writing"
   );
-  const [newsletterState, setNewsletterState] = useState<"idle" | "success">("idle");
   const [cookieVisible, setCookieVisible] = useState(true);
 
   const filteredProducts = useMemo(
@@ -161,11 +145,6 @@ export function HomePage() {
   function addToCart(product: Product) {
     const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (product.defaultVariantId) addVariant(product.defaultVariantId, trigger);
-  }
-
-  function handleNewsletterSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setNewsletterState("success");
   }
 
   function browseDeskWriting() {
@@ -383,29 +362,14 @@ export function HomePage() {
           <h2>Send yourself a better inbox.</h2>
           <p>Letter prompts and quiet desk rituals. No fake urgency.</p>
         </div>
-        <form className="newsletter-form" onSubmit={handleNewsletterSubmit}>
+        <div className="newsletter-form">
           <label htmlFor="email">Email address</label>
           <div>
-            <input id="email" type="email" name="email" required placeholder="reader@example.com" />
-            <button type="submit">Join list</button>
+            <input id="email" type="email" name="email" disabled placeholder="reader@example.com" />
+            <button type="button" disabled>Join list</button>
           </div>
-          <AnimatePresence mode="wait">
-            {newsletterState === "success" ? (
-              <motion.p
-                key="success"
-                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-                animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-                exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
-              >
-                You are on the list. Consent record would be stored by the live backend.
-              </motion.p>
-            ) : (
-              <motion.p key="idle">
-                Marketing email requires consent. You can unsubscribe from every email.
-              </motion.p>
-            )}
-          </AnimatePresence>
-        </form>
+          <p>Newsletter signup is unavailable in this local preview.</p>
+        </div>
       </motion.section>
 
       <footer className="site-footer" id="policies">
@@ -422,20 +386,6 @@ export function HomePage() {
               {policy.title}
             </Link>
           ))}
-        </div>
-        <div className="payment-panel" aria-labelledby="payment-methods-heading">
-          <h2 id="payment-methods-heading">Payment methods</h2>
-          <div className="payment-icons" role="list">
-            {paymentMethods.map((method) => (
-              <span className="payment-icon" role="listitem" aria-label={method.title} key={method.slug}>
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d={method.path} />
-                </svg>
-                <span className="sr-only">{method.title}</span>
-              </span>
-            ))}
-          </div>
-          <p className="company-authorization">© 2026 ADVANINCH ONE. All Rights Reserved.</p>
         </div>
       </footer>
 
