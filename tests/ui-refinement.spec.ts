@@ -43,7 +43,7 @@ for (const viewport of [
     await expect(card.locator(".product-media .add-button")).toHaveCount(0);
     await expect(card.locator(".product-title-link .add-button")).toHaveCount(0);
     await expect(card).toContainText("Medium (1.0 mm)");
-    await card.screenshot({ path: `output/playwright/ui-task1/${viewport.name}-featured-product.png` });
+    await card.screenshot({ path: `output/playwright/ui-refinement-final/chromium-${viewport.name}-home-featured.png` });
   });
 }
 
@@ -60,7 +60,10 @@ for (const viewport of [
     const trigger = page.getByRole("button", { name: "Open shopping bag" });
     await trigger.click();
     const dialog = page.getByRole("dialog", { name: "Shopping bag" });
-    await dialog.screenshot({ path: `output/playwright/ui-task5/${viewport.name}-empty-bag.png` });
+    const backdrop = page.locator(".cart-backdrop");
+    await expect(backdrop).toHaveAttribute("aria-hidden", "true");
+    expect(await backdrop.evaluate((node) => (node as HTMLElement).tabIndex)).toBe(-1);
+    await dialog.screenshot({ path: `output/playwright/ui-refinement-final/chromium-${viewport.name}-empty-bag-focused.png` });
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Add to bag" }).click();
 
@@ -93,7 +96,7 @@ for (const viewport of [
     else expect(geometry.width).toBeLessThanOrEqual(440);
     const documentWidth = await page.evaluate(() => ({ client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
     expect(documentWidth.scroll).toBeLessThanOrEqual(documentWidth.client);
-    await dialog.screenshot({ path: `output/playwright/ui-task5/${viewport.name}-populated-bag.png` });
+    await dialog.screenshot({ path: `output/playwright/ui-refinement-final/chromium-${viewport.name}-populated-bag-focused.png` });
   });
 }
 
@@ -117,15 +120,41 @@ test("the featured product becomes one readable unclipped column at 390px", asyn
   const documentWidth = await page.evaluate(() => ({ client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
   expect(documentWidth.scroll).toBeLessThanOrEqual(documentWidth.client);
   await expect(card.locator(".add-button")).toBeVisible();
-  await card.screenshot({ path: "output/playwright/ui-task1/mobile-featured-product.png" });
+  await card.screenshot({ path: "output/playwright/ui-refinement-final/chromium-mobile-home-featured.png" });
+});
+
+test("mobile primary content reflows at 200% root text size without document overflow", async ({ page }) => {
+  const runtimeErrors: string[] = [];
+  page.on("pageerror", (error) => runtimeErrors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") runtimeErrors.push(message.text());
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await dismissCookieBanner(page);
+  await page.locator("html").evaluate((node) => {
+    node.style.fontSize = "200%";
+  });
+  await expect(page.getByRole("button", { name: "Add to bag" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open shopping bag" })).toBeVisible();
+  const width = await page.evaluate(() => ({
+    client: document.documentElement.clientWidth,
+    scroll: document.documentElement.scrollWidth,
+  }));
+  expect(width.scroll).toBeLessThanOrEqual(width.client);
+  await page.screenshot({
+    path: "output/playwright/ui-refinement-final/chromium-mobile-200-percent-text-reflow.png",
+    fullPage: true,
+  });
+  expect(runtimeErrors).toEqual([]);
 });
 
 const productPath = "/products/limited-edition-the-carousel-fountain-pen-malibu-blush";
 
 async function capturePdpEvidence(page: Page, name: string) {
-  await page.screenshot({ path: `output/playwright/ui-task3/${name}-pdp-top.png` });
+  await page.screenshot({ path: `output/playwright/ui-refinement-final/chromium-${name}-pdp-top.png` });
   await page.locator(".product-source-facts").scrollIntoViewIfNeeded();
-  await page.screenshot({ path: `output/playwright/ui-task3/${name}-pdp-info.png` });
+  await page.screenshot({ path: `output/playwright/ui-refinement-final/chromium-${name}-pdp-info-focused.png` });
 }
 
 for (const viewport of [
@@ -259,7 +288,7 @@ test("mobile category dock is a keyboard-operable horizontal scroller without pa
   await expect(buttons.nth(1)).toHaveCSS("outline-style", "solid");
   await page.mouse.move(0, 0);
   await buttons.first().focus();
-  await dock.screenshot({ path: "output/playwright/ui-task4/mobile-first-category.png" });
+  await dock.screenshot({ path: "output/playwright/ui-refinement-final/chromium-mobile-first-category.png" });
   const pageY = await page.evaluate(() => scrollY);
   await buttons.first().focus();
   for (let index = 1; index < categoryNames.length; index += 1) await page.keyboard.press("Tab");
@@ -283,7 +312,7 @@ test("mobile category dock is a keyboard-operable horizontal scroller without pa
   expect(focusedPosition.left).toBeGreaterThanOrEqual(focusedPosition.dockLeft - 1);
   expect(focusedPosition.right).toBeLessThanOrEqual(focusedPosition.dockRight + 1);
   expect(await page.evaluate(() => scrollY)).toBe(pageY);
-  await dock.screenshot({ path: "output/playwright/ui-task4/mobile-last-category.png" });
+  await dock.screenshot({ path: "output/playwright/ui-refinement-final/chromium-mobile-last-category.png" });
 });
 
 for (const viewport of [
@@ -322,7 +351,7 @@ for (const viewport of [
       ]);
       return selectedBackground !== unselectedBackground;
     }).toBe(true);
-    await dock.screenshot({ path: `output/playwright/ui-task4/${viewport.name}-category-dock.png` });
+    await dock.screenshot({ path: `output/playwright/ui-refinement-final/chromium-${viewport.name}-category-dock.png` });
   });
 }
 
@@ -335,6 +364,7 @@ for (const viewport of [
   test(`newsletter and editorial preview are truthful and typography-led at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto("/");
+    await dismissCookieBanner(page);
     const newsletter = page.locator(".newsletter-section");
     const editorial = page.locator("#kits");
 
@@ -357,7 +387,7 @@ for (const viewport of [
     expect(width.scroll).toBeLessThanOrEqual(width.client);
 
     await page.screenshot({
-      path: `output/playwright/ui-task2/${viewport.name}-newsletter-editorial.png`,
+      path: `output/playwright/ui-refinement-final/chromium-${viewport.name}-newsletter-editorial.png`,
       fullPage: true,
     });
   });

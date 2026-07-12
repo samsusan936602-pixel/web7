@@ -132,7 +132,7 @@ async function expectDrawerOnscreen(page: Page) {
 
 async function capture(page: Page, browserName: string, viewportName: string, state: string) {
   await page.screenshot({
-    path: `output/playwright/p0/${browserName}-${viewportName}-${state}.png`,
+    path: `output/playwright/ui-refinement-final/${browserName}-${viewportName}-${state}.png`,
     fullPage: true
   });
 }
@@ -185,7 +185,7 @@ for (const viewport of viewports) {
     await page.getByRole("button", { name: "Desk Writing", exact: true }).click();
     await page.getByRole("button", { name: "Add to bag" }).click();
     await expectDrawerOnscreen(page);
-    await expectUnclipped(page.getByRole("button", { name: "Checkout is not enabled in this local preview." }), "bag primary action");
+    await expectUnclipped(page.getByRole("button", { name: "Checkout unavailable" }), "bag unavailable action");
     await expectImageUndistorted(page.getByRole("dialog", { name: "Shopping bag" }).locator("img"), "bag product image");
     await expectNoDocumentOverflow(page);
     await capture(page, browserName, viewport.name, "populated-bag");
@@ -196,6 +196,9 @@ for (const viewport of viewports) {
     await expectImageUndistorted(page.getByTestId("product-gallery-main").locator("img"), "PDP product image");
     await expectNoDocumentOverflow(page);
     await capture(page, browserName, viewport.name, "pdp");
+
+    await page.locator(".product-source-facts").scrollIntoViewIfNeeded();
+    await capture(page, browserName, viewport.name, "pdp-info");
 
     await page.getByRole("button", { name: "Zoom product image" }).click();
     const zoom = page.getByRole("dialog", { name: "Zoomed product image" });
