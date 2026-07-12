@@ -1,17 +1,23 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { createHash } from "node:crypto";
 import { canonicalJson } from "./candidate-store.mjs";
 import { buildReviewManifest, validateApproval } from "./review.mjs";
 
+const revision = (candidate) => createHash("sha256").update(canonicalJson(candidate)).digest("hex");
+const make = (record) => {
+  const candidate = { ...record.candidate, status: record.status, reasons: record.reasons, evidence: record.evidence };
+  return { ...record, candidate, revision: revision(candidate) };
+};
 const records = () => [
-  { source: "fwp", id: "ready", revision: "a".repeat(64), status: "reviewable", reasons: [],
-    evidence: [{ field: "title", url: "https://example.test/ready" }], candidate: { title: "Ready", price: "20.00" },
-    previous: { revision: "0".repeat(64), candidate: { title: "Old", price: "20.00" } } },
-  { source: "fwp", id: "input", revision: "b".repeat(64), status: "needs-input", reasons: ["missing currency"],
-    evidence: [{ field: "price", url: "https://example.test/input" }], candidate: { title: "Input" } },
-  { source: "fwp", id: "blocked", revision: "c".repeat(64), status: "blocked", reasons: ["licensed character"],
-    evidence: [{ field: "rights", url: "https://example.test/blocked" }], candidate: { title: "Blocked" } }
+  make({ source: "fwp", id: "ready", status: "reviewable", reasons: [],
+    evidence: [{ field: "title", url: "https://example.test/ready" }], candidate: { source: "fwp", id: "ready", title: "Ready", price: "20.00" },
+    previous: { revision: "0".repeat(64), candidate: { title: "Old", price: "20.00" } } }),
+  make({ source: "fwp", id: "input", status: "needs-input", reasons: ["missing currency"],
+    evidence: [{ field: "price", url: "https://example.test/input" }], candidate: { source: "fwp", id: "input", title: "Input" } }),
+  make({ source: "fwp", id: "blocked", status: "blocked", reasons: ["licensed character"],
+    evidence: [{ field: "rights", url: "https://example.test/blocked" }], candidate: { source: "fwp", id: "blocked", title: "Blocked" } })
 ];
 
 test("builds a deterministic JSON-compatible manifest with evidence, reasons, and changes", () => {
@@ -21,8 +27,8 @@ test("builds a deterministic JSON-compatible manifest with evidence, reasons, an
   assert.deepEqual(first, second);
   assert.equal(first.records.length, 3);
   assert.deepEqual(first.summary, { reviewable: 1, "needs-input": 1, blocked: 1 });
-  assert.deepEqual(first.records.find(({ id }) => id === "ready").changes,
-    [{ path: "/title", before: "Old", after: "Ready" }]);
+  assert.deepEqual(first.records.find(({ id }) => id === "ready").changes.find(({ path }) => path === "/title"),
+    { path: "/title", operation: "replace", before: { present: true, value: "Old" }, after: { present: true, value: "Ready" } });
   assert.deepEqual(first.records.find(({ id }) => id === "input").reasons, ["missing currency"]);
   assert.ok(first.records.find(({ id }) => id === "blocked").evidence.length);
   assert.match(first.revision, /^[a-f0-9]{64}$/);
@@ -47,33 +53,79 @@ function approval(manifest, revisions = ["a".repeat(64)]) {
 
 test("accepts only explicitly included reviewable revisions bound to this manifest and source", () => {
   const manifest = buildReviewManifest(records());
-  const accepted = validateApproval(manifest, approval(manifest));
+  const readyRevision = manifest.records.find(({ id }) => id === "ready").revision;
+  const accepted = validateApproval(manifest, approval(manifest, [readyRevision]));
   assert.deepEqual(accepted.map(({ id }) => id), ["ready"]);
-  assert.equal(accepted[0].revision, "a".repeat(64));
+  assert.equal(accepted[0].revision, readyRevision);
 });
 
 test("rejects missing, unknown, duplicate, blocked, needs-input, and stale revisions", () => {
   const manifest = buildReviewManifest(records());
   assert.throws(() => validateApproval(manifest, approval(manifest, [])), /at least one|missing/i);
   assert.throws(() => validateApproval(manifest, approval(manifest, ["d".repeat(64)])), /unknown/i);
-  assert.throws(() => validateApproval(manifest, approval(manifest, ["a".repeat(64), "a".repeat(64)])), /duplicate/i);
-  assert.throws(() => validateApproval(manifest, approval(manifest, ["c".repeat(64)])), /blocked/i);
-  assert.throws(() => validateApproval(manifest, approval(manifest, ["b".repeat(64)])), /needs-input/i);
-  const newer = records(); newer[0] = { ...newer[0], revision: "d".repeat(64) };
+  const byId = Object.fromEntries(manifest.records.map((record) => [record.id, record.revision]));
+  assert.throws(() => validateApproval(manifest, approval(manifest, [byId.ready, byId.ready])), /duplicate/i);
+  assert.throws(() => validateApproval(manifest, approval(manifest, [byId.blocked])), /blocked/i);
+  assert.throws(() => validateApproval(manifest, approval(manifest, [byId.input])), /needs-input/i);
+  const newer = records(); newer[0].candidate.title = "new"; newer[0].revision = revision(newer[0].candidate);
   assert.throws(() => validateApproval(buildReviewManifest(newer), approval(manifest)), /manifest|stale/i);
 });
 
 test("rejects modified manifests, candidates, wrong sources, and malformed approval signatures/shapes", () => {
   const manifest = buildReviewManifest(records());
+  const readyRevision = manifest.records.find(({ id }) => id === "ready").revision;
   const modifiedManifest = structuredClone(manifest); modifiedManifest.records[0].reasons.push("changed after review");
-  assert.throws(() => validateApproval(modifiedManifest, approval(manifest)), /modified manifest/i);
+  assert.throws(() => validateApproval(modifiedManifest, approval(manifest, [readyRevision])), /modified manifest/i);
   const modifiedCandidate = structuredClone(manifest); modifiedCandidate.records[0].candidate.title = "Changed";
   modifiedCandidate.revision = buildReviewManifest(records()).revision;
-  assert.throws(() => validateApproval(modifiedCandidate, approval(manifest)), /modified manifest|candidate/i);
-  assert.throws(() => validateApproval(manifest, { ...approval(manifest), source: "other" }), /source/i);
+  assert.throws(() => validateApproval(modifiedCandidate, approval(manifest, [readyRevision])), /modified manifest|candidate/i);
+  const rebuiltMalicious = structuredClone(manifest);
+  rebuiltMalicious.records[0].candidate.title = "Changed under old candidate revision";
+  const maliciousPayload = structuredClone(rebuiltMalicious);
+  delete maliciousPayload.revision;
+  rebuiltMalicious.revision = revision(maliciousPayload);
+  assert.throws(() => validateApproval(rebuiltMalicious, approval(rebuiltMalicious, [readyRevision])), /candidate.*revision|hash|mismatch/i);
+  assert.throws(() => validateApproval(manifest, { ...approval(manifest, [readyRevision]), source: "other" }), /source/i);
   for (const update of [{ signature: "" }, { approvedBy: "" }, { manifestRevision: "bad" },
     { candidateRevisions: "not-an-array" }, { extra: true }])
-    assert.throws(() => validateApproval(manifest, { ...approval(manifest), ...update }), /approval|signature|shape|revision/i);
+    assert.throws(() => validateApproval(manifest, { ...approval(manifest, [readyRevision]), ...update }), /approval|signature|shape|revision/i);
+});
+
+test("rejects candidate content or evidence presented under another artifact revision", () => {
+  const values = records();
+  values[0].revision = values[1].revision;
+  assert.throws(() => buildReviewManifest(values), /candidate.*revision|hash|mismatch/i);
+  const changedEvidence = records();
+  changedEvidence[0].candidate.evidence = [{ url: "https://evil.test/changed" }];
+  assert.throws(() => buildReviewManifest(changedEvidence), /candidate.*revision|hash|mismatch/i);
+  const changedDisplayEvidence = records();
+  changedDisplayEvidence[0].evidence = [{ url: "https://evil.test/displayed" }];
+  assert.throws(() => buildReviewManifest(changedDisplayEvidence), /evidence.*artifact|candidate.*mismatch/i);
+});
+
+test("change summaries distinguish absent, null, addition, removal, and replacement", () => {
+  const value = records()[0];
+  value.candidate = { source: "fwp", id: "ready", status: value.status, reasons: value.reasons, evidence: value.evidence,
+    stayedNull: null, becameNull: null, added: null };
+  value.revision = revision(value.candidate);
+  value.previous = { revision: "0".repeat(64), candidate: { stayedNull: null, becameNull: "value", removed: null } };
+  const changes = buildReviewManifest([value]).records[0].changes;
+  assert.deepEqual(changes, [
+    { path: "/added", operation: "add", before: { present: false }, after: { present: true, value: null } },
+    { path: "/becameNull", operation: "replace", before: { present: true, value: "value" }, after: { present: true, value: null } },
+    { path: "/evidence", operation: "add", before: { present: false }, after: { present: true, value: value.evidence } },
+    { path: "/id", operation: "add", before: { present: false }, after: { present: true, value: "ready" } },
+    { path: "/reasons", operation: "add", before: { present: false }, after: { present: true, value: [] } },
+    { path: "/removed", operation: "remove", before: { present: true, value: null }, after: { present: false } },
+    { path: "/source", operation: "add", before: { present: false }, after: { present: true, value: "fwp" } },
+    { path: "/status", operation: "add", before: { present: false }, after: { present: true, value: "reviewable" } }
+  ]);
+});
+
+test("uses locale-independent Unicode code-unit ordering in hashed collections", () => {
+  const a = make({ source: "fwp", id: "\u00e9", status: "reviewable", reasons: [], evidence: [{}], candidate: { source: "fwp", id: "\u00e9" } });
+  const b = make({ source: "fwp", id: "z", status: "reviewable", reasons: [], evidence: [{}], candidate: { source: "fwp", id: "z" } });
+  assert.deepEqual(buildReviewManifest([a, b]).records.map(({ id }) => id), ["z", "\u00e9"]);
 });
 
 test("manifest identity is reproducible from its canonical payload", () => {

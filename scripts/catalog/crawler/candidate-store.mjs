@@ -1,8 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
-import { link, lstat, mkdir, open, readFile, rename, rm } from "node:fs/promises";
+import { link, lstat, mkdir, open, readFile, readdir, rm } from "node:fs/promises";
 import path from "node:path";
 
-const SAFE_ID = /^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,127})$/;
+const SAFE_ID = /^(?!\.\.?$)[^<>:"/\\|?*\u0000-\u001f]{1,128}$/u;
+
+export function compareCodeUnits(left, right) {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
 
 function assertJson(value, seen = new Set()) {
   if (value === null || typeof value === "string" || typeof value === "boolean") return;
@@ -14,10 +18,24 @@ function assertJson(value, seen = new Set()) {
     throw new TypeError("candidate contains an unsupported JSON value");
   if (seen.has(value)) throw new TypeError("candidate contains an unsupported JSON cycle");
   seen.add(value);
-  if (!Array.isArray(value)) {
+  if (Array.isArray(value)) {
+    for (const key of Reflect.ownKeys(value)) {
+      if (key === "length") continue;
+      if (typeof key !== "string") throw new TypeError("candidate array contains an unsupported symbol property");
+      if (!/^(0|[1-9]\d*)$/.test(key) || Number(key) >= value.length)
+        throw new TypeError("candidate array contains an unsupported non-index property");
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      if (!descriptor.enumerable) throw new TypeError("candidate array contains a non-enumerable property");
+      if (!("value" in descriptor)) throw new TypeError("candidate array contains an accessor instead of a data property");
+    }
+  } else {
     const prototype = Object.getPrototypeOf(value);
     if (prototype !== Object.prototype && prototype !== null) throw new TypeError("candidate must use plain JSON objects");
-    for (const key of Object.keys(value)) {
+    for (const key of Reflect.ownKeys(value)) {
+      if (typeof key !== "string") throw new TypeError("candidate contains an unsupported symbol property");
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      if (!descriptor.enumerable) throw new TypeError("candidate contains a non-enumerable property");
+      if (!("value" in descriptor)) throw new TypeError("candidate contains an accessor instead of a data property");
       if (key === "__proto__" || key === "prototype" || key === "constructor")
         throw new TypeError("candidate contains an unsafe prototype key");
     }
@@ -31,7 +49,7 @@ export function canonicalJson(value) {
   const encode = (item) => {
     if (item === null || typeof item !== "object") return JSON.stringify(item);
     if (Array.isArray(item)) return `[${item.map(encode).join(",")}]`;
-    return `{${Object.keys(item).sort().map((key) => `${JSON.stringify(key)}:${encode(item[key])}`).join(",")}}`;
+    return `{${Object.keys(item).sort(compareCodeUnits).map((key) => `${JSON.stringify(key)}:${encode(item[key])}`).join(",")}}`;
   };
   return `${encode(value)}\n`;
 }
@@ -54,38 +72,20 @@ async function rejectLinks(target) {
   return missing;
 }
 
-async function atomicPublish(file, bytes, exclusive) {
+async function atomicPublish(file, bytes) {
   const temporary = path.join(path.dirname(file), `.${path.basename(file)}.${process.pid}.${randomUUID()}.tmp`);
   try {
     const handle = await open(temporary, "wx", 0o600);
     try { await handle.writeFile(bytes); await handle.sync(); } finally { await handle.close(); }
-    if (exclusive) {
-      let published = true;
-      try { await link(temporary, file); }
-      catch (error) { if (error.code !== "EEXIST") throw error; published = false; }
-      await rm(temporary, { force: true });
-      return published;
-    }
-    await rename(temporary, file);
-    return true;
+    let published = true;
+    try { await link(temporary, file); }
+    catch (error) { if (error.code !== "EEXIST") throw error; published = false; }
+    await rm(temporary, { force: true });
+    return published;
   } catch (error) {
     await rm(temporary, { force: true });
     throw error;
   }
-}
-
-async function withDirectoryLock(directory, operation) {
-  for (let attempt = 0; attempt < 500; attempt++) {
-    try {
-      await mkdir(directory);
-      try { return await operation(); }
-      finally { await rm(directory, { recursive: true, force: true }); }
-    } catch (error) {
-      if (error.code !== "EEXIST" && error.code !== "EPERM") throw error;
-      await new Promise((resolve) => setTimeout(resolve, 2));
-    }
-  }
-  throw new Error(`timed out acquiring candidate publication lock: ${directory}`);
 }
 
 export async function writeCandidateRevision(candidate, root) {
@@ -101,19 +101,48 @@ export async function writeCandidateRevision(candidate, root) {
   await mkdir(revisionsDir, { recursive: true });
   await rejectLinks(revisionsDir);
   const revisionPath = path.join(revisionsDir, `${revision}.json`);
-  const created = await atomicPublish(revisionPath, bytes, true);
+  const created = await atomicPublish(revisionPath, bytes);
   if (!created) {
     const existing = await readFile(revisionPath, "utf8");
     if (existing !== bytes) throw new Error("candidate revision hash collision: existing artifact does not match canonical content");
   }
-  const currentPath = path.join(candidateDir, "current");
-  await withDirectoryLock(path.join(candidateDir, ".current.lock"), async () => {
-    let current;
-    try { current = await readFile(currentPath, "utf8"); } catch (error) { if (error.code !== "ENOENT") throw error; }
-    if (current !== `${revision}\n`) {
-      if (process.platform === "win32") await rm(currentPath, { force: true });
-      await atomicPublish(currentPath, `${revision}\n`, false);
+  return { source, id, revision, path: revisionPath, created };
+}
+
+function validTimestamp(candidate) {
+  const value = candidate.sourceRevisionTimestamp;
+  if (typeof value !== "string") return null;
+  const milliseconds = Date.parse(value);
+  return Number.isFinite(milliseconds) && new Date(milliseconds).toISOString() === value ? milliseconds : null;
+}
+
+export async function readCurrentCandidate(source, id, root) {
+  if (!SAFE_ID.test(source ?? "") || !SAFE_ID.test(id ?? "")) throw new TypeError("candidate source and id must be safe path identifiers");
+  const revisionsDir = path.join(path.resolve(root), source, id, "revisions");
+  await rejectLinks(revisionsDir);
+  let names;
+  try { names = await readdir(revisionsDir); } catch (error) { if (error.code === "ENOENT") throw new Error(`no candidate revisions for ${source}/${id}`); throw error; }
+  const verified = [];
+  for (const name of names.sort(compareCodeUnits)) {
+    if (!/^[a-f0-9]{64}\.json$/.test(name)) continue;
+    const file = path.join(revisionsDir, name);
+    const bytes = await readFile(file, "utf8");
+    const expected = name.slice(0, -5);
+    if (createHash("sha256").update(bytes).digest("hex") !== expected) throw new Error(`candidate revision artifact hash mismatch: ${name}`);
+    const candidate = JSON.parse(bytes);
+    if (canonicalJson(candidate) !== bytes || candidate.source !== source || candidate.id !== id)
+      throw new Error(`candidate revision artifact content mismatch: ${name}`);
+    verified.push({ source, id, revision: expected, path: file, candidate, timestamp: validTimestamp(candidate) });
+  }
+  if (verified.length === 0) throw new Error(`no verified candidate revisions for ${source}/${id}`);
+  verified.sort((left, right) => {
+    if (left.timestamp !== null || right.timestamp !== null) {
+      if (left.timestamp === null) return -1;
+      if (right.timestamp === null) return 1;
+      if (left.timestamp !== right.timestamp) return left.timestamp - right.timestamp;
     }
+    return compareCodeUnits(left.revision, right.revision);
   });
-  return { source, id, revision, path: revisionPath, currentPath, created };
+  const selected = verified.at(-1);
+  return { source: selected.source, id: selected.id, revision: selected.revision, path: selected.path, candidate: selected.candidate };
 }

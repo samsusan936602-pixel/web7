@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-import { writeCandidateRevision } from "./candidate-store.mjs";
+import { canonicalJson, readCurrentCandidate, writeCandidateRevision } from "./candidate-store.mjs";
 
 async function sandbox(t) {
   const parent = await mkdtemp(path.join(tmpdir(), "candidate-store-"));
@@ -31,18 +31,16 @@ test("uses canonical JSON for stable content identity without mutating input", a
   assert.deepEqual(JSON.parse(await readFile(first.path, "utf8")), before);
 });
 
-test("preserves earlier revisions and resumes when the current pointer is absent or stale", async (t) => {
+test("preserves earlier revisions and idempotently resumes immutable publication", async (t) => {
   const { root } = await sandbox(t);
   const first = await writeCandidateRevision(candidate(), root);
   const changed = candidate(); changed.product.title = "Blue Ink 2026";
   const second = await writeCandidateRevision(changed, root);
   assert.notEqual(first.revision, second.revision);
   assert.deepEqual(JSON.parse(await readFile(first.path, "utf8")), candidate());
-  await rm(second.currentPath);
   const resumed = await writeCandidateRevision(changed, root);
   assert.equal(resumed.revision, second.revision);
   assert.equal(resumed.created, false);
-  assert.equal((await readFile(resumed.currentPath, "utf8")).trim(), second.revision);
 });
 
 test("publishes concurrent identical revisions atomically without temporary residue", async (t) => {
@@ -77,4 +75,44 @@ test("never overwrites a pre-planted revision artifact", async (t) => {
   const initial = await writeCandidateRevision(candidate(), root);
   await writeFile(initial.path, "tampered\n");
   await assert.rejects(writeCandidateRevision(candidate(), root), /collision|does not match/i);
+});
+
+test("rejects symbols, non-enumerable properties, and accessors during canonicalization", () => {
+  const symbol = { ok: true }; symbol[Symbol("hidden")] = 1;
+  const arraySymbol = [1]; arraySymbol[Symbol("hidden")] = 2;
+  const hidden = { ok: true }; Object.defineProperty(hidden, "hidden", { value: 1 });
+  const accessor = { ok: true }; Object.defineProperty(accessor, "value", { enumerable: true, get: () => 1 });
+  for (const value of [symbol, arraySymbol, hidden, accessor]) assert.throws(() => canonicalJson(value), /symbol|enumerable|accessor|data propert/i);
+});
+
+test("selects current deterministically from immutable verified revisions without pointers or locks", async (t) => {
+  const { root: baseRoot } = await sandbox(t);
+  const older = { ...candidate(), product: { title: "Older" }, sourceRevisionTimestamp: "2026-07-01T00:00:00.000Z" };
+  const newerA = { ...candidate(), product: { title: "New A" }, sourceRevisionTimestamp: "2026-07-02T00:00:00.000Z" };
+  const newerB = { ...candidate(), product: { title: "New B" }, sourceRevisionTimestamp: "2026-07-02T00:00:00.000Z" };
+  const schedules = [[newerB, older, newerA], [older, newerA, newerB], [newerA, newerB, older]];
+  const selections = [];
+  for (const [index, schedule] of schedules.entries()) {
+    const root = path.join(baseRoot, `schedule-${index}`);
+    const writes = await Promise.all(schedule.map((value) => writeCandidateRevision(value, root)));
+    const newest = writes.filter((_item, writeIndex) => schedule[writeIndex] !== older).map(({ revision }) => revision).sort().at(-1);
+    const selected = await readCurrentCandidate("ferris-wheel-press", "ink-1", root);
+    assert.equal(selected.revision, newest);
+    assert.equal("currentPath" in selected, false);
+    const directory = path.dirname(writes[0].path);
+    await writeFile(path.join(directory, ".interrupted.tmp"), "partial");
+    await writeFile(path.join(directory, "stale.txt"), "old pointer");
+    selections.push((await readCurrentCandidate("ferris-wheel-press", "ink-1", root)).revision);
+    assert.deepEqual((await readdir(path.dirname(directory))).filter((name) => name.includes("lock") || name === "current"), []);
+  }
+  assert.equal(new Set(selections).size, 1);
+});
+
+test("falls back to revision hash and uses Unicode code-unit ordering", async (t) => {
+  const { root } = await sandbox(t);
+  const inputs = [{ ...candidate(), product: { title: "\u00e9" } }, { ...candidate(), product: { title: "\ud83d\ude00" } }];
+  const results = [];
+  for (const input of inputs.reverse()) results.push(await writeCandidateRevision(input, root));
+  const expected = results.map(({ revision }) => revision).sort().at(-1);
+  assert.equal((await readCurrentCandidate("ferris-wheel-press", "ink-1", root)).revision, expected);
 });

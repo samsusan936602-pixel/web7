@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 
-import { canonicalJson } from "./candidate-store.mjs";
+import { canonicalJson, compareCodeUnits } from "./candidate-store.mjs";
 
 const STATUSES = new Set(["reviewable", "needs-input", "blocked"]);
 const HASH = /^[a-f0-9]{64}$/;
-const SAFE_ID = /^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,127})$/;
+const SAFE_ID = /^(?!\.\.?$)[^<>:"/\\|?*\u0000-\u001f]{1,128}$/u;
 
 function hash(value) {
   return createHash("sha256").update(canonicalJson(value)).digest("hex");
@@ -14,16 +14,30 @@ function canonicalClone(value) {
   return JSON.parse(canonicalJson(value));
 }
 
-function changes(before, after, pointer = "") {
-  if (before === undefined && after === undefined) return [];
-  if (before !== undefined && after !== undefined && canonicalJson(before) === canonicalJson(after)) return [];
+function presence(present, value) {
+  return present ? { present: true, value } : { present: false };
+}
+
+function changes(before, after, pointer = "", beforePresent = true, afterPresent = true) {
+  if (beforePresent === afterPresent && (!beforePresent || canonicalJson(before) === canonicalJson(after))) return [];
   const beforeObject = before !== null && typeof before === "object" && !Array.isArray(before);
   const afterObject = after !== null && typeof after === "object" && !Array.isArray(after);
-  if (!beforeObject || !afterObject) return [{ path: pointer || "/",
-    before: before === undefined ? null : before, after: after === undefined ? null : after }];
-  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort();
+  if (!beforePresent || !afterPresent || !beforeObject || !afterObject) return [{ path: pointer || "/",
+    operation: !beforePresent ? "add" : !afterPresent ? "remove" : "replace",
+    before: presence(beforePresent, before), after: presence(afterPresent, after) }];
+  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort(compareCodeUnits);
   return keys.flatMap((key) => changes(before[key], after[key],
-    `${pointer}/${key.replaceAll("~", "~0").replaceAll("/", "~1")}`));
+    `${pointer}/${key.replaceAll("~", "~0").replaceAll("/", "~1")}`,
+    Object.hasOwn(before, key), Object.hasOwn(after, key)));
+}
+
+function assertArtifactBinding(record) {
+  if (record.candidate.source !== record.source || record.candidate.id !== record.id)
+    throw new TypeError("candidate artifact identity does not match review record");
+  if (hash(record.candidate) !== record.revision) throw new Error("candidate artifact revision hash mismatch");
+  if (record.candidate.status !== record.status || canonicalJson(record.candidate.reasons) !== canonicalJson(record.reasons) ||
+      canonicalJson(record.candidate.evidence) !== canonicalJson(record.evidence))
+    throw new Error("review status, reasons, or evidence does not match the candidate artifact");
 }
 
 function normalizeRecord(record) {
@@ -36,13 +50,14 @@ function normalizeRecord(record) {
   if (record.status !== "reviewable" && record.reasons.length === 0) throw new TypeError(`${record.status} record requires a reason`);
   if (!Array.isArray(record.evidence) || record.evidence.length === 0) throw new TypeError("review record requires evidence");
   if (!record.candidate || typeof record.candidate !== "object") throw new TypeError("review record requires candidate content");
+  assertArtifactBinding(record);
   const previous = record.previous ?? null;
   if (previous !== null && (!HASH.test(previous.revision ?? "") || !previous.candidate || typeof previous.candidate !== "object"))
     throw new TypeError("previous candidate revision is malformed");
   const normalized = {
     source: record.source, id: record.id, revision: record.revision, status: record.status,
-    reasons: [...record.reasons].sort(),
-    evidence: record.evidence.map(canonicalClone).sort((a, b) => canonicalJson(a).localeCompare(canonicalJson(b))),
+    reasons: [...record.reasons].sort(compareCodeUnits),
+    evidence: record.evidence.map(canonicalClone).sort((a, b) => compareCodeUnits(canonicalJson(a), canonicalJson(b))),
     candidate: canonicalClone(record.candidate),
     previousRevision: previous?.revision ?? null,
     changes: previous ? changes(previous.candidate, record.candidate) : []
@@ -53,7 +68,7 @@ function normalizeRecord(record) {
 export function buildReviewManifest(records) {
   if (!Array.isArray(records)) throw new TypeError("records must be an array");
   const normalized = records.map(normalizeRecord).sort((a, b) =>
-    a.source.localeCompare(b.source) || a.id.localeCompare(b.id) || a.revision.localeCompare(b.revision));
+    compareCodeUnits(a.source, b.source) || compareCodeUnits(a.id, b.id) || compareCodeUnits(a.revision, b.revision));
   const identities = new Set();
   for (const record of normalized) {
     const identity = `${record.source}\0${record.id}`;
@@ -85,6 +100,8 @@ export function validateApproval(manifest, approval) {
   if (!manifest || typeof manifest !== "object" || !HASH.test(manifest.revision ?? "")) throw new TypeError("manifest is malformed");
   const { revision, ...payload } = manifest;
   if (hash(payload) !== revision) throw new Error("modified manifest does not match its revision");
+  if (!Array.isArray(manifest.records)) throw new TypeError("manifest records are malformed");
+  for (const record of manifest.records) assertArtifactBinding(record);
   assertApprovalShape(approval);
   if (approval.manifestRevision !== revision) throw new Error("approval names a stale or different manifest revision");
   if (!manifest.sources.includes(approval.source)) throw new Error("approval names a different or unknown source");
