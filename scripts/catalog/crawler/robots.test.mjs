@@ -71,3 +71,21 @@ Disallow: /private/
   assert.equal(isRobotsAllowed(robots, "SlowPaperBot", "/collections/all"), true);
   assert.equal(isRobotsAllowed(robots, "SlowPaperBot", "/private/catalog"), false);
 });
+
+test("does not count a terminal anchor toward rule specificity", () => {
+  const robots = `
+User-agent: *
+Allow: /foo
+Disallow: /foo$
+`;
+  assert.equal(isRobotsAllowed(robots, "SlowPaperBot", "/foo"), true);
+});
+
+test("does not count repeated wildcards toward rule specificity", () => {
+  const robots = `
+User-agent: *
+Allow: /foo*
+Disallow: /foo**
+`;
+  assert.equal(isRobotsAllowed(robots, "SlowPaperBot", "/foobar"), true);
+});

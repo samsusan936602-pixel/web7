@@ -12,7 +12,8 @@ export function isRobotsAllowed(text, userAgent, pathname) {
     .flatMap((group) => group.rules)
     .filter((rule) => rule.path && ruleMatches(rule.path, pathname))
     .sort((left, right) =>
-      right.path.length - left.path.length || Number(right.allow) - Number(left.allow),
+      ruleSpecificity(right.path) - ruleSpecificity(left.path)
+        || Number(right.allow) - Number(left.allow),
     );
 
   return matches[0]?.allow ?? true;
@@ -44,6 +45,11 @@ function parseGroups(text) {
   }
 
   return groups;
+}
+
+function ruleSpecificity(pattern) {
+  const withoutTerminalAnchor = pattern.endsWith("$") ? pattern.slice(0, -1) : pattern;
+  return withoutTerminalAnchor.replaceAll("*", "").length;
 }
 
 function ruleMatches(pattern, pathname) {
