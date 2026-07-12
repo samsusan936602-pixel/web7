@@ -141,7 +141,7 @@ export function ProductDetail({
           </nav>
           <p className="product-eyebrow">{product.vendor}</p>
           <h1>{product.title}</h1>
-          <p className="product-detail-price">{formatPrice(variant.price, variant.currency)}</p>
+          <p className="product-detail-price" data-currency={variant.currency}>{formatPrice(variant.price, variant.currency)}</p>
           <p className="product-detail-description">{product.description}</p>
 
           <fieldset className="variant-picker">

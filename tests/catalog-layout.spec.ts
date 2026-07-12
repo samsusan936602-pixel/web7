@@ -159,7 +159,7 @@ for (const viewport of viewports) {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(150);
     await page.screenshot({
-      path: `output/playwright/task6/${viewport.name}-${viewport.width}x${viewport.height}.png`,
+      path: `output/playwright/task7/${viewport.name}-${viewport.width}x${viewport.height}.png`,
       fullPage: true
     });
   });

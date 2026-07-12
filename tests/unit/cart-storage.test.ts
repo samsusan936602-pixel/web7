@@ -8,6 +8,17 @@ import {
   writeStoredCart,
 } from "../../src/commerce/cart/storage.ts";
 import { EMPTY_LOCAL_CART } from "../../src/commerce/cart/types.ts";
+import { products } from "../../src/data/catalog.generated.ts";
+
+const fineId = "sp-dw-0001-f";
+
+function withAvailableCadFine(run: () => void) {
+  const fine = products[0]?.variants?.find(({ id }) => id === fineId);
+  assert(fine);
+  const original = { available: fine.available, currency: fine.currency };
+  Object.assign(fine, { available: true, currency: "CAD" });
+  try { run(); } finally { Object.assign(fine, original); }
+}
 
 class MemoryStorage implements StorageLike {
   readonly values = new Map<string, string>();
@@ -49,7 +60,7 @@ test("hydration deterministically retains only one valid available Medium line",
 
   assert.deepEqual(hydrateLocalCart(payload), {
     version: 1,
-    lines: [{ productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 2 }],
+    lines: [{ productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 2, currency: "USD" }],
   });
 });
 
@@ -62,13 +73,25 @@ test("read filters stored lines and write serializes only version and lines", ()
   }));
   const state = readStoredCart(storage);
   assert.deepEqual(state.lines, [
-    { productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 1 },
+    { productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 1, currency: "USD" },
   ]);
 
   writeStoredCart(storage, Object.assign({}, state, { extra: "ignored" }));
   assert.deepEqual(JSON.parse(storage.getItem(LOCAL_CART_STORAGE_KEY)!), {
     version: 1,
     lines: state.lines,
+  });
+});
+
+test("hydration keeps the first valid currency and drops later mixed-currency lines", () => {
+  withAvailableCadFine(() => {
+    const hydrated = hydrateLocalCart({ version: 1, lines: [
+      { productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 2, currency: "USD" },
+      { productId: "sp-dw-0001", localVariantId: fineId, quantity: 1, currency: "CAD" },
+    ] });
+    assert.deepEqual(hydrated.lines, [
+      { productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 2, currency: "USD" },
+    ]);
   });
 });
 

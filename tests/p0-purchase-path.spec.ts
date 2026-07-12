@@ -192,6 +192,37 @@ test("hydration rejects stale, unknown, and unavailable Fine stored lines", asyn
   await expect(page.getByRole("dialog", { name: "Shopping bag" }).getByText("Your bag is waiting for paper.")).toBeVisible();
 });
 
+test("poisoned mixed-currency storage hydrates to a visible sanitized USD bag", async ({ page }) => {
+  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({
+    version: 1,
+    lines: [
+      { productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 1, currency: "USD" },
+      { productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 3, currency: "CAD" },
+    ],
+  })), storageKey);
+  await page.reload();
+
+  const bagTrigger = page.getByRole("button", { name: "Open shopping bag" });
+  await expect(bagTrigger).toContainText("1");
+  await bagTrigger.click();
+  const dialog = page.getByRole("dialog", { name: "Shopping bag" });
+  await expect(dialog.locator(".cart-line")).toHaveCount(1);
+  await expect(dialog.locator(".cart-price")).toHaveText("$22.00");
+  await expect(dialog.locator(".cart-price")).toHaveAttribute("data-currency", "USD");
+  await expect(dialog.locator(".cart-footer strong")).toHaveText("$22.00");
+  await expect(dialog.locator(".cart-footer strong")).toHaveAttribute("data-currency", "USD");
+  await expect.poll(() => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), storageKey)).toEqual({
+    version: 1,
+    lines: [{ productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 1, currency: "USD" }],
+  });
+  await page.screenshot({ path: "output/playwright/task7/open-bag-usd-subtotal-1440x1000.png", fullPage: true });
+  await dialog.getByRole("button", { name: "Close shopping bag" }).click();
+  await page.locator(".product-title-link").click();
+  await expect(page.locator(".product-detail-price")).toHaveText("$22.00");
+  await expect(page.locator(".product-detail-price")).toHaveAttribute("data-currency", "USD");
+  await page.screenshot({ path: "output/playwright/task7/pdp-usd-1440x1000.png", fullPage: true });
+});
+
 test("a stored line plus an immediate add persists the combined quantity", async ({ page }) => {
   await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({
     version: 1,

@@ -5,6 +5,7 @@ export type LocalCartLine = {
   productId: string;
   localVariantId: string;
   quantity: number;
+  currency: string;
 };
 
 export type LocalCartState = {
@@ -15,7 +16,8 @@ export type LocalCartState = {
 export type CartMutationFailureReason =
   | "unknown-variant"
   | "unavailable"
-  | "invalid-quantity";
+  | "invalid-quantity"
+  | "mixed-currency";
 
 export type CartMutationResult =
   | { ok: true; state: LocalCartState; message: string }

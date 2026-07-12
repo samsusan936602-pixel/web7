@@ -11,9 +11,19 @@ import {
   EMPTY_LOCAL_CART,
   MAX_LOCAL_LINE_QUANTITY,
 } from "../../src/commerce/cart/types.ts";
+import { products } from "../../src/data/catalog.generated.ts";
 
 const mediumId = "sp-dw-0001-m";
 const fineId = "sp-dw-0001-f";
+
+function withFineVariant(currency: string, run: () => void) {
+  const fine = products[0]?.variants?.find(({ id }) => id === fineId);
+  assert(fine);
+  const original = { available: fine.available, currency: fine.currency };
+  fine.available = true;
+  fine.currency = currency;
+  try { run(); } finally { Object.assign(fine, original); }
+}
 
 test("adds and merges the available Medium variant without mutating prior state", () => {
   const initial = EMPTY_LOCAL_CART;
@@ -21,7 +31,7 @@ test("adds and merges the available Medium variant without mutating prior state"
   assert.equal(first.ok, true);
   assert.deepEqual(initial, { version: 1, lines: [] });
   assert.deepEqual(first.state.lines, [
-    { productId: "sp-dw-0001", localVariantId: mediumId, quantity: 1 },
+    { productId: "sp-dw-0001", localVariantId: mediumId, quantity: 1, currency: "USD" },
   ]);
 
   const prior = first.state;
@@ -81,4 +91,28 @@ test("projects two Medium units to a $44 subtotal", () => {
   assert.equal(projection.subtotal, 44);
   assert.equal(projection.currency, "USD");
   assert.equal(projection.items[0]?.variant.id, mediumId);
+});
+
+test("mixed-currency add and set attempts fail truthfully without changing the cart", () => {
+  const usd = addLocalVariant(EMPTY_LOCAL_CART, mediumId).state;
+  withFineVariant("CAD", () => {
+    for (const result of [addLocalVariant(usd, fineId), setLocalQuantity(usd, fineId, 1)]) {
+      assert.equal(result.ok, false);
+      if (!result.ok) assert.equal(result.reason, "mixed-currency");
+      assert.equal(result.state, usd);
+      assert.match(result.message, /currency/i);
+    }
+  });
+});
+
+test("direct mixed-currency projection fails closed while remove and clear remain recoverable", () => {
+  withFineVariant("CAD", () => {
+    const poisoned = { version: 1 as const, lines: [
+      { productId: "sp-dw-0001", localVariantId: mediumId, quantity: 1, currency: "USD" },
+      { productId: "sp-dw-0001", localVariantId: fineId, quantity: 1, currency: "CAD" },
+    ] };
+    assert.deepEqual(projectLocalCart(poisoned), { items: [], count: 0, subtotal: 0, currency: null });
+    assert.deepEqual(removeLocalVariant(poisoned, fineId).lines, [poisoned.lines[0]]);
+    assert.deepEqual(clearLocalCart(poisoned), EMPTY_LOCAL_CART);
+  });
 });

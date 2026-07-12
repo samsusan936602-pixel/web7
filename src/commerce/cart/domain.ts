@@ -10,7 +10,7 @@ import {
 
 function failure(
   state: LocalCartState,
-  reason: "unknown-variant" | "unavailable" | "invalid-quantity",
+  reason: "unknown-variant" | "unavailable" | "invalid-quantity" | "mixed-currency",
   message: string,
 ): CartMutationResult {
   return { ok: false, state, reason, message };
@@ -18,6 +18,13 @@ function failure(
 
 function validQuantity(quantity: number): boolean {
   return Number.isInteger(quantity) && quantity >= 1 && quantity <= MAX_LOCAL_LINE_QUANTITY;
+}
+
+function cartCurrency(state: LocalCartState): string | undefined {
+  for (const line of state.lines) {
+    const resolved = resolveProductVariant(line.localVariantId);
+    if (resolved?.variant.available && resolved.product.id === line.productId) return resolved.variant.currency;
+  }
 }
 
 export function addLocalVariant(
@@ -28,6 +35,10 @@ export function addLocalVariant(
   const resolved = resolveProductVariant(localVariantId);
   if (!resolved) return failure(state, "unknown-variant", "That variant is not in the local catalog.");
   if (!resolved.variant.available) return failure(state, "unavailable", "That variant is unavailable.");
+  const existingCurrency = cartCurrency(state);
+  if (existingCurrency && existingCurrency !== resolved.variant.currency) {
+    return failure(state, "mixed-currency", "Your bag can contain only one currency at a time.");
+  }
 
   const existing = state.lines.find((line) => line.localVariantId === localVariantId);
   const nextQuantity = (existing?.quantity ?? 0) + quantity;
@@ -39,6 +50,7 @@ export function addLocalVariant(
     productId: resolved.product.id,
     localVariantId,
     quantity: nextQuantity,
+    currency: resolved.variant.currency,
   };
   const lines = existing
     ? state.lines.map((current) => current.localVariantId === localVariantId ? line : current)
@@ -64,11 +76,16 @@ export function setLocalQuantity(
   if (!validQuantity(quantity)) {
     return failure(state, "invalid-quantity", "Quantity must be a whole number from 1 to 99.");
   }
+  const existingCurrency = cartCurrency(state);
+  if (existingCurrency && existingCurrency !== resolved.variant.currency) {
+    return failure(state, "mixed-currency", "Your bag can contain only one currency at a time.");
+  }
 
   const replacement: LocalCartLine = {
     productId: resolved.product.id,
     localVariantId,
     quantity,
+    currency: resolved.variant.currency,
   };
   const exists = state.lines.some((line) => line.localVariantId === localVariantId);
   const lines = exists
@@ -101,6 +118,7 @@ export function hydrateLocalCart(value: unknown): LocalCartState {
 
   const lines: LocalCartLine[] = [];
   const retainedVariants = new Set<string>();
+  let retainedCurrency: string | undefined;
   for (const entry of candidate.lines) {
     if (!entry || typeof entry !== "object") continue;
     const line = entry as Partial<LocalCartLine>;
@@ -109,11 +127,14 @@ export function hydrateLocalCart(value: unknown): LocalCartState {
     if (retainedVariants.has(line.localVariantId)) continue;
     const resolved = resolveProductVariant(line.localVariantId);
     if (!resolved?.variant.available || resolved.product.id !== line.productId) continue;
+    if (retainedCurrency && retainedCurrency !== resolved.variant.currency) continue;
     retainedVariants.add(line.localVariantId);
+    retainedCurrency ??= resolved.variant.currency;
     lines.push({
       productId: resolved.product.id,
       localVariantId: line.localVariantId,
       quantity: line.quantity,
+      currency: resolved.variant.currency,
     });
   }
   return lines.length === 0 ? EMPTY_LOCAL_CART : { version: LOCAL_CART_VERSION, lines };

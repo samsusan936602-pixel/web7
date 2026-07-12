@@ -76,7 +76,7 @@ export function CartDrawer() {
                 <p className="cart-variant">{variant.title}</p>
                 {variant.options["Nib Size"] ? <p className="cart-variant-option">{variant.options["Nib Size"]}</p> : null}
                 <p className="cart-sku">{variant.sku}</p>
-                <p className="cart-price">{formatPrice(lineTotal, variant.currency)}</p>
+                <p className="cart-price" data-currency={variant.currency}>{formatPrice(lineTotal, variant.currency)}</p>
                 <div className="cart-line-actions">
                   <div className="quantity-control">
                     <button onClick={() => {
@@ -106,7 +106,7 @@ export function CartDrawer() {
       )}
 
       <div className="cart-footer">
-        <div><span>Subtotal</span><strong>{formatPrice(subtotal, currency ?? "USD")}</strong></div>
+        <div><span>Subtotal</span><strong data-currency={currency ?? "USD"}>{formatPrice(subtotal, currency ?? "USD")}</strong></div>
         <button className="cart-checkout wide" disabled>Checkout unavailable</button>
         <p>Checkout is not enabled in this local preview.</p>
       </div>
