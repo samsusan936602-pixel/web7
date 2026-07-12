@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { constants } from "node:fs";
-import { access, copyFile, link, lstat, mkdir, open, readFile, realpath, rename, rm, rmdir, unlink, writeFile } from "node:fs/promises";
+import { access, copyFile, link, lstat, mkdir, open, readFile, readdir, realpath, rename, rm, rmdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { canonicalJson } from "./candidate-store.mjs";
@@ -74,11 +74,6 @@ async function fsyncDirectory(directory) {
   catch (error) { if (!new Set(["EINVAL", "EISDIR", "EPERM", "ENOTSUP"]).has(error.code)) throw error; }
 }
 
-async function durableFile(file, bytes, flag = "wx") {
-  const handle = await open(file, flag);
-  try { await handle.writeFile(bytes); await handle.sync(); } finally { await handle.close(); }
-}
-
 function sealJournal(payload) { return { ...payload, checksum: sha256(canonicalJson(payload)) }; }
 function parseJournal(bytes) {
   let journal; try { journal = JSON.parse(bytes); } catch { throw new Error("transaction journal is malformed or partial"); }
@@ -88,23 +83,32 @@ function parseJournal(bytes) {
   const { checksum, ...payload } = journal;
   if (!HASH.test(checksum ?? "") || sha256(canonicalJson(payload)) !== checksum) throw new Error("transaction journal checksum mismatch");
   for (const action of journal.actions) {
-    const expected = action.type === "media" ? "destination,existed,hash,parentExisted,status,type" : "backup,destination,hash,previousHash,status,type";
+    const expected = action.type === "media" ? "createdByTransaction,destination,dev,existed,hash,ino,parentCreated,parentDev,parentIno,status,temp,type" : "backup,destination,hash,previousHash,status,temp,type";
     if (!action || Object.keys(action).sort().join(",") !== expected || !["planned", "backup-ready", "applied"].includes(action.status) ||
         !["media", "replace"].includes(action.type) || !HASH.test(action.hash ?? "")) throw new Error("transaction journal action is malformed");
   }
   return journal;
 }
 
-async function writeJournal(journalPath, journal) {
+async function writeJournal(journalPath, journal, fault = async () => {}) {
   const sealed = sealJournal(journal); const temp = `${journalPath}.tmp-${randomUUID()}`;
-  await durableFile(temp, `${canonicalJson(sealed)}\n`);
-  await rename(temp, journalPath); await fsyncDirectory(path.dirname(journalPath));
+  try {
+    await fault("before-journal-temp-write"); const handle = await open(temp, "wx");
+    try { await handle.writeFile(`${canonicalJson(sealed)}\n`); await fault("after-journal-temp-write"); await handle.sync(); await fault("after-journal-temp-fsync"); }
+    finally { await handle.close(); }
+    await fault("before-journal-temp-rename"); await rename(temp, journalPath); await fault("after-journal-temp-rename");
+    await fsyncDirectory(path.dirname(journalPath));
+  } catch (error) { await rm(temp, { force: true }); throw error; }
 }
 
-async function atomicReplace(destination, bytes, suffix = randomUUID()) {
-  const temp = path.join(path.dirname(destination), `.${path.basename(destination)}.replace-${suffix}`);
-  await durableFile(temp, bytes);
-  try { await rename(temp, destination); await fsyncDirectory(path.dirname(destination)); }
+async function atomicReplace(destination, bytes, tempOrSuffix = randomUUID(), fault = async () => {}, label = "replace") {
+  const temp = path.isAbsolute(tempOrSuffix) ? tempOrSuffix : path.join(path.dirname(destination), `.${path.basename(destination)}.replace-${tempOrSuffix}`);
+  try {
+    await fault(`before-${label}-temp-write`); const handle = await open(temp, "wx");
+    try { await handle.writeFile(bytes); await fault(`after-${label}-temp-write`); await handle.sync(); await fault(`after-${label}-temp-fsync`); }
+    finally { await handle.close(); }
+    await fault(`before-${label}-rename`); await rename(temp, destination); await fault(`after-${label}-rename`); await fsyncDirectory(path.dirname(destination));
+  }
   catch (error) { await rm(temp, { force: true }); throw new Error(`atomic replacement failed before changing ${destination}: ${error.code ?? error.message}`, { cause: error }); }
 }
 
@@ -117,19 +121,41 @@ async function verifiedBackup(destination, backup, expectedHash) {
   if (sha256(await readFile(backup)) !== expectedHash) throw new Error("transaction backup verification failed");
 }
 
-async function recover(journalPath, { catalogPath, generatedPath, publicRoot }) {
-  if (!await exists(journalPath)) return;
-  await assertNoReparse(journalPath, "transaction journal");
-  const journal = parseJournal(await readFile(journalPath, "utf8"));
+function validateJournalScope(journal, { catalogPath, generatedPath, publicRoot }) {
   const allowedReplace = new Set([path.resolve(catalogPath), path.resolve(generatedPath)]); const mediaRoot = path.join(path.resolve(publicRoot), "products");
   for (const action of journal.actions) {
     if (action.type === "replace") {
       if (!allowedReplace.has(path.resolve(action.destination)) || action.backup !== `${path.resolve(action.destination)}.import-backup-${journal.transactionId}`)
         throw new Error("transaction journal destination or backup is outside transaction scope");
-    } else {
-      if (!inside(mediaRoot, path.resolve(action.destination)) || path.resolve(action.destination) === mediaRoot)
-        throw new Error("transaction journal media destination is outside transaction scope");
+    } else if (!inside(mediaRoot, path.resolve(action.destination)) || path.resolve(action.destination) === mediaRoot) {
+      throw new Error("transaction journal media destination is outside transaction scope");
     }
+    if (path.dirname(action.temp) !== path.dirname(action.destination) || !path.basename(action.temp).endsWith(journal.transactionId))
+      throw new Error("transaction journal temp is outside transaction scope");
+  }
+}
+
+async function cleanupJournalTemps(journalPath, scope) {
+  const directory = path.dirname(journalPath); const prefix = `${path.basename(journalPath)}.tmp-`;
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    if (!entry.name.startsWith(prefix) || !/^[-.A-Za-z0-9]+$/.test(entry.name)) continue;
+    const candidate = path.join(directory, entry.name); const info = await lstat(candidate);
+    if (!entry.isFile() || info.isSymbolicLink()) continue;
+    try { const journal = parseJournal(await readFile(candidate, "utf8")); validateJournalScope(journal, scope); }
+    catch { continue; }
+    await unlink(candidate);
+  }
+}
+
+async function recover(journalPath, scope) {
+  if (!await exists(journalPath)) return;
+  await assertNoReparse(journalPath, "transaction journal");
+  const journal = parseJournal(await readFile(journalPath, "utf8"));
+  validateJournalScope(journal, scope); const { publicRoot } = scope;
+  for (const action of journal.actions) if (await exists(action.temp)) {
+    await assertNoReparse(action.temp, "transaction temp"); const info = await lstat(action.temp);
+    if (!info.isFile() || info.isSymbolicLink()) throw new Error("transaction temp is not a regular owned file");
+    await unlink(action.temp);
   }
   if (journal.phase === "committed") {
     for (const action of journal.actions) if (action.type === "replace") await rm(action.backup, { force: true });
@@ -138,19 +164,39 @@ async function recover(journalPath, { catalogPath, generatedPath, publicRoot }) 
       if (action.type === "replace" && await exists(action.backup)) {
         const backup = await readFile(action.backup);
         if (sha256(backup) !== action.previousHash) throw new Error("transaction recovery backup is corrupt");
-        await atomicReplace(action.destination, backup, `rollback-${journal.transactionId}`);
+        await atomicReplace(action.destination, backup, path.join(path.dirname(action.destination), `.${path.basename(action.destination)}.rollback-${journal.transactionId}`));
         await rm(action.backup, { force: true });
-      } else if (action.type === "media" && !action.existed && await exists(action.destination)) {
-        const bytes = await readFile(action.destination);
+      } else if (action.type === "media" && action.createdByTransaction && await exists(action.destination)) {
+        await resolvedInside(publicRoot, action.destination, "transaction recovery media");
+        const info = await lstat(action.destination);
+        if (!info.isFile() || info.isSymbolicLink() || info.dev !== action.dev || info.ino !== action.ino) throw new Error("transaction recovery media ownership changed");
+        const bytes = await readVerified(action.destination, publicRoot, "transaction recovery media");
         if (sha256(bytes) !== action.hash) throw new Error("transaction recovery found conflicting media");
-        await unlink(action.destination);
-        if (!action.parentExisted) {
-          try { await rmdir(path.dirname(action.destination)); } catch (error) { if (error.code !== "ENOTEMPTY") throw error; }
-        }
+        await assertNoReparse(action.destination, "transaction recovery media"); await unlink(action.destination);
+      }
+      if (action.type === "media" && action.parentCreated && await exists(path.dirname(action.destination))) {
+        const parent = path.dirname(action.destination); await resolvedInside(publicRoot, parent, "transaction recovery media parent");
+        const parentInfo = await lstat(parent);
+        if (!parentInfo.isDirectory() || parentInfo.isSymbolicLink() || parentInfo.dev !== action.parentDev || parentInfo.ino !== action.parentIno)
+          throw new Error("transaction recovery media parent ownership changed");
+        try { await rmdir(parent); } catch (error) { if (error.code !== "ENOTEMPTY") throw error; }
       }
     }
   }
   await rm(journalPath, { force: true }); await fsyncDirectory(path.dirname(journalPath));
+}
+
+async function copyTreeSafe(source, destination, sourceRoot = source) {
+  await resolvedInside(sourceRoot, source, "prospective public source");
+  await mkdir(destination, { recursive: true });
+  for (const entry of await readdir(source, { withFileTypes: true })) {
+    safeSegment(entry.name, "prospective public path"); const from = path.join(source, entry.name); const to = path.join(destination, entry.name);
+    const info = await lstat(from);
+    if (info.isSymbolicLink()) throw new Error("prospective public source contains a symbolic link, junction, or reparse point");
+    if (info.isDirectory()) await copyTreeSafe(from, to, sourceRoot);
+    else if (info.isFile()) await writeFile(to, await readVerified(from, sourceRoot, "prospective public file"), { flag: "wx" });
+    else throw new Error("prospective public source contains a non-regular entry");
+  }
 }
 
 function makeProduct(record, media) {
@@ -195,7 +241,7 @@ export async function importApprovedCandidates({ approvalPath, candidateRoot, ca
     await assertNoReparse(value, label);
   await assertNoReparse(approvalPath, "approval artifact");
   const recoveryScope = { catalogPath, generatedPath, publicRoot };
-  const journalPath = `${path.resolve(catalogPath)}.import-journal.json`; await recover(journalPath, recoveryScope);
+  const journalPath = `${path.resolve(catalogPath)}.import-journal.json`; await recover(journalPath, recoveryScope); await cleanupJournalTemps(journalPath, recoveryScope);
   let bundle; try { bundle = JSON.parse(await readFile(approvalPath, "utf8")); } catch (error) { throw new Error(`approval is required: ${error.message}`); }
   if (!bundle || Object.keys(bundle).sort().join(",") !== "approval,manifest") throw new TypeError("approval artifact shape is invalid");
   const approved = validateApproval(bundle.manifest, bundle.approval); const mediaByRevision = new Map();
@@ -231,7 +277,8 @@ export async function importApprovedCandidates({ approvalPath, candidateRoot, ca
   }
   const stageRoot = path.join(path.dirname(path.resolve(catalogPath)), `.import-stage-${randomUUID()}`);
   const stagedCatalog = path.join(stageRoot, "products.json"); const stagedPublic = path.join(stageRoot, "public"); const stagedGenerated = path.join(stageRoot, "catalog.generated.ts");
-  await mkdir(path.join(stagedPublic, "products"), { recursive: true }); await writeFile(stagedCatalog, `${JSON.stringify(prospective, null, 2)}\n`);
+  await copyTreeSafe(publicRoot, stagedPublic); await mkdir(path.join(stagedPublic, "products"), { recursive: true });
+  await writeFile(stagedCatalog, `${JSON.stringify(prospective, null, 2)}\n`);
   try {
     for (const product of prospective) for (const image of product.images ?? []) {
       const parts = safeRelative(image.localPath, "catalog image path"); if (parts[0] !== "public" || parts[1] !== "products") throw new Error("catalog image path is outside public products");
@@ -249,32 +296,61 @@ export async function importApprovedCandidates({ approvalPath, candidateRoot, ca
       const parts = safeRelative(imported[p].images[i].localPath, "generated media path"); const destination = path.join(path.resolve(publicRoot), ...parts.slice(1));
       await resolvedInside(publicRoot, destination, "production media", true);
       const existed = await exists(destination); if (existed && sha256(await readVerified(destination, publicRoot, "production media")) !== imported[p].images[i].sha256) throw new Error("conflicting approval replay media");
-      mediaActions.push({ type: "media", destination, hash: imported[p].images[i].sha256, existed, parentExisted: await exists(path.dirname(destination)), status: "planned", bytes: mediaByRevision.get(approved[p].revision)[i] });
+      mediaActions.push({ type: "media", destination, hash: imported[p].images[i].sha256, existed, createdByTransaction: false,
+        dev: null, ino: null, parentCreated: false, parentDev: null, parentIno: null, status: "planned", bytes: mediaByRevision.get(approved[p].revision)[i] });
     }
     if (canonicalJson(current) === canonicalJson(prospective) && oldGeneratedBytes.equals(generatedBytes) && mediaActions.every(({ existed }) => existed)) return summary;
-    const transactionId = randomUUID(); const replaceInputs = [[generatedPath, oldGeneratedBytes, generatedBytes], [catalogPath, oldCatalogBytes, await readFile(stagedCatalog)]];
+    const transactionId = randomUUID();
+    for (const action of mediaActions) action.temp = `${action.destination}.tmp-${transactionId}`;
+    const replaceInputs = [[generatedPath, oldGeneratedBytes, generatedBytes], [catalogPath, oldCatalogBytes, await readFile(stagedCatalog)]];
     const replaceActions = replaceInputs.map(([destination, previous, bytes]) => ({ type: "replace", destination: path.resolve(destination), hash: sha256(bytes),
-      previousHash: sha256(previous), backup: `${path.resolve(destination)}.import-backup-${transactionId}`, status: "planned", bytes }));
+      previousHash: sha256(previous), backup: `${path.resolve(destination)}.import-backup-${transactionId}`,
+      temp: path.join(path.dirname(path.resolve(destination)), `.${path.basename(destination)}.replace-${transactionId}`), status: "planned", bytes }));
     const journalActions = [...mediaActions, ...replaceActions].map((input) => {
       const action = { ...input }; delete action.bytes; return action;
     });
-    const journal = { version: 2, transactionId, phase: "planned", actions: journalActions }; await writeJournal(journalPath, journal); journal.phase = "applying"; await writeJournal(journalPath, journal);
+    const journal = { version: 2, transactionId, phase: "planned", actions: journalActions };
+    try { await writeJournal(journalPath, journal, fault); }
+    catch (error) { if (await exists(journalPath)) await recover(journalPath, recoveryScope); throw error; }
+    journal.phase = "applying"; await writeJournal(journalPath, journal);
     try {
       for (let index = 0; index < mediaActions.length; index++) {
         const action = mediaActions[index]; await fault(`before-media-${index}`);
         if (!action.existed) {
-          await mkdir(path.dirname(action.destination), { recursive: true }); await assertNoReparse(path.dirname(action.destination), "production media directory");
-          const temp = `${action.destination}.tmp-${transactionId}`; await durableFile(temp, action.bytes);
-          try { await link(temp, action.destination); } catch (error) {
+          const parent = path.dirname(action.destination); const parentExisted = await exists(parent);
+          await resolvedInside(publicRoot, parent, "production media directory", true); await fault(`before-media-mkdir-${index}`);
+          await mkdir(parent, { recursive: true }); await fault(`after-media-mkdir-unverified-${index}`);
+          await resolvedInside(publicRoot, parent, "production media directory"); const parentInfo = await lstat(parent);
+          if (!parentExisted) {
+            action.parentCreated = true; action.parentDev = parentInfo.dev; action.parentIno = parentInfo.ino;
+            Object.assign(journal.actions[index], { parentCreated: true, parentDev: parentInfo.dev, parentIno: parentInfo.ino }); await writeJournal(journalPath, journal);
+          }
+          await fault(`after-media-mkdir-${index}`);
+          const temp = action.temp; await fault(`before-media-temp-write-${index}`);
+          const mediaHandle = await open(temp, "wx");
+          try { await mediaHandle.writeFile(action.bytes); await fault(`after-media-temp-write-${index}`); await mediaHandle.sync(); await fault(`after-media-temp-fsync-${index}`); }
+          finally { await mediaHandle.close(); }
+          let created = false;
+          await resolvedInside(publicRoot, parent, "production media directory"); await fault(`before-media-link-${index}`);
+          try { await link(temp, action.destination); created = true; } catch (error) {
             if (error.code !== "EEXIST" || sha256(await readVerified(action.destination, publicRoot, "production media")) !== action.hash) throw error;
           } finally { await rm(temp, { force: true }); }
+          if (!await exists(action.destination)) throw new Error("media publication did not create a destination");
+          const published = await lstat(action.destination);
+          if (created) {
+            action.createdByTransaction = true; action.dev = published.dev; action.ino = published.ino;
+            Object.assign(journal.actions[index], { createdByTransaction: true, dev: published.dev, ino: published.ino }); await writeJournal(journalPath, journal);
+          }
+          await fault(`after-media-link-${index}`);
         }
         journal.actions[index].status = "applied"; await writeJournal(journalPath, journal); await fault(`after-media-${index}`);
       }
       for (let offset = 0; offset < replaceActions.length; offset++) {
         const index = mediaActions.length + offset; const action = replaceActions[offset]; await fault(`before-replace-${offset}`);
-        await verifiedBackup(action.destination, action.backup, action.previousHash); journal.actions[index].status = "backup-ready"; await writeJournal(journalPath, journal);
-        await replaceFile(action.destination, action.bytes, transactionId); journal.actions[index].status = "applied"; await writeJournal(journalPath, journal); await fault(`after-replace-${offset}`);
+        await fault(`before-backup-${offset}`); await verifiedBackup(action.destination, action.backup, action.previousHash); await fault(`after-backup-${offset}`);
+        journal.actions[index].status = "backup-ready"; await writeJournal(journalPath, journal);
+        await replaceFile(action.destination, action.bytes, action.temp, fault, `replace-${offset}`);
+        journal.actions[index].status = "applied"; await writeJournal(journalPath, journal); await fault(`after-replace-${offset}`);
       }
       journal.phase = "committed"; await writeJournal(journalPath, journal);
       try { await fault("after-commit"); } catch { /* committed cleanup is completed synchronously below */ }

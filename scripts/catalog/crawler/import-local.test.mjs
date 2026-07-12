@@ -139,7 +139,7 @@ test("idempotently recovers an interrupted replacement journal before doing new 
   await writeFile(paths.catalogPath, "partial");
   await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "applying", transactionId: "recovery-test",
     actions: [{ type: "replace", destination: paths.catalogPath, backup, hash: hashBytes(Buffer.from("partial")),
-      previousHash: hashBytes(original), status: "applied" }] });
+      previousHash: hashBytes(original), temp: path.join(path.dirname(paths.catalogPath), ".products.replace-recovery-test"), status: "applied" }] });
   await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true });
   const restored = JSON.parse(original); const after = JSON.parse(await readFile(paths.catalogPath));
   assert.deepEqual(after, restored);
@@ -152,10 +152,25 @@ test("finishes cleanup rather than reverting a journal already marked committed"
   await writeFile(backup, "old");
   const committed = await readFile(paths.catalogPath);
   await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "committed", transactionId: "committed-test",
-    actions: [{ type: "replace", destination: paths.catalogPath, backup, hash: hashBytes(committed), previousHash: hashBytes(Buffer.from("old")), status: "applied" }] });
+    actions: [{ type: "replace", destination: paths.catalogPath, backup, hash: hashBytes(committed), previousHash: hashBytes(Buffer.from("old")),
+      temp: path.join(path.dirname(paths.catalogPath), ".products.replace-committed-test"), status: "applied" }] });
   await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true });
   assert.deepEqual(await readFile(paths.catalogPath), committed);
   assert.equal(await existsForTest(backup), false);
+});
+
+test("startup recovery detects and restores the prior pair after only generated storefront was replaced", async (t) => {
+  const paths = await setup(t); const oldGenerated = await readFile(paths.generatedPath); const oldCatalog = await readFile(paths.catalogPath);
+  const transactionId = "pair-recovery"; const generatedBackup = `${paths.generatedPath}.import-backup-${transactionId}`;
+  const catalogBackup = `${paths.catalogPath}.import-backup-${transactionId}`; await writeFile(generatedBackup, oldGenerated); await writeFile(paths.generatedPath, "new-generated-only");
+  await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "applying", transactionId, actions: [
+    { type: "replace", destination: paths.generatedPath, backup: generatedBackup, hash: hashBytes(Buffer.from("new-generated-only")), previousHash: hashBytes(oldGenerated),
+      temp: path.join(path.dirname(paths.generatedPath), `.catalog.generated.ts.replace-${transactionId}`), status: "applied" },
+    { type: "replace", destination: paths.catalogPath, backup: catalogBackup, hash: hashBytes(Buffer.from("new-catalog")), previousHash: hashBytes(oldCatalog),
+      temp: path.join(path.dirname(paths.catalogPath), `.products.json.replace-${transactionId}`), status: "planned" }
+  ] });
+  await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true });
+  assert.deepEqual(await readFile(paths.generatedPath), oldGenerated); assert.deepEqual(await readFile(paths.catalogPath), oldCatalog);
 });
 
 const existsForTest = async (value) => lstat(value).then(() => true, () => false);
@@ -213,12 +228,18 @@ test("dry-run rejects a nested production reparse point without touching its out
 });
 
 test("rolls back byte-for-byte at every media and file replacement fault point", async (t) => {
-  for (const point of ["before-media-0", "after-media-0", "before-replace-0", "after-replace-0", "before-replace-1", "after-replace-1"])
+  for (const point of ["before-media-0", "before-media-mkdir-0", "after-media-mkdir-0", "before-media-temp-write-0", "after-media-temp-write-0",
+    "after-media-temp-fsync-0", "before-media-link-0", "after-media-link-0", "after-media-0",
+    "before-replace-0", "before-backup-0", "after-backup-0", "before-replace-0-temp-write", "after-replace-0-temp-write",
+    "after-replace-0-temp-fsync", "before-replace-0-rename", "after-replace-0-rename", "after-replace-0",
+    "before-replace-1", "before-backup-1", "after-backup-1", "before-replace-1-temp-write", "after-replace-1-temp-write",
+    "after-replace-1-temp-fsync", "before-replace-1-rename", "after-replace-1-rename", "after-replace-1",
+    "before-journal-temp-write", "after-journal-temp-write", "after-journal-temp-fsync", "before-journal-temp-rename", "after-journal-temp-rename"])
     await t.test(point, async (t) => {
       const paths = await setup(t); const before = await snapshot(paths);
       await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate, fault: async (name) => {
         if (name === point) throw Object.assign(new Error(`fault ${point}`), { code: point.includes("replace") ? "EXDEV" : "EINTR" });
-      } }), /fault/);
+      } }), /fault|atomic replacement/i);
       assert.deepEqual(await snapshot(paths), before);
     });
 });
@@ -241,13 +262,79 @@ test("malformed and partial journals fail closed without production mutation", a
   });
 });
 
+test("startup removes only valid checksummed orphan journal temps and preserves similar user files", async (t) => {
+  const paths = await setup(t); const transactionId = "orphan-temp"; const backup = `${paths.catalogPath}.import-backup-${transactionId}`;
+  const payload = { version: 2, phase: "planned", transactionId, actions: [{ type: "replace", destination: paths.catalogPath, backup,
+    hash: hashBytes(Buffer.from("new")), previousHash: hashBytes(await readFile(paths.catalogPath)),
+    temp: path.join(path.dirname(paths.catalogPath), `.products.json.replace-${transactionId}`), status: "planned" }] };
+  const orphan = `${paths.catalogPath}.import-journal.json.tmp-owned`; const user = `${paths.catalogPath}.import-journal.json.tmp-user-not-a-journal`;
+  await writeTestJournal(orphan, payload); await writeFile(user, "user-owned-similar-name");
+  await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true });
+  assert.equal(await existsForTest(orphan), false); assert.equal(await readFile(user, "utf8"), "user-owned-similar-name");
+});
+
 test("a checksummed journal cannot redirect recovery outside scoped production paths", async (t) => {
   const paths = await setup(t); const outside = path.join(paths.root, "outside.txt"); const backup = path.join(paths.root, "outside.backup");
   await writeFile(outside, "outside-safe"); await writeFile(backup, "attacker");
   await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "applying", transactionId: "hostile",
-    actions: [{ type: "replace", destination: outside, backup, hash: hashBytes(Buffer.from("changed")), previousHash: hashBytes(Buffer.from("attacker")), status: "applied" }] });
+    actions: [{ type: "replace", destination: outside, backup, hash: hashBytes(Buffer.from("changed")), previousHash: hashBytes(Buffer.from("attacker")),
+      temp: path.join(path.dirname(outside), ".outside.replace-hostile"), status: "applied" }] });
   await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /journal.*scope|destination|backup/i);
   assert.equal(await readFile(outside, "utf8"), "outside-safe");
+});
+
+test("journal recovery rejects a nested product junction before reading or unlinking its outside victim", async (t) => {
+  const paths = await setup(t); const outside = path.join(paths.root, "outside-recovery"); await mkdir(outside);
+  const victim = path.join(outside, "victim.jpg"); const bytes = Buffer.from("outside-byte-exact"); await writeFile(victim, bytes);
+  const trap = path.join(paths.publicRoot, "products", "trap");
+  try { await symlink(outside, trap, process.platform === "win32" ? "junction" : "dir"); }
+  catch (error) { if (error.code === "EPERM") return t.skip("junction creation unavailable"); throw error; }
+  await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "applying", transactionId: "junction-test",
+    actions: [{ type: "media", destination: path.join(trap, "victim.jpg"), existed: false,
+      hash: hashBytes(bytes), createdByTransaction: true, dev: 0, ino: 0, parentCreated: false, parentDev: null, parentIno: null,
+      temp: path.join(trap, "victim.jpg.tmp-junction-test"), status: "applied" }] });
+  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /symbolic|junction|reparse|resolve/i);
+  assert.deepEqual(await readFile(victim), bytes);
+});
+
+test("validation receives the complete prospective public tree including unrelated user files", async (t) => {
+  const paths = await setup(t); const unrelated = path.join(paths.publicRoot, "products", "existing", "user-note.txt"); await writeFile(unrelated, "user-owned");
+  const result = await importApprovedCandidates({ ...paths, runValidation: async (context) => {
+    assert.equal(await readFile(path.join(context.publicRoot, "products", "existing", "user-note.txt"), "utf8"), "user-owned");
+    return validate(context);
+  } });
+  assert.equal(result.added, 1); assert.equal(await readFile(unrelated, "utf8"), "user-owned");
+});
+
+test("validation can reject an unrelated orphan from the complete prospective tree without production writes", async (t) => {
+  const paths = await setup(t); const orphan = path.join(paths.publicRoot, "products", "existing", "orphan.bin"); await writeFile(orphan, "orphan");
+  const before = await snapshot(paths);
+  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: async (context) => {
+    await readFile(path.join(context.publicRoot, "products", "existing", "orphan.bin")); throw new Error("orphan validator rejected");
+  } }), /orphan validator rejected/);
+  assert.deepEqual(await snapshot(paths), before);
+});
+
+test("an EEXIST concurrent media winner is hash-verified and never removed as transaction-owned", async (t) => {
+  const paths = await setup(t); const destination = path.join(paths.publicRoot, "products", "blue-ink", "01-c1c2b34cac78.jpg"); let won = false;
+  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate, fault: async (point) => {
+    if (point === "before-media-link-0") { await writeFile(destination, Buffer.from([0xff, 0xd8, 1, 2, 0xff, 0xd9]), { flag: "wx" }); won = true; }
+    if (point === "before-replace-0") throw new Error("stop after winner");
+  } }), /stop after winner/);
+  assert.equal(won, true); assert.deepEqual(await readFile(destination), Buffer.from([0xff, 0xd8, 1, 2, 0xff, 0xd9]));
+});
+
+test("a parent junction race after mkdir is rejected before media temp or link creation", async (t) => {
+  const paths = await setup(t); const parent = path.join(paths.publicRoot, "products", "blue-ink"); const outside = path.join(paths.root, "race-outside"); await mkdir(outside);
+  let raced = false;
+  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate, fault: async (point) => {
+    if (point !== "after-media-mkdir-unverified-0") return;
+    await rm(parent, { recursive: true });
+    try { await symlink(outside, parent, process.platform === "win32" ? "junction" : "dir"); raced = true; }
+    catch (error) { if (error.code !== "EPERM") throw error; }
+  } }), /symbolic|junction|reparse|resolve|EPERM/i);
+  if (!raced) return t.skip("junction creation unavailable");
+  assert.deepEqual(await readdir(outside), []);
 });
 
 test("atomic replacement capability failure rolls back published media without touching old files", async (t) => {
