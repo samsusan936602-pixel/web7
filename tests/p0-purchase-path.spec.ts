@@ -64,6 +64,13 @@ test("production contains no unsupported kit commerce or invented kit contents",
   await expect(page.locator("#kits button")).toHaveCount(0);
 });
 
+test("production makes no launch, incoming-stock, or waitlist promises", async ({ page }) => {
+  const pageCopy = (await page.locator("body").innerText()).toLowerCase();
+  for (const unsupportedPromise of ["before launch", "coming soon", "incoming stock", "join waitlist", "new paper drops"]) {
+    expect(pageCopy).not.toContain(unsupportedPromise);
+  }
+});
+
 test("the shopping bag is an accessible persistent variant-aware local preview", async ({ page }) => {
   const bagTrigger = page.getByRole("button", { name: "Open shopping bag" });
   await expect(bagTrigger).toContainText("0");

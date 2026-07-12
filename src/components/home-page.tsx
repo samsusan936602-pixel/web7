@@ -364,7 +364,7 @@ export function HomePage() {
         <div>
           <ShieldCheck size={26} weight="regular" />
           <h3>Privacy by design</h3>
-          <p>Consent, GPC handling, DSAR workflows, and cookie categories are planned before launch.</p>
+          <p>Nonessential analytics and marketing remain off in this local preview.</p>
         </div>
         <div>
           <Truck size={26} weight="regular" />
@@ -381,7 +381,7 @@ export function HomePage() {
       <motion.section className="newsletter-section" {...reveal()}>
         <div>
           <h2>Send yourself a better inbox.</h2>
-          <p>New paper drops, letter prompts, and quiet desk rituals. No fake urgency.</p>
+          <p>Letter prompts and quiet desk rituals. No fake urgency.</p>
         </div>
         <form className="newsletter-form" onSubmit={handleNewsletterSubmit}>
           <label htmlFor="email">Email address</label>
