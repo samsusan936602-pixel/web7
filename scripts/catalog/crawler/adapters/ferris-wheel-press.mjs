@@ -27,8 +27,12 @@ function exclusionsFor(evidence) {
   for (const field of ['title', 'vendor', 'tags', 'url']) {
     for (const value of values(evidence?.[field])) {
       if (typeof value !== 'string') continue;
+      let inspected = value;
+      if (field === 'url') {
+        try { inspected = new URL(value).pathname; } catch { continue; }
+      }
       for (const rule of IP_RULES) {
-        if (rule.pattern.test(value)) exclusions.push({ field, value, signal: rule.signal });
+        if (rule.pattern.test(inspected)) exclusions.push({ field, value: inspected, signal: rule.signal });
       }
     }
   }
@@ -46,27 +50,20 @@ export function classifyFerrisProduct(evidence = {}) {
   return { status: 'reviewable', category, sourceType, reason: null };
 }
 
-function fact(description, label) {
-  if (typeof description !== 'string') return null;
-  const match = description.match(new RegExp(`(?:^|;)\\s*${label}:\\s*([^;]+)`, 'i'));
-  return match?.[1]?.trim() || null;
-}
-
-function optionsFromTitle(title) {
-  const match = typeof title === 'string' && title.match(/^(.+?)\s+Nib$/i);
-  return match ? { Nib: match[1] } : title ? { Title: title } : {};
-}
-
 function unresolved(generic) {
   return generic.warnings.some(({ code }) => code === 'conflicting-evidence' || code.includes('limit') || code.includes('truncated') || code === 'html-too-large');
 }
 
 export function parseFerrisWheelPressProduct({ html, pageUrl, retrievedAt }) {
   const genericEvidence = extractGenericProduct(html, pageUrl);
-  const productType = fact(genericEvidence.fields.description, 'Source Type');
-  const productId = fact(genericEvidence.fields.description, 'Supplier Product ID');
+  const productType = genericEvidence.fields.productType;
+  const productId = genericEvidence.fields.supplierProductId;
   let decision = classifyFerrisProduct({
-    productType, title: genericEvidence.fields.title, url: pageUrl
+    productType,
+    title: genericEvidence.fields.title,
+    vendor: genericEvidence.fields.vendor,
+    tags: genericEvidence.fields.tags,
+    url: pageUrl
   });
   if (decision.status !== 'blocked' && (unresolved(genericEvidence) || !genericEvidence.fields.title || !productId)) {
     decision = {
@@ -78,7 +75,7 @@ export function parseFerrisWheelPressProduct({ html, pageUrl, retrievedAt }) {
     id: variant.id,
     title: variant.title,
     sku: variant.sku,
-    options: optionsFromTitle(variant.title),
+    options: { ...variant.options },
     price: variant.price,
     priceScale: variant.priceScale,
     currency: variant.currency,

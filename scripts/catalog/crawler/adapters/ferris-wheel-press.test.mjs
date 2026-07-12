@@ -4,6 +4,7 @@ import test from 'node:test';
 import { classifyFerrisProduct, parseFerrisWheelPressProduct } from './ferris-wheel-press.mjs';
 
 const fixture = (name) => readFile(new URL(`../fixtures/${name}`, import.meta.url), 'utf8');
+const shopify = (product) => `<script type="application/json">${JSON.stringify({ product })}</script>`;
 
 const TYPES = new Map([
   ['Fountain Pen', 'Fountain Pens'],
@@ -38,13 +39,13 @@ test('preserves generic supplier evidence without inventing specifications', asy
   assert.equal(parsed.status, 'reviewable');
   assert.equal(parsed.category, 'Fountain Pens');
   assert.equal(parsed.supplier.name, 'Ferris Wheel Press');
-  assert.equal(parsed.supplier.productId, '6657699184734');
+  assert.equal(parsed.supplier.productId, 6657699184734);
   assert.equal(parsed.source.retrievedAt, '2026-07-13T08:00:00Z');
   assert.equal(parsed.product.sku, 'CRSL-F-MB');
   assert.deepEqual(parsed.product.specifications, []);
   assert.deepEqual(parsed.product.variants, [
-    { id: 101, title: 'Fine Nib', sku: 'CRSL-F-MB', options: { Nib: 'Fine' }, price: 2200, priceScale: 'minor', currency: 'USD', available: true },
-    { id: 102, title: 'Medium Nib', sku: 'CRSL-M-MB', options: { Nib: 'Medium' }, price: 2200, priceScale: 'minor', currency: 'USD', available: false }
+    { id: 101, title: 'Fine / Gold', sku: 'CRSL-F-MB', options: { 'Nib Size': 'Fine', Trim: 'Gold' }, price: 2200, priceScale: 'minor', currency: 'USD', available: true },
+    { id: 102, title: 'Medium / Silver', sku: 'CRSL-M-MB', options: { 'Nib Size': 'Medium', Trim: 'Silver' }, price: 2200, priceScale: 'minor', currency: 'USD', available: false }
   ]);
   assert.deepEqual(parsed.product.images.map(({ url }) => url), [
     'https://cdn.shopify.com/s/files/1/0001/carousel-original-2400.jpg',
@@ -97,10 +98,47 @@ test('blocks named IP and collaboration signals with auditable evidence', async 
 });
 
 test('does not downgrade an observed IP exclusion when other evidence conflicts', () => {
-  const html = `<script type="application/ld+json">{"@type":"Product","name":"Batman Fountain Pen","description":"Source Type: Fountain Pen; Supplier Product ID: 7"}</script>
-    <script type="application/ld+json">{"@type":"Product","name":"Batman Pen","description":"Source Type: Fountain Pen; Supplier Product ID: 7"}</script>`;
+  const html = `<script type="application/ld+json">{"@type":"Product","name":"Batman Fountain Pen","description":"A gloss pen."}</script>
+    <script type="application/ld+json">{"@type":"Product","name":"Batman Pen","description":"A gloss pen."}</script>`;
   const parsed = parseFerrisWheelPressProduct({ html, pageUrl: 'https://ferriswheelpress.com/products/batman', retrievedAt: '2026-07-13' });
   assert.equal(parsed.status, 'blocked');
   assert.equal(parsed.decision.reason, 'licensed-or-third-party-ip');
   assert.equal(parsed.genericEvidence.warnings.some(({ code }) => code === 'conflicting-evidence'), true);
+});
+
+test('blocks vendor-only and tag-only collaboration evidence end to end', () => {
+  const base = { id: 7, title: 'Quiet Fountain Pen', product_type: 'Fountain Pen', variants: [{ id: 1, title: 'Default Title' }] };
+  const vendorOnly = parseFerrisWheelPressProduct({
+    html: shopify({ ...base, vendor: 'Warner Bros.', tags: [] }),
+    pageUrl: 'https://ferriswheelpress.com/products/quiet-pen', retrievedAt: '2026-07-13'
+  });
+  assert.equal(vendorOnly.status, 'blocked');
+  assert.equal(vendorOnly.decision.exclusions.some(({ field }) => field === 'vendor'), true);
+
+  const tagOnly = parseFerrisWheelPressProduct({
+    html: shopify({ ...base, vendor: 'Ferris Wheel Press', tags: ['licensed collaboration'] }),
+    pageUrl: 'https://ferriswheelpress.com/products/quiet-pen', retrievedAt: '2026-07-13'
+  });
+  assert.equal(tagOnly.status, 'blocked');
+  assert.equal(tagOnly.decision.exclusions.some(({ field }) => field === 'tags'), true);
+
+  const control = parseFerrisWheelPressProduct({
+    html: shopify({ ...base, vendor: 'Ferris Wheel Press', tags: ['own-brand'] }),
+    pageUrl: 'https://ferriswheelpress.com/products/quiet-pen', retrievedAt: '2026-07-13'
+  });
+  assert.equal(control.status, 'reviewable');
+});
+
+test('matches IP only in the canonical product pathname, never query or fragment text', () => {
+  const control = classifyFerrisProduct({
+    productType: 'Fountain Pen', title: 'Quiet Pen', vendor: 'Ferris Wheel Press', tags: [],
+    url: 'https://ferriswheelpress.com/products/quiet-pen?utm_campaign=batman#harry-potter'
+  });
+  assert.equal(control.status, 'reviewable');
+  const licensed = classifyFerrisProduct({
+    productType: 'Fountain Pen', title: 'Quiet Pen', vendor: 'Ferris Wheel Press', tags: [],
+    url: 'https://ferriswheelpress.com/products/warner-bros-batman-pen?variant=1'
+  });
+  assert.equal(licensed.status, 'blocked');
+  assert.equal(licensed.exclusions[0].value, '/products/warner-bros-batman-pen');
 });
