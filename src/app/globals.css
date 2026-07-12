@@ -294,7 +294,7 @@ img {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: repeat(5, minmax(120px, 1fr));
+  grid-template-columns: repeat(4, minmax(120px, 1fr));
   gap: 1px;
   max-width: min(1180px, calc(100% - 36px));
   margin: -34px auto 0;
@@ -1344,10 +1344,6 @@ a:focus-visible {
 
   .category-dock {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .category-tab:last-child {
-    grid-column: 1 / -1;
   }
 
   .product-grid,

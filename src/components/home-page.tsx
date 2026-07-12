@@ -33,22 +33,13 @@ import { formatPrice } from "@/lib/format";
 import { useCart } from "@/commerce/cart/cart-provider";
 
 const categoryCopy: Record<ProductCategory, { heading: string; description: string }> = {
-  "Letter Writing": {
-    heading: "Letter Writing",
-    description: "Approved paper goods for correspondence, gathered by category.",
-  },
-  Journaling: {
-    heading: "Journaling",
-    description: "Approved tools for keeping a considered record.",
-  },
-  Planner: {
-    heading: "Planner",
-    description: "Approved paper goods for plans and everyday notes.",
-  },
-  "Desk Writing": {
-    heading: "Desk Writing",
-    description: "Approved writing tools for the work at hand.",
-  },
+  "Fountain Pens": { heading: "Fountain Pens", description: "Approved fountain pens for the work at hand." },
+  Inks: { heading: "Inks", description: "Approved inks, gathered by category." },
+  "Ballpoint & Rollerball Pens": { heading: "Ballpoint & Rollerball Pens", description: "Approved everyday pens, gathered by category." },
+  Paper: { heading: "Paper", description: "Approved paper goods for correspondence and notes." },
+  "Desk Accessories": { heading: "Desk Accessories", description: "Approved tools for a considered workspace." },
+  "Leather Accessories": { heading: "Leather Accessories", description: "Approved leather goods, gathered by category." },
+  "Refills & Converters": { heading: "Refills & Converters", description: "Approved refills and converters, gathered by category." },
   "Gift Sets": {
     heading: "Gift Sets",
     description: "Approved sets selected for giving.",
@@ -57,14 +48,17 @@ const categoryCopy: Record<ProductCategory, { heading: string; description: stri
 
 function categoryIcon(category: ProductCategory) {
   switch (category) {
-    case "Letter Writing":
+    case "Paper":
       return EnvelopeSimple;
-    case "Journaling":
+    case "Leather Accessories":
       return Notebook;
-    case "Planner":
+    case "Refills & Converters":
       return CalendarBlank;
-    case "Desk Writing":
+    case "Fountain Pens":
       return PenNib;
+    case "Inks": return SealCheck;
+    case "Ballpoint & Rollerball Pens": return PenNib;
+    case "Desk Accessories": return Package;
     case "Gift Sets":
       return Gift;
   }
@@ -103,8 +97,8 @@ export function ProductCard({ product, onAdd }: { product: Product; onAdd: (prod
         <h3><Link className="product-title-link" href={productHref}>{product.title}</Link></h3>
       </div>
       <div className="product-price-row">
-        <strong>{formatPrice(product.price)}</strong>
-        {product.compareAtPrice ? <del>{formatPrice(product.compareAtPrice)}</del> : null}
+        <strong>{formatPrice(product.price, product.currency)}</strong>
+        {product.compareAtPrice ? <del>{formatPrice(product.compareAtPrice, product.currency)}</del> : null}
       </div>
       <p className="product-description">{product.description}</p>
       <dl
@@ -131,7 +125,7 @@ export function HomePage() {
   const reduceMotion = useReducedMotion();
   const { count: cartCount, isOpen: cartOpen, openCart, addVariant } = useCart();
   const [activeCategory, setActiveCategory] = useState<ProductCategory>(
-    products[0]?.category ?? "Letter Writing"
+    products[0]?.category ?? "Fountain Pens"
   );
   const [cookieVisible, setCookieVisible] = useState(true);
 
@@ -147,8 +141,8 @@ export function HomePage() {
     if (product.defaultVariantId) addVariant(product.defaultVariantId, trigger);
   }
 
-  function browseDeskWriting() {
-    setActiveCategory("Desk Writing");
+  function browseFountainPens() {
+    setActiveCategory("Fountain Pens");
     requestAnimationFrame(() => {
       const shop = document.getElementById("shop");
       shop?.focus({ preventScroll: true });
@@ -263,7 +257,7 @@ export function HomePage() {
         ) : (
           <div className="catalog-empty-state">
             <p>No approved products are listed in this category yet.</p>
-            <button className="secondary-cta" type="button" onClick={browseDeskWriting}>Browse Desk Writing</button>
+            <button className="secondary-cta" type="button" onClick={browseFountainPens}>Browse Fountain Pens</button>
           </div>
         )}
       </motion.section>

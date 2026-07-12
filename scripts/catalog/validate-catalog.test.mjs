@@ -23,7 +23,7 @@ const product = (overrides = {}) => ({
   id: "sp-dw-0001",
   handle: "limited-edition-the-carousel-fountain-pen-malibu-blush",
   title: "The Carousel Fountain Pen — Malibu Blush",
-  category: "Desk Writing",
+  category: "Fountain Pens",
   vendor: "Test Supplier",
   supplierProductId: "6767942860894",
   sourceProductUrl: "https://ferriswheelpress.com/products/limited-edition-the-carousel-fountain-pen-malibu-blush",
@@ -44,7 +44,7 @@ const product = (overrides = {}) => ({
     supplierSku: "SUP-F",
     title: "Blush / Fine",
     options: { "Color/Design": "Blush", "Nib Size": "Fine" },
-    price: 22,
+    price: 22, currency: "USD",
     available: true,
     weightGrams: 44,
     imageId: "img-1",
@@ -126,9 +126,23 @@ test("rejects absent and empty options objects", () => {
   assert(validateCatalog([product({ variants: [empty] })]).some((error) => error.includes("options")));
 });
 
-test("rejects a price above 59.99 USD", () => {
-  const variant = { ...product().variants[0], price: 60 };
-  assert(validateCatalog([product({ variants: [variant] })]).some((error) => error.includes("price")));
+test("accepts a finite source-evidenced USD 180 price without an artificial ceiling", () => {
+  const variant = { ...product().variants[0], price: 180 };
+  assert.deepEqual(validateCatalog([product({ variants: [variant] })]), []);
+});
+
+test("rejects negative, NaN, and infinite prices", () => {
+  for (const price of [-1, NaN, Infinity]) {
+    const variant = { ...product().variants[0], price };
+    assert(validateCatalog([product({ variants: [variant] })]).some((error) => error.includes("price")));
+  }
+});
+
+test("requires a supported uppercase ISO currency", () => {
+  for (const currency of [undefined, "usd", "US", "ZZZ"]) {
+    const variant = { ...product().variants[0], currency };
+    assert(validateCatalog([product({ variants: [variant] })]).some((error) => error.includes("currency")));
+  }
 });
 
 test("rejects missing images, variants, specifications, and materials", () => {

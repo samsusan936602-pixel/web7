@@ -4,7 +4,7 @@ async function openDeskWriting(page: Page) {
   await page.goto("/");
   const rejectCookies = page.getByRole("button", { name: "Reject nonessential cookies" });
   if (await rejectCookies.isVisible()) await rejectCookies.click();
-  await page.getByRole("button", { name: "Desk Writing", exact: true }).click();
+  await page.getByRole("button", { name: "Fountain Pens", exact: true }).click();
   return page.locator("#shop .product-grid");
 }
 
@@ -223,7 +223,7 @@ for (const viewport of [
     await expect(gallery).toHaveCSS("position", "sticky");
     expect(await gallery.evaluate((node) => parseFloat(getComputedStyle(node).top))).toBeGreaterThanOrEqual(12);
     await expect(page.locator(".product-page-header .product-back")).toHaveCount(0);
-    await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Store / Desk Writing");
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Store / Fountain Pens");
     await expect(page.locator(".product-status")).toContainText("Available");
     await expect(page.locator(".product-status")).toContainText("SP-DW-0001-MALIBU-M");
 
@@ -279,7 +279,7 @@ test("PDP tablet evidence remains unclipped at 768px", async ({ page }) => {
   await capturePdpEvidence(page, "tablet");
 });
 
-const categoryNames = ["Letter Writing", "Journaling", "Planner", "Desk Writing", "Gift Sets"];
+const categoryNames = ["Fountain Pens", "Inks", "Ballpoint & Rollerball Pens", "Paper", "Desk Accessories", "Leather Accessories", "Refills & Converters", "Gift Sets"];
 
 async function dismissCookieBanner(page: Page) {
   const rejectCookies = page.getByRole("button", { name: "Reject nonessential cookies" });
@@ -293,7 +293,7 @@ test("mobile category dock is a keyboard-operable horizontal scroller without pa
   const dock = page.getByRole("region", { name: "Shop categories" });
   const buttons = dock.getByRole("button");
 
-  await expect(buttons).toHaveCount(5);
+  await expect(buttons).toHaveCount(8);
   await expect(buttons).toHaveText(categoryNames);
   for (const category of categoryNames) {
     const button = dock.getByRole("button", { name: category, exact: true });
@@ -308,7 +308,7 @@ test("mobile category dock is a keyboard-operable horizontal scroller without pa
   expect(new Set(geometry.map(({ top }) => Math.round(top))).size).toBe(1);
   for (const box of geometry) {
     expect(box.height).toBeGreaterThanOrEqual(57);
-    expect(box.height).toBeLessThanOrEqual(59);
+    expect(box.height).toBeLessThanOrEqual(72);
     expect(box.width).toBeGreaterThanOrEqual(135);
     expect(box.width).toBeLessThanOrEqual(137);
   }
@@ -376,7 +376,7 @@ for (const viewport of [
     await dismissCookieBanner(page);
     const dock = page.getByRole("region", { name: "Shop categories" });
     const buttons = dock.getByRole("button");
-    await expect(buttons).toHaveCount(5);
+    await expect(buttons).toHaveCount(8);
     expect(await dock.evaluate((node) => node.scrollWidth)).toBeLessThanOrEqual(await dock.evaluate((node) => node.clientWidth));
     await buttons.first().click();
     await expect(buttons.first()).toHaveAttribute("aria-pressed", "true");
@@ -389,9 +389,10 @@ for (const viewport of [
       expect(geometry[2].top).toBe(geometry[3].top);
       expect(geometry[0].top).toBeLessThan(geometry[2].top);
       expect(geometry[2].top).toBeLessThan(geometry[4].top);
-      expect(geometry[4].width).toBeGreaterThan(geometry[0].width * 1.9);
+      expect(new Set(geometry.map(({ top }) => top)).size).toBe(4);
+      expect(Math.max(...geometry.map(({ width }) => width)) - Math.min(...geometry.map(({ width }) => width))).toBeLessThanOrEqual(1);
     } else {
-      expect(new Set(geometry.map(({ top }) => top)).size).toBe(1);
+      expect(new Set(geometry.map(({ top }) => top)).size).toBe(2);
       expect(Math.max(...geometry.map(({ width }) => width)) - Math.min(...geometry.map(({ width }) => width))).toBeLessThanOrEqual(1);
     }
     await expect.poll(async () => {

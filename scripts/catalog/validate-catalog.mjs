@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const CATEGORIES = ["Letter Writing", "Journaling", "Planner", "Desk Writing", "Gift Sets"];
+const CATEGORIES = ["Fountain Pens", "Inks", "Ballpoint & Rollerball Pens", "Paper", "Desk Accessories", "Leather Accessories", "Refills & Converters", "Gift Sets"];
+const CURRENCIES = new Set(["USD", "CAD", "EUR", "GBP", "AUD", "JPY"]);
 const RIGHTS = ["supplier-authorized", "manufacturer-authorized", "licensed-library", "merchant-owned"];
 const SKU_PATTERN = /^SP-(LW|JR|PL|DW|GS)-[A-Z0-9-]+$/;
 
@@ -76,9 +77,10 @@ export function validateCatalog(catalog, { allowEmpty = false } = {}) {
           if (!name.trim() || typeof value !== "string" || !value.trim()) errors.push(`${variantAt}.option ${name || "<empty>"} has an empty value`);
         }
       }
-      if (typeof variant?.price !== "number" || variant.price < 9.99 || variant.price > 59.99) errors.push(`${variantAt}.price must be between 9.99 and 59.99 USD`);
-      if (variant?.compareAtPrice !== undefined && (typeof variant.compareAtPrice !== "number" || variant.compareAtPrice < variant.price || variant.compareAtPrice > 59.99)) {
-        errors.push(`${variantAt}.compareAtPrice, when present, must be at least price and no more than 59.99 USD`);
+      if (typeof variant?.price !== "number" || !Number.isFinite(variant.price) || variant.price < 0) errors.push(`${variantAt}.price must be a finite non-negative number`);
+      if (typeof variant?.currency !== "string" || !CURRENCIES.has(variant.currency)) errors.push(`${variantAt}.currency must be a supported uppercase ISO 4217 code`);
+      if (variant?.compareAtPrice !== undefined && (typeof variant.compareAtPrice !== "number" || !Number.isFinite(variant.compareAtPrice) || variant.compareAtPrice < variant.price)) {
+        errors.push(`${variantAt}.compareAtPrice, when present, must be finite and at least price`);
       }
       if (typeof variant?.available !== "boolean") errors.push(`${variantAt}.available must be boolean`);
       if (!variant?.imageId || !imageIds.has(variant.imageId)) errors.push(`${variantAt}.imageId must map to a product image`);

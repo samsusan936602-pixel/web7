@@ -79,5 +79,6 @@ test("projects two Medium units to a $44 subtotal", () => {
   const projection = projectLocalCart(state);
   assert.equal(projection.count, 2);
   assert.equal(projection.subtotal, 44);
+  assert.equal(projection.currency, "USD");
   assert.equal(projection.items[0]?.variant.id, mediumId);
 });

@@ -2,10 +2,13 @@
 import type { Product, ProductCategory } from "@/commerce/domain/types";
 
 export const categories: ProductCategory[] = [
-  "Letter Writing",
-  "Journaling",
-  "Planner",
-  "Desk Writing",
+  "Fountain Pens",
+  "Inks",
+  "Ballpoint & Rollerball Pens",
+  "Paper",
+  "Desk Accessories",
+  "Leather Accessories",
+  "Refills & Converters",
   "Gift Sets"
 ];
 
@@ -16,13 +19,14 @@ export const products: Product[] = [
     "shopifyProductId": null,
     "defaultVariantId": "sp-dw-0001-m",
     "title": "The Carousel Fountain Pen — Malibu Blush",
-    "category": "Desk Writing",
+    "category": "Fountain Pens",
     "vendor": "Ferris Wheel Press",
     "supplierProductId": "6767942860894",
     "sourceProductUrl": "https://ferriswheelpress.com/products/limited-edition-the-carousel-fountain-pen-malibu-blush",
     "sourceRetrievedAt": "2026-07-11",
     "rightsNote": "Supplier-authorized retailer assets approved for SLOW PAPER local draft storefront preparation only; publication and Shopify import remain outside the recorded permission scope.",
     "price": 22,
+    "currency": "USD",
     "image": "/products/limited-edition-the-carousel-fountain-pen-malibu-blush/01-pen-and-box.jpg",
     "imageAlt": "Malibu Blush pink Carousel fountain pen beside its illustrated box.",
     "description": "A blush-pink fountain pen for notes that begin after midnight. Choose a fine or medium steel nib; the acrylic-blend body uses a standard international converter.",
@@ -132,6 +136,7 @@ export const products: Product[] = [
           "Nib Size": "Fine (0.7 mm)"
         },
         "price": 22,
+        "currency": "USD",
         "available": false,
         "weightGrams": 44,
         "imageId": "sp-dw-0001-img-04"
@@ -146,6 +151,7 @@ export const products: Product[] = [
           "Nib Size": "Medium (1.0 mm)"
         },
         "price": 22,
+        "currency": "USD",
         "available": true,
         "weightGrams": 44,
         "imageId": "sp-dw-0001-img-04"

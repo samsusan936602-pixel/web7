@@ -31,6 +31,7 @@ for (const viewport of viewports) {
     await dismissCookie(page);
 
     await expect(page.getByText("The Carousel Fountain Pen — Malibu Blush", { exact: true })).toBeVisible();
+    await expect(page.locator(".product-card .product-price-row").first()).toContainText("$22.00");
     await page.locator(".product-card").first().locator(".add-button").click();
     const drawer = page.getByRole("complementary", { name: "Shopping bag" });
     await expect(drawer).toBeVisible();

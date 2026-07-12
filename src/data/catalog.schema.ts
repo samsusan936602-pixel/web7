@@ -24,6 +24,7 @@ export type ProductVariant = {
   title: string;
   options: Record<string, string>;
   price: number;
+  currency: string;
   compareAtPrice?: number;
   available: boolean;
   weightGrams?: number;

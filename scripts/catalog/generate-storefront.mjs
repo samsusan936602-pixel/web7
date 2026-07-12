@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const CATEGORIES = ["Letter Writing", "Journaling", "Planner", "Desk Writing", "Gift Sets"];
+export const CATEGORIES = ["Fountain Pens", "Inks", "Ballpoint & Rollerball Pens", "Paper", "Desk Accessories", "Leather Accessories", "Refills & Converters", "Gift Sets"];
 
 export function buildStorefrontProducts(catalog) {
   return catalog.map((product) => {
@@ -24,6 +24,7 @@ export function buildStorefrontProducts(catalog) {
       sourceRetrievedAt: product.sourceRetrievedAt,
       rightsNote: product.rightsNote,
       price: lowest.price,
+      currency: lowest.currency,
       ...(lowest.compareAtPrice == null ? {} : { compareAtPrice: lowest.compareAtPrice }),
       image: product.images[0].src,
       imageAlt: product.images[0].alt,

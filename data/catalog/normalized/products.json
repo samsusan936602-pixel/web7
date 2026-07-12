@@ -3,7 +3,7 @@
     "id": "sp-dw-0001",
     "handle": "limited-edition-the-carousel-fountain-pen-malibu-blush",
     "title": "The Carousel Fountain Pen — Malibu Blush",
-    "category": "Desk Writing",
+    "category": "Fountain Pens",
     "vendor": "Ferris Wheel Press",
     "supplierProductId": "6767942860894",
     "sourceProductUrl": "https://ferriswheelpress.com/products/limited-edition-the-carousel-fountain-pen-malibu-blush",
@@ -86,6 +86,7 @@
         "title": "Malibu Blush / Fine Nib",
         "options": { "Color/Design": "Malibu Blush", "Nib Size": "Fine (0.7 mm)" },
         "price": 22,
+        "currency": "USD",
         "available": false,
         "weightGrams": 44,
         "imageId": "sp-dw-0001-img-04"
@@ -97,6 +98,7 @@
         "title": "Malibu Blush / Medium Nib",
         "options": { "Color/Design": "Malibu Blush", "Nib Size": "Medium (1.0 mm)" },
         "price": 22,
+        "currency": "USD",
         "available": true,
         "weightGrams": 44,
         "imageId": "sp-dw-0001-img-04"

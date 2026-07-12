@@ -9,7 +9,7 @@ import { formatPrice } from "@/lib/format";
 const focusableSelector = "button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
 
 export function CartDrawer() {
-  const { items, count, subtotal, isOpen, announcement, announcementSequence, closeCart, setQuantity, removeVariant } = useCart();
+  const { items, count, subtotal, currency, isOpen, announcement, announcementSequence, closeCart, setQuantity, removeVariant } = useCart();
   const drawerRef = useRef<HTMLElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -76,7 +76,7 @@ export function CartDrawer() {
                 <p className="cart-variant">{variant.title}</p>
                 {variant.options["Nib Size"] ? <p className="cart-variant-option">{variant.options["Nib Size"]}</p> : null}
                 <p className="cart-sku">{variant.sku}</p>
-                <p className="cart-price">{formatPrice(lineTotal)}</p>
+                <p className="cart-price">{formatPrice(lineTotal, variant.currency)}</p>
                 <div className="cart-line-actions">
                   <div className="quantity-control">
                     <button onClick={() => {
@@ -106,7 +106,7 @@ export function CartDrawer() {
       )}
 
       <div className="cart-footer">
-        <div><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div>
+        <div><span>Subtotal</span><strong>{formatPrice(subtotal, currency ?? "USD")}</strong></div>
         <button className="cart-checkout wide" disabled>Checkout unavailable</button>
         <p>Checkout is not enabled in this local preview.</p>
       </div>

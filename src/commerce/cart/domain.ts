@@ -130,9 +130,12 @@ export function projectLocalCart(state: LocalCartState) {
       lineTotal: resolved.variant.price * line.quantity,
     }];
   });
+  const currencies = new Set(items.map((item) => item.variant.currency));
+  if (currencies.size > 1) return { items: [], count: 0, subtotal: 0, currency: null };
   return {
     items,
     count: items.reduce((total, item) => total + item.line.quantity, 0),
     subtotal: items.reduce((total, item) => total + item.lineTotal, 0),
+    currency: items[0]?.variant.currency ?? "USD",
   };
 }

@@ -137,11 +137,11 @@ export function ProductDetail({
 
         <article className="product-facts">
           <nav aria-label="Breadcrumb">
-            <Link href="/">Store</Link> / <Link href="/#shop">Desk Writing</Link>
+            <Link href="/">Store</Link> / <Link href="/#shop">{product.category}</Link>
           </nav>
           <p className="product-eyebrow">{product.vendor}</p>
           <h1>{product.title}</h1>
-          <p className="product-detail-price">{formatPrice(variant.price)}</p>
+          <p className="product-detail-price">{formatPrice(variant.price, variant.currency)}</p>
           <p className="product-detail-description">{product.description}</p>
 
           <fieldset className="variant-picker">

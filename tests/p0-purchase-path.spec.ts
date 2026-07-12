@@ -10,14 +10,14 @@ test.beforeEach(async ({ page }) => {
 
 test("catalog categories report truthful counts and empty states", async ({ page }) => {
   const shop = page.locator("#shop");
-  const categories = ["Letter Writing", "Journaling", "Planner", "Desk Writing", "Gift Sets"];
+  const categories = ["Fountain Pens", "Inks", "Ballpoint & Rollerball Pens", "Paper", "Desk Accessories", "Leather Accessories", "Refills & Converters", "Gift Sets"];
 
   for (const category of categories) {
     await page.getByRole("button", { name: category, exact: true }).click();
     await expect(shop.getByRole("heading", { name: new RegExp(category) })).toBeVisible();
-    await expect(shop.getByRole("status")).toHaveText(category === "Desk Writing" ? "1 product" : "0 products");
+    await expect(shop.getByRole("status")).toHaveText(category === "Fountain Pens" ? "1 product" : "0 products");
 
-    if (category === "Desk Writing") {
+    if (category === "Fountain Pens") {
       await expect(shop.locator(".product-grid")).toHaveAttribute("data-product-count", "1");
       await expect(shop.locator(".product-card")).toHaveCount(1);
       const product = shop.locator(".product-card");
@@ -30,17 +30,17 @@ test("catalog categories report truthful counts and empty states", async ({ page
     } else {
       await expect(shop.locator(".product-card")).toHaveCount(0);
       await expect(shop.getByText("No approved products are listed in this category yet.", { exact: true })).toBeVisible();
-      await expect(shop.getByRole("button", { name: "Browse Desk Writing", exact: true })).toBeVisible();
+      await expect(shop.getByRole("button", { name: "Browse Fountain Pens", exact: true })).toBeVisible();
     }
   }
 });
 
 test("empty-state browse action returns to the real catalog with focus and scroll context", async ({ page }) => {
-  await page.getByRole("button", { name: "Letter Writing", exact: true }).click();
-  const browse = page.getByRole("button", { name: "Browse Desk Writing", exact: true });
+  await page.getByRole("button", { name: "Paper", exact: true }).click();
+  const browse = page.getByRole("button", { name: "Browse Fountain Pens", exact: true });
   await browse.click();
 
-  await expect(page.getByRole("button", { name: "Desk Writing", exact: true })).toHaveClass(/active/);
+  await expect(page.getByRole("button", { name: "Fountain Pens", exact: true })).toHaveClass(/active/);
   await expect(page.locator("#shop")).toBeInViewport();
   await expect(page.locator("#shop")).toBeFocused();
   await expect(page.locator("#shop .product-card")).toHaveCount(1);
@@ -252,7 +252,7 @@ function isCanonicalMediumProductUrl(url: URL) {
 }
 
 test("the real product card image and title navigate and Back restores the selected catalog area", async ({ page }) => {
-  const deskWriting = page.getByRole("button", { name: "Desk Writing" });
+  const deskWriting = page.getByRole("button", { name: "Fountain Pens" });
   await deskWriting.click();
   await expect(deskWriting).toHaveClass(/active/);
 
@@ -297,7 +297,7 @@ test("the real product route resolves variants truthfully and adds Medium", asyn
   await page.goto(productPath);
   const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
   await expect(breadcrumb.getByRole("link", { name: "Store" })).toHaveAttribute("href", "/");
-  await expect(breadcrumb.getByRole("link", { name: "Desk Writing" })).toHaveAttribute("href", "/#shop");
+  await expect(breadcrumb.getByRole("link", { name: "Fountain Pens" })).toHaveAttribute("href", "/#shop");
   await expect(page.getByRole("button", { name: /^View product image/ })).toHaveCount(5);
   const medium = page.getByRole("radio", { name: /Medium/ });
   const fine = page.getByRole("radio", { name: /Fine/ });

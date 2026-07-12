@@ -12,7 +12,7 @@ type ProductJsonLd = {
     "@type": "Offer";
     sku: string;
     price: string;
-    priceCurrency: "USD";
+    priceCurrency: string;
     availability: "https://schema.org/InStock" | "https://schema.org/OutOfStock";
   }>;
 };
@@ -51,7 +51,7 @@ export function buildProductJsonLd(product: Product, origin: string): ProductJso
       "@type": "Offer",
       sku: variant.sku,
       price: variant.price.toFixed(2),
-      priceCurrency: "USD",
+      priceCurrency: variant.currency,
       availability: variant.available
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",

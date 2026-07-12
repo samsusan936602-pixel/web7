@@ -5,10 +5,13 @@ import type {
 } from "@/data/catalog.schema";
 
 export type ProductCategory =
-  | "Letter Writing"
-  | "Journaling"
-  | "Planner"
-  | "Desk Writing"
+  | "Fountain Pens"
+  | "Inks"
+  | "Ballpoint & Rollerball Pens"
+  | "Paper"
+  | "Desk Accessories"
+  | "Leather Accessories"
+  | "Refills & Converters"
   | "Gift Sets";
 
 export type Product = {
@@ -24,6 +27,7 @@ export type Product = {
   sourceRetrievedAt?: string;
   rightsNote?: string;
   price: number;
+  currency: string;
   compareAtPrice?: number;
   image: string;
   imageAlt: string;
