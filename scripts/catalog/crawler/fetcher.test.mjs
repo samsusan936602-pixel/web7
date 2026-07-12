@@ -82,3 +82,44 @@ test("rejects a cross-host final response URL even when fetch returns 200", asyn
     maxBytes: 100, sleep: async () => {} });
   await assert.rejects(fetcher("https://example.com/products/a", source), /Host is not allowlisted/);
 });
+
+test("keeps the timeout active while the response body stalls", async () => {
+  const fetcher = createFetcher({ fetchImpl: async (_url, { signal }) => {
+    const body = new ReadableStream({ start(controller) {
+      controller.enqueue(new TextEncoder().encode("start"));
+      signal.addEventListener("abort", () => controller.error(signal.reason));
+      setTimeout(() => controller.error(new Error("Body remained stalled")), 30);
+    } });
+    return response(body);
+  }, delayMs: 0, maxAttempts: 1,
+    maxBytes: 100, timeoutMs: 5, sleep: async () => {} });
+  await assert.rejects(fetcher("https://example.com/products/a", source), /timed out/i);
+});
+
+test("validates bounded numeric limits and caps retry waits", async () => {
+  for (const maxAttempts of [0, -1, 1.5, 4, Infinity, NaN]) {
+    assert.throws(() => createFetcher({ fetchImpl: async () => response(), delayMs: 0, maxAttempts,
+      maxBytes: 100, sleep: async () => {} }), /maxAttempts/);
+  }
+  for (const maxBytes of [0, -1, 1.5, Infinity, NaN]) {
+    assert.throws(() => createFetcher({ fetchImpl: async () => response(), delayMs: 0, maxAttempts: 1,
+      maxBytes, sleep: async () => {} }), /maxBytes/);
+  }
+  const sleeps = [];
+  const fetcher = createFetcher({ fetchImpl: async () => response("", { status: 503 }), delayMs: Number.MAX_VALUE,
+    maxAttempts: 3, maxBytes: 100, sleep: async (ms) => sleeps.push(ms) });
+  await assert.rejects(fetcher("https://example.com/products/a", source), /503|attempts/);
+  assert.deepEqual(sleeps, [60_000, 60_000]);
+});
+
+test("cancels the response body when the byte limit is exceeded", async () => {
+  let cancelled = false;
+  const body = new ReadableStream({
+    start(controller) { controller.enqueue(new TextEncoder().encode("123456")); },
+    cancel() { cancelled = true; }
+  });
+  const fetcher = createFetcher({ fetchImpl: async () => response(body), delayMs: 0, maxAttempts: 1,
+    maxBytes: 5, sleep: async () => {} });
+  await assert.rejects(fetcher("https://example.com/products/a", source), /response.*large/i);
+  assert.equal(cancelled, true);
+});

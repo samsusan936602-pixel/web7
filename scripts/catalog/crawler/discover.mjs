@@ -1,4 +1,5 @@
 import { resolveAllowedUrl } from "./source-registry.mjs";
+import { isRobotsAllowed } from "./robots.mjs";
 
 function anchors(html) {
   const found = [];
@@ -25,29 +26,51 @@ function canonicalProduct(href, base, source) {
 function allowedCollectionPage(href, base, source) {
   try {
     const url = new URL(href, base);
-    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
-    if (url.host !== source.host || url.pathname !== source.collection || url.username || url.password || url.hash) return null;
-    url.protocol = "https:";
-    return url.href;
+    const allowed = resolveAllowedUrl(url.href, source);
+    if (allowed.pathname !== source.collection) return null;
+    return allowed.href;
   } catch {
     return null;
   }
 }
 
-export async function discoverProductUrls({ source, fetchPage, checkpoint }) {
-  const visited = new Set(checkpoint?.visitedPages ?? []);
-  const products = new Set(checkpoint?.productUrls ?? []);
-  let page = checkpoint?.nextPage ?? `https://${source.host}${source.collection}`;
+export async function discoverProductUrls({ source, fetchPage, checkpoint, robotsText, userAgent }) {
+  if (typeof robotsText !== "string") throw new TypeError("robotsText is required before discovery");
+  if (typeof userAgent !== "string" || !userAgent.trim()) throw new TypeError("A user agent is required before discovery");
+
+  const initial = resolveAllowedUrl(`https://${source.host}${source.collection}`, source).href;
+  const validatePage = (rawUrl, label) => {
+    const url = resolveAllowedUrl(rawUrl, source);
+    if (url.pathname !== source.collection) throw new Error(`Checkpoint ${label} is not an allowlisted collection page`);
+    return url.href;
+  };
+  const validateProduct = (rawUrl) => {
+    const url = resolveAllowedUrl(rawUrl, source);
+    if (!url.pathname.startsWith(source.productPrefix)) throw new Error("Checkpoint product is not an allowlisted product URL");
+    url.search = "";
+    return url.href;
+  };
+  const visited = new Set((checkpoint?.visitedPages ?? []).map((url) => validatePage(url, "visited page")));
+  const checkpointProducts = [...(checkpoint?.productUrls ?? []), ...(checkpoint?.products ?? [])];
+  const products = new Set(checkpointProducts.map(validateProduct));
+  let page = checkpoint?.nextPage ? validatePage(checkpoint.nextPage, "next page") : initial;
 
   while (page && !visited.has(page)) {
-    const html = await fetchPage(page);
-    visited.add(page);
+    const pageHref = validatePage(page, "page");
+    const pageUrl = new URL(pageHref);
+    const robotsPath = `${pageUrl.pathname}${pageUrl.search}`;
+    if (!isRobotsAllowed(robotsText, userAgent, robotsPath)) {
+      const kind = pageHref === initial ? "collection" : "pagination";
+      throw new Error(`Robots denied ${kind} page: ${pageUrl.href}`);
+    }
+    const html = await fetchPage(pageHref);
+    visited.add(pageHref);
     let nextPage = null;
     for (const anchor of anchors(html)) {
-      const product = canonicalProduct(anchor.href, page, source);
+      const product = canonicalProduct(anchor.href, pageUrl, source);
       if (product) products.add(product);
       if (!nextPage && (anchor.rel ?? "").toLowerCase().split(/\s+/).includes("next")) {
-        nextPage = allowedCollectionPage(anchor.href, page, source);
+        nextPage = allowedCollectionPage(anchor.href, pageUrl, source);
       }
     }
     page = nextPage;

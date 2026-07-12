@@ -6,6 +6,8 @@ import { discoverProductUrls } from "./discover.mjs";
 
 const source = { host: "example.com", collection: "/collections/all", productPrefix: "/products/" };
 const fixture = (name) => readFile(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
+const robotsText = "User-agent: TestBot\nAllow: /collections/\nAllow: /products/";
+const discover = (options) => discoverProductUrls({ robotsText, userAgent: "TestBot", ...options });
 
 test("canonicalizes and deduplicates products while filtering other hosts", async () => {
   const pages = new Map([
@@ -13,7 +15,7 @@ test("canonicalizes and deduplicates products while filtering other hosts", asyn
     ["https://example.com/collections/all?page=2", await fixture("collection-page-2.html")]
   ]);
   const fetched = [];
-  const result = await discoverProductUrls({ source, fetchPage: async (url) => { fetched.push(url); return pages.get(url); } });
+  const result = await discover({ source, fetchPage: async (url) => { fetched.push(url); return pages.get(url); } });
   assert.deepEqual(result.productUrls, [
     "https://example.com/products/amber-ink",
     "https://example.com/products/blue-ink"
@@ -24,7 +26,7 @@ test("canonicalizes and deduplicates products while filtering other hosts", asyn
 test("terminates a pagination loop and returns a deterministic checkpoint", async () => {
   const pages = [await fixture("collection-page-1.html"), await fixture("collection-page-2.html")];
   let calls = 0;
-  const result = await discoverProductUrls({ source, fetchPage: async () => pages[calls++] });
+  const result = await discover({ source, fetchPage: async () => pages[calls++] });
   assert.equal(calls, 2);
   assert.deepEqual(result.checkpoint, {
     visitedPages: ["https://example.com/collections/all", "https://example.com/collections/all?page=2"],
@@ -36,9 +38,43 @@ test("resumes from a checkpoint without refetching completed pages", async () =>
   const original = { visitedPages: ["https://example.com/collections/all"], productUrls: ["https://example.com/products/blue-ink"],
     nextPage: "https://example.com/collections/all?page=2" };
   const fetched = [];
-  const result = await discoverProductUrls({ source, checkpoint: original,
+  const result = await discover({ source, checkpoint: original,
     fetchPage: async (url) => { fetched.push(url); return fixture("collection-page-2.html"); } });
   assert.deepEqual(fetched, ["https://example.com/collections/all?page=2"]);
   assert.deepEqual(result.productUrls, ["https://example.com/products/amber-ink", "https://example.com/products/blue-ink"]);
   assert.deepEqual(original.visitedPages, ["https://example.com/collections/all"]);
+});
+
+test("rejects missing robots input before fetching", async () => {
+  let calls = 0;
+  await assert.rejects(discoverProductUrls({ source, userAgent: "TestBot", fetchPage: async () => { calls++; } }), /robots/i);
+  await assert.rejects(discoverProductUrls({ source, robotsText, fetchPage: async () => { calls++; } }), /user agent/i);
+  assert.equal(calls, 0);
+});
+
+test("checks robots for the initial collection and every pagination target", async () => {
+  let calls = 0;
+  const deniedPagination = "User-agent: TestBot\nAllow: /collections/all$\nDisallow: /collections/all?";
+  await assert.rejects(discoverProductUrls({ source, robotsText: deniedPagination, userAgent: "TestBot",
+    fetchPage: async () => { calls++; return fixture("collection-page-1.html"); } }), /robots.*pagination/i);
+  assert.equal(calls, 1);
+
+  calls = 0;
+  await assert.rejects(discoverProductUrls({ source, robotsText: "User-agent: TestBot\nDisallow: /collections/", userAgent: "TestBot",
+    fetchPage: async () => { calls++; } }), /robots.*collection/i);
+  assert.equal(calls, 0);
+});
+
+test("rejects malicious checkpoint URLs before fetching or accepting state", async () => {
+  for (const checkpoint of [
+    { nextPage: "https://evil.example/collections/all", visitedPages: [], productUrls: [] },
+    { nextPage: "https://example.com/private", visitedPages: [], productUrls: [] },
+    { visitedPages: ["https://evil.example/collections/all"], productUrls: [] },
+    { visitedPages: [], productUrls: ["https://evil.example/products/a"] },
+    { visitedPages: [], products: ["https://evil.example/products/a"] }
+  ]) {
+    let calls = 0;
+    await assert.rejects(discover({ source, checkpoint, fetchPage: async () => { calls++; } }), /allowlisted|checkpoint/i);
+    assert.equal(calls, 0);
+  }
 });
