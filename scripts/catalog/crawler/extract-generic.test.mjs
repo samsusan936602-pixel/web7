@@ -11,7 +11,8 @@ test('extracts typed JSON-LD facts with indexed provenance and major-unit price 
   assert.deepEqual(result.fields, {
     title: 'Archive Notebook', description: 'Thread-bound notebook', sku: 'NB-01',
     price: '18.00', priceScale: 'major', currency: 'USD',
-    url: 'https://shop.example/products/archive-notebook'
+    url: 'https://shop.example/products/archive-notebook',
+    supplierProductId: null, productType: null, vendor: null, tags: []
   });
   assert.equal(result.evidence.title[0].path, 'scripts[0].$.name');
   assert.equal(result.evidence.price[0].path, 'scripts[0].$.offers[0].price');
@@ -34,10 +35,66 @@ test('extracts identified Shopify product variants with minor-unit price metadat
   assert.equal(result.fields.sku, null);
   assert.equal(result.fields.price, null); // variants disagree
   assert.deepEqual(result.variants[0], {
-    id: 101, title: 'Natural', sku: null, price: 2400, priceScale: 'minor', currency: 'USD', available: true
+    id: 101, title: 'A5 / Natural', sku: null, price: 2400, priceScale: 'minor', currency: 'USD', available: true,
+    options: { Size: 'A5', Color: 'Natural' }
   });
   assert.equal(result.evidence.variants[0].path, 'scripts[0].$.product.variants[0]');
   assert.equal(result.evidence.price[0].scale, 'minor');
+});
+
+test('extracts public Shopify identity, reviewed metadata, and multi-axis option provenance', async () => {
+  const result = extractGenericProduct(await fixture('product-variants.html'), 'https://shop.example/products/folio');
+  assert.equal(result.fields.supplierProductId, 987654321);
+  assert.equal(result.fields.productType, 'Leather Pen Case');
+  assert.equal(result.fields.vendor, 'Example Works');
+  assert.deepEqual(result.fields.tags, ['folio', 'own-brand']);
+  assert.deepEqual(result.options, [
+    { name: 'Size', position: 1, values: ['A5', 'A4'] },
+    { name: 'Color', position: 2, values: ['Natural', 'Black'] }
+  ]);
+  assert.equal(result.evidence.supplierProductId[0].path, 'scripts[0].$.product.id');
+  assert.equal(result.evidence.productType[0].path, 'scripts[0].$.product.product_type');
+  assert.equal(result.evidence.vendor[0].path, 'scripts[0].$.product.vendor');
+  assert.equal(result.evidence.tags[0].path, 'scripts[0].$.product.tags');
+  assert.equal(result.evidence.options[0].path, 'scripts[0].$.product.options[0]');
+  assert.equal(result.evidence.variantOptions[0].path, 'scripts[0].$.product.variants[0].option1');
+});
+
+test('rejects malformed Shopify metadata and option values instead of coercing them', () => {
+  const product = {
+    id: {}, title: 'Malformed', product_type: ['Pen'], vendor: 7, tags: 'tag',
+    options: [{ name: 'Size', position: 1, values: 'A5' }],
+    variants: [{ id: 1, title: 'Bad', option1: { value: 'A5' } }]
+  };
+  const result = extractGenericProduct(script('application/json', { product }), 'https://shop.example/products/bad');
+  assert.equal(result.fields.supplierProductId, null);
+  assert.equal(result.fields.productType, null);
+  assert.equal(result.fields.vendor, null);
+  assert.deepEqual(result.fields.tags, []);
+  assert.deepEqual(result.options, []);
+  assert.deepEqual(result.variants[0].options, {});
+});
+
+test('fails new identity and metadata fields closed on conflict and truncation', () => {
+  const first = { product: { id: 1, title: 'P', product_type: 'Fountain Pen', vendor: 'Own', tags: ['own'], options: [{ name: 'Nib', values: ['Fine'] }] } };
+  const second = { product: { id: 2, title: 'P', product_type: 'Ink', vendor: 'Other', tags: ['licensed'], options: [{ name: 'Size', values: ['10 ml'] }] } };
+  const result = extractGenericProduct(script('application/json', first) + script('application/json', second), 'https://shop.example/products/p');
+  for (const field of ['supplierProductId', 'productType', 'vendor']) assert.equal(result.fields[field], null);
+  assert.deepEqual(result.fields.tags, []);
+  assert.deepEqual(result.options, []);
+  for (const field of ['supplierProductId', 'productType', 'vendor', 'tags', 'options']) {
+    assert.equal(result.warnings.some((warning) => warning.code === 'conflicting-evidence' && warning.field === field), true);
+  }
+
+  const scripts = Array.from({ length: 65 }, (_, index) => script('application/json', {
+    product: { id: index, title: 'P', product_type: 'Fountain Pen', vendor: 'Own', tags: ['own'], options: [{ name: 'Nib', values: ['Fine'] }] }
+  })).join('');
+  const truncated = extractGenericProduct(scripts, 'https://shop.example/products/p');
+  for (const field of ['supplierProductId', 'productType', 'vendor', 'tags', 'options']) {
+    const value = field === 'options' ? truncated.options : truncated.fields[field];
+    assert.deepEqual(value, ['tags', 'options'].includes(field) ? [] : null);
+    assert.equal(truncated.warnings.some((warning) => warning.code === 'truncated-evidence' && warning.field === field), true);
+  }
 });
 
 test('applies conflict policy to every scalar fact across scripts and graph nodes', () => {

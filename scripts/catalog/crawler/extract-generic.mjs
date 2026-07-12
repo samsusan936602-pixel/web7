@@ -4,13 +4,15 @@ const LIMITS = Object.freeze({
   html: 2_000_000, scripts: 64, scriptBytes: 1_000_000, aggregateScriptBytes: 1_500_000,
   graphNodes: 128, depth: 20, offers: 256, variants: 256, images: 256, evidencePerField: 128
 });
-const SCALAR_FIELDS = ['title', 'description', 'sku', 'price', 'currency', 'url'];
+const SCALAR_FIELDS = ['title', 'description', 'sku', 'price', 'currency', 'url', 'supplierProductId', 'productType', 'vendor'];
+const RESOLVED_FIELDS = [...SCALAR_FIELDS, 'tags', 'options'];
 const EVIDENCE_STATE = Symbol('evidenceState');
 
 function emptyResult(warnings = []) {
   return {
-    fields: { title: null, description: null, sku: null, price: null, priceScale: null, currency: null, url: null },
-    variants: [], images: [], evidence: {}, warnings
+    fields: { title: null, description: null, sku: null, price: null, priceScale: null, currency: null, url: null,
+      supplierProductId: null, productType: null, vendor: null, tags: [] },
+    options: [], variants: [], images: [], evidence: {}, warnings
   };
 }
 
@@ -56,7 +58,7 @@ function markTruncated(result, field) {
 }
 
 function markAllScalars(result) {
-  for (const field of SCALAR_FIELDS) markTruncated(result, field);
+  for (const field of RESOLVED_FIELDS) markTruncated(result, field);
 }
 
 function markVariantScalars(result) {
@@ -150,6 +152,29 @@ function readEmbeddedProduct(product, basePath, source, pageUrl, result) {
   }
   const productUrl = safeUrl(product.url, pageUrl);
   if (productUrl) addCandidate(result, 'url', source, `${basePath}.url`, productUrl);
+  if (isText(product.id) || Number.isFinite(product.id)) addCandidate(result, 'supplierProductId', source, `${basePath}.id`, product.id);
+  const productTypeKey = isText(product.product_type) ? 'product_type'
+    : isText(product.type) && product.type !== 'product' ? 'type' : null;
+  if (productTypeKey) addCandidate(result, 'productType', source, `${basePath}.${productTypeKey}`, product[productTypeKey]);
+  if (isText(product.vendor)) addCandidate(result, 'vendor', source, `${basePath}.vendor`, product.vendor);
+  if (Array.isArray(product.tags) && product.tags.every(isText)) {
+    addCandidate(result, 'tags', source, `${basePath}.tags`, [...product.tags]);
+  }
+  const optionDefinitions = [];
+  if (Array.isArray(product.options)) {
+    for (let index = 0; index < product.options.length; index += 1) {
+      const option = product.options[index];
+      if (!isRecord(option) || !isText(option.name) || !Array.isArray(option.values) || !option.values.every(isText)) continue;
+      const numericPosition = Number(option.position ?? index + 1);
+      if (!Number.isInteger(numericPosition) || numericPosition < 1) continue;
+      optionDefinitions.push({ name: option.name, position: numericPosition, values: [...option.values] });
+    }
+    if (optionDefinitions.length === product.options.length && optionDefinitions.length > 0) {
+      for (let index = 0; index < optionDefinitions.length; index += 1) {
+        addCandidate(result, 'options', source, `${basePath}.options[${index}]`, optionDefinitions[index], { set: optionDefinitions });
+      }
+    }
+  }
   if (Array.isArray(product.variants)) {
     for (let index = 0; index < product.variants.length; index += 1) {
       if (result.variants.length >= LIMITS.variants) {
@@ -167,8 +192,16 @@ function readEmbeddedProduct(product, basePath, source, pageUrl, result) {
         title: isText(variant.title) ? variant.title : null,
         sku: isText(variant.sku) ? variant.sku : null,
         price, priceScale: price === null ? null : 'minor', currency,
-        available: typeof variant.available === 'boolean' ? variant.available : null
+        available: typeof variant.available === 'boolean' ? variant.available : null,
+        options: {}
       };
+      for (const definition of optionDefinitions) {
+        const key = `option${definition.position}`;
+        if (!isText(variant[key])) continue;
+        if (addCandidate(result, 'variantOptions', source, `${path}.${key}`, variant[key], { name: definition.name })) {
+          extracted.options[definition.name] = variant[key];
+        }
+      }
       if (!addCandidate(result, 'variants', source, path, variant)) {
         warnOnce(result.warnings, 'variant-limit');
         markVariantScalars(result);
@@ -184,20 +217,26 @@ function readEmbeddedProduct(product, basePath, source, pageUrl, result) {
 }
 
 function resolveScalars(result) {
-  for (const field of SCALAR_FIELDS) {
+  for (const field of RESOLVED_FIELDS) {
     const candidates = result.evidence[field] ?? [];
     if (result[EVIDENCE_STATE].truncated.has(field)) {
-      result.fields[field] = null;
+      if (field === 'tags') result.fields.tags = [];
+      else if (field === 'options') result.options = [];
+      else result.fields[field] = null;
       if (field === 'price') result.fields.priceScale = null;
       continue;
     }
-    const identities = new Set(candidates.map(({ value, scale }) => JSON.stringify([typeof value, value, scale ?? null])));
+    const identities = new Set(candidates.map(({ value, scale, set }) =>
+      JSON.stringify([typeof (set ?? value), set ?? value, scale ?? null])));
     if (identities.size > 1) {
-      result.fields[field] = null;
+      if (field === 'tags') result.fields.tags = [];
+      else if (field === 'options') result.options = [];
+      else result.fields[field] = null;
       if (field === 'price') result.fields.priceScale = null;
       warnOnce(result.warnings, 'conflicting-evidence', { field, message: `Conflicting ${field} evidence remains unresolved.` });
     } else if (candidates.length > 0) {
-      result.fields[field] = candidates[0].value;
+      if (field === 'options') result.options = candidates[0].set;
+      else result.fields[field] = candidates[0].value;
       if (field === 'price') result.fields.priceScale = candidates[0].scale;
     }
   }
