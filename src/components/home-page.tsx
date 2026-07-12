@@ -156,6 +156,14 @@ export function HomePage() {
     });
   }
 
+  function revealCategory(event: React.FocusEvent<HTMLButtonElement>) {
+    event.currentTarget.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "nearest",
+      inline: "nearest",
+    });
+  }
+
   return (
     <main className="site">
       <header className="site-header">
@@ -227,6 +235,7 @@ export function HomePage() {
               key={category}
               className={activeCategory === category ? "category-tab active" : "category-tab"}
               onClick={() => setActiveCategory(category)}
+              onFocus={revealCategory}
             >
               <Icon size={22} weight="regular" />
               <span>{category}</span>

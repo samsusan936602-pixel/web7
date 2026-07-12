@@ -150,6 +150,79 @@ test("PDP tablet evidence remains unclipped at 768px", async ({ page }) => {
   await capturePdpEvidence(page, "tablet");
 });
 
+const categoryNames = ["Letter Writing", "Journaling", "Planner", "Desk Writing", "Gift Sets"];
+
+test("mobile category dock is a keyboard-operable horizontal scroller without page overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const dock = page.getByRole("region", { name: "Shop categories" });
+  const buttons = dock.getByRole("button");
+
+  await expect(buttons).toHaveCount(5);
+  await expect(buttons).toHaveText(categoryNames);
+  await expect(dock.locator("svg")).toHaveCount(5);
+  const geometry = await buttons.evaluateAll((nodes) => nodes.map((node) => {
+    const box = node.getBoundingClientRect();
+    return { top: box.top, width: box.width, height: box.height };
+  }));
+  expect(new Set(geometry.map(({ top }) => Math.round(top))).size).toBe(1);
+  for (const box of geometry) {
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.width).toBeGreaterThanOrEqual(112);
+  }
+  const overflow = await dock.evaluate((node) => ({
+    clientWidth: node.clientWidth,
+    scrollWidth: node.scrollWidth,
+    overflowX: getComputedStyle(node).overflowX,
+    touchAction: getComputedStyle(node).touchAction,
+  }));
+  expect(overflow.scrollWidth).toBeGreaterThan(overflow.clientWidth);
+  expect(overflow.overflowX).toBe("auto");
+  expect(overflow.touchAction).toContain("pan-x");
+  const documentWidth = await page.evaluate(() => ({ client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+  expect(documentWidth.scroll).toBeLessThanOrEqual(documentWidth.client);
+
+  await buttons.first().click();
+  await expect(buttons.first()).toHaveClass(/active/);
+  await dock.screenshot({ path: "output/playwright/ui-task4/mobile-first-category.png" });
+  const pageY = await page.evaluate(() => scrollY);
+  await buttons.first().focus();
+  for (let index = 1; index < categoryNames.length; index += 1) await page.keyboard.press("Tab");
+  await expect(buttons.last()).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(buttons.last()).toHaveClass(/active/);
+  await expect(page.locator("#shop").getByRole("heading", { name: "Gift Sets", exact: true })).toBeVisible();
+  await expect.poll(() => buttons.last().evaluate((node) => {
+    const item = node.getBoundingClientRect();
+    const dockBox = node.parentElement!.getBoundingClientRect();
+    return item.right <= dockBox.right + 1;
+  })).toBe(true);
+  const focusedPosition = await buttons.last().evaluate((node) => {
+    const item = node.getBoundingClientRect();
+    const dockBox = node.parentElement!.getBoundingClientRect();
+    return { left: item.left, right: item.right, dockLeft: dockBox.left, dockRight: dockBox.right };
+  });
+  expect(focusedPosition.left).toBeGreaterThanOrEqual(focusedPosition.dockLeft - 1);
+  expect(focusedPosition.right).toBeLessThanOrEqual(focusedPosition.dockRight + 1);
+  expect(await page.evaluate(() => scrollY)).toBe(pageY);
+  await dock.screenshot({ path: "output/playwright/ui-task4/mobile-last-category.png" });
+});
+
+for (const viewport of [
+  { name: "tablet", width: 768, height: 1024 },
+  { name: "laptop", width: 1024, height: 768 },
+  { name: "desktop", width: 1440, height: 1000 },
+]) {
+  test(`category dock preserves its non-mobile layout at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    const dock = page.getByRole("region", { name: "Shop categories" });
+    await expect(dock.getByRole("button")).toHaveCount(5);
+    expect(await dock.evaluate((node) => node.scrollWidth)).toBeLessThanOrEqual(await dock.evaluate((node) => node.clientWidth));
+    await dock.screenshot({ path: `output/playwright/ui-task4/${viewport.name}-category-dock.png` });
+  });
+}
+
 for (const viewport of [
   { name: "desktop", width: 1440, height: 1000 },
   { name: "laptop", width: 1024, height: 768 },
