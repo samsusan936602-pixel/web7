@@ -255,7 +255,7 @@ for (const viewport of [
       const box = node.getBoundingClientRect();
       return { top: Math.round(box.top), left: Math.round(box.left), width: box.width };
     }));
-    if (viewport.width <= 1024) {
+    if (viewport.width === 768) {
       expect(geometry[0].top).toBe(geometry[1].top);
       expect(geometry[2].top).toBe(geometry[3].top);
       expect(geometry[0].top).toBeLessThan(geometry[2].top);

@@ -51,3 +51,9 @@ All Task 4 screenshot paths were re-captured after dismissing the cookie banner.
 
 - Task 4 focused Chromium tests — 4 passed.
 - Full Chromium `ui-refinement`, `p0-purchase-path`, and `catalog-layout` suites — 45 passed.
+
+## Final Breakpoint Correction
+
+The category grid's original desktop boundary is preserved: 768px uses the `max-width:980px` two-column 2+2+span layout, while 1024px and 1440px use five equal cells in one row. The mobile horizontal dock remains scoped to `max-width:640px`.
+
+The revised test was observed red at 1024px (`3` category rows instead of `1`) before the broadened 1024px category rule was removed. Cookie-free 768px and 1024px evidence was re-captured. The focused Task 4 suite passed 4 tests and the full Chromium category/catalog/P0 gate passed all 45 tests after correction.
