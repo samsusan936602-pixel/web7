@@ -25,6 +25,7 @@
     "@types/node": "^26.1.1",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
+    "cheerio": "^1.2.0",
     "eslint": "^9.39.4",
     "eslint-config-next": "^16.2.10",
     "playwright": "^1.61.1",
