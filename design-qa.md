@@ -8,7 +8,7 @@
 - Colors and visual tokens: ink, cream, oxblood, muted borders, radii, and disabled treatments remain mapped to the source design. The category selected state and bag backdrop make state/layer changes clearer without introducing an unrelated visual system.
 - Image quality and authorized assets: the same five authorized local product images and existing editorial imagery remain sharp and proportionate. No CSS art, custom SVG substitute, placeholder, or unauthorized replacement image was introduced; the unsupported laptop image was intentionally removed in favor of typography.
 - Copy, content, and affordances: product facts, price, variant availability, SKU, and categories remain truthful. Newsletter and checkout controls no longer imply unavailable capabilities. Primary Add, category, zoom, bag, and empty-state actions remain visibly and semantically operable.
-- Responsiveness and accessibility: automated Chromium coverage verified keyboard category traversal, focus indicators, dialog containment/restoration, native disabled checkout semantics, presentational non-focusable backdrop, thumbnail keyboard navigation, no horizontal overflow, and a 200% root-text resize check. This is evidence of tested behavior, not a WCAG conformance claim.
+- Responsiveness and accessibility: automated Chromium coverage verified keyboard category traversal, focus indicators, dialog containment/restoration, native disabled checkout semantics, presentational non-focusable backdrop, thumbnail keyboard navigation, no horizontal overflow, and a 200% layout-equivalent reflow check. The reflow check used a 640x900 CSS viewport, equivalent to the layout width available when a 1280x900 desktop page is zoomed to 200%; it did not invoke browser zoom or text-only zoom. This is evidence of tested behavior, not a WCAG conformance claim.
 
 **Open Questions**
 
@@ -31,11 +31,12 @@
 - Source visual truth: `output/playwright/p0/chromium-{desktop,laptop,tablet,mobile}-{home,pdp,empty-category,empty-bag,populated-bag,zoom}.png`
 - Implementation: `output/playwright/ui-refinement-final/`
 - Viewports: desktop 1440x1000; laptop 1024x768; tablet 768x1024; mobile 390x844.
-- States: home/featured product, empty category, PDP top and information, newsletter/editorial, empty and populated bag, zoom, mobile first/last category, and mobile 200% root-text resize.
+- States: home/featured product, empty category, PDP top and information, newsletter/editorial, empty and populated bag, zoom, mobile first/last category, and desktop-to-640px 200% layout-equivalent reflow.
 - Full-view comparison evidence: `output/playwright/ui-refinement-comparisons/{desktop,laptop,tablet,mobile}-{home,pdp,empty-category,empty-bag,populated-bag,zoom}-full.png` (24 same-canvas images).
 - Focused comparison evidence: `output/playwright/ui-refinement-comparisons/{desktop,laptop,tablet,mobile}-{home,pdp,empty-bag,populated-bag}-{top,middle,bottom}.png` (48 same-canvas crops). Additional readable implementation crops are named `*-focused.png` in the final directory.
 - Primary interactions tested: category selection and keyboard traversal, product navigation, variant selection, Add, empty/populated bag, quantity/removal, Escape/Tab focus behavior, PDP thumbnail arrows, zoom, and empty-state return.
-- Console/runtime errors: the final 200% text-resize evidence test collected `console.error` and `pageerror`; none occurred. Full Playwright runs surfaced only Node color/module warnings and Next's smooth-scroll advisory, not uncaught page errors.
+- Reflow evidence: `output/playwright/ui-refinement-final/chromium-desktop-200-percent-layout-equivalent-reflow.png`. At 640x900 CSS pixels the test verified representative hero heading, body, and bag-control computed font sizes; bounded, unclipped heading/body line layout; no document horizontal overflow; the persistent bag action within the viewport; and the primary Add action reachable by scrolling and unclipped once reached.
+- Reflow limits and runtime: this viewport substitution reproduces the responsive layout width of 200% page zoom from a 1280x900 desktop viewport, but does not exercise Chromium's browser-zoom control, device-pixel rendering changes, or text-only zoom. The test collected `console.error` and `pageerror`; none occurred. Full Playwright runs surfaced only Node color/module warnings and Next's smooth-scroll advisory, not uncaught page errors.
 
 ## Immutable source manifest (SHA-256 recorded before final capture)
 

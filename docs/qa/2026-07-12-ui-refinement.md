@@ -25,7 +25,7 @@ The final UI refinement gate passed in installed Chromium. Design QA found no ac
 | `npx playwright test --project=chromium --reporter=line` | 0 | 60/60 explicit Chromium tests passed before the final 200% case was added; that case then passed in the exact-file 24/24 run and final unqualified 61/61 run. |
 | `npx playwright test tests/p0-visual.spec.ts tests/ui-refinement.spec.ts --project=chromium --reporter=line` | 0 | Final exact Task 6 files passed 24/24. |
 | `npx playwright test tests/ui-refinement.spec.ts --project=chromium -g "shopping bag hierarchy"` | 0 | 4/4 focused bag tests passed after test-contract corrections. |
-| `npx playwright test tests/ui-refinement.spec.ts --project=chromium -g "200% root text"` | 0 | Mobile 200% root-text check passed with no overflow, hidden primary action, console error, or page error. |
+| `npx playwright test tests/ui-refinement.spec.ts --project=chromium -g "200% layout-equivalent" --reporter=line` | 0 | 1/1 passed at a 640x900 CSS viewport, the layout-width equivalent of a 1280x900 desktop viewport at 200% page zoom. |
 | `npm audit` | 0 | 0 vulnerabilities. |
 | Production bundle/fixture scan (exact PowerShell/`rg` commands below) | 0 | Real handle in 9 files; zero fixture/invented-kit marker files; temporary fixture route absent. |
 
@@ -60,7 +60,7 @@ Observed output was `real_handle_files=9`, `blocked_marker_files=0`, and `fixtur
 
 ## Browser and viewport coverage
 
-Chromium ran at 1440x1000, 1024x768, 768x1024, and 390x844. Required captures cover home/featured, empty category, PDP top/info, newsletter/editorial, empty/populated bag, zoom, mobile first/last category, and 200% root-text resizing.
+Chromium ran at 1440x1000, 1024x768, 768x1024, and 390x844. Required captures cover home/featured, empty category, PDP top/info, newsletter/editorial, empty/populated bag, zoom, and mobile first/last category. A focused reflow capture additionally used 640x900 CSS pixels, the effective layout width of a 1280x900 desktop viewport at 200% page zoom.
 
 Firefox was not selected because its executable is not installed. WebKit is not configured. No behavior is claimed for either browser, and no browser was installed or downloaded.
 
@@ -74,7 +74,9 @@ These are ignored local raster artifacts. Source screenshots were not overwritte
 
 ## Interaction, focus, runtime, and reflow scope
 
-Automated Chromium coverage exercised category keyboard traversal and visible focus, bag initial focus/Tab containment/Escape/opener restoration/removal focus, PDP thumbnail arrows, zoom focus containment/restoration, product navigation, Add, quantity/removal, and empty-state return. The final 200% root-text test checked document overflow, visible Add and bag controls, `console.error`, and `pageerror`; its screenshot is `output/playwright/ui-refinement-final/chromium-mobile-200-percent-text-reflow.png`.
+Automated Chromium coverage exercised category keyboard traversal and visible focus, bag initial focus/Tab containment/Escape/opener restoration/removal focus, PDP thumbnail arrows, zoom focus containment/restoration, product navigation, Add, quantity/removal, and empty-state return. The corrected reflow test starts from the desktop 1280x900 reference and evaluates the same UI at 640x900 CSS pixels, which reproduces the effective layout width at 200% page zoom. It checks representative hero heading, body, and bag-control computed font sizes; bounded, non-hidden heading/body line wrapping; no document horizontal overflow; the persistent bag action inside the viewport; the primary Add action reachable by scrolling and unclipped once reached; `console.error`; and `pageerror`. Its focused screenshot is `output/playwright/ui-refinement-final/chromium-desktop-200-percent-layout-equivalent-reflow.png`.
+
+This is layout-equivalent reflow evidence, not proof that Chromium's browser zoom control was invoked. Device-pixel rendering changes and text-only zoom were not exercised, so no claim is made for either.
 
 Visual comparison and automated checks do not establish WCAG conformance. They do not replace assistive-technology, contrast instrumentation, or unexecuted-browser testing. No uncaught page/runtime error was observed in the explicit collection scope; Node color/module warnings and Next's smooth-scroll advisory are not page exceptions.
 

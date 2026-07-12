@@ -123,28 +123,78 @@ test("the featured product becomes one readable unclipped column at 390px", asyn
   await card.screenshot({ path: "output/playwright/ui-refinement-final/chromium-mobile-home-featured.png" });
 });
 
-test("mobile primary content reflows at 200% root text size without document overflow", async ({ page }) => {
+test("desktop content reflows at the 200% layout-equivalent viewport", async ({ page }) => {
   const runtimeErrors: string[] = [];
   page.on("pageerror", (error) => runtimeErrors.push(error.message));
   page.on("console", (message) => {
     if (message.type() === "error") runtimeErrors.push(message.text());
   });
-  await page.setViewportSize({ width: 390, height: 844 });
+  // Chromium page zoom at 200% halves the available CSS layout width. Playwright
+  // does not expose a stable browser-zoom API, so 640x900 exercises the same
+  // responsive layout width as a 1280x900 desktop viewport at 200% page zoom.
+  await page.setViewportSize({ width: 640, height: 900 });
   await page.goto("/");
   await dismissCookieBanner(page);
-  await page.locator("html").evaluate((node) => {
-    node.style.fontSize = "200%";
+
+  const heroHeading = page.locator(".hero h1");
+  const bodyCopy = page.locator(".hero p").first();
+  const bagButton = page.getByRole("button", { name: "Open shopping bag" });
+  const addButton = page.getByRole("button", { name: "Add to bag" });
+  const typography = await page.evaluate(() => {
+    const measure = (selector: string) => {
+      const node = document.querySelector<HTMLElement>(selector)!;
+      const style = getComputedStyle(node);
+      return {
+        fontSize: parseFloat(style.fontSize),
+        lineHeight: parseFloat(style.lineHeight),
+        lineCount: Math.round(node.getBoundingClientRect().height / parseFloat(style.lineHeight)),
+        overflowX: style.overflowX,
+        overflowY: style.overflowY,
+      };
+    };
+    return {
+      heading: measure(".hero h1"),
+      body: measure(".hero p"),
+      controlFontSize: parseFloat(getComputedStyle(document.querySelector<HTMLElement>('.site-header button[aria-label="Open shopping bag"]')!).fontSize),
+    };
   });
-  await expect(page.getByRole("button", { name: "Add to bag" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Open shopping bag" })).toBeVisible();
+  expect(typography.heading.fontSize).toBeGreaterThanOrEqual(40);
+  expect(typography.heading.lineCount).toBeGreaterThan(1);
+  expect(typography.heading.lineCount).toBeLessThanOrEqual(4);
+  expect(typography.heading.overflowX).not.toBe("hidden");
+  expect(typography.heading.overflowY).not.toBe("hidden");
+  expect(typography.body.fontSize).toBeGreaterThanOrEqual(14);
+  expect(typography.body.lineCount).toBeGreaterThanOrEqual(1);
+  expect(typography.body.lineCount).toBeLessThanOrEqual(4);
+  expect(typography.body.overflowX).not.toBe("hidden");
+  expect(typography.body.overflowY).not.toBe("hidden");
+  expect(typography.controlFontSize).toBeGreaterThanOrEqual(12);
+  await expect(heroHeading).toBeVisible();
+  await expect(bodyCopy).toBeVisible();
+  await expect(bagButton).toBeVisible();
+
+  const persistentBox = await bagButton.boundingBox();
+  expect(persistentBox).not.toBeNull();
+  expect(persistentBox!.x).toBeGreaterThanOrEqual(0);
+  expect(persistentBox!.x + persistentBox!.width).toBeLessThanOrEqual(640);
+  expect(persistentBox!.y).toBeGreaterThanOrEqual(0);
+  expect(persistentBox!.y + persistentBox!.height).toBeLessThanOrEqual(900);
+
+  await addButton.scrollIntoViewIfNeeded();
+  await expect(addButton).toBeVisible();
+  const addBox = await addButton.boundingBox();
+  expect(addBox).not.toBeNull();
+  expect(addBox!.x).toBeGreaterThanOrEqual(0);
+  expect(addBox!.x + addBox!.width).toBeLessThanOrEqual(640);
+  expect(addBox!.y).toBeGreaterThanOrEqual(0);
+  expect(addBox!.y + addBox!.height).toBeLessThanOrEqual(900);
   const width = await page.evaluate(() => ({
     client: document.documentElement.clientWidth,
     scroll: document.documentElement.scrollWidth,
   }));
   expect(width.scroll).toBeLessThanOrEqual(width.client);
   await page.screenshot({
-    path: "output/playwright/ui-refinement-final/chromium-mobile-200-percent-text-reflow.png",
-    fullPage: true,
+    path: "output/playwright/ui-refinement-final/chromium-desktop-200-percent-layout-equivalent-reflow.png",
   });
   expect(runtimeErrors).toEqual([]);
 });
