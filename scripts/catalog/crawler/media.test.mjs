@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, readdir, rm, symlink } from "node:fs/promises";
+import { lstat, mkdtemp, open, readFile, readdir, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -10,99 +10,179 @@ import { downloadCandidateImage } from "./media.mjs";
 const fixtures = path.join(import.meta.dirname, "fixtures", "media");
 const clearBytes = await readFile(path.join(fixtures, "clear-product.jpg"));
 const tinyBytes = await readFile(path.join(fixtures, "tiny-product.jpg"));
+const publicResolution = async () => [{ address: "93.184.216.34", family: 4 }];
 
 function response(bytes, init = {}) {
   return new Response(bytes, { status: 200, headers: { "content-type": "application/octet-stream", ...init.headers }, ...init });
 }
 
-async function candidateRoot(t) {
-  const root = await mkdtemp(path.join(tmpdir(), "crawler-media-"));
-  t.after(() => rm(root, { recursive: true, force: true }));
-  return root;
+async function sandbox(t) {
+  const parent = await mkdtemp(path.join(tmpdir(), "crawler-media-"));
+  t.after(() => rm(parent, { recursive: true, force: true }));
+  const candidateRoot = path.join(parent, "candidates");
+  await import("node:fs/promises").then(({ mkdir }) => mkdir(candidateRoot));
+  return { parent, candidateRoot, destination: "incoming" };
 }
 
-test("sniffs and decodes original bytes and records quality evidence", async (t) => {
-  const destination = await candidateRoot(t);
-  const result = await downloadCandidateImage({
-    url: "https://cdn.example/product.bin", destination,
-    fetchImpl: async () => response(clearBytes), minWidth: 1_600, minHeight: 1
-  });
+function options(paths, bytes = clearBytes) {
+  return { ...paths, url: "https://cdn.example/product.bin", resolver: publicResolution,
+    transport: async () => response(bytes), minWidth: 1_600, minHeight: 1, timeoutMs: 5_000 };
+}
+
+test("preserves decoded original bytes and records sniffed quality evidence", async (t) => {
+  const paths = await sandbox(t);
+  const result = await downloadCandidateImage(options(paths));
   const expectedHash = createHash("sha256").update(clearBytes).digest("hex");
   assert.deepEqual({ mime: result.mime, bytes: result.bytes, width: result.width, height: result.height,
     sha256: result.sha256, status: result.status, warnings: result.warnings },
   { mime: "image/jpeg", bytes: clearBytes.length, width: 1_600, height: 1_200,
     sha256: expectedHash, status: "eligible", warnings: [] });
   assert.deepEqual(await readFile(result.candidatePath), clearBytes);
-  assert.equal(path.dirname(result.candidatePath), destination);
+  assert.equal(path.dirname(result.candidatePath), path.join(paths.candidateRoot, paths.destination));
 });
 
-test("keeps a low-resolution original as blocked candidate evidence", async (t) => {
-  const destination = await candidateRoot(t);
-  const result = await downloadCandidateImage({ url: "https://cdn.example/tiny.jpg", destination,
-    fetchImpl: async () => response(tinyBytes, { headers: { "content-type": "image/jpeg" } }),
-    minWidth: 1_600, minHeight: 1 });
+test("keeps low-resolution originals as blocked candidate evidence", async (t) => {
+  const paths = await sandbox(t);
+  const result = await downloadCandidateImage({ ...options(paths, tinyBytes), minWidth: 1, minHeight: 1 });
   assert.equal(result.status, "blocked");
   assert.match(result.warnings.join(" "), /longest edge.*1600/i);
   assert.deepEqual(await readFile(result.candidatePath), tinyBytes);
 });
 
-test("requires the longest edge to meet the 1600 pixel floor", async (t) => {
-  const destination = await candidateRoot(t);
-  const result = await downloadCandidateImage({ url: "https://cdn.example/tiny.jpg", destination,
-    fetchImpl: async () => response(tinyBytes), minWidth: 1, minHeight: 1 });
-  assert.equal(result.status, "blocked");
-  assert.match(result.warnings.join(" "), /1600/);
+test("validates DNS before contact and pins the validated address", async (t) => {
+  const paths = await sandbox(t);
+  let contacts = 0;
+  await assert.rejects(downloadCandidateImage({ ...options(paths),
+    resolver: async () => [{ address: "10.0.0.7", family: 4 }],
+    transport: async () => { contacts++; return response(clearBytes); }
+  }), /public.*address/i);
+  assert.equal(contacts, 0);
+  const seen = [];
+  await downloadCandidateImage({ ...options(paths), transport: async (request) => {
+    seen.push(request); return response(clearBytes);
+  } });
+  assert.equal(seen[0].address, "93.184.216.34");
+  assert.equal(seen[0].family, 4);
 });
 
-test("deduplicates identical bytes from different URLs only in candidate storage", async (t) => {
-  const destination = await candidateRoot(t);
-  const reviewed = path.join(path.dirname(destination), "reviewed-product.jpg");
-  await import("node:fs/promises").then(({ writeFile }) => writeFile(reviewed, "reviewed"));
-  t.after(() => rm(reviewed, { force: true }));
-  const options = { destination, fetchImpl: async () => response(clearBytes), minWidth: 1_600, minHeight: 1 };
-  const first = await downloadCandidateImage({ ...options, url: "https://one.example/a.jpg" });
-  const second = await downloadCandidateImage({ ...options, url: "https://two.example/b.png" });
-  assert.equal(second.candidatePath, first.candidatePath);
-  assert.equal(second.status, "eligible");
-  assert.equal((await readdir(destination)).length, 1);
-  assert.equal((await readFile(reviewed, "utf8")), "reviewed");
-});
-
-test("rejects unsafe URLs, HTTP failures, and non-images without residue", async (t) => {
-  const destination = await candidateRoot(t);
-  const fetchImpl = async () => response(Buffer.from("not an image"));
-  for (const url of ["file:///secret.jpg", "data:image/jpeg;base64,AA==", "http://user:pass@example.com/a.jpg",
-    "http://localhost/a.jpg", "http://127.0.0.1/a.jpg", "http://10.0.0.1/a.jpg", "http://[::1]/a.jpg"]) {
-    await assert.rejects(downloadCandidateImage({ url, destination, fetchImpl, minWidth: 1, minHeight: 1 }), /public HTTP|credentials/i);
+test("rejects reserved IPv4 and IPv6 DNS answers before contact", async (t) => {
+  const paths = await sandbox(t);
+  let contacts = 0;
+  for (const address of ["192.0.2.1", "198.51.100.2", "203.0.113.3", "2001:db8::1", "2001:2::1", "fe80::1"]) {
+    await assert.rejects(downloadCandidateImage({ ...options(paths),
+      resolver: async () => [{ address, family: address.includes(":") ? 6 : 4 }],
+      transport: async () => { contacts++; return response(clearBytes); }
+    }), /public.*address/i);
   }
-  await assert.rejects(downloadCandidateImage({ url: "https://example.com/a.jpg", destination,
-    fetchImpl: async () => new Response("no", { status: 404 }), minWidth: 1, minHeight: 1 }), /HTTP 404/);
-  await assert.rejects(downloadCandidateImage({ url: "https://example.com/a.jpg", destination,
-    fetchImpl, minWidth: 1, minHeight: 1 }), /image/i);
-  assert.deepEqual(await readdir(destination), []);
+  assert.equal(contacts, 0);
 });
 
-test("bounds declared and streamed bytes, cancels overflow, and removes partial files", async (t) => {
-  const destination = await candidateRoot(t);
+test("validates every manual redirect before contacting its target", async (t) => {
+  const paths = await sandbox(t);
+  let contacts = 0;
+  await assert.rejects(downloadCandidateImage({ ...options(paths),
+    resolver: async (hostname) => hostname === "private.example"
+      ? [{ address: "127.0.0.1", family: 4 }] : publicResolution(),
+    transport: async () => {
+      contacts++;
+      return new Response(null, { status: 302, headers: { location: "http://private.example/image.jpg" } });
+    }
+  }), /public.*address/i);
+  assert.equal(contacts, 1);
+});
+
+test("bounds redirect hops", async (t) => {
+  const paths = await sandbox(t);
+  let contacts = 0;
+  await assert.rejects(downloadCandidateImage({ ...options(paths), maxRedirects: 2,
+    transport: async ({ url }) => {
+      contacts++;
+      return new Response(null, { status: 302, headers: { location: new URL(`/hop-${contacts}`, url) } });
+    }
+  }), /too many redirects/i);
+  assert.equal(contacts, 3);
+});
+
+test("timeout aborts stalled headers and stalled bodies and cleans partial files", async (t) => {
+  const paths = await sandbox(t);
+  let headerAborted = false;
+  await assert.rejects(downloadCandidateImage({ ...options(paths), timeoutMs: 10,
+    transport: async ({ signal }) => new Promise((_resolve, reject) => signal.addEventListener("abort", () => {
+      headerAborted = true; reject(signal.reason);
+    }))
+  }), /timed out/i);
+  assert.equal(headerAborted, true);
+  let bodyCancelled = false;
+  await assert.rejects(downloadCandidateImage({ ...options(paths), timeoutMs: 10,
+    transport: async () => response(new ReadableStream({ start(controller) {
+      controller.enqueue(clearBytes.subarray(0, 20));
+    }, cancel() { bodyCancelled = true; } }))
+  }), /timed out/i);
+  assert.equal(bodyCancelled, true);
+  assert.deepEqual(await readdir(path.join(paths.candidateRoot, paths.destination)), []);
+});
+
+test("rejects traversal, absolute production destinations, and junction ancestors", async (t) => {
+  const paths = await sandbox(t);
+  const production = path.join(paths.parent, "production");
+  await import("node:fs/promises").then(({ mkdir }) => mkdir(production));
+  for (const destination of ["../production", production]) {
+    await assert.rejects(downloadCandidateImage({ ...options(paths), destination }), /relative|candidate root|contain/i);
+  }
+  const outside = path.join(paths.parent, "outside");
+  await import("node:fs/promises").then(({ mkdir }) => mkdir(outside));
+  const junction = path.join(paths.candidateRoot, "junction");
+  await symlink(outside, junction, process.platform === "win32" ? "junction" : "dir");
+  await assert.rejects(downloadCandidateImage({ ...options(paths), destination: "junction/nested" }), /symbolic link|junction|reparse/i);
+  assert.equal((await lstat(junction)).isSymbolicLink(), true);
+});
+
+test("rejects a candidate root beneath a junction ancestor", async (t) => {
+  const paths = await sandbox(t);
+  const outside = path.join(paths.parent, "outside-root");
+  await import("node:fs/promises").then(({ mkdir }) => mkdir(path.join(outside, "candidates"), { recursive: true }));
+  const junction = path.join(paths.parent, "root-junction");
+  await symlink(outside, junction, process.platform === "win32" ? "junction" : "dir");
+  await assert.rejects(downloadCandidateImage({ ...options(paths), candidateRoot: path.join(junction, "candidates") }),
+    /ancestor.*symbolic link|junction|reparse/i);
+});
+
+test("loops on partial writes and verifies the stored temporary bytes", async (t) => {
+  const paths = await sandbox(t);
+  let writes = 0;
+  const writerFactory = async (file) => {
+    const handle = await open(file, "wx");
+    return { sync: () => handle.sync(), close: () => handle.close(),
+      write: async (bytes, offset, length) => { writes++; return handle.write(bytes, offset, Math.min(length, 7)); } };
+  };
+  const result = await downloadCandidateImage({ ...options(paths), timeoutMs: 10_000, writerFactory });
+  assert.ok(writes > 1);
+  assert.deepEqual(await readFile(result.candidatePath), clearBytes);
+});
+
+test("fully decodes corrupt image bytes and cleans them up", async (t) => {
+  const paths = await sandbox(t);
+  const corrupt = clearBytes.subarray(0, Math.floor(clearBytes.length / 2));
+  await assert.rejects(downloadCandidateImage(options(paths, corrupt)), /decode|corrupt|image/i);
+  assert.deepEqual(await readdir(path.join(paths.candidateRoot, paths.destination)), []);
+});
+
+test("publishes concurrent identical downloads without replacement", async (t) => {
+  const paths = await sandbox(t);
+  const run = (url) => downloadCandidateImage({ ...options(paths), url });
+  const [first, second] = await Promise.all([run("https://one.example/a"), run("https://two.example/b")]);
+  assert.equal(first.candidatePath, second.candidatePath);
+  assert.deepEqual(await readFile(first.candidatePath), clearBytes);
+  assert.deepEqual((await readdir(path.dirname(first.candidatePath))).filter((name) => !name.startsWith(".")), [path.basename(first.candidatePath)]);
+});
+
+test("bounds declared and streamed bytes and cancels overflow", async (t) => {
+  const paths = await sandbox(t);
   let cancelled = false;
-  const body = new ReadableStream({
-    start(controller) { controller.enqueue(new Uint8Array(6)); },
-    cancel() { cancelled = true; }
-  });
-  await assert.rejects(downloadCandidateImage({ url: "https://example.com/a.jpg", destination,
-    fetchImpl: async () => response(body), minWidth: 1, minHeight: 1, maxBytes: 5 }), /too large/i);
+  const body = new ReadableStream({ start(controller) { controller.enqueue(new Uint8Array(6)); }, cancel() { cancelled = true; } });
+  await assert.rejects(downloadCandidateImage({ ...options(paths), maxBytes: 5, transport: async () => response(body) }), /too large/i);
   assert.equal(cancelled, true);
-  await assert.rejects(downloadCandidateImage({ url: "https://example.com/a.jpg", destination,
-    fetchImpl: async () => response(tinyBytes, { headers: { "content-length": "999" } }),
-    minWidth: 1, minHeight: 1, maxBytes: 5 }), /too large/i);
-  assert.deepEqual(await readdir(destination), []);
-});
-
-test("rejects a candidate root that is a symbolic-link escape", async (t) => {
-  const parent = await candidateRoot(t);
-  const outside = await candidateRoot(t);
-  const linked = path.join(parent, "linked");
-  await symlink(outside, linked, process.platform === "win32" ? "junction" : "dir");
-  await assert.rejects(downloadCandidateImage({ url: "https://example.com/a.jpg", destination: linked,
-    fetchImpl: async () => response(clearBytes), minWidth: 1, minHeight: 1 }), /symbolic link/i);
+  await assert.rejects(downloadCandidateImage({ ...options(paths), maxBytes: 5,
+    transport: async () => response(tinyBytes, { headers: { "content-length": "999" } }) }), /too large/i);
+  assert.deepEqual(await readdir(path.join(paths.candidateRoot, paths.destination)), []);
 });

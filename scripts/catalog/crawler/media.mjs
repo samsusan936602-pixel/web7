@@ -1,154 +1,256 @@
 import { createHash, randomUUID } from "node:crypto";
-import { access, lstat, mkdir, open, readFile, rename, rm } from "node:fs/promises";
+import { lookup as dnsLookup } from "node:dns/promises";
+import { createReadStream } from "node:fs";
+import { lstat, link, mkdir, open, realpath, rm } from "node:fs/promises";
+import http from "node:http";
+import https from "node:https";
+import { isIP } from "node:net";
 import path from "node:path";
+import { Readable } from "node:stream";
 
 import sharp from "sharp";
 
 const DEFAULT_MAX_BYTES = 25 * 1024 * 1024;
 const LONGEST_EDGE_MINIMUM = 1_600;
 const FORMATS = new Map([
-  ["jpeg", { mime: "image/jpeg", extension: "jpg" }],
-  ["png", { mime: "image/png", extension: "png" }],
-  ["webp", { mime: "image/webp", extension: "webp" }],
-  ["gif", { mime: "image/gif", extension: "gif" }],
-  ["avif", { mime: "image/avif", extension: "avif" }],
-  ["tiff", { mime: "image/tiff", extension: "tif" }]
+  ["jpeg", { mime: "image/jpeg", extension: "jpg" }], ["png", { mime: "image/png", extension: "png" }],
+  ["webp", { mime: "image/webp", extension: "webp" }], ["gif", { mime: "image/gif", extension: "gif" }],
+  ["avif", { mime: "image/avif", extension: "avif" }], ["tiff", { mime: "image/tiff", extension: "tif" }]
 ]);
 
-function validateUrl(rawUrl) {
+function positiveInteger(value, name, maximum = Infinity) {
+  if (!Number.isInteger(value) || value < 1 || value > maximum) {
+    throw new RangeError(`${name} must be a positive integer${maximum < Infinity ? ` no greater than ${maximum}` : ""}`);
+  }
+}
+
+function parsePublicUrl(rawUrl) {
   let url;
   try { url = new URL(rawUrl); } catch { throw new TypeError("Image URL must be a valid public HTTP(S) URL"); }
-  if (url.protocol !== "http:" && url.protocol !== "https:") {
-    throw new TypeError("Image URL must be a public HTTP(S) URL");
-  }
+  if (!["http:", "https:"].includes(url.protocol)) throw new TypeError("Image URL must be a public HTTP(S) URL");
   if (url.username || url.password) throw new TypeError("Image URL must not contain credentials");
-  const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
-  const octets = hostname.split(".").map(Number);
-  const privateIpv4 = octets.length === 4 && octets.every((part) => Number.isInteger(part) && part >= 0 && part <= 255)
-    && (octets[0] === 0 || octets[0] === 10 || octets[0] === 127 || octets[0] >= 224
-      || (octets[0] === 169 && octets[1] === 254)
-      || (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31)
-      || (octets[0] === 192 && octets[1] === 168));
-  const privateIpv6 = hostname === "::" || hostname === "::1" || hostname.startsWith("fc")
-    || hostname.startsWith("fd") || /^fe[89ab]/.test(hostname);
-  if (hostname === "localhost" || hostname.endsWith(".localhost") || privateIpv4 || privateIpv6) {
-    throw new TypeError("Image URL must use a public HTTP(S) host");
-  }
   return url;
 }
 
-function positiveInteger(value, name) {
-  if (!Number.isInteger(value) || value < 1) throw new RangeError(`${name} must be a positive integer`);
+function isPublicAddress(address) {
+  const family = isIP(address);
+  if (family === 4) {
+    const [a, b, c] = address.split(".").map(Number);
+    return !(a === 0 || a === 10 || a === 127 || a >= 224 || (a === 100 && b >= 64 && b <= 127)
+      || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)
+      || (a === 192 && b === 0 && c === 0) || (a === 192 && b === 0 && c === 2)
+      || (a === 198 && (b === 18 || b === 19)) || (a === 198 && b === 51 && c === 100)
+      || (a === 203 && b === 0 && c === 113));
+  }
+  if (family === 6) {
+    const normalized = address.toLowerCase();
+    if (normalized.startsWith("::ffff:")) return isPublicAddress(normalized.slice(7));
+    const first = Number.parseInt(normalized.split(":", 1)[0], 16);
+    return first >= 0x2000 && first <= 0x3fff && !normalized.startsWith("2001:db8:")
+      && !normalized.startsWith("2001:2:") && !normalized.startsWith("2001:10:");
+  }
+  return false;
 }
 
-async function prepareRoot(destination) {
-  if (typeof destination !== "string" || destination.length === 0 || destination.includes("\0")) {
-    throw new TypeError("destination must be a candidate directory path");
-  }
-  const root = path.resolve(destination);
-  await mkdir(root, { recursive: true });
-  const stats = await lstat(root);
-  if (stats.isSymbolicLink()) throw new Error("Candidate destination must not be a symbolic link");
-  if (!stats.isDirectory()) throw new Error("Candidate destination must be a directory");
-  return root;
+function abortable(promise, signal) {
+  if (signal.aborted) return Promise.reject(signal.reason);
+  return new Promise((resolve, reject) => {
+    const aborted = () => reject(signal.reason);
+    signal.addEventListener("abort", aborted, { once: true });
+    Promise.resolve(promise).then(resolve, reject).finally(() => signal.removeEventListener("abort", aborted));
+  });
 }
 
-async function exists(file) {
-  try { await access(file); return true; } catch (error) {
-    if (error.code === "ENOENT") return false;
-    throw error;
+async function defaultResolver(hostname) {
+  return dnsLookup(hostname, { all: true, verbatim: true });
+}
+
+async function defaultTransport({ url, address, family, signal }) {
+  const client = url.protocol === "https:" ? https : http;
+  return new Promise((resolve, reject) => {
+    const request = client.get(url, {
+      signal,
+      family,
+      autoSelectFamily: false,
+      lookup: (_hostname, options, callback) => options.all
+        ? callback(null, [{ address, family }]) : callback(null, address, family),
+      ...(url.protocol === "https:" ? { servername: url.hostname } : {})
+    }, (incoming) => {
+      const headers = new Headers();
+      for (const [name, value] of Object.entries(incoming.headers)) {
+        if (Array.isArray(value)) value.forEach((item) => headers.append(name, item));
+        else if (value !== undefined) headers.set(name, value);
+      }
+      const body = [204, 205, 304].includes(incoming.statusCode) ? null : Readable.toWeb(incoming);
+      resolve(new Response(body, { status: incoming.statusCode, headers }));
+    });
+    request.on("error", reject);
+  });
+}
+
+async function resolvePublic(url, resolver, signal) {
+  const hostname = url.hostname.replace(/^\[|\]$/g, "");
+  const literalFamily = isIP(hostname);
+  const answers = literalFamily ? [{ address: hostname, family: literalFamily }]
+    : await abortable(Promise.resolve(resolver(hostname, { signal })), signal);
+  if (!Array.isArray(answers) || answers.length === 0) throw new Error("DNS returned no addresses");
+  if (answers.some(({ address }) => !isPublicAddress(address))) throw new Error("DNS must resolve only to public addresses");
+  const selected = answers[0];
+  return { address: selected.address, family: Number(selected.family) || isIP(selected.address) };
+}
+
+async function requestWithRedirects({ url, resolver, transport, signal, maxRedirects }) {
+  let current = url;
+  for (let redirects = 0; ; redirects++) {
+    const pinned = await resolvePublic(current, resolver, signal);
+    const response = await abortable(Promise.resolve(transport({ url: current, ...pinned, signal })), signal);
+    if (![301, 302, 303, 307, 308].includes(response.status)) return response;
+    const location = response.headers?.get("location");
+    await response.body?.cancel("Following validated redirect");
+    if (!location) throw new Error(`Redirect ${response.status} has no location`);
+    if (redirects >= maxRedirects) throw new Error("Too many redirects");
+    current = parsePublicUrl(new URL(location, current).href);
   }
+}
+
+function contained(root, target) {
+  const relative = path.relative(root, target);
+  return relative === "" || (!relative.startsWith(`..${path.sep}`) && relative !== ".." && !path.isAbsolute(relative));
+}
+
+async function safeDestination(candidateRoot, destination) {
+  if (typeof candidateRoot !== "string" || !candidateRoot || typeof destination !== "string" || !destination
+      || path.isAbsolute(destination) || destination.includes("\0")) {
+    throw new TypeError("candidateRoot must be trusted and destination must be a non-empty relative path");
+  }
+  const lexicalRoot = path.resolve(candidateRoot);
+  await rejectSymlinkAncestors(lexicalRoot);
+  const rootStats = await lstat(lexicalRoot);
+  if (!rootStats.isDirectory() || rootStats.isSymbolicLink()) throw new Error("Candidate root must be a real directory, not a symbolic link or junction");
+  const root = await realpath(lexicalRoot);
+  const components = destination.split(/[\\/]+/);
+  if (components.some((component) => !component || component === "." || component === "..")) {
+    throw new Error("Destination must remain contained in candidate root");
+  }
+  let cursor = root;
+  for (const component of components) {
+    cursor = path.join(cursor, component);
+    if (!contained(root, cursor)) throw new Error("Destination must remain contained in candidate root");
+    try { await mkdir(cursor); } catch (error) { if (error.code !== "EEXIST") throw error; }
+    const stats = await lstat(cursor);
+    if (!stats.isDirectory() || stats.isSymbolicLink()) throw new Error("Destination ancestor must not be a symbolic link or junction");
+  }
+  const resolved = await realpath(cursor);
+  if (!contained(root, resolved)) throw new Error("Destination escapes candidate root");
+  return { root, lexicalRoot, directory: resolved, components };
+}
+
+async function rejectSymlinkAncestors(target) {
+  const parsed = path.parse(target);
+  let cursor = parsed.root;
+  for (const component of target.slice(parsed.root.length).split(path.sep).filter(Boolean)) {
+    cursor = path.join(cursor, component);
+    const stats = await lstat(cursor);
+    if (stats.isSymbolicLink()) throw new Error("Candidate root ancestor must not be a symbolic link, junction, or reparse point");
+  }
+}
+
+async function recheckDestination(root, lexicalRoot, components, expected) {
+  await rejectSymlinkAncestors(lexicalRoot);
+  let cursor = root;
+  for (const component of components) {
+    cursor = path.join(cursor, component);
+    const stats = await lstat(cursor);
+    if (!stats.isDirectory() || stats.isSymbolicLink()) throw new Error("Destination changed to a symbolic link or junction");
+  }
+  if (await realpath(cursor) !== expected || !contained(root, cursor)) throw new Error("Destination containment changed before publication");
+}
+
+async function writeAll(handle, bytes) {
+  let offset = 0;
+  while (offset < bytes.byteLength) {
+    const { bytesWritten } = await handle.write(bytes, offset, bytes.byteLength - offset);
+    if (!Number.isInteger(bytesWritten) || bytesWritten < 1) throw new Error("Candidate writer made no progress");
+    offset += bytesWritten;
+  }
+}
+
+async function hashFile(file) {
+  const hash = createHash("sha256");
+  let bytes = 0;
+  for await (const chunk of createReadStream(file)) { bytes += chunk.length; hash.update(chunk); }
+  return { sha256: hash.digest("hex"), bytes };
 }
 
 export async function downloadCandidateImage({
-  url: rawUrl, destination, fetchImpl = fetch, minWidth = 1, minHeight = 1, maxBytes = DEFAULT_MAX_BYTES
+  url: rawUrl, candidateRoot, destination, resolver = defaultResolver, transport = defaultTransport,
+  minWidth = 1, minHeight = 1, maxBytes = DEFAULT_MAX_BYTES, timeoutMs = 10_000, maxRedirects = 3,
+  writerFactory = (file) => open(file, "wx")
 }) {
-  const url = validateUrl(rawUrl);
-  positiveInteger(minWidth, "minWidth");
-  positiveInteger(minHeight, "minHeight");
-  positiveInteger(maxBytes, "maxBytes");
-  if (typeof fetchImpl !== "function") throw new TypeError("fetchImpl must be a function");
-
-  const root = await prepareRoot(destination);
-  const temporaryPath = path.join(root, `.download-${randomUUID()}.tmp`);
-  if (path.dirname(temporaryPath) !== root) throw new Error("Unsafe candidate destination");
+  const url = parsePublicUrl(rawUrl);
+  positiveInteger(minWidth, "minWidth"); positiveInteger(minHeight, "minHeight"); positiveInteger(maxBytes, "maxBytes");
+  positiveInteger(timeoutMs, "timeoutMs", 60_000);
+  if (!Number.isInteger(maxRedirects) || maxRedirects < 0 || maxRedirects > 10) throw new RangeError("maxRedirects must be from 0 to 10");
+  if (typeof resolver !== "function" || typeof transport !== "function" || typeof writerFactory !== "function") {
+    throw new TypeError("resolver, transport, and writerFactory must be functions");
+  }
+  const safe = await safeDestination(candidateRoot, destination);
+  const temporaryPath = path.join(safe.directory, `.download-${randomUUID()}.tmp`);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new Error("Image request timed out")), timeoutMs);
   let handle;
   let reader;
-  let response;
   try {
-    response = await fetchImpl(url.href, { redirect: "follow" });
+    const response = await requestWithRedirects({ url, resolver, transport, signal: controller.signal, maxRedirects });
     if (!response?.ok) throw new Error(`Image request failed with HTTP ${response?.status ?? "unknown"}`);
-    if (response.url) validateUrl(response.url);
     const declaredLength = Number(response.headers?.get("content-length"));
     if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
-      await response.body?.cancel("Image response is too large");
-      throw new Error("Image response is too large");
+      await response.body?.cancel("Image response is too large"); throw new Error("Image response is too large");
     }
     if (!response.body) throw new Error("Image response has no body");
-
-    handle = await open(temporaryPath, "wx");
+    handle = await writerFactory(temporaryPath);
     reader = response.body.getReader();
-    const hash = createHash("sha256");
+    const responseHash = createHash("sha256");
     let byteSize = 0;
     while (true) {
-      const { done, value } = await reader.read();
+      const { done, value } = await abortable(reader.read(), controller.signal);
       if (done) break;
       byteSize += value.byteLength;
-      if (byteSize > maxBytes) {
-        await reader.cancel("Image response is too large");
-        reader = undefined;
-        throw new Error("Image response is too large");
-      }
-      hash.update(value);
-      await handle.write(value);
+      if (byteSize > maxBytes) { await reader.cancel("Image response is too large"); reader = undefined; throw new Error("Image response is too large"); }
+      responseHash.update(value);
+      await writeAll(handle, value);
     }
-    reader.releaseLock();
-    reader = undefined;
-    await handle.sync();
-    await handle.close();
-    handle = undefined;
+    reader.releaseLock(); reader = undefined;
+    await handle.sync(); await handle.close(); handle = undefined;
+    const sha256 = responseHash.digest("hex");
+    const stored = await hashFile(temporaryPath);
+    if (stored.bytes !== byteSize || stored.sha256 !== sha256) throw new Error("Stored candidate bytes do not match the response");
 
     let metadata;
     try {
-      metadata = await sharp(temporaryPath, { limitInputPixels: 100_000_000, sequentialRead: true }).metadata();
-    } catch (error) {
-      throw new Error(`Response is not a supported image: ${error.message}`);
-    }
+      const image = sharp(temporaryPath, { limitInputPixels: 40_000_000, sequentialRead: true, failOn: "warning" });
+      metadata = await image.metadata();
+      await sharp(temporaryPath, { limitInputPixels: 40_000_000, sequentialRead: true, failOn: "warning" }).raw().toBuffer();
+    } catch (error) { throw new Error(`Image failed full decode verification: ${error.message}`); }
     const detected = FORMATS.get(metadata.format);
     if (!detected || !metadata.width || !metadata.height) throw new Error("Response is not a supported raster image");
-
-    const sha256 = hash.digest("hex");
-    const finalPath = path.join(root, `${sha256}.${detected.extension}`);
-    if (path.dirname(finalPath) !== root) throw new Error("Unsafe candidate path");
-    if (await exists(finalPath)) {
-      const storedHash = createHash("sha256").update(await readFile(finalPath)).digest("hex");
-      if (storedHash !== sha256) throw new Error("Existing candidate does not match its content hash");
-      await rm(temporaryPath, { force: true });
-    } else {
-      await rename(temporaryPath, finalPath);
+    await recheckDestination(safe.root, safe.lexicalRoot, safe.components, safe.directory);
+    const finalPath = path.join(safe.directory, `${sha256}.${detected.extension}`);
+    try { await link(temporaryPath, finalPath); } catch (error) {
+      if (error.code !== "EEXIST") throw error;
+      const winner = await hashFile(finalPath);
+      if (winner.sha256 !== sha256 || winner.bytes !== byteSize) throw new Error("Existing candidate does not match its content hash");
     }
-
+    await rm(temporaryPath, { force: true });
     const warnings = [];
-    if (Math.max(metadata.width, metadata.height) < LONGEST_EDGE_MINIMUM) {
-      warnings.push(`Longest edge is below ${LONGEST_EDGE_MINIMUM}px`);
-    }
+    if (Math.max(metadata.width, metadata.height) < LONGEST_EDGE_MINIMUM) warnings.push(`Longest edge is below ${LONGEST_EDGE_MINIMUM}px`);
     if (metadata.width < minWidth) warnings.push(`Width is below ${minWidth}px`);
     if (metadata.height < minHeight) warnings.push(`Height is below ${minHeight}px`);
-    return {
-      mime: detected.mime,
-      bytes: byteSize,
-      width: metadata.width,
-      height: metadata.height,
-      sha256,
-      candidatePath: finalPath,
-      status: warnings.length === 0 ? "eligible" : "blocked",
-      warnings
-    };
+    return { mime: detected.mime, bytes: byteSize, width: metadata.width, height: metadata.height, sha256,
+      candidatePath: finalPath, status: warnings.length ? "blocked" : "eligible", warnings };
   } finally {
-    if (reader) {
-      try { await reader.cancel("Candidate download failed"); } catch {}
-      try { reader.releaseLock(); } catch {}
-    }
+    clearTimeout(timer);
+    if (reader) { try { await reader.cancel("Candidate download failed"); } catch {} try { reader.releaseLock(); } catch {} }
     if (handle) await handle.close().catch(() => {});
     await rm(temporaryPath, { force: true }).catch(() => {});
   }
