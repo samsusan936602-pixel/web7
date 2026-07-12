@@ -9,3 +9,8 @@ coverage/
 .env
 .env.*
 !.env.example
+data/catalog/candidates/
+data/catalog/crawler-checkpoints/
+data/catalog/review-manifest.json
+data/catalog/review-manifest.md
+data/catalog/approvals/
