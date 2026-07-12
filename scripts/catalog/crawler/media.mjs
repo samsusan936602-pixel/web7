@@ -1,6 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
 import { lookup as dnsLookup } from "node:dns/promises";
-import { createReadStream } from "node:fs";
 import { lstat, link, mkdir, open, realpath, rm } from "node:fs/promises";
 import http from "node:http";
 import https from "node:https";
@@ -178,8 +177,27 @@ async function writeAll(handle, bytes) {
 async function hashFile(file) {
   const hash = createHash("sha256");
   let bytes = 0;
-  for await (const chunk of createReadStream(file)) { bytes += chunk.length; hash.update(chunk); }
-  return { sha256: hash.digest("hex"), bytes };
+  const handle = await open(file, "r");
+  try {
+    const stats = await handle.stat();
+    if (!stats.isFile()) throw new Error("Candidate hash entry must be a regular file");
+    const buffer = Buffer.allocUnsafe(64 * 1024);
+    while (true) {
+      const { bytesRead } = await handle.read(buffer, 0, buffer.length, bytes);
+      if (bytesRead === 0) break;
+      bytes += bytesRead;
+      hash.update(buffer.subarray(0, bytesRead));
+    }
+    return { sha256: hash.digest("hex"), bytes };
+  } finally { await handle.close(); }
+}
+
+async function validateWinner(file, root) {
+  if (!contained(root, file)) throw new Error("Candidate hash entry escapes candidate root");
+  const stats = await lstat(file);
+  if (stats.isSymbolicLink() || !stats.isFile()) {
+    throw new Error("Candidate hash entry must be a regular non-symbolic, non-reparse file");
+  }
 }
 
 export async function downloadCandidateImage({
@@ -202,7 +220,10 @@ export async function downloadCandidateImage({
   let reader;
   try {
     const response = await requestWithRedirects({ url, resolver, transport, signal: controller.signal, maxRedirects });
-    if (!response?.ok) throw new Error(`Image request failed with HTTP ${response?.status ?? "unknown"}`);
+    if (!response?.ok) {
+      await response?.body?.cancel("Image request was not successful");
+      throw new Error(`Image request failed with HTTP ${response?.status ?? "unknown"}`);
+    }
     const declaredLength = Number(response.headers?.get("content-length"));
     if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
       await response.body?.cancel("Image response is too large"); throw new Error("Image response is too large");
@@ -230,6 +251,7 @@ export async function downloadCandidateImage({
     try {
       const image = sharp(temporaryPath, { limitInputPixels: 40_000_000, sequentialRead: true, failOn: "warning" });
       metadata = await image.metadata();
+      if ((metadata.pages ?? 1) > 1) throw new Error("Animated or multi-page images are not eligible candidate evidence");
       await sharp(temporaryPath, { limitInputPixels: 40_000_000, sequentialRead: true, failOn: "warning" }).raw().toBuffer();
     } catch (error) { throw new Error(`Image failed full decode verification: ${error.message}`); }
     const detected = FORMATS.get(metadata.format);
@@ -238,6 +260,7 @@ export async function downloadCandidateImage({
     const finalPath = path.join(safe.directory, `${sha256}.${detected.extension}`);
     try { await link(temporaryPath, finalPath); } catch (error) {
       if (error.code !== "EEXIST") throw error;
+      await validateWinner(finalPath, safe.root);
       const winner = await hashFile(finalPath);
       if (winner.sha256 !== sha256 || winner.bytes !== byteSize) throw new Error("Existing candidate does not match its content hash");
     }

@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { lstat, mkdtemp, open, readFile, readdir, rm, symlink } from "node:fs/promises";
+import { lstat, mkdir, mkdtemp, open, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
+
+import sharp from "sharp";
 
 import { downloadCandidateImage } from "./media.mjs";
 
@@ -174,6 +176,42 @@ test("publishes concurrent identical downloads without replacement", async (t) =
   assert.equal(first.candidatePath, second.candidatePath);
   assert.deepEqual(await readFile(first.candidatePath), clearBytes);
   assert.deepEqual((await readdir(path.dirname(first.candidatePath))).filter((name) => !name.startsWith(".")), [path.basename(first.candidatePath)]);
+});
+
+test("rejects a pre-planted hash-name symlink or junction without touching its target", async (t) => {
+  const paths = await sandbox(t);
+  const directory = path.join(paths.candidateRoot, paths.destination);
+  await mkdir(directory);
+  const outside = path.join(paths.parent, "reviewed");
+  await mkdir(outside);
+  const marker = path.join(outside, "marker.jpg");
+  await writeFile(marker, clearBytes);
+  const hash = createHash("sha256").update(clearBytes).digest("hex");
+  const planted = path.join(directory, `${hash}.jpg`);
+  await symlink(outside, planted, process.platform === "win32" ? "junction" : "dir");
+  await assert.rejects(downloadCandidateImage(options(paths)), /regular.*file|symbolic link|reparse/i);
+  assert.deepEqual(await readFile(marker), clearBytes);
+  assert.equal((await lstat(planted)).isSymbolicLink(), true);
+});
+
+test("cancels non-success response bodies before rejecting", async (t) => {
+  const paths = await sandbox(t);
+  let cancelled = false;
+  const body = new ReadableStream({ cancel() { cancelled = true; } });
+  await assert.rejects(downloadCandidateImage({ ...options(paths), transport: async () => response(body, { status: 503 }) }), /HTTP 503/);
+  assert.equal(cancelled, true);
+});
+
+test("rejects multi-page images and removes candidate residue", async (t) => {
+  const paths = await sandbox(t);
+  const pixels = Buffer.alloc(2 * 4 * 4);
+  for (let offset = 0; offset < 16; offset += 4) pixels.set([255, 0, 0, 255], offset);
+  for (let offset = 16; offset < 32; offset += 4) pixels.set([0, 0, 255, 255], offset);
+  const animated = await sharp(pixels, { raw: { width: 2, height: 4, channels: 4, pageHeight: 2 } })
+    .gif({ loop: 0, delay: [100, 100] }).toBuffer();
+  assert.ok((await sharp(animated, { animated: true }).metadata()).pages > 1);
+  await assert.rejects(downloadCandidateImage(options(paths, animated)), /multi-page|animated/i);
+  assert.deepEqual(await readdir(path.join(paths.candidateRoot, paths.destination)), []);
 });
 
 test("bounds declared and streamed bytes and cancels overflow", async (t) => {
