@@ -18,6 +18,7 @@ test("catalog categories report truthful counts and empty states", async ({ page
     await expect(shop.getByRole("status")).toHaveText(category === "Desk Writing" ? "1 product" : "0 products");
 
     if (category === "Desk Writing") {
+      await expect(shop.locator(".product-grid")).toHaveAttribute("data-product-count", "1");
       await expect(shop.locator(".product-card")).toHaveCount(1);
       const product = shop.locator(".product-card");
       await expect(product).toContainText("The Carousel Fountain Pen");

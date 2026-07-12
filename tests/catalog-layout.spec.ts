@@ -40,6 +40,7 @@ for (const viewport of viewports) {
 
     const cards = page.locator(".product-card");
     await expect(cards).toHaveCount(4);
+    await expect(page.locator(".product-grid")).not.toHaveAttribute("data-product-count", "1");
     await expect(cards.locator(".product-price-row del")).toHaveCount(1);
     await expect(cards.locator(".product-options").nth(3).locator("div")).toHaveCount(4);
     await expect(page.locator('.product-card[data-stock-status="sold-out"]')).toHaveCount(1);

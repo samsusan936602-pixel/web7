@@ -247,7 +247,7 @@ export function HomePage() {
         </div>
 
         {filteredProducts.length ? (
-          <div className="product-grid">
+          <div className="product-grid" data-product-count={filteredProducts.length}>
             {filteredProducts.map((product) => <ProductCard product={product} onAdd={addToCart} key={product.id} />)}
           </div>
         ) : (
