@@ -9,6 +9,10 @@ import { discoverProductUrls } from "./discover.mjs";
 import { parseFerrisWheelPressProduct } from "./adapters/ferris-wheel-press.mjs";
 import { readCurrentCandidate, canonicalJson } from "./candidate-store.mjs";
 import { buildReviewManifest } from "./review.mjs";
+import { importApprovedCandidates } from "./import-local.mjs";
+import { validateCatalog } from "../validate-catalog.mjs";
+import { validateImageManifest } from "../validate-images.mjs";
+import { buildStorefrontProducts, renderStorefrontModule } from "../generate-storefront.mjs";
 
 const SOURCE_NAMES = new Set(["ferris-wheel-press"]);
 
@@ -74,22 +78,16 @@ export async function runCli(argv, deps) {
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(?:([A-Za-z]:))/, "$1")), "../../..");
 const USER_AGENT = "SlowPaperCatalogCrawler/1.0";
 
-async function fetchRobots(source) {
-  const response = await fetch(`https://${source.host}/robots.txt`, { redirect: "error", signal: AbortSignal.timeout(10_000), headers: { "user-agent": USER_AGENT } });
-  if (!response.ok) throw new Error(`robots fetch failed with HTTP ${response.status}`);
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.length > 512 * 1024) throw new Error("robots response exceeds byte limit");
-  return new TextDecoder().decode(bytes);
-}
-
 async function defaultCrawl({ source: sourceName }) {
   const registry = await loadSourceRegistry(path.join(ROOT, "data/catalog/crawler-sources.json"));
   const source = registry.sources.find(({ host }) => sourceName === "ferris-wheel-press" && host === "ferriswheelpress.com");
   if (!source || source.concurrency !== 1 || source.delay < 750) throw new Error("source policy is missing or unsafe");
-  const robotsText = await fetchRobots(source);
+  const requests = [];
+  const fetchPage = createFetcher({ fetchImpl: fetch, delayMs: source.delay, maxAttempts: 2, maxBytes: 3 * 1024 * 1024,
+    sleep: (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)), timeoutMs: 20_000,
+    userAgent: USER_AGENT, onRequest: (event) => requests.push(event) });
+  const robotsText = await fetchPage(`https://${source.host}${source.robots}`, source);
   if (!isRobotsAllowed(robotsText, USER_AGENT, source.collection)) throw new Error("robots denied collection path");
-  const fetchPage = createFetcher({ fetchImpl: fetch, delayMs: source.delay, maxAttempts: 2, maxBytes: 4 * 1024 * 1024,
-    sleep: (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)), timeoutMs: 20_000 });
   const result = await discoverProductUrls({ source, robotsText, userAgent: USER_AGENT, fetchPage: (url) => fetchPage(url, source) });
   if (!result.productUrls.length) throw new Error("collection structure yielded no product links");
   const firstUrl = result.productUrls[0];
@@ -126,7 +124,19 @@ async function defaultManifest() {
   return manifest.summary;
 }
 
-async function defaultImport() { throw new Error("import runtime must be invoked with repository validation dependencies; no write attempted"); }
+async function defaultImport({ approvalPath, dryRun }) {
+  return importApprovedCandidates({ approvalPath: path.resolve(approvalPath), candidateRoot: path.join(ROOT, "data/catalog/candidates"),
+    catalogPath: path.join(ROOT, "data/catalog/normalized/products.json"), publicRoot: path.join(ROOT, "public"),
+    generatedPath: path.join(ROOT, "src/data/catalog.generated.ts"), dryRun,
+    runValidation: async ({ catalog, publicRoot, generatedPath }) => {
+      const catalogErrors = validateCatalog(catalog);
+      const media = await validateImageManifest(catalog, { rootDir: path.dirname(publicRoot) });
+      const bytes = renderStorefrontModule(buildStorefrontProducts(catalog));
+      await writeFile(generatedPath, bytes, "utf8");
+      return { catalog: { ok: catalogErrors.length === 0, errors: catalogErrors }, media,
+        generated: { ok: true, bytes } };
+    } });
+}
 
 export async function main(argv = process.argv.slice(2), deps = { crawl: defaultCrawl, manifest: defaultManifest, importApproved: defaultImport }) {
   const result = await runCli(argv, deps);

@@ -1,7 +1,7 @@
 import * as cheerio from 'cheerio';
 
 const LIMITS = Object.freeze({
-  html: 2_000_000, scripts: 64, scriptBytes: 1_000_000, aggregateScriptBytes: 1_500_000,
+  html: 3 * 1024 * 1024, scripts: 64, scriptBytes: 1_000_000, aggregateScriptBytes: 1_500_000,
   graphNodes: 128, depth: 20, offers: 256, variants: 256, images: 256, evidencePerField: 128
 });
 const SCALAR_FIELDS = ['title', 'description', 'sku', 'price', 'currency', 'url', 'supplierProductId', 'productType', 'vendor'];

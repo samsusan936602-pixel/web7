@@ -12,7 +12,7 @@ Candidate revisions are under `data/catalog/candidates/`; resumable state belong
 
 ## Safety and review
 
-Ferris is fixed at concurrency 1 with at least 750 ms between requests, two bounded attempts, 20-second request timeouts, and a 4 MiB HTML limit. Robots denial, unavailable robots, redirects, unknown hosts, unknown flags, and unexpected markup fail closed. Only same-host allowlisted collection and product paths are eligible.
+Ferris is fixed at concurrency 1 with at least 750 ms between every robots, collection, product HTML, and candidate request, two bounded attempts, 20-second request timeouts, and an explicit 3 MiB HTML limit. Every request uses `SlowPaperCatalogCrawler/1.0`; timestamp, path, status, and attempt are auditable. Robots denial, unavailable robots, redirects, unknown hosts, unknown flags, and unexpected markup fail closed. Only same-host allowlisted robots, collection, and product paths are eligible. Product data is read only from public HTML; the crawler never uses `/products/*.js`, Ajax endpoints, or Shopify APIs.
 
 Every licensed or third-party-IP match remains visible as `blocked`; uncertain facts remain `needs-input`; only complete own-brand candidates may be `reviewable`. Review the manifest for missing facts, duplicate IDs/SKUs, currencies, image dimensions, unusually high volume, and licensed exclusions. A manifest is not approval.
 

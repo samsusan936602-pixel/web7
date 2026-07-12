@@ -2,6 +2,7 @@
   "sources": [
     {
       "host": "ferriswheelpress.com",
+      "robots": "/robots.txt",
       "collection": "/collections/all",
       "productPrefix": "/products/",
       "delay": 750,

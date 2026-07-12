@@ -30,6 +30,22 @@ test("runs only one active request and preserves queue order", async () => {
   assert.deepEqual(await Promise.all([first, second]), ["https://example.com/products/a", "https://example.com/products/b"]);
 });
 
+test("applies one user agent and records timestamp path and status for every serialized request", async () => {
+  const events = [];
+  const times = [1000, 1750];
+  const fetcher = createFetcher({ fetchImpl: async (url, init) => {
+    assert.equal(init.headers.get("user-agent"), "SlowPaperCatalogCrawler/1.0");
+    return response(url);
+  }, delayMs: 750, maxAttempts: 1, maxBytes: 100, sleep: async () => {},
+  userAgent: "SlowPaperCatalogCrawler/1.0", now: () => times.shift(), onRequest: (event) => events.push(event) });
+  await fetcher("https://example.com/robots.txt", { ...source, robots: "/robots.txt" });
+  await fetcher("https://example.com/collections/all", { ...source, robots: "/robots.txt" });
+  assert.deepEqual(events, [
+    { timestamp: 1000, path: "/robots.txt", status: 200, attempt: 1 },
+    { timestamp: 1750, path: "/collections/all", status: 200, attempt: 1 },
+  ]);
+});
+
 test("sleeps for the minimum delay between requests", async () => {
   const sleeps = [];
   const fetcher = createFetcher({ fetchImpl: async () => response(), delayMs: 750, maxAttempts: 3,

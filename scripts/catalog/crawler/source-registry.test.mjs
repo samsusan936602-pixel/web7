@@ -13,6 +13,7 @@ test("loads the configured Ferris Wheel Press collection", async () => {
   assert.deepEqual(registry.sources, [
     {
       host: "ferriswheelpress.com",
+      robots: "/robots.txt",
       collection: "/collections/all",
       productPrefix: "/products/",
       delay: 750,
@@ -28,6 +29,7 @@ test("accepts the configured collection and same-host product paths", async () =
     "https://ferriswheelpress.com/collections/all");
   assert.equal(resolveAllowedUrl("https://ferriswheelpress.com/products/blue-ink", source).href,
     "https://ferriswheelpress.com/products/blue-ink");
+  assert.equal(resolveAllowedUrl("https://ferriswheelpress.com/robots.txt", source).pathname, "/robots.txt");
 });
 
 test("rejects unknown and lookalike hosts", async () => {

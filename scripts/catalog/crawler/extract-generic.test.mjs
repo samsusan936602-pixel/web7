@@ -248,13 +248,32 @@ test('rejects unsafe URLs and hostile JSON shapes', () => {
 });
 
 test('fails closed before Cheerio when HTML exceeds the input limit', () => {
-  const result = extractGenericProduct('x'.repeat(2_000_001), 'https://shop.example/item');
+  const result = extractGenericProduct('x'.repeat(3 * 1024 * 1024 + 1), 'https://shop.example/item');
   assert.equal(result.fields.title, null);
   assert.deepEqual(result.warnings.map(({ code }) => code), ['html-too-large']);
 });
 
+test('accepts current Ferris HTML below the explicit 3 MiB ceiling', () => {
+  const product = `<script type="application/ld+json">${JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'Product', name: 'Current Ferris Product',
+    brand: { '@type': 'Brand', name: 'Ferris Wheel Press' },
+    offers: [{ '@type': 'Offer', priceCurrency: 'USD', price: '22.00', url: 'https://ferriswheelpress.com/products/current' }],
+    url: 'https://ferriswheelpress.com/products/current'
+  })}</script>`;
+  const html = `${product}<!--${'x'.repeat(2_040_000)}-->`;
+  const result = extractGenericProduct(html, 'https://ferriswheelpress.com/products/current');
+  assert.equal(result.fields.title, 'Current Ferris Product');
+  assert.equal(result.fields.currency, 'USD');
+  assert.equal(result.warnings.some(({ code }) => code === 'html-too-large'), false);
+});
+
+test('rejects HTML beyond the explicit 3 MiB ceiling', () => {
+  const result = extractGenericProduct('x'.repeat(3 * 1024 * 1024 + 1), 'https://ferriswheelpress.com/products/current');
+  assert.deepEqual(result.warnings.map(({ code }) => code), ['html-too-large']);
+});
+
 test('applies the HTML bound to UTF-8 bytes as well as characters', () => {
-  const result = extractGenericProduct('界'.repeat(700_000), 'https://shop.example/item');
+  const result = extractGenericProduct('界'.repeat(1_100_000), 'https://shop.example/item');
   assert.deepEqual(result.warnings.map(({ code }) => code), ['html-too-large']);
 });
 

@@ -1,6 +1,7 @@
 import { resolveAllowedUrl } from "./source-registry.mjs";
 
-export function createFetcher({ fetchImpl, delayMs, maxAttempts = 3, maxBytes, sleep, timeoutMs = 10_000 }) {
+export function createFetcher({ fetchImpl, delayMs, maxAttempts = 3, maxBytes, sleep, timeoutMs = 10_000,
+  userAgent = "SlowPaperCatalogCrawler/1.0", now = Date.now, onRequest = () => {} }) {
   if (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 3) {
     throw new RangeError("maxAttempts must be an integer from 1 to 3");
   }
@@ -59,7 +60,9 @@ export function createFetcher({ fetchImpl, delayMs, maxAttempts = 3, maxBytes, s
       const timer = setTimeout(() => controller.abort(new Error("Request timed out")), timeoutMs);
       let response;
       try {
-        response = await fetchImpl(url.href, { redirect: "manual", signal: controller.signal });
+        response = await fetchImpl(url.href, { redirect: "manual", signal: controller.signal,
+          headers: new Headers({ "user-agent": userAgent }) });
+        onRequest({ timestamp: now(), path: `${url.pathname}${url.search}`, status: response.status, attempt });
         hasCompletedRequest = true;
         if (response.status >= 300 && response.status < 400) {
           const location = response.headers.get("location");

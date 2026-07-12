@@ -6,6 +6,16 @@ import { classifyFerrisProduct, parseFerrisWheelPressProduct } from './ferris-wh
 const fixture = (name) => readFile(new URL(`../fixtures/${name}`, import.meta.url), 'utf8');
 const shopify = (product) => `<script type="application/json">${JSON.stringify({ product })}</script>`;
 
+test('parses the sanitized current public HTML shape and visibly blocks licensed IP', async () => {
+  const html = await fixture('fwp-current-public-html.html');
+  const result = parseFerrisWheelPressProduct({ html, pageUrl: 'https://ferriswheelpress.com/products/the-complete-dabbler',
+    retrievedAt: '2026-07-13T00:00:00.000Z' });
+  assert.equal(result.product.title, 'The Harry Potter Complete Dabbler');
+  assert.equal(result.supplier.productId, 7679989284958);
+  assert.equal(result.status, 'blocked');
+  assert.equal(result.decision.reason, 'licensed-or-third-party-ip');
+});
+
 const TYPES = new Map([
   ['Fountain Pen', 'Fountain Pens'],
   ['Fountain Pen Ink', 'Inks'],

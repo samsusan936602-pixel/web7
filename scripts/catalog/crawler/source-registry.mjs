@@ -23,7 +23,7 @@ export function resolveAllowedUrl(rawUrl, source) {
   if (url.hash) {
     throw new Error("Fragments are not allowed in source URLs");
   }
-  if (url.pathname !== source.collection && !url.pathname.startsWith(source.productPrefix)) {
+  if (url.pathname !== source.robots && url.pathname !== source.collection && !url.pathname.startsWith(source.productPrefix)) {
     throw new Error(`Path is not allowlisted: ${url.pathname}`);
   }
 
