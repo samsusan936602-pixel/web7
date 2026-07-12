@@ -55,9 +55,18 @@ function markTruncated(result, field) {
   warnOnce(result.warnings, 'truncated-evidence', { field });
 }
 
+function markAllScalars(result) {
+  for (const field of SCALAR_FIELDS) markTruncated(result, field);
+}
+
+function markVariantScalars(result) {
+  for (const field of ['sku', 'price', 'currency']) markTruncated(result, field);
+}
+
 function collectProductNodes(value, rootPath, state, depth = 0) {
   if (depth > LIMITS.depth) {
     warnOnce(state.warnings, 'traversal-depth-limit');
+    markAllScalars(state.result);
     return [];
   }
   if (Array.isArray(value)) {
@@ -65,6 +74,7 @@ function collectProductNodes(value, rootPath, state, depth = 0) {
     for (let index = 0; index < value.length; index += 1) {
       if (state.graphNodes >= LIMITS.graphNodes) {
         warnOnce(state.warnings, 'graph-node-limit');
+        markAllScalars(state.result);
         break;
       }
       state.graphNodes += 1;
@@ -144,6 +154,7 @@ function readEmbeddedProduct(product, basePath, source, pageUrl, result) {
     for (let index = 0; index < product.variants.length; index += 1) {
       if (result.variants.length >= LIMITS.variants) {
         warnOnce(result.warnings, 'variant-limit');
+        markVariantScalars(result);
         break;
       }
       const variant = product.variants[index];
@@ -160,6 +171,7 @@ function readEmbeddedProduct(product, basePath, source, pageUrl, result) {
       };
       if (!addCandidate(result, 'variants', source, path, variant)) {
         warnOnce(result.warnings, 'variant-limit');
+        markVariantScalars(result);
         break;
       }
       result.variants.push(extracted);
@@ -201,9 +213,12 @@ export function extractGenericProduct(html, pageUrl) {
     value: { counts: new Map(), truncated: new Set() }
   });
   const $ = cheerio.load(html);
-  const state = { warnings: result.warnings, graphNodes: 0, aggregateBytes: 0 };
+  const state = { result, warnings: result.warnings, graphNodes: 0, aggregateBytes: 0 };
   const scripts = $('script').filter((_, element) => ['application/ld+json', 'application/json'].includes($(element).attr('type'))).toArray();
-  if (scripts.length > LIMITS.scripts) warnOnce(result.warnings, 'script-count-limit');
+  if (scripts.length > LIMITS.scripts) {
+    warnOnce(result.warnings, 'script-count-limit');
+    markAllScalars(result);
+  }
 
   scripts.slice(0, LIMITS.scripts).forEach((element, scriptIndex) => {
     const type = $(element).attr('type');
@@ -211,10 +226,12 @@ export function extractGenericProduct(html, pageUrl) {
     const textBytes = Buffer.byteLength(text, 'utf8');
     if (text.length > LIMITS.scriptBytes || textBytes > LIMITS.scriptBytes) {
       warnOnce(result.warnings, 'script-too-large');
+      markAllScalars(result);
       return;
     }
     if (state.aggregateBytes + textBytes > LIMITS.aggregateScriptBytes) {
       warnOnce(result.warnings, 'aggregate-script-bytes-limit');
+      markAllScalars(result);
       return;
     }
     state.aggregateBytes += textBytes;

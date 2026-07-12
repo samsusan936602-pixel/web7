@@ -180,3 +180,46 @@ test('returns only images and variants that retain one-to-one provenance', () =>
   assert.deepEqual(result.variants.map((_, index) => result.evidence.variants[index].path),
     result.evidence.variants.map(({ path }) => path));
 });
+
+test('variant truncation leaves variant-derived scalar facts unresolved', () => {
+  const variants = Array.from({ length: 257 }, (_, index) => ({
+    id: index, sku: index === 256 ? 'LATE' : 'EARLY',
+    price: index === 256 ? 2000 : 1000, currency: index === 256 ? 'CAD' : 'USD'
+  }));
+  const result = extractGenericProduct(script('application/json', {
+    product: { id: 1, title: 'Variant flood', variants }
+  }), 'https://shop.example/item');
+  assert.equal(result.fields.price, null);
+  assert.equal(result.fields.currency, null);
+  assert.equal(result.fields.sku, null);
+  for (const field of ['price', 'currency', 'sku']) {
+    assert.equal(result.warnings.some((warning) => warning.code === 'truncated-evidence' && warning.field === field), true);
+  }
+});
+
+test('graph-node truncation invalidates earlier scalar resolutions', () => {
+  const graph = Array.from({ length: 129 }, (_, index) => ({
+    '@type': 'Product', name: index === 128 ? 'Late conflict' : 'Early title'
+  }));
+  const result = extractGenericProduct(script('application/ld+json', { '@graph': graph }), 'https://shop.example/item');
+  assert.equal(result.fields.title, null);
+  assert.equal(result.warnings.some(({ code, field }) => code === 'truncated-evidence' && field === 'title'), true);
+});
+
+test('script-count and traversal skips invalidate potentially conflicting scalar facts', () => {
+  const scripts = Array.from({ length: 65 }, (_, index) => script('application/ld+json', {
+    '@type': 'Product', name: index === 64 ? 'Late conflict' : 'Early title'
+  })).join('');
+  const scriptResult = extractGenericProduct(scripts, 'https://shop.example/item');
+  assert.equal(scriptResult.fields.title, null);
+  assert.equal(scriptResult.warnings.some(({ code, field }) => code === 'truncated-evidence' && field === 'title'), true);
+
+  let deep = { '@type': 'Product', name: 'Deep conflict' };
+  for (let index = 0; index < 22; index += 1) deep = { '@graph': [deep] };
+  const traversalResult = extractGenericProduct(
+    script('application/ld+json', { '@type': 'Product', name: 'Early title' }) + script('application/ld+json', deep),
+    'https://shop.example/item'
+  );
+  assert.equal(traversalResult.fields.title, null);
+  assert.equal(traversalResult.warnings.some(({ code, field }) => code === 'truncated-evidence' && field === 'title'), true);
+});
