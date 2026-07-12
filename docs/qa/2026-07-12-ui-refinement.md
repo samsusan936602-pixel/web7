@@ -11,7 +11,10 @@ The final UI refinement gate passed in installed Chromium. Design QA found no ac
 | `node --test scripts/catalog/validate-catalog.test.mjs scripts/catalog/validate-images.test.mjs scripts/catalog/generate-storefront.test.mjs scripts/catalog/generate-shopify-csv.test.mjs` | 0 | 27/27 passed. |
 | `node scripts/catalog/validate-catalog.mjs` | 0 | 1 product, 2 variants, 5 images, zero validation errors. |
 | `node scripts/catalog/validate-images.mjs` | 0 | 1 product, 5 images, zero missing provenance, duplicate hashes, or undersized images. |
-| Storefront and Shopify draft generators, twice | 0 | Generated 1 storefront product and 1 draft product with the existing blocker on both runs. |
+| `node scripts/catalog/generate-storefront.mjs` (first run) | 0 | Generated 1 storefront product. |
+| `node scripts/catalog/generate-shopify-csv.mjs` (first run) | 0 | Generated 1 Shopify draft product with the existing blocker. |
+| `node scripts/catalog/generate-storefront.mjs` (second run) | 0 | Generated 1 storefront product. |
+| `node scripts/catalog/generate-shopify-csv.mjs` (second run) | 0 | Generated 1 Shopify draft product with the existing blocker. |
 | `git diff --exit-code -- src/data/catalog.generated.ts output/shopify-products.csv` | 0 | Deterministic; no generated diff. |
 | `npm run test:unit` | 0 | 17/17 passed; existing module-type performance warnings only. |
 | `npm run lint` | 0 | Passed. |
@@ -24,7 +27,36 @@ The final UI refinement gate passed in installed Chromium. Design QA found no ac
 | `npx playwright test tests/ui-refinement.spec.ts --project=chromium -g "shopping bag hierarchy"` | 0 | 4/4 focused bag tests passed after test-contract corrections. |
 | `npx playwright test tests/ui-refinement.spec.ts --project=chromium -g "200% root text"` | 0 | Mobile 200% root-text check passed with no overflow, hidden primary action, console error, or page error. |
 | `npm audit` | 0 | 0 vulnerabilities. |
-| Production bundle/fixture scan | 0 | Real handle in 9 files; zero fixture/invented-kit markers; temporary fixture route absent. |
+| Production bundle/fixture scan (exact PowerShell/`rg` commands below) | 0 | Real handle in 9 files; zero fixture/invented-kit marker files; temporary fixture route absent. |
+
+The deterministic generator sequence was run literally in this order:
+
+```powershell
+node scripts/catalog/generate-storefront.mjs
+node scripts/catalog/generate-shopify-csv.mjs
+node scripts/catalog/generate-storefront.mjs
+node scripts/catalog/generate-shopify-csv.mjs
+git diff --exit-code -- src/data/catalog.generated.ts output/shopify-products.csv
+```
+
+The production scan used these exact paths, fixed real-handle string, fixture/invented-kit regular-expression patterns, and temporary-route check:
+
+```powershell
+$roots = @(
+  '.next/static/chunks',
+  '.next/server/app',
+  '.next/app-path-routes-manifest.json',
+  '.next/prerender-manifest.json'
+)
+$real = rg -l --fixed-strings 'limited-edition-the-carousel-fountain-pen-malibu-blush' $roots 2>$null
+$blocked = rg -l 'catalog-layout-test-only|Alignment Trap|FIXTURE-|Pen Pal Kit|Journaling Kit' $roots 2>$null
+"real_handle_files=$(@($real).Count)"
+"blocked_marker_files=$(@($blocked).Count)"
+"fixture_route_present=$(Test-Path 'src/app/catalog-layout-test-only')"
+if (@($blocked).Count -gt 0 -or (Test-Path 'src/app/catalog-layout-test-only')) { exit 1 }
+```
+
+Observed output was `real_handle_files=9`, `blocked_marker_files=0`, and `fixture_route_present=False`; the command exited `0`.
 
 ## Browser and viewport coverage
 
