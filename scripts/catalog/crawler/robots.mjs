@@ -2,7 +2,7 @@ export function isRobotsAllowed(text, userAgent, pathname) {
   const groups = parseGroups(text);
   const requestedAgent = userAgent.toLowerCase();
   const specific = groups.filter((group) =>
-    group.agents.some((agent) => agent !== "*" && requestedAgent.includes(agent)),
+    group.agents.some((agent) => agent && agent !== "*" && requestedAgent.includes(agent)),
   );
   const candidates = specific.length
     ? mostSpecificGroups(specific, requestedAgent)
@@ -10,7 +10,7 @@ export function isRobotsAllowed(text, userAgent, pathname) {
 
   const matches = candidates
     .flatMap((group) => group.rules)
-    .filter((rule) => rule.path && pathname.startsWith(rule.path))
+    .filter((rule) => rule.path && ruleMatches(rule.path, pathname))
     .sort((left, right) =>
       right.path.length - left.path.length || Number(right.allow) - Number(left.allow),
     );
@@ -36,7 +36,7 @@ function parseGroups(text) {
         groups.push(group);
         rulesStarted = false;
       }
-      group.agents.push(value.toLowerCase());
+      if (value) group.agents.push(value.toLowerCase());
     } else if (group && (field === "allow" || field === "disallow")) {
       rulesStarted = true;
       group.rules.push({ allow: field === "allow", path: value });
@@ -44,6 +44,36 @@ function parseGroups(text) {
   }
 
   return groups;
+}
+
+function ruleMatches(pattern, pathname) {
+  const terminal = pattern.endsWith("$");
+  const body = terminal ? pattern.slice(0, -1) : pattern;
+  let patternIndex = 0;
+  let pathIndex = 0;
+  let wildcardIndex = -1;
+  let wildcardPathIndex = 0;
+
+  while (pathIndex < pathname.length) {
+    if (patternIndex === body.length) return !terminal;
+    if (body[patternIndex] === pathname[pathIndex]) {
+      patternIndex += 1;
+      pathIndex += 1;
+    } else if (body[patternIndex] === "*") {
+      wildcardIndex = patternIndex;
+      wildcardPathIndex = pathIndex;
+      patternIndex += 1;
+    } else if (wildcardIndex >= 0) {
+      patternIndex = wildcardIndex + 1;
+      wildcardPathIndex += 1;
+      pathIndex = wildcardPathIndex;
+    } else {
+      return false;
+    }
+  }
+
+  while (body[patternIndex] === "*") patternIndex += 1;
+  return patternIndex === body.length;
 }
 
 function mostSpecificGroups(groups, requestedAgent) {
