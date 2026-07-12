@@ -53,6 +53,7 @@ export function CartDrawer() {
       className="cart-drawer"
       aria-label="Shopping bag"
     >
+      <div className="cart-backdrop" data-cart-backdrop aria-hidden="true" onClick={closeCart} />
       <div className="cart-dialog" role="dialog" aria-modal="true" aria-labelledby="shopping-bag-heading">
       <div className="cart-header">
         <div>
@@ -75,7 +76,7 @@ export function CartDrawer() {
                 <p className="cart-variant">{variant.title}</p>
                 {variant.options["Nib Size"] ? <p className="cart-variant-option">{variant.options["Nib Size"]}</p> : null}
                 <p className="cart-sku">{variant.sku}</p>
-                <p>{formatPrice(lineTotal)}</p>
+                <p className="cart-price">{formatPrice(lineTotal)}</p>
                 <div className="cart-line-actions">
                   <div className="quantity-control">
                     <button onClick={() => {
@@ -106,7 +107,8 @@ export function CartDrawer() {
 
       <div className="cart-footer">
         <div><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div>
-        <button className="primary-cta wide" disabled>Checkout is not enabled in this local preview.</button>
+        <button className="cart-checkout wide" disabled>Checkout unavailable</button>
+        <p>Checkout is not enabled in this local preview.</p>
       </div>
       <p className="sr-only" aria-live="polite" data-cart-announcement data-announcement-sequence={announcementSequence}>
         <span key={announcementSequence}>{announcement}</span>

@@ -47,6 +47,56 @@ for (const viewport of [
   });
 }
 
+for (const viewport of [
+  { name: "desktop", width: 1440, height: 1000 },
+  { name: "laptop", width: 1024, height: 768 },
+  { name: "tablet", width: 768, height: 1024 },
+  { name: "mobile", width: 390, height: 844 },
+]) {
+  test(`shopping bag hierarchy is fixed, scroll-safe, and truthful at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    await dismissCookieBanner(page);
+    const trigger = page.getByRole("button", { name: "Open shopping bag" });
+    await trigger.click();
+    const dialog = page.getByRole("dialog", { name: "Shopping bag" });
+    await dialog.screenshot({ path: `output/playwright/ui-task5/${viewport.name}-empty-bag.png` });
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Add to bag" }).click();
+
+    const line = dialog.locator(".cart-line");
+    await expect(line.locator("h3")).toHaveText("The Carousel Fountain Pen — Malibu Blush");
+    await expect(line.locator(".cart-variant")).toHaveText("Malibu Blush / Medium Nib");
+    await expect(line.locator(".cart-price")).toHaveText("$22.00");
+    await expect(line.locator(".cart-sku")).toHaveText("SP-DW-0001-MALIBU-M");
+    await expect(dialog.getByRole("button", { name: "Checkout unavailable" })).toBeDisabled();
+    await expect(dialog.getByText("Checkout is not enabled in this local preview.", { exact: true })).toBeVisible();
+
+    const geometry = await dialog.evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      const lines = node.querySelector<HTMLElement>(".cart-lines")!;
+      return {
+        left: box.left,
+        right: box.right,
+        width: box.width,
+        height: box.height,
+        overflow: getComputedStyle(node).overflow,
+        lineOverflow: getComputedStyle(lines).overflowY,
+      };
+    });
+    expect(geometry.right).toBeLessThanOrEqual(viewport.width + 1);
+    expect(geometry.left).toBeGreaterThanOrEqual(-1);
+    expect(geometry.height).toBeLessThanOrEqual(viewport.height + 1);
+    expect(geometry.overflow).toBe("hidden");
+    expect(geometry.lineOverflow).toBe("auto");
+    if (viewport.width === 390) expect(geometry.width).toBeGreaterThanOrEqual(viewport.width * 0.92);
+    else expect(geometry.width).toBeLessThanOrEqual(440);
+    const documentWidth = await page.evaluate(() => ({ client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+    expect(documentWidth.scroll).toBeLessThanOrEqual(documentWidth.client);
+    await dialog.screenshot({ path: `output/playwright/ui-task5/${viewport.name}-populated-bag.png` });
+  });
+}
+
 test("the featured product becomes one readable unclipped column at 390px", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const grid = await openDeskWriting(page);

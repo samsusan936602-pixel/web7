@@ -104,9 +104,10 @@ test("the shopping bag is an accessible persistent variant-aware local preview",
   await expect(dialog.getByText("SP-DW-0001-MALIBU-M", { exact: true })).toBeVisible();
   await expect(dialog.locator(".cart-footer strong")).toHaveText("$22.00");
   const checkout = dialog.getByRole("button", {
-    name: "Checkout is not enabled in this local preview.",
+    name: "Checkout unavailable",
   });
   await expect(checkout).toBeDisabled();
+  await expect(dialog.getByText("Checkout is not enabled in this local preview.", { exact: true })).toBeVisible();
 
   await dialog.getByRole("button", { name: "Increase quantity" }).click();
   await expect(dialog.getByText("2", { exact: true })).toBeVisible();
@@ -123,6 +124,24 @@ test("the shopping bag is an accessible persistent variant-aware local preview",
   await expect(bagTrigger).toContainText("1");
   await bagTrigger.click();
   await expect(dialog.getByText("SP-DW-0001-MALIBU-M", { exact: true })).toBeVisible();
+});
+
+test("the shopping bag backdrop is presentational and closes only from outside the dialog", async ({ page }) => {
+  const bagTrigger = page.getByRole("button", { name: "Open shopping bag" });
+  await bagTrigger.click();
+
+  const dialog = page.getByRole("dialog", { name: "Shopping bag" });
+  const backdrop = page.locator("[data-cart-backdrop]");
+  await expect(backdrop).toBeVisible();
+  await expect(backdrop).toHaveAttribute("aria-hidden", "true");
+  await expect(backdrop).not.toHaveAttribute("tabindex", /.+/);
+  expect(await backdrop.evaluate((node) => getComputedStyle(node).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+
+  await dialog.click({ position: { x: 20, y: 20 } });
+  await expect(dialog).toBeVisible();
+  await backdrop.click({ position: { x: 10, y: 10 } });
+  await expect(dialog).toBeHidden();
+  await expect(bagTrigger).toBeFocused();
 });
 
 test("adding from the product card returns focus to that Add button", async ({ page }) => {

@@ -930,18 +930,29 @@ a:focus-visible {
 
 .cart-drawer {
   position: fixed;
-  inset: 0 0 0 auto;
+  inset: 0;
   z-index: 50;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  width: min(440px, 100vw);
-  border-left: 1px solid rgba(239, 229, 210, 0.16);
-  background: rgba(13, 20, 36, 0.96);
-  box-shadow: var(--shadow);
+  isolation: isolate;
+}
+
+.cart-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 7, 16, 0.72);
 }
 
 .cart-dialog {
-  display: contents;
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(440px, calc(100vw - 16px));
+  max-height: 100dvh;
+  overflow: hidden;
+  border-left: 1px solid rgba(239, 229, 210, 0.16);
+  background: rgba(13, 20, 36, 0.96);
+  box-shadow: var(--shadow);
+  z-index: 1;
 }
 
 .cart-header,
@@ -1007,6 +1018,13 @@ a:focus-visible {
   font-weight: 800;
 }
 
+.cart-line h3 {
+  margin: 2px 0 8px;
+  color: var(--paper);
+  font-size: 17px;
+  line-height: 1.25;
+}
+
 .cart-line .cart-variant,
 .cart-line .cart-variant-option,
 .cart-line .cart-sku {
@@ -1014,6 +1032,17 @@ a:focus-visible {
   color: rgba(239, 229, 210, 0.72);
   font-size: 12px;
   font-weight: 700;
+}
+
+.cart-line .cart-sku {
+  color: rgba(239, 229, 210, 0.5);
+  font-size: 11px;
+}
+
+.cart-line .cart-price {
+  margin: 10px 0 12px;
+  color: var(--paper);
+  font-size: 15px;
 }
 
 .cart-line-actions {
@@ -1079,6 +1108,15 @@ a:focus-visible {
   display: flex;
   justify-content: space-between;
   color: var(--paper);
+}
+
+.cart-checkout {
+  min-height: 46px;
+  border: 1px solid rgba(239, 229, 210, 0.18);
+  border-radius: 999px;
+  color: rgba(239, 229, 210, 0.48);
+  background: rgba(239, 229, 210, 0.04);
+  font-weight: 800;
 }
 
 .cookie-banner {
