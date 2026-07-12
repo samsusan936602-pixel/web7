@@ -168,7 +168,15 @@ async function recover(journalPath, scope) {
   if (journal.phase === "committed") {
     for (const action of journal.actions) {
       if (action.type === "replace") await rm(action.backup, { force: true });
-      else if (action.mode === "file") await rm(action.marker, { force: true });
+      else if (action.mode === "file") {
+        await resolvedInside(publicRoot, action.marker, "committed media marker"); await resolvedInside(publicRoot, action.destination, "committed media destination");
+        const markerInfo = await lstat(action.marker); const destinationInfo = await lstat(action.destination);
+        if (!markerInfo.isFile() || markerInfo.isSymbolicLink() || !destinationInfo.isFile() || destinationInfo.isSymbolicLink() ||
+            markerInfo.dev !== destinationInfo.dev || markerInfo.ino !== destinationInfo.ino ||
+            sha256(await readVerified(action.marker, publicRoot, "committed media marker")) !== action.hash)
+          throw new Error("committed media marker ownership does not match destination");
+        await assertNoReparse(action.marker, "committed media marker"); await unlink(action.marker);
+      }
       else {
         const manifest = path.join(action.destination, path.basename(action.temp));
         await resolvedInside(publicRoot, action.destination, "committed media directory");

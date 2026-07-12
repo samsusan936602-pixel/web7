@@ -386,6 +386,18 @@ test("committed cleanup rejects a raced destination junction and preserves outsi
   assert.equal(await readFile(path.join(outside, path.basename(marker)), "utf8"), "outside-marker");
 });
 
+test("committed file cleanup rejects a raced products junction and preserves its external exact marker", async (t) => {
+  const paths = await setup(t); const transactionId = "committed-file-junction"; const products = path.join(paths.publicRoot, "products");
+  const outside = path.join(paths.root, "file-cleanup-outside"); await mkdir(outside); const destination = path.join(products, "trap", "victim.jpg");
+  const token = hashBytes(destination).slice(0, 16); const marker = path.join(products, `.import-marker-${transactionId}-${token}`); const externalMarker = path.join(outside, path.basename(marker));
+  const bytes = Buffer.from("outside-marker-byte-exact"); await writeFile(externalMarker, bytes); await mkdir(path.join(outside, "trap")); await writeFile(path.join(outside, "trap", "victim.jpg"), bytes);
+  await rm(products, { recursive: true }); await symlink(outside, products, process.platform === "win32" ? "junction" : "dir");
+  await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "committed", transactionId, actions: [{ type: "media", mode: "file",
+    destination, existed: false, files: [{ name: "victim.jpg", hash: hashBytes(bytes) }], hash: hashBytes(bytes), marker, staging: null, temp: `${marker}.tmp`, status: "applied" }] });
+  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /symbolic|junction|reparse|resolve/i);
+  assert.deepEqual(await readFile(externalMarker), bytes); assert.deepEqual(await readFile(path.join(outside, "trap", "victim.jpg")), bytes);
+});
+
 test("atomic replacement capability failure rolls back published media without touching old files", async (t) => {
   const paths = await setup(t); const before = await snapshot(paths);
   await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate, replaceFile: async () => {
