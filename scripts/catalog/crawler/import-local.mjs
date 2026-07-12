@@ -117,10 +117,20 @@ async function verifiedBackup(destination, backup, expectedHash) {
   if (sha256(await readFile(backup)) !== expectedHash) throw new Error("transaction backup verification failed");
 }
 
-async function recover(journalPath) {
+async function recover(journalPath, { catalogPath, generatedPath, publicRoot }) {
   if (!await exists(journalPath)) return;
   await assertNoReparse(journalPath, "transaction journal");
   const journal = parseJournal(await readFile(journalPath, "utf8"));
+  const allowedReplace = new Set([path.resolve(catalogPath), path.resolve(generatedPath)]); const mediaRoot = path.join(path.resolve(publicRoot), "products");
+  for (const action of journal.actions) {
+    if (action.type === "replace") {
+      if (!allowedReplace.has(path.resolve(action.destination)) || action.backup !== `${path.resolve(action.destination)}.import-backup-${journal.transactionId}`)
+        throw new Error("transaction journal destination or backup is outside transaction scope");
+    } else {
+      if (!inside(mediaRoot, path.resolve(action.destination)) || path.resolve(action.destination) === mediaRoot)
+        throw new Error("transaction journal media destination is outside transaction scope");
+    }
+  }
   if (journal.phase === "committed") {
     for (const action of journal.actions) if (action.type === "replace") await rm(action.backup, { force: true });
   } else {
@@ -184,7 +194,8 @@ export async function importApprovedCandidates({ approvalPath, candidateRoot, ca
   for (const [value, label] of [[catalogPath, "catalog"], [generatedPath, "generated storefront"], [publicRoot, "public root"], [candidateRoot, "candidate root"]])
     await assertNoReparse(value, label);
   await assertNoReparse(approvalPath, "approval artifact");
-  const journalPath = `${path.resolve(catalogPath)}.import-journal.json`; await recover(journalPath);
+  const recoveryScope = { catalogPath, generatedPath, publicRoot };
+  const journalPath = `${path.resolve(catalogPath)}.import-journal.json`; await recover(journalPath, recoveryScope);
   let bundle; try { bundle = JSON.parse(await readFile(approvalPath, "utf8")); } catch (error) { throw new Error(`approval is required: ${error.message}`); }
   if (!bundle || Object.keys(bundle).sort().join(",") !== "approval,manifest") throw new TypeError("approval artifact shape is invalid");
   const approved = validateApproval(bundle.manifest, bundle.approval); const mediaByRevision = new Map();
@@ -267,8 +278,8 @@ export async function importApprovedCandidates({ approvalPath, candidateRoot, ca
       }
       journal.phase = "committed"; await writeJournal(journalPath, journal);
       try { await fault("after-commit"); } catch { /* committed cleanup is completed synchronously below */ }
-      await recover(journalPath);
+      await recover(journalPath, recoveryScope);
       return summary;
-    } catch (error) { await recover(journalPath); throw error; }
+    } catch (error) { await recover(journalPath, recoveryScope); throw error; }
   } finally { await rm(stageRoot, { recursive: true, force: true }); }
 }

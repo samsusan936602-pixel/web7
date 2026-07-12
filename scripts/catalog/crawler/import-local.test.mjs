@@ -134,7 +134,7 @@ test("rejects production symlink roots", async (t) => {
 test("idempotently recovers an interrupted replacement journal before doing new work", async (t) => {
   const paths = await setup(t);
   const original = await readFile(paths.catalogPath);
-  const backup = `${paths.catalogPath}.backup`;
+  const backup = `${paths.catalogPath}.import-backup-recovery-test`;
   await rename(paths.catalogPath, backup);
   await writeFile(paths.catalogPath, "partial");
   await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "applying", transactionId: "recovery-test",
@@ -148,7 +148,7 @@ test("idempotently recovers an interrupted replacement journal before doing new 
 
 test("finishes cleanup rather than reverting a journal already marked committed", async (t) => {
   const paths = await setup(t);
-  const backup = `${paths.catalogPath}.backup`;
+  const backup = `${paths.catalogPath}.import-backup-committed-test`;
   await writeFile(backup, "old");
   const committed = await readFile(paths.catalogPath);
   await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "committed", transactionId: "committed-test",
@@ -239,6 +239,15 @@ test("malformed and partial journals fail closed without production mutation", a
     const after = await snapshot(paths, { ignoreJournal: true }); const beforeWithoutJournal = Object.fromEntries(Object.entries(before).filter(([key]) => !key.endsWith("import-journal.json")));
     assert.deepEqual(after, beforeWithoutJournal);
   });
+});
+
+test("a checksummed journal cannot redirect recovery outside scoped production paths", async (t) => {
+  const paths = await setup(t); const outside = path.join(paths.root, "outside.txt"); const backup = path.join(paths.root, "outside.backup");
+  await writeFile(outside, "outside-safe"); await writeFile(backup, "attacker");
+  await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "applying", transactionId: "hostile",
+    actions: [{ type: "replace", destination: outside, backup, hash: hashBytes(Buffer.from("changed")), previousHash: hashBytes(Buffer.from("attacker")), status: "applied" }] });
+  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /journal.*scope|destination|backup/i);
+  assert.equal(await readFile(outside, "utf8"), "outside-safe");
 });
 
 test("atomic replacement capability failure rolls back published media without touching old files", async (t) => {
