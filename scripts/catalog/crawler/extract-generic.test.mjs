@@ -148,6 +148,45 @@ test('rejects undeclared values and missing or extra variant axes without a part
   }
 });
 
+test('distinguishes absent options from a present malformed options container', () => {
+  const absent = extractGenericProduct(script('application/json', {
+    product: { id: 1, title: 'No options', variants: [{ id: 1, title: 'Default Title' }] }
+  }), 'https://shop.example/products/no-options');
+  assert.equal(absent.warnings.some(({ code }) => code === 'invalid-option-matrix'), false);
+
+  const malformed = extractGenericProduct(script('application/json', {
+    product: { id: 2, title: 'Bad options', options: 'bad', variants: [{ id: 2, title: 'Default Title' }] }
+  }), 'https://shop.example/products/bad-options');
+  assert.deepEqual(malformed.options, []);
+  assert.deepEqual(malformed.variants[0].options, {});
+  assert.equal(malformed.warnings.some(({ code }) => code === 'invalid-option-matrix'), true);
+});
+
+test('rejects an entire declared matrix when variants contains a non-record member', () => {
+  const result = extractGenericProduct(script('application/json', {
+    product: {
+      id: 1, title: 'Mixed variants', options: [{ name: 'Nib', position: 1, values: ['Fine'] }],
+      variants: [null, { id: 1, title: 'Fine', option1: 'Fine' }]
+    }
+  }), 'https://shop.example/products/mixed-variants');
+  assert.deepEqual(result.options, []);
+  assert.equal(result.variants.every((variant) => Object.keys(variant.options).length === 0), true);
+  assert.equal(result.warnings.some(({ code }) => code === 'invalid-option-matrix'), true);
+});
+
+test('rejects declared options when variants are empty, absent, or malformed', () => {
+  const options = [{ name: 'Nib', position: 1, values: ['Fine'] }];
+  for (const product of [
+    { id: 1, title: 'Empty', options, variants: [] },
+    { id: 2, title: 'Absent', options },
+    { id: 3, title: 'Malformed', options, variants: 'bad' }
+  ]) {
+    const result = extractGenericProduct(script('application/json', { product }), 'https://shop.example/products/incomplete');
+    assert.deepEqual(result.options, []);
+    assert.equal(result.warnings.some(({ code }) => code === 'invalid-option-matrix'), true);
+  }
+});
+
 test('applies conflict policy to every scalar fact across scripts and graph nodes', () => {
   const first = { '@graph': [{ '@type': 'Product', name: 'A', description: 'one', sku: 'S1', offers: { price: '20', priceCurrency: 'USD', url: '/a' } }] };
   const second = { '@type': 'Product', name: 'B', description: 'two', sku: 'S2', offers: { price: '21', priceCurrency: 'CAD', url: '/b' } };

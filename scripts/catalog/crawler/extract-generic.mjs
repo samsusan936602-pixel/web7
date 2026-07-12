@@ -160,11 +160,13 @@ function readEmbeddedProduct(product, basePath, source, pageUrl, result) {
   if (Array.isArray(product.tags) && product.tags.every(isText)) {
     addCandidate(result, 'tags', source, `${basePath}.tags`, [...product.tags]);
   }
+  const optionsPresent = Object.prototype.hasOwnProperty.call(product, 'options');
+  const variantsPresent = Object.prototype.hasOwnProperty.call(product, 'variants');
   const rawOptions = Array.isArray(product.options) ? product.options : [];
   const optionDefinitions = [];
   const optionNames = new Set();
   const optionPositions = new Set();
-  let matrixValid = true;
+  let matrixValid = !(optionsPresent && !Array.isArray(product.options));
   for (let index = 0; index < rawOptions.length; index += 1) {
     const option = rawOptions[index];
     const position = isRecord(option) ? Number(option.position ?? index + 1) : NaN;
@@ -183,10 +185,12 @@ function readEmbeddedProduct(product, basePath, source, pageUrl, result) {
   if (optionDefinitions.some((definition, index) => definition.position !== index + 1)) matrixValid = false;
   const variantOptionMaps = [];
   const variants = Array.isArray(product.variants) ? product.variants : [];
+  if (rawOptions.length > 0 && (!variantsPresent || !Array.isArray(product.variants) || variants.length === 0)) matrixValid = false;
   for (let index = 0; index < variants.length; index += 1) {
     const variant = variants[index];
     const map = {};
     if (!isRecord(variant)) {
+      matrixValid = false;
       variantOptionMaps.push(map);
       continue;
     }
