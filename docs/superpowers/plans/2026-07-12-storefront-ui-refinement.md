@@ -48,11 +48,13 @@
 - Modify: `src/app/globals.css`
 - Modify: `tests/p0-purchase-path.spec.ts`
 - Modify: `tests/ui-refinement.spec.ts`
+- Modify: `tests/catalog-layout.spec.ts` (replace the obsolete image-required assertion that contradicts the approved typography-led section)
 
 - [ ] Write RED assertions that no email input or active-looking Join button is rendered, the exact status `The midnight list is not open yet.` is visible, and no submission/waitlist promise exists.
 - [ ] Write RED visual/DOM assertions that the laptop image URL/alt is absent and the replacement section is typography-led and non-transactional.
 - [ ] Remove the disabled form chrome; retain heading and brand copy in a clearly unavailable status panel.
 - [ ] Remove the laptop image and rebuild the section using existing typography, borders, spacing, and theme colors only; do not create image/CSS illustration assets.
+- [ ] Replace the old catalog-layout assertion requiring `#kits img` with an editorial/no-commerce assertion while preserving every product-card alignment and fixture-ownership check.
 - [ ] Ensure general mobile descriptive copy is at least 14px where this task touches it, without globally brightening the palette.
 - [ ] Run focused tests, P0 production-copy tests, screenshot capture, tsc, lint.
 - [ ] Commit `refactor: clarify editorial preview states` and independently review truthfulness and visual consistency.
