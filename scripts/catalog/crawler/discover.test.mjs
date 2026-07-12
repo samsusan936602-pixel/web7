@@ -23,6 +23,15 @@ test("canonicalizes and deduplicates products while filtering other hosts", asyn
   assert.deepEqual(fetched, ["https://example.com/collections/all", "https://example.com/collections/all?page=2"]);
 });
 
+test("discovers bounded public JSON-LD ItemList product URLs from the current collection shape", async () => {
+  const html = `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList',
+    itemListElement: [{ '@type': 'ListItem', position: 1, url: 'https://example.com/products/a' },
+      { '@type': 'ListItem', position: 2, url: 'https://example.com/products/b' }] })}</script>`;
+  const result = await discoverProductUrls({ source, robotsText: 'User-agent: *\nAllow: /', userAgent: 'crawler',
+    fetchPage: async () => html });
+  assert.deepEqual(result.productUrls, ['https://example.com/products/a', 'https://example.com/products/b']);
+});
+
 test("terminates a pagination loop and returns a deterministic checkpoint", async () => {
   const pages = [await fixture("collection-page-1.html"), await fixture("collection-page-2.html")];
   let calls = 0;

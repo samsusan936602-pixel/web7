@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { runCli } from "./cli.mjs";
+import { orchestrateCrawl, runCli } from "./cli.mjs";
 
 function harness(overrides = {}) {
   const calls = [];
@@ -63,4 +63,47 @@ test("pipeline failures have deterministic nonzero status and sanitized one-line
   const result = await runCli(["crawl", "--source", "ferris-wheel-press"], deps);
   assert.equal(result.exitCode, 1);
   assert.equal(result.summary, "crawl failed: robots denied secret");
+});
+
+test("offline crawl runs discovery, parse, eligible media, revisions, checkpoint, and manifest without importing", async () => {
+  const calls = [];
+  const state = { completed: [], failures: [] };
+  const result = await orchestrateCrawl({ sourceName: "ferris-wheel-press", deps: {
+    loadCheckpoint: async () => state,
+    saveCheckpoint: async (value) => { Object.assign(state, structuredClone(value)); calls.push("checkpoint"); },
+    discover: async () => ["https://example/products/own", "https://example/products/licensed"],
+    fetchProduct: async (url) => `<html>${url}</html>`,
+    parseProduct: (_html, url) => ({ id: url.split("/").at(-1), status: url.endsWith("licensed") ? "blocked" : "reviewable",
+      reasons: url.endsWith("licensed") ? ["licensed-or-third-party-ip"] : [], images: url.endsWith("own") ? ["https://img/own.jpg"] : [] }),
+    downloadMedia: async (_image, id) => { calls.push(`media:${id}`); return { candidatePath: "media/a.jpg", sha256: "a".repeat(64) }; },
+    buildCandidate: ({ parsed, media }) => ({ source: "ferris-wheel-press", id: parsed.id, status: parsed.status,
+      reasons: parsed.reasons, evidence: [{ field: "product" }], product: { images: media } }),
+    writeRevision: async (candidate) => { calls.push(`revision:${candidate.id}`); return { revision: candidate.id }; },
+    writeManifest: async (records) => { calls.push(`manifest:${records.length}`); return { reviewable: 1, "needs-input": 0, blocked: 1 }; },
+    importApproved: async () => { throw new Error("crawl imported"); },
+  } });
+  assert.deepEqual(result, { discovered: 2, written: 2, blocked: 1, failed: 0,
+    summary: { reviewable: 1, "needs-input": 0, blocked: 1 } });
+  assert.deepEqual(calls.filter((x) => x.startsWith("media")), ["media:own"]);
+  assert.equal(state.completed.length, 2);
+});
+
+test("offline crawl resumes idempotently and records a per-product failure", async () => {
+  const checkpoint = { completed: ["https://example/products/done"], failures: [] };
+  const written = [];
+  const result = await orchestrateCrawl({ sourceName: "ferris-wheel-press", deps: {
+    loadCheckpoint: async () => checkpoint, saveCheckpoint: async (value) => Object.assign(checkpoint, structuredClone(value)),
+    discover: async () => ["https://example/products/done", "https://example/products/bad", "https://example/products/good"],
+    fetchProduct: async (url) => { if (url.endsWith("bad")) throw new Error("HTTP 503"); return url; },
+    parseProduct: (_html, url) => ({ id: url.split("/").at(-1), status: "needs-input", reasons: ["missing-category"], images: [] }),
+    downloadMedia: async () => assert.fail("needs-input media must not download"),
+    buildCandidate: ({ parsed }) => ({ source: "ferris-wheel-press", id: parsed.id, status: parsed.status,
+      reasons: parsed.reasons, evidence: [{ field: "product" }], product: { images: [] } }),
+    writeRevision: async (candidate) => { written.push(candidate.id); return { revision: candidate.id }; },
+    writeManifest: async () => ({ reviewable: 0, "needs-input": 1, blocked: 0 }),
+  } });
+  assert.deepEqual(written, ["good"]);
+  assert.equal(result.failed, 1);
+  assert.deepEqual(checkpoint.failures, [{ url: "https://example/products/bad", error: "HTTP 503" }]);
+  assert.deepEqual(checkpoint.completed, ["https://example/products/done", "https://example/products/good"]);
 });

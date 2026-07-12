@@ -11,6 +11,21 @@ function anchors(html) {
   return found;
 }
 
+function itemListUrls(html) {
+  const urls = [];
+  const scripts = [...html.matchAll(/<script\b[^>]*type\s*=\s*(["'])application\/ld\+json\1[^>]*>([\s\S]*?)<\/script>/gi)].slice(0, 64);
+  for (const match of scripts) {
+    if (Buffer.byteLength(match[2], "utf8") > 256 * 1024) continue;
+    let value; try { value = JSON.parse(match[2]); } catch { continue; }
+    const nodes = Array.isArray(value) ? value : [value];
+    for (const node of nodes) {
+      if (node?.["@type"] !== "ItemList" || !Array.isArray(node.itemListElement) || node.itemListElement.length > 100) continue;
+      for (const item of node.itemListElement) if (item?.["@type"] === "ListItem" && typeof item.url === "string") urls.push(item.url);
+    }
+  }
+  return urls;
+}
+
 function canonicalProduct(href, base, source) {
   try {
     const url = new URL(href, base);
@@ -79,6 +94,10 @@ export async function discoverProductUrls({ source, fetchPage, checkpoint, robot
     const html = await fetchPage(pageHref);
     visited.add(pageHref);
     let nextPage = null;
+    for (const href of itemListUrls(html)) {
+      const product = canonicalProduct(href, pageUrl, source);
+      if (product) products.add(product);
+    }
     for (const anchor of anchors(html)) {
       const product = canonicalProduct(anchor.href, pageUrl, source);
       if (product) products.add(product);

@@ -17,3 +17,5 @@ Ferris is fixed at concurrency 1 with at least 750 ms between every robots, coll
 Every licensed or third-party-IP match remains visible as `blocked`; uncertain facts remain `needs-input`; only complete own-brand candidates may be `reviewable`. Review the manifest for missing facts, duplicate IDs/SKUs, currencies, image dimensions, unusually high volume, and licensed exclusions. A manifest is not approval.
 
 Recovery is rerunning the crawl from its ignored checkpoint, then regenerating the manifest. Never edit a hashed candidate revision. Adding a source requires a reviewed registry entry, exact host/path policy, robots tests, adapter fixtures, rate limits, and CLI allowlisting. No command in this workflow uses Shopify APIs.
+
+Discovery accepts ordinary product anchors and a bounded public JSON-LD `ItemList` (at most 64 scripts, 256 KiB per script, and 100 list entries). The crawl checkpoint records discovery state, completed product URLs, per-product failures, and the request audit. Re-running is idempotent: completed URLs are not fetched again, while failures remain explicit for recovery.

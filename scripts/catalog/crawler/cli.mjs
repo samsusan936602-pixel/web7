@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 import { pathToFileURL } from "node:url";
 import path from "node:path";
-import { mkdir, readdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { loadSourceRegistry } from "./source-registry.mjs";
 import { isRobotsAllowed } from "./robots.mjs";
 import { createFetcher } from "./fetcher.mjs";
 import { discoverProductUrls } from "./discover.mjs";
 import { parseFerrisWheelPressProduct } from "./adapters/ferris-wheel-press.mjs";
-import { readCurrentCandidate, canonicalJson } from "./candidate-store.mjs";
+import { readCurrentCandidate, writeCandidateRevision, canonicalJson } from "./candidate-store.mjs";
 import { buildReviewManifest } from "./review.mjs";
 import { importApprovedCandidates } from "./import-local.mjs";
 import { validateCatalog } from "../validate-catalog.mjs";
@@ -75,6 +75,41 @@ export async function runCli(argv, deps) {
   }
 }
 
+export async function orchestrateCrawl({ sourceName, deps }) {
+  const checkpoint = await deps.loadCheckpoint(sourceName) ?? { completed: [], failures: [] };
+  checkpoint.completed = [...new Set(checkpoint.completed ?? [])].sort();
+  checkpoint.failures = Array.isArray(checkpoint.failures) ? checkpoint.failures : [];
+  const urls = [...new Set(await deps.discover({ checkpoint }))].sort();
+  const completed = new Set(checkpoint.completed);
+  const records = [];
+  let blocked = 0;
+  for (const url of urls) {
+    if (completed.has(url)) continue;
+    try {
+      const html = await deps.fetchProduct(url);
+      const parsed = await deps.parseProduct(html, url);
+      const media = [];
+      if (parsed.status === "reviewable") {
+        for (const image of parsed.images ?? []) media.push(await deps.downloadMedia(image, parsed.id));
+      }
+      const candidate = await deps.buildCandidate({ parsed, media, url, sourceName });
+      const revision = await deps.writeRevision(candidate);
+      records.push({ candidate, ...revision });
+      if (candidate.status === "blocked") blocked++;
+      completed.add(url);
+      checkpoint.completed = [...completed].sort();
+      checkpoint.failures = checkpoint.failures.filter((failure) => failure.url !== url);
+    } catch (error) {
+      checkpoint.failures = checkpoint.failures.filter((failure) => failure.url !== url);
+      checkpoint.failures.push({ url, error: clean(error.message) });
+      checkpoint.failures.sort((a, b) => a.url < b.url ? -1 : a.url > b.url ? 1 : 0);
+    }
+    await deps.saveCheckpoint(checkpoint, sourceName);
+  }
+  const summary = await deps.writeManifest(records);
+  return { discovered: urls.length, written: records.length, blocked, failed: checkpoint.failures.length, summary };
+}
+
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(?:([A-Za-z]:))/, "$1")), "../../..");
 const USER_AGENT = "SlowPaperCatalogCrawler/1.0";
 
@@ -88,15 +123,37 @@ async function defaultCrawl({ source: sourceName }) {
     userAgent: USER_AGENT, onRequest: (event) => requests.push(event) });
   const robotsText = await fetchPage(`https://${source.host}${source.robots}`, source);
   if (!isRobotsAllowed(robotsText, USER_AGENT, source.collection)) throw new Error("robots denied collection path");
-  const result = await discoverProductUrls({ source, robotsText, userAgent: USER_AGENT, fetchPage: (url) => fetchPage(url, source) });
-  if (!result.productUrls.length) throw new Error("collection structure yielded no product links");
-  const firstUrl = result.productUrls[0];
-  const firstPath = new URL(firstUrl).pathname;
-  if (!isRobotsAllowed(robotsText, USER_AGENT, firstPath)) throw new Error("robots denied product path");
-  const firstHtml = await fetchPage(firstUrl, source);
-  const first = parseFerrisWheelPressProduct({ html: firstHtml, pageUrl: firstUrl, retrievedAt: new Date().toISOString() });
-  if (!first.product.title || !first.supplier.productId) throw new Error("unexpected product structure; smoke stopped before draft crawl");
-  throw new Error("live full crawl requires a successful current structure smoke and media pipeline review");
+  const candidateRoot = path.join(ROOT, "data/catalog/candidates");
+  const checkpointPath = path.join(ROOT, "data/catalog/crawler-checkpoints/ferris-wheel-press.json");
+  const readCheckpoint = async () => JSON.parse(await readFile(checkpointPath, "utf8")).crawl ?? { completed: [], failures: [] };
+  const discovery = await discoverProductUrls({ source, robotsText, userAgent: USER_AGENT,
+    fetchPage: (url) => fetchPage(url, source), checkpoint: await readFile(checkpointPath, "utf8").then(JSON.parse).catch(() => ({})).then((v) => v.discovery) });
+  if (!discovery.productUrls.length) throw new Error("collection structure yielded no product links");
+  return orchestrateCrawl({ sourceName, deps: {
+    loadCheckpoint: () => readCheckpoint().catch(() => ({ completed: [], failures: [] })),
+    saveCheckpoint: async (crawl) => { await mkdir(path.dirname(checkpointPath), { recursive: true });
+      await writeFile(checkpointPath, canonicalJson({ discovery: discovery.checkpoint, crawl, requests })); },
+    discover: async () => discovery.productUrls,
+    fetchProduct: async (url) => { const pathname = new URL(url).pathname;
+      if (!isRobotsAllowed(robotsText, USER_AGENT, pathname)) throw new Error(`robots denied product path: ${pathname}`);
+      return fetchPage(url, source); },
+    parseProduct: (html, url) => { const parsed = parseFerrisWheelPressProduct({ html, pageUrl: url, retrievedAt: new Date().toISOString() });
+      if (!parsed.product.title || !parsed.supplier.productId) throw new Error("unexpected product structure");
+      if (parsed.status === "reviewable") parsed = { ...parsed, status: "needs-input",
+        decision: { ...parsed.decision, reason: "missing-verified-candidate-media" } };
+      return { ...parsed, id: String(parsed.supplier.productId), images: parsed.product.images }; },
+    downloadMedia: async () => { throw new Error("verified shared-scheduler media transport is unavailable"); },
+    buildCandidate: ({ parsed, media, url }) => {
+      const status = parsed.status === "reviewable" && media.length === 0 ? "needs-input" : parsed.status;
+      const reasons = status === "needs-input" ? [parsed.decision.reason ?? "missing-verified-candidate-media"]
+        : parsed.status === "blocked" ? [parsed.decision.reason] : [];
+      return { source: sourceName, id: parsed.id, status, reasons, evidence: [{ field: "product", url }],
+        product: { ...parsed.product, category: parsed.category, vendor: "Ferris Wheel Press", supplierProductId: parsed.supplier.productId,
+          sourceProductUrl: url, images: media } };
+    },
+    writeRevision: (candidate) => writeCandidateRevision(candidate, candidateRoot),
+    writeManifest: async () => defaultManifest(),
+  } });
 }
 
 async function candidateRecords(candidateRoot) {
