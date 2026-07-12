@@ -170,8 +170,11 @@ async function recover(journalPath, scope) {
       if (action.type === "replace") await rm(action.backup, { force: true });
       else if (action.mode === "file") await rm(action.marker, { force: true });
       else {
-        await rm(action.marker, { force: true });
-        await rm(path.join(action.destination, path.basename(action.temp)), { force: true });
+        const manifest = path.join(action.destination, path.basename(action.temp));
+        await resolvedInside(publicRoot, action.destination, "committed media directory");
+        await resolvedInside(publicRoot, action.marker, "committed ownership marker"); await resolvedInside(publicRoot, manifest, "committed ownership manifest");
+        if (sha256(await readVerified(manifest, publicRoot, "committed ownership manifest")) !== action.hash) throw new Error("committed ownership manifest mismatch");
+        await unlink(action.marker); await unlink(manifest);
       }
     }
   } else {
@@ -229,6 +232,20 @@ async function copyTreeSafe(source, destination, sourceRoot = source) {
     else if (info.isFile()) await writeFile(to, await readVerified(from, sourceRoot, "prospective public file"), { flag: "wx" });
     else throw new Error("prospective public source contains a non-regular entry");
   }
+}
+
+async function ownedDirectory(directory, root, identity, label) {
+  await resolvedInside(root, directory, label); const info = await lstat(directory);
+  if (!info.isDirectory() || info.isSymbolicLink() || (identity && (info.dev !== identity.dev || info.ino !== identity.ino)))
+    throw new Error(`${label} is not the same regular owned directory`);
+  return { dev: info.dev, ino: info.ino };
+}
+
+async function syncedOwnedWrite(directory, root, identity, file, bytes, fault, label) {
+  await ownedDirectory(directory, root, identity, `${label} before write`); const handle = await open(file, "wx");
+  try { await handle.writeFile(bytes); await fault(`after-${label}-write`); await handle.sync(); await fault(`after-${label}-sync`); }
+  finally { await handle.close(); }
+  await fault(`after-${label}-close`); await ownedDirectory(directory, root, identity, `${label} after close`);
 }
 
 function makeProduct(record, media) {
@@ -358,13 +375,18 @@ export async function importApprovedCandidates({ approvalPath, candidateRoot, ca
       for (let index = 0; index < mediaActions.length; index++) {
         const action = mediaActions[index]; await fault(`before-media-${index}`);
         if (!action.existed && action.mode === "directory") {
-          await fault(`before-media-mkdir-${index}`); await mkdir(action.staging); await fault(`after-media-mkdir-unverified-${index}`);
+          await fault(`before-media-mkdir-${index}`); await mkdir(action.staging); const identity = await ownedDirectory(action.staging, publicRoot, null, "new media staging");
+          await fault(`after-media-mkdir-unverified-${index}`); await ownedDirectory(action.staging, publicRoot, identity, "new media staging after mkdir hook");
           await fault(`before-media-temp-write-${index}`);
-          await writeFile(path.join(action.staging, path.basename(action.marker)), transactionId, { flag: "wx" });
-          await writeFile(action.temp, action.manifestBytes, { flag: "wx" });
-          for (const file of action.bytes) await writeFile(path.join(action.staging, file.name), file.bytes, { flag: "wx" });
-          await fault(`after-media-temp-write-${index}`); await fsyncDirectory(action.staging); await fault(`after-media-temp-fsync-${index}`);
+          await syncedOwnedWrite(action.staging, publicRoot, identity, path.join(action.staging, path.basename(action.marker)), transactionId, fault, `media-marker-${index}`);
+          await syncedOwnedWrite(action.staging, publicRoot, identity, action.temp, action.manifestBytes, fault, `media-manifest-${index}`);
+          for (let fileIndex = 0; fileIndex < action.bytes.length; fileIndex++) {
+            const file = action.bytes[fileIndex]; await syncedOwnedWrite(action.staging, publicRoot, identity, path.join(action.staging, file.name), file.bytes, fault, `media-file-${index}-${fileIndex}`);
+          }
+          await fault(`after-media-temp-write-${index}`); await ownedDirectory(action.staging, publicRoot, identity, "new media staging before fsync");
+          await fsyncDirectory(action.staging); await fault(`after-media-temp-fsync-${index}`);
           await fault(`after-media-mkdir-${index}`); await fault(`before-media-link-${index}`);
+          await ownedDirectory(action.staging, publicRoot, identity, "new media staging before rename");
           await rename(action.staging, action.destination); await fault(`after-media-link-${index}`);
         } else if (!action.existed) {
           await fault(`before-media-temp-write-${index}`); const handle = await open(action.temp, "wx");

@@ -234,7 +234,10 @@ test("rolls back byte-for-byte at every media and file replacement fault point",
     "after-replace-0-temp-fsync", "before-replace-0-rename", "after-replace-0-rename", "after-replace-0",
     "before-replace-1", "before-backup-1", "after-backup-1", "before-replace-1-temp-write", "after-replace-1-temp-write",
     "after-replace-1-temp-fsync", "before-replace-1-rename", "after-replace-1-rename", "after-replace-1",
-    "before-journal-temp-write", "after-journal-temp-write", "after-journal-temp-fsync", "before-journal-temp-rename", "after-journal-temp-rename"])
+    "before-journal-temp-write", "after-journal-temp-write", "after-journal-temp-fsync", "before-journal-temp-rename", "after-journal-temp-rename",
+    "after-media-marker-0-write", "after-media-marker-0-sync", "after-media-marker-0-close",
+    "after-media-manifest-0-write", "after-media-manifest-0-sync", "after-media-manifest-0-close",
+    "after-media-file-0-0-write", "after-media-file-0-0-sync", "after-media-file-0-0-close"])
     await t.test(point, async (t) => {
       const paths = await setup(t); const before = await snapshot(paths);
       await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate, fault: async (name) => {
@@ -354,6 +357,33 @@ test("a parent junction race after mkdir is rejected before media temp or link c
   await rm(parent, { recursive: true });
   assert.deepEqual(await readdir(outside), []);
   assert.deepEqual(await snapshot(paths), before);
+});
+
+test("replacing the owned staging directory with a junction writes nothing outside", async (t) => {
+  const paths = await setup(t); const before = await snapshot(paths); const outside = path.join(paths.root, "staging-race-outside"); await mkdir(outside); let racedPath;
+  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate, fault: async (point) => {
+    if (point !== "after-media-mkdir-unverified-0") return;
+    const products = path.join(paths.publicRoot, "products"); const name = (await readdir(products)).find((value) => value.startsWith(".import-directory-"));
+    racedPath = path.join(products, name); await rm(racedPath, { recursive: true });
+    await symlink(outside, racedPath, process.platform === "win32" ? "junction" : "dir");
+  } }), /same regular owned|symbolic|junction|reparse/i);
+  if (racedPath && await existsForTest(racedPath)) await rm(racedPath, { recursive: true });
+  await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true });
+  assert.deepEqual(await readdir(outside), []); assert.deepEqual(await snapshot(paths), before);
+});
+
+test("committed cleanup rejects a raced destination junction and preserves outside marker bytes", async (t) => {
+  const paths = await setup(t); const transactionId = "committed-junction"; const destination = path.join(paths.publicRoot, "products", "blue-ink");
+  const token = hashBytes(destination).slice(0, 16); const staging = path.join(paths.publicRoot, "products", `.import-directory-${transactionId}-${token}`);
+  const marker = path.join(destination, `.import-owner-${transactionId}`); const temp = path.join(staging, `.manifest-${transactionId}.json`);
+  const manifest = Buffer.from(canonicalJson([{ name: "image.jpg", hash: hashBytes(Buffer.from("image")) }]));
+  const outside = path.join(paths.root, "committed-outside"); await mkdir(outside); await writeFile(path.join(outside, path.basename(marker)), "outside-marker");
+  await writeFile(path.join(outside, path.basename(temp)), manifest);
+  await symlink(outside, destination, process.platform === "win32" ? "junction" : "dir");
+  await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "committed", transactionId, actions: [{ type: "media", mode: "directory",
+    destination, existed: false, files: [{ name: "image.jpg", hash: hashBytes(Buffer.from("image")) }], hash: hashBytes(manifest), marker, staging, temp, status: "applied" }] });
+  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /symbolic|junction|reparse|resolve/i);
+  assert.equal(await readFile(path.join(outside, path.basename(marker)), "utf8"), "outside-marker");
 });
 
 test("atomic replacement capability failure rolls back published media without touching old files", async (t) => {
