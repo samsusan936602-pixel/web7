@@ -51,7 +51,8 @@ export function classifyFerrisProduct(evidence = {}) {
 }
 
 function unresolved(generic) {
-  return generic.warnings.some(({ code }) => code === 'conflicting-evidence' || code.includes('limit') || code.includes('truncated') || code === 'html-too-large');
+  return generic.warnings.some(({ code }) => code === 'conflicting-evidence' || code === 'invalid-option-matrix'
+    || code.includes('limit') || code.includes('truncated') || code === 'html-too-large');
 }
 
 export function parseFerrisWheelPressProduct({ html, pageUrl, retrievedAt }) {

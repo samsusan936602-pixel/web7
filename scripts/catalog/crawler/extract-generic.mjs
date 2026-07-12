@@ -160,20 +160,53 @@ function readEmbeddedProduct(product, basePath, source, pageUrl, result) {
   if (Array.isArray(product.tags) && product.tags.every(isText)) {
     addCandidate(result, 'tags', source, `${basePath}.tags`, [...product.tags]);
   }
+  const rawOptions = Array.isArray(product.options) ? product.options : [];
   const optionDefinitions = [];
-  if (Array.isArray(product.options)) {
-    for (let index = 0; index < product.options.length; index += 1) {
-      const option = product.options[index];
-      if (!isRecord(option) || !isText(option.name) || !Array.isArray(option.values) || !option.values.every(isText)) continue;
-      const numericPosition = Number(option.position ?? index + 1);
-      if (!Number.isInteger(numericPosition) || numericPosition < 1) continue;
-      optionDefinitions.push({ name: option.name, position: numericPosition, values: [...option.values] });
+  const optionNames = new Set();
+  const optionPositions = new Set();
+  let matrixValid = true;
+  for (let index = 0; index < rawOptions.length; index += 1) {
+    const option = rawOptions[index];
+    const position = isRecord(option) ? Number(option.position ?? index + 1) : NaN;
+    const normalizedName = isRecord(option) && isText(option.name) ? option.name.trim().toLocaleLowerCase('en-US') : '';
+    const valid = isRecord(option) && isText(option.name) && normalizedName.length > 0
+      && Number.isInteger(position) && position > 0
+      && Array.isArray(option.values) && option.values.length > 0 && option.values.every(isText)
+      && !optionNames.has(normalizedName) && !optionPositions.has(position);
+    if (!valid) matrixValid = false;
+    else {
+      optionNames.add(normalizedName);
+      optionPositions.add(position);
+      optionDefinitions.push({ name: option.name, position, values: [...option.values] });
     }
-    if (optionDefinitions.length === product.options.length && optionDefinitions.length > 0) {
-      for (let index = 0; index < optionDefinitions.length; index += 1) {
-        addCandidate(result, 'options', source, `${basePath}.options[${index}]`, optionDefinitions[index], { set: optionDefinitions });
-      }
+  }
+  if (optionDefinitions.some((definition, index) => definition.position !== index + 1)) matrixValid = false;
+  const variantOptionMaps = [];
+  const variants = Array.isArray(product.variants) ? product.variants : [];
+  for (let index = 0; index < variants.length; index += 1) {
+    const variant = variants[index];
+    const map = {};
+    if (!isRecord(variant)) {
+      variantOptionMaps.push(map);
+      continue;
     }
+    const optionEntries = Object.entries(variant).filter(([key]) => /^option\d+$/.test(key));
+    if (optionEntries.length > 0 && rawOptions.length === 0) matrixValid = false;
+    for (const [key, value] of optionEntries) {
+      if (!addCandidate(result, 'variantOptions', source, `${basePath}.variants[${index}].${key}`, value)) matrixValid = false;
+    }
+    for (const definition of optionDefinitions) {
+      const value = variant[`option${definition.position}`];
+      if (!isText(value) || !definition.values.includes(value)) matrixValid = false;
+      else map[definition.name] = value;
+    }
+    if (optionEntries.some(([key]) => !optionPositions.has(Number(key.slice(6))))) matrixValid = false;
+    variantOptionMaps.push(map);
+  }
+  if (!matrixValid) warnOnce(result.warnings, 'invalid-option-matrix', { field: 'options' });
+  for (let index = 0; index < rawOptions.length; index += 1) {
+    if (!addCandidate(result, 'options', source, `${basePath}.options[${index}]`, rawOptions[index],
+      matrixValid ? { set: optionDefinitions } : { invalid: true })) matrixValid = false;
   }
   if (Array.isArray(product.variants)) {
     for (let index = 0; index < product.variants.length; index += 1) {
@@ -193,15 +226,8 @@ function readEmbeddedProduct(product, basePath, source, pageUrl, result) {
         sku: isText(variant.sku) ? variant.sku : null,
         price, priceScale: price === null ? null : 'minor', currency,
         available: typeof variant.available === 'boolean' ? variant.available : null,
-        options: {}
+        options: matrixValid ? variantOptionMaps[index] : {}
       };
-      for (const definition of optionDefinitions) {
-        const key = `option${definition.position}`;
-        if (!isText(variant[key])) continue;
-        if (addCandidate(result, 'variantOptions', source, `${path}.${key}`, variant[key], { name: definition.name })) {
-          extracted.options[definition.name] = variant[key];
-        }
-      }
       if (!addCandidate(result, 'variants', source, path, variant)) {
         warnOnce(result.warnings, 'variant-limit');
         markVariantScalars(result);
@@ -221,16 +247,25 @@ function resolveScalars(result) {
     const candidates = result.evidence[field] ?? [];
     if (result[EVIDENCE_STATE].truncated.has(field)) {
       if (field === 'tags') result.fields.tags = [];
-      else if (field === 'options') result.options = [];
+      else if (field === 'options') {
+        result.options = [];
+        for (const variant of result.variants) variant.options = {};
+      }
       else result.fields[field] = null;
       if (field === 'price') result.fields.priceScale = null;
       continue;
     }
     const identities = new Set(candidates.map(({ value, scale, set }) =>
       JSON.stringify([typeof (set ?? value), set ?? value, scale ?? null])));
-    if (identities.size > 1) {
+    if (field === 'options' && candidates.some(({ invalid }) => invalid)) {
+      result.options = [];
+      for (const variant of result.variants) variant.options = {};
+    } else if (identities.size > 1) {
       if (field === 'tags') result.fields.tags = [];
-      else if (field === 'options') result.options = [];
+      else if (field === 'options') {
+        result.options = [];
+        for (const variant of result.variants) variant.options = {};
+      }
       else result.fields[field] = null;
       if (field === 'price') result.fields.priceScale = null;
       warnOnce(result.warnings, 'conflicting-evidence', { field, message: `Conflicting ${field} evidence remains unresolved.` });

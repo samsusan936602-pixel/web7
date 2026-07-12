@@ -72,16 +72,18 @@ test('rejects malformed Shopify metadata and option values instead of coercing t
   assert.equal(result.fields.vendor, null);
   assert.deepEqual(result.fields.tags, []);
   assert.deepEqual(result.options, []);
+  assert.equal(result.variants.every((variant) => Object.keys(variant.options).length === 0), true);
   assert.deepEqual(result.variants[0].options, {});
 });
 
 test('fails new identity and metadata fields closed on conflict and truncation', () => {
-  const first = { product: { id: 1, title: 'P', product_type: 'Fountain Pen', vendor: 'Own', tags: ['own'], options: [{ name: 'Nib', values: ['Fine'] }] } };
-  const second = { product: { id: 2, title: 'P', product_type: 'Ink', vendor: 'Other', tags: ['licensed'], options: [{ name: 'Size', values: ['10 ml'] }] } };
+  const first = { product: { id: 1, title: 'P', product_type: 'Fountain Pen', vendor: 'Own', tags: ['own'], options: [{ name: 'Nib', values: ['Fine'] }], variants: [{ id: 1, option1: 'Fine' }] } };
+  const second = { product: { id: 2, title: 'P', product_type: 'Ink', vendor: 'Other', tags: ['licensed'], options: [{ name: 'Size', values: ['10 ml'] }], variants: [{ id: 2, option1: '10 ml' }] } };
   const result = extractGenericProduct(script('application/json', first) + script('application/json', second), 'https://shop.example/products/p');
   for (const field of ['supplierProductId', 'productType', 'vendor']) assert.equal(result.fields[field], null);
   assert.deepEqual(result.fields.tags, []);
   assert.deepEqual(result.options, []);
+  assert.equal(result.variants.every((variant) => Object.keys(variant.options).length === 0), true);
   for (const field of ['supplierProductId', 'productType', 'vendor', 'tags', 'options']) {
     assert.equal(result.warnings.some((warning) => warning.code === 'conflicting-evidence' && warning.field === field), true);
   }
@@ -94,6 +96,55 @@ test('fails new identity and metadata fields closed on conflict and truncation',
     const value = field === 'options' ? truncated.options : truncated.fields[field];
     assert.deepEqual(value, ['tags', 'options'].includes(field) ? [] : null);
     assert.equal(truncated.warnings.some((warning) => warning.code === 'truncated-evidence' && warning.field === field), true);
+  }
+});
+
+test('rejects the entire option matrix when valid and malformed definitions are mixed', () => {
+  const product = {
+    id: 1, title: 'Mixed definitions',
+    options: [{ name: 'Nib', position: 1, values: ['Fine'] }, { name: 'Trim', position: 2, values: 'Gold' }],
+    variants: [{ id: 1, title: 'Fine / Gold', option1: 'Fine', option2: 'Gold' }]
+  };
+  const result = extractGenericProduct(script('application/json', { product }), 'https://shop.example/products/mixed');
+  assert.deepEqual(result.options, []);
+  assert.deepEqual(result.variants[0].options, {});
+  assert.equal(result.warnings.some(({ code }) => code === 'invalid-option-matrix'), true);
+  assert.deepEqual(result.evidence.options.map(({ path }) => path), [
+    'scripts[0].$.product.options[0]', 'scripts[0].$.product.options[1]'
+  ]);
+  assert.deepEqual(result.evidence.variantOptions.map(({ path }) => path), [
+    'scripts[0].$.product.variants[0].option1', 'scripts[0].$.product.variants[0].option2'
+  ]);
+});
+
+test('rejects duplicate normalized option names and duplicate or non-positive positions atomically', () => {
+  for (const options of [
+    [{ name: 'Nib', position: 1, values: ['Fine'] }, { name: ' nib ', position: 2, values: ['Fine'] }],
+    [{ name: 'Nib', position: 1, values: ['Fine'] }, { name: 'Trim', position: 1, values: ['Gold'] }],
+    [{ name: 'Nib', position: 0, values: ['Fine'] }]
+  ]) {
+    const result = extractGenericProduct(script('application/json', {
+      product: { id: 1, title: 'Duplicates', options, variants: [{ id: 1, option1: 'Fine', option2: 'Gold' }] }
+    }), 'https://shop.example/products/duplicates');
+    assert.deepEqual(result.options, []);
+    assert.deepEqual(result.variants[0].options, {});
+    assert.equal(result.warnings.some(({ code }) => code === 'invalid-option-matrix'), true);
+  }
+});
+
+test('rejects undeclared values and missing or extra variant axes without a partial matrix', () => {
+  const options = [{ name: 'Nib', position: 1, values: ['Fine'] }, { name: 'Trim', position: 2, values: ['Gold'] }];
+  for (const variant of [
+    { id: 1, option1: 'Medium', option2: 'Gold' },
+    { id: 1, option1: 'Fine' },
+    { id: 1, option1: 'Fine', option2: 'Gold', option3: 'Extra' }
+  ]) {
+    const result = extractGenericProduct(script('application/json', {
+      product: { id: 1, title: 'Invalid variant', options, variants: [variant] }
+    }), 'https://shop.example/products/invalid-variant');
+    assert.deepEqual(result.options, []);
+    assert.deepEqual(result.variants[0].options, {});
+    assert.equal(result.warnings.some(({ code }) => code === 'invalid-option-matrix'), true);
   }
 });
 

@@ -142,3 +142,18 @@ test('matches IP only in the canonical product pathname, never query or fragment
   assert.equal(licensed.status, 'blocked');
   assert.equal(licensed.exclusions[0].value, '/products/warner-bros-batman-pen');
 });
+
+test('keeps an invalid or partial source option matrix in needs-input', () => {
+  const html = shopify({
+    id: 8, title: 'Malformed Fountain Pen', product_type: 'Fountain Pen', vendor: 'Ferris Wheel Press', tags: ['own-brand'],
+    options: [{ name: 'Nib', position: 1, values: ['Fine'] }, { name: 'Trim', position: 2, values: ['Gold'] }],
+    variants: [{ id: 1, title: 'Medium / Gold', option1: 'Medium', option2: 'Gold', price: 2200, currency: 'USD', available: true }]
+  });
+  const parsed = parseFerrisWheelPressProduct({
+    html, pageUrl: 'https://ferriswheelpress.com/products/malformed-pen', retrievedAt: '2026-07-13'
+  });
+  assert.equal(parsed.status, 'needs-input');
+  assert.equal(parsed.decision.reason, 'unresolved-generic-evidence');
+  assert.deepEqual(parsed.product.variants[0].options, {});
+  assert.equal(parsed.genericEvidence.warnings.some(({ code }) => code === 'invalid-option-matrix'), true);
+});
