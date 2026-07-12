@@ -133,8 +133,9 @@ test('bounds aggregate scripts, graph nodes, variants, images, and traversal dep
 
   const variantProduct = { product: { id: 1, title: 'P', variants: Array.from({ length: 257 }, (_, i) => ({ id: i })) } };
   const variantResult = extractGenericProduct(script('application/json', variantProduct), 'https://shop.example/item');
-  assert.equal(variantResult.variants.length, 256);
-  assert.equal(variantResult.warnings.some(({ code }) => code === 'variant-limit'), true);
+  assert.equal(variantResult.variants.length, variantResult.evidence.variants.length);
+  assert.equal(variantResult.variants.length <= 128, true);
+  assert.equal(variantResult.warnings.some(({ code, field }) => code === 'truncated-evidence' && field === 'variants'), true);
 
   let deep = { '@type': 'Product', name: 'too deep' };
   for (let i = 0; i < 22; i += 1) deep = { '@graph': [deep] };
@@ -152,4 +153,30 @@ test('caps JSON-LD offers and aggregate evidence candidates', () => {
   assert.equal(Object.values(result.evidence).flat().length <= 1_024, true);
   assert.equal(result.warnings.some(({ code }) => code === 'offer-limit'), true);
   assert.equal(result.warnings.some(({ code }) => code === 'evidence-limit'), true);
+});
+
+test('does not resolve an early price when later offer evidence is truncated', () => {
+  const offers = Array.from({ length: 20_000 }, (_, index) => ({ price: index === 19_999 ? '20' : '10' }));
+  const result = extractGenericProduct(script('application/ld+json', {
+    '@type': 'Product', name: 'Late conflict', offers
+  }), 'https://shop.example/item');
+  assert.equal(result.fields.price, null);
+  assert.equal(result.fields.priceScale, null);
+  assert.equal(result.warnings.some(({ code, field }) => code === 'truncated-evidence' && field === 'price'), true);
+});
+
+test('returns only images and variants that retain one-to-one provenance', () => {
+  const product = {
+    id: 1, title: 'Flood',
+    images: Array.from({ length: 257 }, (_, index) => `/image-${index}.jpg`),
+    variants: Array.from({ length: 257 }, (_, index) => ({ id: index, price: index, currency: 'USD' }))
+  };
+  const result = extractGenericProduct(script('application/json', { product }), 'https://shop.example/item');
+  assert.equal(result.images.length, result.evidence.images.length);
+  assert.equal(result.variants.length, result.evidence.variants.length);
+  assert.equal(result.images.length <= 128, true);
+  assert.equal(result.variants.length <= 128, true);
+  assert.deepEqual(result.images.map(({ path }) => path), result.evidence.images.map(({ path }) => path));
+  assert.deepEqual(result.variants.map((_, index) => result.evidence.variants[index].path),
+    result.evidence.variants.map(({ path }) => path));
 });

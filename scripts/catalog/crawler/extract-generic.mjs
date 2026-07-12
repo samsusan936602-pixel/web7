@@ -2,10 +2,10 @@ import * as cheerio from 'cheerio';
 
 const LIMITS = Object.freeze({
   html: 2_000_000, scripts: 64, scriptBytes: 1_000_000, aggregateScriptBytes: 1_500_000,
-  graphNodes: 128, depth: 20, offers: 256, variants: 256, images: 256, evidence: 128
+  graphNodes: 128, depth: 20, offers: 256, variants: 256, images: 256, evidencePerField: 128
 });
 const SCALAR_FIELDS = ['title', 'description', 'sku', 'price', 'currency', 'url'];
-const EVIDENCE_COUNT = Symbol('evidenceCount');
+const EVIDENCE_STATE = Symbol('evidenceState');
 
 function emptyResult(warnings = []) {
   return {
@@ -37,12 +37,22 @@ function warnOnce(warnings, code, extra = {}) {
 }
 
 function addCandidate(result, field, source, path, value, metadata = {}) {
-  if ((result[EVIDENCE_COUNT] ?? 0) >= LIMITS.evidence) {
-    warnOnce(result.warnings, 'evidence-limit');
-    return;
+  const state = result[EVIDENCE_STATE];
+  const count = state.counts.get(field) ?? 0;
+  if (count >= LIMITS.evidencePerField) {
+    state.truncated.add(field);
+    warnOnce(result.warnings, 'evidence-limit', { field });
+    warnOnce(result.warnings, 'truncated-evidence', { field });
+    return false;
   }
-  result[EVIDENCE_COUNT] = (result[EVIDENCE_COUNT] ?? 0) + 1;
+  state.counts.set(field, count + 1);
   (result.evidence[field] ??= []).push({ source, path, value, ...metadata });
+  return true;
+}
+
+function markTruncated(result, field) {
+  result[EVIDENCE_STATE].truncated.add(field);
+  warnOnce(result.warnings, 'truncated-evidence', { field });
 }
 
 function collectProductNodes(value, rootPath, state, depth = 0) {
@@ -94,8 +104,11 @@ function addImage(value, pageUrl, source, path, result) {
   if (!url) return;
   const numericWidth = isRecord(value) ? Number(value.width) : NaN;
   const width = Number.isFinite(numericWidth) && numericWidth >= 0 ? numericWidth : null;
+  if (!addCandidate(result, 'images', source, path, value)) {
+    warnOnce(result.warnings, 'image-limit');
+    return;
+  }
   result.images.push({ url, width, source, path });
-  addCandidate(result, 'images', source, path, value);
 }
 
 function readJsonLdProduct(product, basePath, source, pageUrl, result) {
@@ -103,7 +116,10 @@ function readJsonLdProduct(product, basePath, source, pageUrl, result) {
     if (isText(product[key])) addCandidate(result, field, source, `${basePath}.${key}`, product[key]);
   }
   const offers = Array.isArray(product.offers) ? product.offers : product.offers === undefined ? [] : [product.offers];
-  if (offers.length > LIMITS.offers) warnOnce(result.warnings, 'offer-limit');
+  if (offers.length > LIMITS.offers) {
+    warnOnce(result.warnings, 'offer-limit');
+    for (const field of ['price', 'currency', 'url']) markTruncated(result, field);
+  }
   offers.slice(0, LIMITS.offers).forEach((offer, index) => {
     if (!isRecord(offer)) return;
     const offerPath = `${basePath}.offers[${index}]`;
@@ -135,14 +151,18 @@ function readEmbeddedProduct(product, basePath, source, pageUrl, result) {
       const path = `${basePath}.variants[${index}]`;
       const price = isText(variant.price) || Number.isFinite(variant.price) ? variant.price : null;
       const currency = isText(variant.currency) ? variant.currency : null;
-      result.variants.push({
+      const extracted = {
         id: isText(variant.id) || Number.isFinite(variant.id) ? variant.id : null,
         title: isText(variant.title) ? variant.title : null,
         sku: isText(variant.sku) ? variant.sku : null,
         price, priceScale: price === null ? null : 'minor', currency,
         available: typeof variant.available === 'boolean' ? variant.available : null
-      });
-      addCandidate(result, 'variants', source, path, variant);
+      };
+      if (!addCandidate(result, 'variants', source, path, variant)) {
+        warnOnce(result.warnings, 'variant-limit');
+        break;
+      }
+      result.variants.push(extracted);
       if (price !== null) addCandidate(result, 'price', source, `${path}.price`, price, { scale: 'minor' });
       if (currency !== null) addCandidate(result, 'currency', source, `${path}.currency`, currency);
     }
@@ -154,6 +174,11 @@ function readEmbeddedProduct(product, basePath, source, pageUrl, result) {
 function resolveScalars(result) {
   for (const field of SCALAR_FIELDS) {
     const candidates = result.evidence[field] ?? [];
+    if (result[EVIDENCE_STATE].truncated.has(field)) {
+      result.fields[field] = null;
+      if (field === 'price') result.fields.priceScale = null;
+      continue;
+    }
     const identities = new Set(candidates.map(({ value, scale }) => JSON.stringify([typeof value, value, scale ?? null])));
     if (identities.size > 1) {
       result.fields[field] = null;
@@ -172,6 +197,9 @@ export function extractGenericProduct(html, pageUrl) {
     return emptyResult([{ code: 'html-too-large' }]);
   }
   const result = emptyResult();
+  Object.defineProperty(result, EVIDENCE_STATE, {
+    value: { counts: new Map(), truncated: new Set() }
+  });
   const $ = cheerio.load(html);
   const state = { warnings: result.warnings, graphNodes: 0, aggregateBytes: 0 };
   const scripts = $('script').filter((_, element) => ['application/ld+json', 'application/json'].includes($(element).attr('type'))).toArray();
