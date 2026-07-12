@@ -24,12 +24,53 @@ async function expectNoDocumentOverflow(page: Page) {
 
 async function expectUnclipped(locator: Locator, label: string) {
   await expect(locator, label).toBeVisible();
-  const clipping = await locator.evaluate((node) => ({
-    horizontal: node.scrollWidth - node.clientWidth,
-    vertical: node.scrollHeight - node.clientHeight
-  }));
+  await locator.scrollIntoViewIfNeeded();
+  const box = await locator.boundingBox();
+  expect(box, `${label} bounding box`).not.toBeNull();
+  const clipping = await locator.evaluate((node) => {
+    const rect = node.getBoundingClientRect();
+    const clippingValues = new Set(["auto", "clip", "hidden", "scroll"]);
+    const ancestors = [];
+    for (let ancestor = node.parentElement; ancestor; ancestor = ancestor.parentElement) {
+      const style = getComputedStyle(ancestor);
+      const clipsX = clippingValues.has(style.overflowX);
+      const clipsY = clippingValues.has(style.overflowY);
+      if (!clipsX && !clipsY) continue;
+      const ancestorRect = ancestor.getBoundingClientRect();
+      ancestors.push({
+        clipsX,
+        clipsY,
+        left: ancestorRect.left + ancestor.clientLeft,
+        right: ancestorRect.left + ancestor.clientLeft + ancestor.clientWidth,
+        top: ancestorRect.top + ancestor.clientTop,
+        bottom: ancestorRect.top + ancestor.clientTop + ancestor.clientHeight
+      });
+    }
+    return {
+      horizontal: node.scrollWidth - node.clientWidth,
+      vertical: node.scrollHeight - node.clientHeight,
+      rect: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom },
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+      ancestors
+    };
+  });
+  const tolerance = 1;
+  expect(box!.x, `${label} viewport left`).toBeGreaterThanOrEqual(-tolerance);
+  expect(box!.y, `${label} viewport top`).toBeGreaterThanOrEqual(-tolerance);
+  expect(box!.x + box!.width, `${label} viewport right`).toBeLessThanOrEqual(clipping.viewport.width + tolerance);
+  expect(box!.y + box!.height, `${label} viewport bottom`).toBeLessThanOrEqual(clipping.viewport.height + tolerance);
   expect(clipping.horizontal, `${label} horizontal clipping`).toBeLessThanOrEqual(2);
   expect(clipping.vertical, `${label} vertical clipping`).toBeLessThanOrEqual(2);
+  for (const [index, ancestor] of clipping.ancestors.entries()) {
+    if (ancestor.clipsX) {
+      expect(clipping.rect.left, `${label} ancestor ${index + 1} left crop`).toBeGreaterThanOrEqual(ancestor.left - tolerance);
+      expect(clipping.rect.right, `${label} ancestor ${index + 1} right crop`).toBeLessThanOrEqual(ancestor.right + tolerance);
+    }
+    if (ancestor.clipsY) {
+      expect(clipping.rect.top, `${label} ancestor ${index + 1} top crop`).toBeGreaterThanOrEqual(ancestor.top - tolerance);
+      expect(clipping.rect.bottom, `${label} ancestor ${index + 1} bottom crop`).toBeLessThanOrEqual(ancestor.bottom + tolerance);
+    }
+  }
 }
 
 async function expectImageUndistorted(image: Locator, label: string) {
@@ -106,6 +147,23 @@ test.beforeEach(async ({ page }) => {
 for (const viewport of viewports) {
   test(`${viewport.name} purchase-path states remain visually usable`, async ({ page, browserName }) => {
     await page.setViewportSize(viewport);
+
+    if (viewport.name === "mobile") {
+      await page.evaluate(() => {
+        const crop = document.createElement("div");
+        crop.dataset.unclippedProbe = "crop";
+        crop.style.cssText = "position:fixed;left:0;top:0;width:20px;height:20px;overflow:hidden";
+        const action = document.createElement("button");
+        action.textContent = "Probe";
+        action.setAttribute("aria-label", "Clipped action probe");
+        action.style.cssText = "width:120px;height:40px;white-space:nowrap";
+        crop.append(action);
+        document.body.append(crop);
+      });
+      await expect(expectUnclipped(page.getByRole("button", { name: "Clipped action probe" }), "synthetic clipped action"))
+        .rejects.toThrow();
+      await page.locator('[data-unclipped-probe="crop"]').evaluate((node) => node.remove());
+    }
 
     await expectNoDocumentOverflow(page);
     await expectUnclipped(page.getByRole("button", { name: "Add to bag" }), "home primary action");

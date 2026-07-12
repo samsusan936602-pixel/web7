@@ -25,12 +25,18 @@ The local Chromium engineering gate passed. Firefox is configured but was not ex
 | `npx playwright test --project=chromium --reporter=line` | 1 | Initial diagnostic run exposed Playwright collecting Node `*.test.ts`; browser specs had not failed. |
 | `npx playwright test --project=chromium --reporter=line` (after `testMatch`) | 0 | 37/37 browser tests passed; owned fixture cleanup verified. |
 | `npm audit` | 0 | 0 vulnerabilities. |
+| `npx playwright test tests/p0-visual.spec.ts --project=chromium --reporter=line` (strengthened clipping review) | 0 | 4/4 passed, including the synthetic ancestor-crop probe. |
+| `npx playwright test --project=chromium --reporter=line` (strengthened clipping review) | 0 | 37/37 passed; owned fixture cleanup verified. |
+| `npm run lint` (strengthened clipping review) | 0 | Passed. |
+| `npx tsc --noEmit` (strengthened clipping review) | 0 | Passed. |
 
 The default unqualified `npx playwright test` remains expected to attempt both named projects. It was not represented as green locally because Firefox cannot launch here. The passing local full browser command was intentionally Chromium-only.
 
 ## Browser and viewport coverage
 
 Chromium was executed at 390×844, 768×1024, 1024×768, and 1440×1000. Each viewport covered home, real PDP, zoom dialog, empty category, empty bag, and populated bag. Checks assert no document horizontal overflow, clipped primary action, offscreen or overlapping drawer controls, or distorted product images.
+
+Primary-action clipping checks first scroll the action into view, require a non-null bounding box fully inside the viewport within 1px, retain the action's own horizontal/vertical scroll-dimension checks, and compare its rectangle with the client/padding rectangle of every `overflow: auto`, `clip`, `hidden`, or `scroll` ancestor. A synthetic control cropped by an `overflow:hidden` ancestor runs inside the existing mobile case and proves the helper rejects ancestor cropping without adding a fifth visual test. The strengthened assertions pass the current home, empty-category, populated-bag, and PDP actions without a production change.
 
 Firefox has a named project but no executed behavior coverage in this run. WebKit has neither configured nor executed coverage because installed support could not be proved without an external install.
 
