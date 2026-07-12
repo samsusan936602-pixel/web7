@@ -1,0 +1,19 @@
+# Controlled product crawler
+
+The crawler creates review candidates only. It does not approve products, call Shopify, deploy, publish, or import during a crawl.
+
+## Commands
+
+- `npm run catalog:crawl -- --source ferris-wheel-press` fetches current robots rules first, then performs the controlled Ferris crawl.
+- `npm run catalog:manifest` reads verified candidate revisions and writes `data/catalog/review-manifest.json` and `data/catalog/review-manifest.md`.
+- `npm run catalog:import -- --approval <path> --dry-run` is the required preview form. Omit `--dry-run` only after separately creating and reviewing an explicit approval bundle.
+
+Candidate revisions are under `data/catalog/candidates/`; resumable state belongs under `data/catalog/crawler-checkpoints/`. These paths, downloaded candidate media, manifests, and approvals are ignored and must remain uncommitted.
+
+## Safety and review
+
+Ferris is fixed at concurrency 1 with at least 750 ms between requests, two bounded attempts, 20-second request timeouts, and a 4 MiB HTML limit. Robots denial, unavailable robots, redirects, unknown hosts, unknown flags, and unexpected markup fail closed. Only same-host allowlisted collection and product paths are eligible.
+
+Every licensed or third-party-IP match remains visible as `blocked`; uncertain facts remain `needs-input`; only complete own-brand candidates may be `reviewable`. Review the manifest for missing facts, duplicate IDs/SKUs, currencies, image dimensions, unusually high volume, and licensed exclusions. A manifest is not approval.
+
+Recovery is rerunning the crawl from its ignored checkpoint, then regenerating the manifest. Never edit a hashed candidate revision. Adding a source requires a reviewed registry entry, exact host/path policy, robots tests, adapter fixtures, rate limits, and CLI allowlisting. No command in this workflow uses Shopify APIs.
