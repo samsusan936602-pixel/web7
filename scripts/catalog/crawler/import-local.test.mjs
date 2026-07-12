@@ -139,7 +139,7 @@ test("idempotently recovers an interrupted replacement journal before doing new 
   await writeFile(paths.catalogPath, "partial");
   await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "applying", transactionId: "recovery-test",
     actions: [{ type: "replace", destination: paths.catalogPath, backup, hash: hashBytes(Buffer.from("partial")),
-      previousHash: hashBytes(original), temp: path.join(path.dirname(paths.catalogPath), ".products.replace-recovery-test"), status: "applied" }] });
+      previousHash: hashBytes(original), temp: path.join(path.dirname(paths.catalogPath), ".products.json.replace-recovery-test"), status: "applied" }] });
   await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true });
   const restored = JSON.parse(original); const after = JSON.parse(await readFile(paths.catalogPath));
   assert.deepEqual(after, restored);
@@ -153,7 +153,7 @@ test("finishes cleanup rather than reverting a journal already marked committed"
   const committed = await readFile(paths.catalogPath);
   await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "committed", transactionId: "committed-test",
     actions: [{ type: "replace", destination: paths.catalogPath, backup, hash: hashBytes(committed), previousHash: hashBytes(Buffer.from("old")),
-      temp: path.join(path.dirname(paths.catalogPath), ".products.replace-committed-test"), status: "applied" }] });
+      temp: path.join(path.dirname(paths.catalogPath), ".products.json.replace-committed-test"), status: "applied" }] });
   await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true });
   assert.deepEqual(await readFile(paths.catalogPath), committed);
   assert.equal(await existsForTest(backup), false);
@@ -283,16 +283,34 @@ test("a checksummed journal cannot redirect recovery outside scoped production p
   assert.equal(await readFile(outside, "utf8"), "outside-safe");
 });
 
+test("checksummed journals reject forged sibling temp and media marker names", async (t) => {
+  for (const kind of ["replace", "media"]) await t.test(kind, async (t) => {
+    const paths = await setup(t); const transactionId = `forged-${kind}`; let action;
+    if (kind === "replace") action = { type: "replace", destination: paths.catalogPath, backup: `${paths.catalogPath}.import-backup-${transactionId}`,
+      hash: hashBytes(Buffer.from("new")), previousHash: hashBytes(await readFile(paths.catalogPath)), status: "planned",
+      temp: path.join(path.dirname(paths.catalogPath), `.user-file-${transactionId}`) };
+    else {
+      const destination = path.join(paths.publicRoot, "products", "existing", "new.jpg");
+      action = { type: "media", mode: "file", destination, existed: false, files: [{ name: "new.jpg", hash: hashBytes(Buffer.from("new")) }],
+        hash: hashBytes(Buffer.from("new")), marker: path.join(paths.publicRoot, "products", `.user-marker-${transactionId}`), staging: null,
+        temp: path.join(paths.publicRoot, "products", `.user-marker-${transactionId}.tmp`), status: "planned" };
+    }
+    await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "planned", transactionId, actions: [action] });
+    await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /forged|outside transaction scope/i);
+  });
+});
+
 test("journal recovery rejects a nested product junction before reading or unlinking its outside victim", async (t) => {
   const paths = await setup(t); const outside = path.join(paths.root, "outside-recovery"); await mkdir(outside);
   const victim = path.join(outside, "victim.jpg"); const bytes = Buffer.from("outside-byte-exact"); await writeFile(victim, bytes);
   const trap = path.join(paths.publicRoot, "products", "trap");
   try { await symlink(outside, trap, process.platform === "win32" ? "junction" : "dir"); }
   catch (error) { if (error.code === "EPERM") return t.skip("junction creation unavailable"); throw error; }
+  const destination = path.join(trap, "victim.jpg"); const token = hashBytes(destination).slice(0, 16);
+  const marker = path.join(paths.publicRoot, "products", `.import-marker-junction-test-${token}`);
   await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "applying", transactionId: "junction-test",
-    actions: [{ type: "media", destination: path.join(trap, "victim.jpg"), existed: false,
-      hash: hashBytes(bytes), createdByTransaction: true, dev: 0, ino: 0, parentCreated: false, parentDev: null, parentIno: null,
-      temp: path.join(trap, "victim.jpg.tmp-junction-test"), status: "applied" }] });
+    actions: [{ type: "media", mode: "file", destination, existed: false, files: [{ name: "victim.jpg", hash: hashBytes(bytes) }],
+      hash: hashBytes(bytes), marker, staging: null, temp: `${marker}.tmp`, status: "applied" }] });
   await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /symbolic|junction|reparse|resolve/i);
   assert.deepEqual(await readFile(victim), bytes);
 });
@@ -316,7 +334,7 @@ test("validation can reject an unrelated orphan from the complete prospective tr
 });
 
 test("an EEXIST concurrent media winner is hash-verified and never removed as transaction-owned", async (t) => {
-  const paths = await setup(t); const destination = path.join(paths.publicRoot, "products", "blue-ink", "01-c1c2b34cac78.jpg"); let won = false;
+  const paths = await setup(t); const destination = path.join(paths.publicRoot, "products", "blue-ink", "01-c1c2b34cac78.jpg"); await mkdir(path.dirname(destination)); let won = false;
   await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate, fault: async (point) => {
     if (point === "before-media-link-0") { await writeFile(destination, Buffer.from([0xff, 0xd8, 1, 2, 0xff, 0xd9]), { flag: "wx" }); won = true; }
     if (point === "before-replace-0") throw new Error("stop after winner");
@@ -325,16 +343,17 @@ test("an EEXIST concurrent media winner is hash-verified and never removed as tr
 });
 
 test("a parent junction race after mkdir is rejected before media temp or link creation", async (t) => {
-  const paths = await setup(t); const parent = path.join(paths.publicRoot, "products", "blue-ink"); const outside = path.join(paths.root, "race-outside"); await mkdir(outside);
+  const paths = await setup(t); const before = await snapshot(paths); const parent = path.join(paths.publicRoot, "products", "blue-ink"); const outside = path.join(paths.root, "race-outside"); await mkdir(outside);
   let raced = false;
   await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate, fault: async (point) => {
     if (point !== "after-media-mkdir-unverified-0") return;
-    await rm(parent, { recursive: true });
     try { await symlink(outside, parent, process.platform === "win32" ? "junction" : "dir"); raced = true; }
     catch (error) { if (error.code !== "EPERM") throw error; }
   } }), /symbolic|junction|reparse|resolve|EPERM/i);
   if (!raced) return t.skip("junction creation unavailable");
+  await rm(parent, { recursive: true });
   assert.deepEqual(await readdir(outside), []);
+  assert.deepEqual(await snapshot(paths), before);
 });
 
 test("atomic replacement capability failure rolls back published media without touching old files", async (t) => {
