@@ -83,7 +83,7 @@ function parseJournal(bytes) {
   const { checksum, ...payload } = journal;
   if (!HASH.test(checksum ?? "") || sha256(canonicalJson(payload)) !== checksum) throw new Error("transaction journal checksum mismatch");
   for (const action of journal.actions) {
-    const expected = action.type === "media" ? "destination,existed,files,hash,marker,mode,staging,status,temp,type" : "backup,destination,hash,previousHash,status,temp,type";
+    const expected = action.type === "media" ? "createdByTransaction,destination,existed,files,hash,marker,mode,staging,status,temp,type" : "backup,destination,hash,previousHash,status,temp,type";
     if (!action || Object.keys(action).sort().join(",") !== expected || !["planned", "backup-ready", "applied"].includes(action.status) ||
         !["media", "replace"].includes(action.type) || !HASH.test(action.hash ?? "")) throw new Error("transaction journal action is malformed");
   }
@@ -169,20 +169,30 @@ async function recover(journalPath, scope) {
     for (const action of journal.actions) {
       if (action.type === "replace") await rm(action.backup, { force: true });
       else if (action.mode === "file") {
-        await resolvedInside(publicRoot, action.marker, "committed media marker"); await resolvedInside(publicRoot, action.destination, "committed media destination");
-        const markerInfo = await lstat(action.marker); const destinationInfo = await lstat(action.destination);
-        if (!markerInfo.isFile() || markerInfo.isSymbolicLink() || !destinationInfo.isFile() || destinationInfo.isSymbolicLink() ||
-            markerInfo.dev !== destinationInfo.dev || markerInfo.ino !== destinationInfo.ino ||
-            sha256(await readVerified(action.marker, publicRoot, "committed media marker")) !== action.hash)
-          throw new Error("committed media marker ownership does not match destination");
-        await assertNoReparse(action.marker, "committed media marker"); await unlink(action.marker);
+        if (await exists(action.marker)) {
+          await resolvedInside(publicRoot, action.marker, "committed media marker"); const markerInfo = await lstat(action.marker);
+          if (!markerInfo.isFile() || markerInfo.isSymbolicLink() || sha256(await readVerified(action.marker, publicRoot, "committed media marker")) !== action.hash)
+            throw new Error("committed media marker is invalid");
+          if (action.createdByTransaction) {
+            await resolvedInside(publicRoot, action.destination, "committed media destination"); const destinationInfo = await lstat(action.destination);
+            if (!destinationInfo.isFile() || destinationInfo.isSymbolicLink() || markerInfo.dev !== destinationInfo.dev || markerInfo.ino !== destinationInfo.ino)
+              throw new Error("committed media marker ownership does not match destination");
+          }
+          await assertNoReparse(action.marker, "committed media marker"); await unlink(action.marker);
+        }
       }
       else {
         const manifest = path.join(action.destination, path.basename(action.temp));
-        await resolvedInside(publicRoot, action.destination, "committed media directory");
-        await resolvedInside(publicRoot, action.marker, "committed ownership marker"); await resolvedInside(publicRoot, manifest, "committed ownership manifest");
-        if (sha256(await readVerified(manifest, publicRoot, "committed ownership manifest")) !== action.hash) throw new Error("committed ownership manifest mismatch");
-        await unlink(action.marker); await unlink(manifest);
+        if (await exists(action.marker)) {
+          await resolvedInside(publicRoot, action.destination, "committed media directory"); await resolvedInside(publicRoot, action.marker, "committed ownership marker");
+          const markerInfo = await lstat(action.marker); if (!markerInfo.isFile() || markerInfo.isSymbolicLink()) throw new Error("committed ownership marker is invalid");
+          await unlink(action.marker);
+        }
+        if (await exists(manifest)) {
+          await resolvedInside(publicRoot, manifest, "committed ownership manifest");
+          if (sha256(await readVerified(manifest, publicRoot, "committed ownership manifest")) !== action.hash) throw new Error("committed ownership manifest mismatch");
+          await unlink(manifest);
+        }
       }
     }
   } else {
@@ -357,14 +367,14 @@ export async function importApprovedCandidates({ approvalPath, candidateRoot, ca
         const token = sha256(directory).slice(0, 16); const staging = path.join(productsRoot, `.import-directory-${transactionId}-${token}`);
         const manifestBytes = Buffer.from(canonicalJson(files.map(({ name, hash }) => ({ name, hash }))));
         mediaActions.push({ type: "media", mode: "directory", destination: directory, existed: false, files: files.map(({ name, hash }) => ({ name, hash })),
-          hash: sha256(manifestBytes), marker: path.join(directory, `.import-owner-${transactionId}`), staging,
+          hash: sha256(manifestBytes), marker: path.join(directory, `.import-owner-${transactionId}`), staging, createdByTransaction: false,
           temp: path.join(staging, `.manifest-${transactionId}.json`), status: "planned", bytes: files, manifestBytes });
       } else for (const file of files) {
         const destination = path.join(directory, file.name); const existed = await exists(destination);
         if (existed && sha256(await readVerified(destination, publicRoot, "production media")) !== file.hash) throw new Error("conflicting approval replay media");
         const token = sha256(destination).slice(0, 16); const marker = path.join(productsRoot, `.import-marker-${transactionId}-${token}`);
         mediaActions.push({ type: "media", mode: "file", destination, existed, files: [{ name: file.name, hash: file.hash }], hash: file.hash,
-          marker, staging: null, temp: `${marker}.tmp`, status: "planned", bytes: file.bytes });
+          marker, staging: null, temp: `${marker}.tmp`, status: "planned", createdByTransaction: false, bytes: file.bytes });
       }
     }
     if (canonicalJson(current) === canonicalJson(prospective) && oldGeneratedBytes.equals(generatedBytes) && mediaActions.every(({ existed }) => existed)) return summary;
@@ -395,15 +405,17 @@ export async function importApprovedCandidates({ approvalPath, candidateRoot, ca
           await fsyncDirectory(action.staging); await fault(`after-media-temp-fsync-${index}`);
           await fault(`after-media-mkdir-${index}`); await fault(`before-media-link-${index}`);
           await ownedDirectory(action.staging, publicRoot, identity, "new media staging before rename");
-          await rename(action.staging, action.destination); await fault(`after-media-link-${index}`);
+          await rename(action.staging, action.destination); action.createdByTransaction = true; journal.actions[index].createdByTransaction = true;
+          await writeJournal(journalPath, journal); await fault(`after-media-link-${index}`);
         } else if (!action.existed) {
           await fault(`before-media-temp-write-${index}`); const handle = await open(action.temp, "wx");
           try { await handle.writeFile(action.bytes); await fault(`after-media-temp-write-${index}`); await handle.sync(); await fault(`after-media-temp-fsync-${index}`); }
           finally { await handle.close(); }
           await rename(action.temp, action.marker); await fault(`before-media-link-${index}`);
-          try { await link(action.marker, action.destination); } catch (error) {
+          try { await link(action.marker, action.destination); action.createdByTransaction = true; } catch (error) {
             if (error.code !== "EEXIST" || sha256(await readVerified(action.destination, publicRoot, "production media")) !== action.hash) throw error;
           }
+          journal.actions[index].createdByTransaction = action.createdByTransaction; await writeJournal(journalPath, journal);
           await fault(`after-media-link-${index}`);
         }
         journal.actions[index].status = "applied"; await writeJournal(journalPath, journal); await fault(`after-media-${index}`);

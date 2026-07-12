@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from "node:fs/promises";
+import { link, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -294,7 +294,7 @@ test("checksummed journals reject forged sibling temp and media marker names", a
       temp: path.join(path.dirname(paths.catalogPath), `.user-file-${transactionId}`) };
     else {
       const destination = path.join(paths.publicRoot, "products", "existing", "new.jpg");
-      action = { type: "media", mode: "file", destination, existed: false, files: [{ name: "new.jpg", hash: hashBytes(Buffer.from("new")) }],
+      action = { type: "media", mode: "file", destination, existed: false, createdByTransaction: false, files: [{ name: "new.jpg", hash: hashBytes(Buffer.from("new")) }],
         hash: hashBytes(Buffer.from("new")), marker: path.join(paths.publicRoot, "products", `.user-marker-${transactionId}`), staging: null,
         temp: path.join(paths.publicRoot, "products", `.user-marker-${transactionId}.tmp`), status: "planned" };
     }
@@ -312,7 +312,7 @@ test("journal recovery rejects a nested product junction before reading or unlin
   const destination = path.join(trap, "victim.jpg"); const token = hashBytes(destination).slice(0, 16);
   const marker = path.join(paths.publicRoot, "products", `.import-marker-junction-test-${token}`);
   await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "applying", transactionId: "junction-test",
-    actions: [{ type: "media", mode: "file", destination, existed: false, files: [{ name: "victim.jpg", hash: hashBytes(bytes) }],
+    actions: [{ type: "media", mode: "file", destination, existed: false, createdByTransaction: true, files: [{ name: "victim.jpg", hash: hashBytes(bytes) }],
       hash: hashBytes(bytes), marker, staging: null, temp: `${marker}.tmp`, status: "applied" }] });
   await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /symbolic|junction|reparse|resolve/i);
   assert.deepEqual(await readFile(victim), bytes);
@@ -343,6 +343,35 @@ test("an EEXIST concurrent media winner is hash-verified and never removed as tr
     if (point === "before-replace-0") throw new Error("stop after winner");
   } }), /stop after winner/);
   assert.equal(won, true); assert.deepEqual(await readFile(destination), Buffer.from([0xff, 0xd8, 1, 2, 0xff, 0xd9]));
+});
+
+test("a successful full commit preserves an EEXIST winner and cleanup restart is idempotent", async (t) => {
+  const paths = await setup(t); const destination = path.join(paths.publicRoot, "products", "blue-ink", "01-c1c2b34cac78.jpg"); await mkdir(path.dirname(destination));
+  const bytes = Buffer.from([0xff, 0xd8, 1, 2, 0xff, 0xd9]); let won = false;
+  const result = await importApprovedCandidates({ ...paths, runValidation: validate, fault: async (point) => {
+    if (point === "before-media-link-0") { await writeFile(destination, bytes, { flag: "wx" }); won = true; }
+  } });
+  assert.equal(result.added, 1); assert.equal(won, true); assert.deepEqual(await readFile(destination), bytes);
+  await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true }); assert.deepEqual(await readFile(destination), bytes);
+});
+
+test("committed cleanup resumes after file marker or directory marker was already removed", async (t) => {
+  const paths = await setup(t); const transactionId = "cleanup-resume"; const products = path.join(paths.publicRoot, "products");
+  const destination = path.join(products, "existing", "owned.jpg"); const bytes = Buffer.from("owned"); await writeFile(destination, bytes);
+  const token = hashBytes(destination).slice(0, 16); const marker = path.join(products, `.import-marker-${transactionId}-${token}`);
+  await link(destination, marker); await unlink(marker);
+  await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "committed", transactionId, actions: [{ type: "media", mode: "file",
+    destination, existed: false, createdByTransaction: true, files: [{ name: "owned.jpg", hash: hashBytes(bytes) }], hash: hashBytes(bytes), marker, staging: null, temp: `${marker}.tmp`, status: "applied" }] });
+  await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true }); assert.deepEqual(await readFile(destination), bytes);
+
+  const directoryId = "directory-cleanup-resume"; const directory = path.join(products, "owned-directory"); await mkdir(directory);
+  const dirToken = hashBytes(directory).slice(0, 16); const staging = path.join(products, `.import-directory-${directoryId}-${dirToken}`);
+  const directoryMarker = path.join(directory, `.import-owner-${directoryId}`); const manifestPath = path.join(directory, `.manifest-${directoryId}.json`);
+  const manifest = Buffer.from(canonicalJson([])); await writeFile(manifestPath, manifest);
+  await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "committed", transactionId: directoryId, actions: [{ type: "media", mode: "directory",
+    destination: directory, existed: false, createdByTransaction: true, files: [], hash: hashBytes(manifest), marker: directoryMarker, staging,
+    temp: path.join(staging, path.basename(manifestPath)), status: "applied" }] });
+  await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true }); assert.equal(await existsForTest(manifestPath), false);
 });
 
 test("a parent junction race after mkdir is rejected before media temp or link creation", async (t) => {
@@ -381,7 +410,7 @@ test("committed cleanup rejects a raced destination junction and preserves outsi
   await writeFile(path.join(outside, path.basename(temp)), manifest);
   await symlink(outside, destination, process.platform === "win32" ? "junction" : "dir");
   await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "committed", transactionId, actions: [{ type: "media", mode: "directory",
-    destination, existed: false, files: [{ name: "image.jpg", hash: hashBytes(Buffer.from("image")) }], hash: hashBytes(manifest), marker, staging, temp, status: "applied" }] });
+    destination, existed: false, createdByTransaction: true, files: [{ name: "image.jpg", hash: hashBytes(Buffer.from("image")) }], hash: hashBytes(manifest), marker, staging, temp, status: "applied" }] });
   await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /symbolic|junction|reparse|resolve/i);
   assert.equal(await readFile(path.join(outside, path.basename(marker)), "utf8"), "outside-marker");
 });
@@ -393,7 +422,7 @@ test("committed file cleanup rejects a raced products junction and preserves its
   const bytes = Buffer.from("outside-marker-byte-exact"); await writeFile(externalMarker, bytes); await mkdir(path.join(outside, "trap")); await writeFile(path.join(outside, "trap", "victim.jpg"), bytes);
   await rm(products, { recursive: true }); await symlink(outside, products, process.platform === "win32" ? "junction" : "dir");
   await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "committed", transactionId, actions: [{ type: "media", mode: "file",
-    destination, existed: false, files: [{ name: "victim.jpg", hash: hashBytes(bytes) }], hash: hashBytes(bytes), marker, staging: null, temp: `${marker}.tmp`, status: "applied" }] });
+    destination, existed: false, createdByTransaction: true, files: [{ name: "victim.jpg", hash: hashBytes(bytes) }], hash: hashBytes(bytes), marker, staging: null, temp: `${marker}.tmp`, status: "applied" }] });
   await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /symbolic|junction|reparse|resolve/i);
   assert.deepEqual(await readFile(externalMarker), bytes); assert.deepEqual(await readFile(path.join(outside, "trap", "victim.jpg")), bytes);
 });
