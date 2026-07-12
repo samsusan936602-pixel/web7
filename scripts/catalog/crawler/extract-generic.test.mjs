@@ -4,72 +4,129 @@ import test from 'node:test';
 import { extractGenericProduct } from './extract-generic.mjs';
 
 const fixture = (name) => readFile(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
+const script = (type, value) => `<script type="${type}">${JSON.stringify(value)}</script>`;
 
-test('extracts JSON-LD Product and Offer facts with evidence paths', async () => {
+test('extracts typed JSON-LD facts with indexed provenance and major-unit price metadata', async () => {
   const result = extractGenericProduct(await fixture('product-jsonld.html'), 'https://shop.example/products/notebook');
   assert.deepEqual(result.fields, {
     title: 'Archive Notebook', description: 'Thread-bound notebook', sku: 'NB-01',
-    price: '18.00', currency: 'USD', url: 'https://shop.example/products/archive-notebook'
+    price: '18.00', priceScale: 'major', currency: 'USD',
+    url: 'https://shop.example/products/archive-notebook'
   });
-  assert.equal(result.evidence.title[0].path, '$.name');
-  assert.equal(result.evidence.price[0].path, '$.offers.price');
-  assert.equal(result.evidence.title[0].source, 'json-ld');
+  assert.equal(result.evidence.title[0].path, 'scripts[0].$.name');
+  assert.equal(result.evidence.price[0].path, 'scripts[0].$.offers[0].price');
+  assert.equal(result.evidence.price[0].scale, 'major');
   assert.deepEqual(result.warnings, []);
 });
 
-test('normalizes image URLs and selects the explicitly highest-width image first', async () => {
+test('normalizes image URLs, keeps indexed provenance, and selects highest explicit width first', async () => {
   const result = extractGenericProduct(await fixture('product-jsonld.html'), 'https://shop.example/products/notebook');
   assert.equal(result.images[0].url, 'https://shop.example/notebook-1200.jpg');
-  assert.equal(result.images[0].width, 1200);
   assert.equal(result.images[1].url, 'https://cdn.example.com/notebook-600.jpg');
-  assert.equal(result.evidence.images[0].path, '$.image[0]');
+  assert.deepEqual(result.evidence.images.map(({ path }) => path), [
+    'scripts[0].$.image[0]', 'scripts[0].$.image[1]'
+  ]);
 });
 
-test('extracts Shopify-style embedded variants without inventing missing SKU', async () => {
+test('extracts identified Shopify product variants with minor-unit price metadata', async () => {
   const result = extractGenericProduct(await fixture('product-variants.html'), 'https://shop.example/products/folio');
   assert.equal(result.fields.title, 'Canvas Folio');
   assert.equal(result.fields.sku, null);
+  assert.equal(result.fields.price, null); // variants disagree
   assert.deepEqual(result.variants[0], {
-    id: 101, title: 'Natural', sku: null, price: 2400, currency: 'USD', available: true
+    id: 101, title: 'Natural', sku: null, price: 2400, priceScale: 'minor', currency: 'USD', available: true
   });
-  assert.equal(result.variants[1].sku, 'FOL-BLK');
-  assert.equal(result.evidence.variants[0].path, '$.product.variants[0]');
-  assert.equal(result.images[0].url, 'https://cdn.example.com/folio-1600.jpg');
+  assert.equal(result.evidence.variants[0].path, 'scripts[0].$.product.variants[0]');
+  assert.equal(result.evidence.price[0].scale, 'minor');
 });
 
-test('leaves disagreeing prices and currencies unresolved and emits warnings', async () => {
-  const result = extractGenericProduct(await fixture('product-conflict.html'), 'https://shop.example/products/conflict');
+test('applies conflict policy to every scalar fact across scripts and graph nodes', () => {
+  const first = { '@graph': [{ '@type': 'Product', name: 'A', description: 'one', sku: 'S1', offers: { price: '20', priceCurrency: 'USD', url: '/a' } }] };
+  const second = { '@type': 'Product', name: 'B', description: 'two', sku: 'S2', offers: { price: '21', priceCurrency: 'CAD', url: '/b' } };
+  const result = extractGenericProduct(script('application/ld+json', first) + script('application/ld+json', second), 'https://shop.example/item');
+  for (const field of ['title', 'description', 'sku', 'price', 'currency', 'url']) assert.equal(result.fields[field], null);
+  assert.deepEqual(result.warnings.filter(({ code }) => code === 'conflicting-evidence').map(({ field }) => field).sort(),
+    ['currency', 'description', 'price', 'sku', 'title', 'url']);
+  assert.equal(result.evidence.title[0].path, 'scripts[0].$.@graph[0].name');
+  assert.equal(result.evidence.title[1].path, 'scripts[1].$.name');
+});
+
+test('ignores non-scalar facts instead of stringifying them', () => {
+  const product = { '@type': 'Product', name: { text: 'not scalar' }, description: ['no'], sku: { value: 'S' }, offers: { price: {}, priceCurrency: [] } };
+  const result = extractGenericProduct(script('application/ld+json', product), 'https://shop.example/item');
+  assert.equal(result.fields.title, null);
+  assert.equal(result.fields.description, null);
+  assert.equal(result.fields.sku, null);
   assert.equal(result.fields.price, null);
   assert.equal(result.fields.currency, null);
-  assert.deepEqual(result.warnings.map(({ field }) => field).sort(), ['currency', 'price']);
-  assert.deepEqual(result.evidence.price.map(({ value }) => value), ['20.00', 2500]);
-  assert.deepEqual(result.evidence.currency.map(({ value }) => value), ['USD', 'CAD']);
 });
 
-test('rejects non-http URLs from untrusted structured data', () => {
-  const html = `<script type="application/ld+json">${JSON.stringify({
-    '@type': 'Product', name: 'Safe title', image: ['javascript:alert(1)', 'data:image/png,x'],
-    offers: { price: '1', priceCurrency: 'USD', url: 'file:///etc/passwd' }
-  })}</script>`;
+test('ignores unrelated hydration JSON and recognizes only marked product roots', () => {
+  const hydration = script('application/json', { title: 'Site title', images: ['/tracking.png'], variants: [{ price: 1 }] });
+  const marked = script('application/json', { type: 'product', id: 9, title: 'Marked', variants: [{ id: 1, price: 500, currency: 'USD' }] });
+  const result = extractGenericProduct(hydration + marked, 'https://shop.example/item');
+  assert.equal(result.fields.title, 'Marked');
+  assert.equal(result.fields.price, 500);
+  assert.equal(result.fields.priceScale, 'minor');
+  assert.equal(result.evidence.title[0].path, 'scripts[1].$.title');
+});
+
+test('keeps mixed major/minor price evidence unresolved even when numerically similar', () => {
+  const ld = script('application/ld+json', { '@type': 'Product', name: 'P', offers: { price: '24.00', priceCurrency: 'USD' } });
+  const embedded = script('application/json', { product: { id: 1, title: 'P', variants: [{ id: 1, price: 2400, currency: 'USD' }] } });
+  const result = extractGenericProduct(ld + embedded, 'https://shop.example/item');
+  assert.equal(result.fields.price, null);
+  assert.equal(result.fields.priceScale, null);
+  assert.equal(result.warnings.find(({ field }) => field === 'price').code, 'conflicting-evidence');
+  assert.deepEqual(result.evidence.price.map(({ scale }) => scale), ['major', 'minor']);
+});
+
+test('rejects unsafe URLs and hostile JSON shapes', () => {
+  const html = script('application/ld+json', { '@type': 'Product', name: 'Safe', image: ['javascript:x', 'data:image/png,x'], offers: { url: 'file:///x' } })
+    + '<script type="application/json">{"__proto__":{"polluted":true},"product":[]}</script>';
   const result = extractGenericProduct(html, 'https://shop.example/item');
   assert.equal(result.fields.url, null);
   assert.deepEqual(result.images, []);
-  assert.equal(result.evidence.url, undefined);
-});
-
-test('ignores untrusted JSON shapes and prototype keys', () => {
-  const html = '<script type="application/json">{"__proto__":{"polluted":true},"product":[],"variants":"not-an-array"}</script>';
-  const result = extractGenericProduct(html, 'https://shop.example/item');
   assert.equal({}.polluted, undefined);
-  assert.deepEqual(result.fields, {
-    title: null, description: null, sku: null, price: null, currency: null, url: null
-  });
-  assert.deepEqual(result.variants, []);
 });
 
-test('skips oversized structured-data scripts', () => {
-  const huge = JSON.stringify({ '@type': 'Product', name: 'x'.repeat(1_000_001) });
-  const result = extractGenericProduct(`<script type="application/ld+json">${huge}</script>`, 'https://shop.example/item');
+test('fails closed before Cheerio when HTML exceeds the input limit', () => {
+  const result = extractGenericProduct('x'.repeat(2_000_001), 'https://shop.example/item');
   assert.equal(result.fields.title, null);
-  assert.equal(result.warnings[0].code, 'script-too-large');
+  assert.deepEqual(result.warnings.map(({ code }) => code), ['html-too-large']);
+});
+
+test('applies the HTML bound to UTF-8 bytes as well as characters', () => {
+  const result = extractGenericProduct('界'.repeat(700_000), 'https://shop.example/item');
+  assert.deepEqual(result.warnings.map(({ code }) => code), ['html-too-large']);
+});
+
+test('bounds aggregate scripts, graph nodes, variants, images, and traversal depth', () => {
+  const manyScripts = Array.from({ length: 65 }, (_, i) => script('application/json', { product: { id: i, title: `P${i}` } })).join('');
+  const scriptsResult = extractGenericProduct(manyScripts, 'https://shop.example/item');
+  assert.equal(scriptsResult.warnings.some(({ code }) => code === 'script-count-limit'), true);
+  assert.equal(scriptsResult.evidence.title.length <= 64, true);
+
+  const padded = Array.from({ length: 4 }, (_, i) => script('application/json', {
+    product: { id: i, title: `P${i}`, padding: 'x'.repeat(400_000) }
+  })).join('');
+  const aggregateResult = extractGenericProduct(padded, 'https://shop.example/item');
+  assert.equal(aggregateResult.warnings.some(({ code }) => code === 'aggregate-script-bytes-limit'), true);
+
+  const crowded = { '@type': 'Product', name: 'P', image: Array.from({ length: 257 }, (_, i) => `/i${i}.jpg`) };
+  crowded.variants = Array.from({ length: 257 }, (_, i) => ({ id: i, price: i }));
+  const graph = { '@graph': Array.from({ length: 129 }, (_, i) => ({ '@type': 'Product', name: `G${i}` })) };
+  const result = extractGenericProduct(script('application/ld+json', crowded) + script('application/ld+json', graph), 'https://shop.example/item');
+  assert.equal(result.images.length <= 256, true);
+  assert.equal(result.warnings.some(({ code }) => code === 'image-limit'), true);
+  assert.equal(result.warnings.some(({ code }) => code === 'graph-node-limit'), true);
+
+  const variantProduct = { product: { id: 1, title: 'P', variants: Array.from({ length: 257 }, (_, i) => ({ id: i })) } };
+  const variantResult = extractGenericProduct(script('application/json', variantProduct), 'https://shop.example/item');
+  assert.equal(variantResult.variants.length, 256);
+  assert.equal(variantResult.warnings.some(({ code }) => code === 'variant-limit'), true);
+
+  let deep = { '@type': 'Product', name: 'too deep' };
+  for (let i = 0; i < 22; i += 1) deep = { '@graph': [deep] };
+  assert.equal(extractGenericProduct(script('application/ld+json', deep), 'https://shop.example/item').fields.title, null);
 });

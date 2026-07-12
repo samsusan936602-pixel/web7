@@ -1,134 +1,195 @@
 import * as cheerio from 'cheerio';
 
-const EMPTY_FIELDS = Object.freeze({
-  title: null, description: null, sku: null, price: null, currency: null, url: null
+const LIMITS = Object.freeze({
+  html: 2_000_000, scripts: 64, scriptBytes: 1_000_000, aggregateScriptBytes: 1_500_000,
+  graphNodes: 128, depth: 20, variants: 256, images: 256
 });
+const SCALAR_FIELDS = ['title', 'description', 'sku', 'price', 'currency', 'url'];
+
+function emptyResult(warnings = []) {
+  return {
+    fields: { title: null, description: null, sku: null, price: null, priceScale: null, currency: null, url: null },
+    variants: [], images: [], evidence: {}, warnings
+  };
+}
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+function isText(value) {
+  return typeof value === 'string' && value.length > 0;
+}
+
 function safeUrl(value, pageUrl) {
-  if (typeof value !== 'string' || !value.trim()) return null;
+  if (!isText(value)) return null;
   try {
-    const resolved = new URL(value.trim(), pageUrl);
-    return resolved.protocol === 'http:' || resolved.protocol === 'https:' ? resolved.href : null;
-  } catch {
-    return null;
+    const url = new URL(value.trim(), pageUrl);
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
+  } catch { return null; }
+}
+
+function warnOnce(warnings, code, extra = {}) {
+  if (!warnings.some((warning) => warning.code === code && warning.field === extra.field)) {
+    warnings.push({ code, ...extra });
   }
 }
 
-function addEvidence(evidence, field, source, path, value) {
-  (evidence[field] ??= []).push({ source, path, value });
+function addCandidate(evidence, field, source, path, value, metadata = {}) {
+  (evidence[field] ??= []).push({ source, path, value, ...metadata });
 }
 
-function asImage(value, pageUrl, source, path) {
+function collectProductNodes(value, rootPath, state, depth = 0) {
+  if (depth > LIMITS.depth) {
+    warnOnce(state.warnings, 'traversal-depth-limit');
+    return [];
+  }
+  if (Array.isArray(value)) {
+    const nodes = [];
+    for (let index = 0; index < value.length; index += 1) {
+      if (state.graphNodes >= LIMITS.graphNodes) {
+        warnOnce(state.warnings, 'graph-node-limit');
+        break;
+      }
+      state.graphNodes += 1;
+      nodes.push(...collectProductNodes(value[index], `${rootPath}[${index}]`, state, depth + 1));
+    }
+    return nodes;
+  }
+  if (!isRecord(value)) return [];
+  const types = Array.isArray(value['@type']) ? value['@type'] : [value['@type']];
+  const result = types.includes('Product') ? [{ product: value, path: rootPath }] : [];
+  if (value['@graph'] !== undefined) {
+    result.push(...collectProductNodes(value['@graph'], `${rootPath}.@graph`, state, depth + 1));
+  }
+  return result;
+}
+
+function embeddedProduct(parsed) {
+  if (!isRecord(parsed)) return null;
+  if (isRecord(parsed.product)) return { product: parsed.product, path: '$.product' };
+  const marker = parsed.type === 'product' || parsed['@type'] === 'Product';
+  return marker && (isText(parsed.id) || Number.isFinite(parsed.id)) ? { product: parsed, path: '$' } : null;
+}
+
+function addImage(value, pageUrl, source, path, result) {
+  if (result.images.length >= LIMITS.images) {
+    warnOnce(result.warnings, 'image-limit');
+    return;
+  }
   const rawUrl = typeof value === 'string' ? value : isRecord(value) ? value.url ?? value.src : null;
   const url = safeUrl(rawUrl, pageUrl);
-  if (!url) return null;
-  const width = isRecord(value) && Number.isFinite(Number(value.width)) ? Number(value.width) : null;
-  return { url, width, source, path };
+  if (!url) return;
+  const numericWidth = isRecord(value) ? Number(value.width) : NaN;
+  const width = Number.isFinite(numericWidth) && numericWidth >= 0 ? numericWidth : null;
+  result.images.push({ url, width, source, path });
+  addCandidate(result.evidence, 'images', source, path, value);
 }
 
-function productNodes(value, depth = 0) {
-  if (depth > 20) return [];
-  if (Array.isArray(value)) return value.flatMap((item) => productNodes(item, depth + 1));
-  if (!isRecord(value)) return [];
-  const nodes = value['@graph'] ? productNodes(value['@graph'], depth + 1) : [];
-  const types = Array.isArray(value['@type']) ? value['@type'] : [value['@type']];
-  return types.includes('Product') ? [value, ...nodes] : nodes;
+function readJsonLdProduct(product, basePath, source, pageUrl, result) {
+  for (const [field, key] of [['title', 'name'], ['description', 'description'], ['sku', 'sku']]) {
+    if (isText(product[key])) addCandidate(result.evidence, field, source, `${basePath}.${key}`, product[key]);
+  }
+  const offers = Array.isArray(product.offers) ? product.offers : product.offers === undefined ? [] : [product.offers];
+  offers.forEach((offer, index) => {
+    if (!isRecord(offer)) return;
+    const offerPath = `${basePath}.offers[${index}]`;
+    if (isText(offer.price) || Number.isFinite(offer.price)) {
+      addCandidate(result.evidence, 'price', source, `${offerPath}.price`, offer.price, { scale: 'major' });
+    }
+    if (isText(offer.priceCurrency)) addCandidate(result.evidence, 'currency', source, `${offerPath}.priceCurrency`, offer.priceCurrency);
+    const url = safeUrl(offer.url, pageUrl);
+    if (url) addCandidate(result.evidence, 'url', source, `${offerPath}.url`, url);
+  });
+  const imageValues = Array.isArray(product.image) ? product.image : product.image === undefined ? [] : [product.image];
+  imageValues.forEach((image, index) => addImage(image, pageUrl, source, `${basePath}.image[${index}]`, result));
+}
+
+function readEmbeddedProduct(product, basePath, source, pageUrl, result) {
+  for (const [field, key] of [['title', 'title'], ['description', 'description'], ['sku', 'sku']]) {
+    if (isText(product[key])) addCandidate(result.evidence, field, source, `${basePath}.${key}`, product[key]);
+  }
+  const productUrl = safeUrl(product.url, pageUrl);
+  if (productUrl) addCandidate(result.evidence, 'url', source, `${basePath}.url`, productUrl);
+  if (Array.isArray(product.variants)) {
+    for (let index = 0; index < product.variants.length; index += 1) {
+      if (result.variants.length >= LIMITS.variants) {
+        warnOnce(result.warnings, 'variant-limit');
+        break;
+      }
+      const variant = product.variants[index];
+      if (!isRecord(variant)) continue;
+      const path = `${basePath}.variants[${index}]`;
+      const price = isText(variant.price) || Number.isFinite(variant.price) ? variant.price : null;
+      const currency = isText(variant.currency) ? variant.currency : null;
+      result.variants.push({
+        id: isText(variant.id) || Number.isFinite(variant.id) ? variant.id : null,
+        title: isText(variant.title) ? variant.title : null,
+        sku: isText(variant.sku) ? variant.sku : null,
+        price, priceScale: price === null ? null : 'minor', currency,
+        available: typeof variant.available === 'boolean' ? variant.available : null
+      });
+      addCandidate(result.evidence, 'variants', source, path, variant);
+      if (price !== null) addCandidate(result.evidence, 'price', source, `${path}.price`, price, { scale: 'minor' });
+      if (currency !== null) addCandidate(result.evidence, 'currency', source, `${path}.currency`, currency);
+    }
+  }
+  const images = Array.isArray(product.images) ? product.images : [];
+  images.forEach((image, index) => addImage(image, pageUrl, source, `${basePath}.images[${index}]`, result));
+}
+
+function resolveScalars(result) {
+  for (const field of SCALAR_FIELDS) {
+    const candidates = result.evidence[field] ?? [];
+    const identities = new Set(candidates.map(({ value, scale }) => JSON.stringify([typeof value, value, scale ?? null])));
+    if (identities.size > 1) {
+      result.fields[field] = null;
+      if (field === 'price') result.fields.priceScale = null;
+      warnOnce(result.warnings, 'conflicting-evidence', { field, message: `Conflicting ${field} evidence remains unresolved.` });
+    } else if (candidates.length > 0) {
+      result.fields[field] = candidates[0].value;
+      if (field === 'price') result.fields.priceScale = candidates[0].scale;
+    }
+  }
 }
 
 export function extractGenericProduct(html, pageUrl) {
-  const fields = { ...EMPTY_FIELDS };
-  const variants = [];
-  const images = [];
-  const evidence = {};
-  const warnings = [];
-  const $ = cheerio.load(typeof html === 'string' ? html : '');
-  const parseScript = (element, source) => {
-    const text = $(element).text();
-    if (text.length > 1_000_000) {
-      warnings.push({ source, code: 'script-too-large', message: 'Structured-data script exceeds the parsing limit.' });
-      return null;
-    }
-    try { return JSON.parse(text); } catch { return null; }
-  };
-
-  $('script[type="application/ld+json"]').each((scriptIndex, element) => {
-    const parsed = parseScript(element, 'json-ld');
-    if (parsed === null) return;
-    for (const product of productNodes(parsed)) {
-      const set = (field, key, path = `$.${key}`) => {
-        const value = product[key];
-        if (value === undefined || value === null) return;
-        fields[field] ??= value;
-        addEvidence(evidence, field, 'json-ld', path, value);
-      };
-      set('title', 'name'); set('description', 'description'); set('sku', 'sku');
-      const offer = Array.isArray(product.offers) ? product.offers[0] : product.offers;
-      if (isRecord(offer)) {
-        for (const [field, key] of [['price', 'price'], ['currency', 'priceCurrency']]) {
-          if (offer[key] !== undefined && offer[key] !== null) {
-            fields[field] ??= offer[key];
-            addEvidence(evidence, field, 'json-ld', `$.offers.${key}`, offer[key]);
-          }
-        }
-        const url = safeUrl(offer.url, pageUrl);
-        if (url) { fields.url ??= url; addEvidence(evidence, 'url', 'json-ld', '$.offers.url', offer.url); }
-      }
-      const rawImages = Array.isArray(product.image) ? product.image : product.image ? [product.image] : [];
-      rawImages.forEach((value, index) => {
-        const path = `$.image[${index}]`;
-        const image = asImage(value, pageUrl, 'json-ld', path);
-        if (image) { images.push(image); addEvidence(evidence, 'images', 'json-ld', path, value); }
-      });
-    }
-  });
-
-  $('script[type="application/json"]').each((scriptIndex, element) => {
-    const parsed = parseScript(element, 'embedded-json');
-    if (parsed === null) return;
-    const product = isRecord(parsed?.product) ? parsed.product : parsed;
-    if (!isRecord(product)) return;
-    for (const [field, key] of [['title', 'title'], ['description', 'description']]) {
-      if (product[key] !== undefined && product[key] !== null) {
-        fields[field] ??= product[key];
-        addEvidence(evidence, field, 'embedded-json', `$.product.${key}`, product[key]);
-      }
-    }
-    if (Array.isArray(product.variants)) product.variants.forEach((value, index) => {
-      if (!isRecord(value)) return;
-      variants.push({
-        id: value.id ?? null, title: value.title ?? null, sku: value.sku ?? null,
-        price: value.price ?? null, currency: value.currency ?? null, available: value.available ?? null
-      });
-      addEvidence(evidence, 'variants', 'embedded-json', `$.product.variants[${index}]`, value);
-      if (value.price !== undefined && value.price !== null) {
-        addEvidence(evidence, 'price', 'embedded-json', `$.product.variants[${index}].price`, value.price);
-      }
-      if (value.currency !== undefined && value.currency !== null) {
-        addEvidence(evidence, 'currency', 'embedded-json', `$.product.variants[${index}].currency`, value.currency);
-      }
-    });
-    const rawImages = Array.isArray(product.images) ? product.images : [];
-    rawImages.forEach((value, index) => {
-      const path = `$.product.images[${index}]`;
-      const image = asImage(value, pageUrl, 'embedded-json', path);
-      if (image) { images.push(image); addEvidence(evidence, 'images', 'embedded-json', path, value); }
-    });
-  });
-
-  for (const field of ['price', 'currency']) {
-    const candidates = evidence[field] ?? [];
-    const distinct = new Set(candidates.map(({ value }) => `${typeof value}:${String(value)}`));
-    if (distinct.size > 1) {
-      fields[field] = null;
-      warnings.push({ field, code: 'conflicting-evidence', message: `Conflicting ${field} values remain unresolved.` });
-    } else if (fields[field] === null && candidates.length === 1) {
-      fields[field] = candidates[0].value;
-    }
+  if (typeof html !== 'string') html = '';
+  if (html.length > LIMITS.html || Buffer.byteLength(html, 'utf8') > LIMITS.html) {
+    return emptyResult([{ code: 'html-too-large' }]);
   }
-  images.sort((a, b) => (b.width ?? -1) - (a.width ?? -1));
-  return { fields, variants, images, evidence, warnings };
+  const result = emptyResult();
+  const $ = cheerio.load(html);
+  const state = { warnings: result.warnings, graphNodes: 0, aggregateBytes: 0 };
+  const scripts = $('script').filter((_, element) => ['application/ld+json', 'application/json'].includes($(element).attr('type'))).toArray();
+  if (scripts.length > LIMITS.scripts) warnOnce(result.warnings, 'script-count-limit');
+
+  scripts.slice(0, LIMITS.scripts).forEach((element, scriptIndex) => {
+    const type = $(element).attr('type');
+    const text = $(element).text();
+    const textBytes = Buffer.byteLength(text, 'utf8');
+    if (text.length > LIMITS.scriptBytes || textBytes > LIMITS.scriptBytes) {
+      warnOnce(result.warnings, 'script-too-large');
+      return;
+    }
+    if (state.aggregateBytes + textBytes > LIMITS.aggregateScriptBytes) {
+      warnOnce(result.warnings, 'aggregate-script-bytes-limit');
+      return;
+    }
+    state.aggregateBytes += textBytes;
+    let parsed;
+    try { parsed = JSON.parse(text); } catch { return; }
+    const source = type === 'application/ld+json' ? 'json-ld' : 'embedded-json';
+    if (type === 'application/ld+json') {
+      for (const { product, path } of collectProductNodes(parsed, '$', state)) {
+        readJsonLdProduct(product, `scripts[${scriptIndex}].${path}`, source, pageUrl, result);
+      }
+    } else {
+      const identified = embeddedProduct(parsed);
+      if (identified) readEmbeddedProduct(identified.product, `scripts[${scriptIndex}].${identified.path}`, source, pageUrl, result);
+    }
+  });
+  resolveScalars(result);
+  result.images.sort((a, b) => (b.width ?? -1) - (a.width ?? -1));
+  return result;
 }
