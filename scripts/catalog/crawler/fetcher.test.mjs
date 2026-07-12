@@ -105,11 +105,40 @@ test("validates bounded numeric limits and caps retry waits", async () => {
     assert.throws(() => createFetcher({ fetchImpl: async () => response(), delayMs: 0, maxAttempts: 1,
       maxBytes, sleep: async () => {} }), /maxBytes/);
   }
+  for (const delayMs of [-1, 1.5, 60_001, Infinity, NaN]) {
+    assert.throws(() => createFetcher({ fetchImpl: async () => response(), delayMs, maxAttempts: 1,
+      maxBytes: 100, sleep: async () => {} }), /delayMs/);
+  }
+  for (const timeoutMs of [0, -1, 1.5, 60_001, Infinity, NaN]) {
+    assert.throws(() => createFetcher({ fetchImpl: async () => response(), delayMs: 0, maxAttempts: 1,
+      maxBytes: 100, timeoutMs, sleep: async () => {} }), /timeoutMs/);
+  }
   const sleeps = [];
-  const fetcher = createFetcher({ fetchImpl: async () => response("", { status: 503 }), delayMs: Number.MAX_VALUE,
+  const fetcher = createFetcher({ fetchImpl: async () => response("", { status: 503 }), delayMs: 60_000,
     maxAttempts: 3, maxBytes: 100, sleep: async (ms) => sleeps.push(ms) });
   await assert.rejects(fetcher("https://example.com/products/a", source), /503|attempts/);
   assert.deepEqual(sleeps, [60_000, 60_000]);
+});
+
+test("honors the configured base delay exactly between queued requests", async () => {
+  const sleeps = [];
+  const fetcher = createFetcher({ fetchImpl: async () => response(), delayMs: 60_000, maxAttempts: 1,
+    maxBytes: 100, sleep: async (ms) => sleeps.push(ms) });
+  await fetcher("https://example.com/products/a", source);
+  await fetcher("https://example.com/products/b", source);
+  assert.deepEqual(sleeps, [60_000]);
+});
+
+test("cancels retryable response bodies before another attempt", async () => {
+  let attempts = 0;
+  let cancellations = 0;
+  const fetcher = createFetcher({ fetchImpl: async () => {
+    attempts++;
+    if (attempts === 3) return response("ok");
+    return response(new ReadableStream({ cancel() { cancellations++; } }), { status: attempts === 1 ? 429 : 503 });
+  }, delayMs: 0, maxAttempts: 3, maxBytes: 100, sleep: async () => {} });
+  assert.equal(await fetcher("https://example.com/products/a", source), "ok");
+  assert.equal(cancellations, 2);
 });
 
 test("cancels the response body when the byte limit is exceeded", async () => {

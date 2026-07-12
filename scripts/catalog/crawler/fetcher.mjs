@@ -7,8 +7,11 @@ export function createFetcher({ fetchImpl, delayMs, maxAttempts = 3, maxBytes, s
   if (!Number.isInteger(maxBytes) || maxBytes < 1 || !Number.isFinite(maxBytes)) {
     throw new RangeError("maxBytes must be a finite positive integer");
   }
-  if (typeof delayMs !== "number" || !Number.isFinite(delayMs) || delayMs < 0) {
-    throw new RangeError("delayMs must be a finite non-negative number");
+  if (!Number.isInteger(delayMs) || delayMs < 0 || delayMs > 60_000) {
+    throw new RangeError("delayMs must be an integer from 0 to 60000");
+  }
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 60_000) {
+    throw new RangeError("timeoutMs must be an integer from 1 to 60000");
   }
   let queue = Promise.resolve();
   let hasCompletedRequest = false;
@@ -47,10 +50,9 @@ export function createFetcher({ fetchImpl, delayMs, maxAttempts = 3, maxBytes, s
   async function request(rawUrl, source) {
     const url = resolveAllowedUrl(rawUrl, source);
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-      const calculatedWait = attempt === 1
+      const wait = attempt === 1
         ? (hasCompletedRequest ? delayMs : 0)
-        : delayMs * 2 ** (attempt - 2);
-      const wait = Math.min(calculatedWait, 60_000);
+        : Math.min(delayMs * 2 ** (attempt - 2), 60_000);
       if (wait > 0) await sleep(wait);
 
       const controller = new AbortController();
@@ -66,7 +68,10 @@ export function createFetcher({ fetchImpl, delayMs, maxAttempts = 3, maxBytes, s
           throw new Error(`Redirect ${response.status} is not followed`);
         }
         if (response.url) resolveAllowedUrl(response.url, source);
-        if ((response.status === 429 || response.status === 503) && attempt < maxAttempts) continue;
+        if ((response.status === 429 || response.status === 503) && attempt < maxAttempts) {
+          await response.body?.cancel("Retrying response");
+          continue;
+        }
         if (!response.ok) throw new Error(`Request failed with HTTP ${response.status}`);
         return await readLimited(response);
       } finally {

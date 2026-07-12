@@ -78,3 +78,29 @@ test("rejects malicious checkpoint URLs before fetching or accepting state", asy
     assert.equal(calls, 0);
   }
 });
+
+test("revalidates completed checkpoint pages and products against current robots policy", async () => {
+  const completed = {
+    visitedPages: ["https://example.com/collections/all"],
+    productUrls: ["https://example.com/products/blue-ink"]
+  };
+  let calls = 0;
+  await assert.rejects(discoverProductUrls({ source, checkpoint: completed, userAgent: "TestBot",
+    robotsText: "User-agent: TestBot\nAllow: /collections/\nDisallow: /products/",
+    fetchPage: async () => { calls++; } }), /robots.*checkpoint product/i);
+  assert.equal(calls, 0);
+
+  await assert.rejects(discoverProductUrls({ source, checkpoint: completed, userAgent: "TestBot",
+    robotsText: "User-agent: TestBot\nDisallow: /collections/\nAllow: /products/",
+    fetchPage: async () => { calls++; } }), /robots.*checkpoint page/i);
+  assert.equal(calls, 0);
+});
+
+test("revalidates a checkpoint product query before canonicalizing it", async () => {
+  const checkpoint = { visitedPages: [], productUrls: ["https://example.com/products/blue-ink?private=1"] };
+  let calls = 0;
+  await assert.rejects(discoverProductUrls({ source, checkpoint, userAgent: "TestBot",
+    robotsText: "User-agent: TestBot\nAllow: /products/\nDisallow: /products/blue-ink?private=",
+    fetchPage: async () => { calls++; } }), /robots.*checkpoint product/i);
+  assert.equal(calls, 0);
+});

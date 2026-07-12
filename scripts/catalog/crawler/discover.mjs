@@ -52,9 +52,22 @@ export async function discoverProductUrls({ source, fetchPage, checkpoint, robot
   };
   const visited = new Set((checkpoint?.visitedPages ?? []).map((url) => validatePage(url, "visited page")));
   const checkpointProducts = [...(checkpoint?.productUrls ?? []), ...(checkpoint?.products ?? [])];
-  const products = new Set(checkpointProducts.map(validateProduct));
+  const products = new Set(checkpointProducts.map((rawUrl) => {
+    const allowed = resolveAllowedUrl(rawUrl, source);
+    if (!allowed.pathname.startsWith(source.productPrefix)) throw new Error("Checkpoint product is not an allowlisted product URL");
+    if (!isRobotsAllowed(robotsText, userAgent, `${allowed.pathname}${allowed.search}`)) {
+      throw new Error(`Robots denied checkpoint product: ${allowed.href}`);
+    }
+    return validateProduct(allowed.href);
+  }));
   let page = checkpoint?.nextPage ? validatePage(checkpoint.nextPage, "next page") : initial;
 
+  for (const visitedPage of visited) {
+    const url = new URL(visitedPage);
+    if (!isRobotsAllowed(robotsText, userAgent, `${url.pathname}${url.search}`)) {
+      throw new Error(`Robots denied checkpoint page: ${url.href}`);
+    }
+  }
   while (page && !visited.has(page)) {
     const pageHref = validatePage(page, "page");
     const pageUrl = new URL(pageHref);
