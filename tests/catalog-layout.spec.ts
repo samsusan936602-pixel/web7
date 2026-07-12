@@ -167,11 +167,12 @@ for (const viewport of viewports) {
 test("writing ritual remains editorial and has no unsupported kit commerce", async ({ page }) => {
   await page.goto("/");
   await dismissCookie(page);
-  await page.locator("#kits").scrollIntoViewIfNeeded();
-  await expect(page.locator("#kits").getByRole("heading", { name: "Make room for the page." })).toBeVisible();
-  await expect(page.locator("#kits img")).toBeVisible();
-  await expect(page.locator("#kits button")).toHaveCount(0);
-  await expect(page.getByText("Add kit to bag", { exact: true })).toHaveCount(0);
+  const editorial = page.locator("#kits");
+  await editorial.scrollIntoViewIfNeeded();
+  await expect(editorial.getByRole("heading", { name: "Make room for the page." })).toBeVisible();
+  await expect(editorial).toHaveAttribute("data-presentation", "typography-led");
+  await expect(editorial.locator("img, input, button, form")).toHaveCount(0);
+  await expect(editorial.getByText(/Add|\$\d|£\d|€\d/)).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

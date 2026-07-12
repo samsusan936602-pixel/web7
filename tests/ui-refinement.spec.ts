@@ -84,8 +84,14 @@ for (const viewport of [
 
     await expect(newsletter.getByRole("heading", { name: "Send yourself a better inbox." })).toBeVisible();
     await expect(newsletter.getByText("The midnight list is not open yet.", { exact: true })).toBeVisible();
-    await expect(newsletter.locator("input, form, button")).toHaveCount(0);
+    await expect(newsletter.locator("input, form, button, [type='submit']")).toHaveCount(0);
+    await expect(newsletter.getByText(/opening date|opens? (on|at)|join|success|waitlist/i)).toHaveCount(0);
     await expect(editorial.locator("img")).toHaveCount(0);
+    await expect(editorial.locator("img[src*='photo-1543764807-703c3fea2c70']")).toHaveCount(0);
+    await expect(editorial.getByAltText("A quiet desk prepared for writing.")).toHaveCount(0);
+    await expect(editorial.getByText("A quiet desk prepared for writing.", { exact: true })).toHaveCount(0);
+    await expect(editorial.locator("input, button, form, [type='submit']")).toHaveCount(0);
+    await expect(editorial.getByText(/Add|\$\d|£\d|€\d/)).toHaveCount(0);
     await expect(editorial).toHaveAttribute("data-presentation", "typography-led");
 
     const minimumCopySize = await page.locator(".editorial-copy").evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
