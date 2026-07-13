@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "nonCommerce": true,
+  "status": "template-only",
+  "instructions": "Copy the record for each image, compare the recorded product page and image together, and complete every contract field. Keep this template and incomplete records out of storefront generation.",
+  "record": {
+    "productHandle": "",
+    "imageId": "",
+    "decision": "pending",
+    "reviewer": "",
+    "reviewedAt": "",
+    "exactProductMatch": null,
+    "exactVariantMatch": null,
+    "sourceProductTitle": "",
+    "sourceProductUrl": "",
+    "sourceImageUrl": "",
+    "observedSubject": "",
+    "rejectionReasons": []
+  }
+}
