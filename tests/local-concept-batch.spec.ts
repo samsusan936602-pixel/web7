@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
   await dismissCookies(page);
 });
 
-test("the first local concept batch reports truthful Fountain Pen and Ink counts", async ({ page }) => {
+test("completed concept batches report truthful category counts and load their images", async ({ page }) => {
   const shop = page.locator("#shop");
 
   await page.getByRole("button", { name: "Fountain Pens", exact: true }).click();
@@ -26,8 +26,21 @@ test("the first local concept batch reports truthful Fountain Pen and Ink counts
     await images.nth(index).scrollIntoViewIfNeeded();
   }
   await expect.poll(() => images.evaluateAll((nodes) => nodes.filter((node) => (node as HTMLImageElement).naturalWidth > 0).length)).toBe(20);
+
+  await page.getByRole("button", { name: "Ballpoint & Rollerball Pens", exact: true }).click();
+  await expect(shop.getByRole("status")).toHaveText("20 products");
+  await expect(shop.locator(".product-card")).toHaveCount(20);
+
+  await page.getByRole("button", { name: "Paper", exact: true }).click();
+  await expect(shop.getByRole("status")).toHaveText("20 products");
+  await expect(shop.locator(".product-card")).toHaveCount(20);
+  const paperImages = shop.locator(".product-media img");
+  for (let index = 0; index < await paperImages.count(); index += 1) {
+    await paperImages.nth(index).scrollIntoViewIfNeeded();
+  }
+  await expect.poll(() => paperImages.evaluateAll((nodes) => nodes.filter((node) => (node as HTMLImageElement).naturalWidth > 0).length)).toBe(20);
   await shop.scrollIntoViewIfNeeded();
-  await page.screenshot({ path: "output/playwright/local-concept-batch/desktop-inks.png", fullPage: true });
+  await page.screenshot({ path: "output/playwright/local-concept-batch/desktop-paper.png", fullPage: true });
 });
 
 test("a licensed concept PDP exposes variants, attribution, and preview bag language", async ({ page }) => {
@@ -65,4 +78,38 @@ test("concept cards and the PDP remain within a mobile viewport", async ({ page 
   width = await page.evaluate(() => [document.documentElement.clientWidth, document.documentElement.scrollWidth]);
   expect(width[1]).toBeLessThanOrEqual(width[0]);
   await page.screenshot({ path: "output/playwright/local-concept-batch/mobile-ink-pdp.png", fullPage: true });
+
+  await page.goto("/");
+  await dismissCookies(page);
+  await page.getByRole("button", { name: "Ballpoint & Rollerball Pens", exact: true }).click();
+  await expect(page.locator("#shop .product-card")).toHaveCount(20);
+  width = await page.evaluate(() => [document.documentElement.clientWidth, document.documentElement.scrollWidth]);
+  expect(width[1]).toBeLessThanOrEqual(width[0]);
+
+  await page.goto("/products/amber-reed-rollerball");
+  await expect(page.getByRole("radio", { name: "0.5 mm", exact: true })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "0.7 mm", exact: true })).toBeVisible();
+  width = await page.evaluate(() => [document.documentElement.clientWidth, document.documentElement.scrollWidth]);
+  expect(width[1]).toBeLessThanOrEqual(width[0]);
+  await page.screenshot({ path: "output/playwright/local-concept-batch/mobile-rollerball-pdp.png", fullPage: true });
+});
+
+test("a paper concept exposes meaningful format variants and Met attribution", async ({ page }) => {
+  await page.goto("/products/marbled-color-paper");
+
+  await expect(page.getByRole("heading", { name: "Marbled Color Paper" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "A5", exact: true })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "B6", exact: true })).toBeVisible();
+  await page.getByRole("radio", { name: "B6", exact: true }).click();
+  await expect(page).toHaveURL(/variant=/);
+
+  const credit = page.locator(".product-image-credit");
+  await expect(credit).toContainText("The Metropolitan Museum of Art");
+  await expect(credit.getByRole("link", { name: "Source image" })).toHaveAttribute("href", "https://www.metmuseum.org/art/collection/search/892571");
+  await expect(credit.getByRole("link", { name: "CC0 1.0" })).toHaveAttribute("href", "https://creativecommons.org/publicdomain/zero/1.0/");
+
+  await page.getByRole("button", { name: "Add B6 to preview bag" }).click();
+  await expect(page.getByRole("dialog", { name: "Shopping bag" })).toContainText("Marbled Color Paper");
+  await expect(page.getByRole("dialog", { name: "Shopping bag" })).toContainText("B6");
+  await page.screenshot({ path: "output/playwright/local-concept-batch/desktop-paper-pdp.png", fullPage: true });
 });

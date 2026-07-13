@@ -68,6 +68,53 @@ All 36 records below were confirmed as `isPublicDomain: true` by the official Me
 
 The Fountain Pen records use archive writing tools, pen cases, and fitted writing sets as visual direction. The Ink records use historical inkwells. Product copy must not imply that the photographed museum objects are stocked merchandise or establish final materials, filling systems, formula, compatibility, or performance.
 
+## Accepted rollerball and paper batch
+
+The 40 records below use the official Met `primaryImage` original and were independently decoded, hash-checked, and reviewed at full contact-sheet scale. All are Met Open Access CC0 images credited to The Metropolitan Museum of Art. Each passed without a visible watermark, retailer packaging, or recognisable current brand; the storefront uses `contain` crops so the archive object remains intact. The image is visual direction only and does not establish final product materials, construction, stock, ruling, binding, mechanism, or performance.
+
+| Concept handle | Category | Source | Decoded size | Alt text |
+| --- | --- | --- | --- | --- |
+| `verdigris-point-rollerball` | Ballpoint & Rollerball Pens | [Met object](https://www.metmuseum.org/art/collection/search/244376) | 1880 x 1440 | Slender historical metal stylus with a green patina on a neutral background. |
+| `patina-line-rollerball` | Ballpoint & Rollerball Pens | [Met object](https://www.metmuseum.org/art/collection/search/244396) | 1896 x 1312 | Long historical metal stylus with a muted patina and tapered point. |
+| `bronze-stem-rollerball` | Ballpoint & Rollerball Pens | [Met object](https://www.metmuseum.org/art/collection/search/251918) | 1960 x 1856 | Straight historical bronze stylus with a narrow stem and pointed end. |
+| `dark-alloy-rollerball` | Ballpoint & Rollerball Pens | [Met object](https://www.metmuseum.org/art/collection/search/251909) | 1960 x 1640 | Dark historical metal stylus with a slim profile on a pale background. |
+| `ancient-point-rollerball` | Ballpoint & Rollerball Pens | [Met object](https://www.metmuseum.org/art/collection/search/250603) | 1928 x 1272 | Green-patinated historical stylus with a compact pointed form. |
+| `amber-reed-rollerball` | Ballpoint & Rollerball Pens | [Met object](https://www.metmuseum.org/art/collection/search/568203) | 4000 x 2667 | Warm-toned historical reed pen with a natural tapered writing end. |
+| `sienna-reed-rollerball` | Ballpoint & Rollerball Pens | [Met object](https://www.metmuseum.org/art/collection/search/568215) | 4000 x 2667 | Sienna-toned historical reed pen shown horizontally on a pale background. |
+| `sand-reed-rollerball` | Ballpoint & Rollerball Pens | [Met object](https://www.metmuseum.org/art/collection/search/568210) | 4000 x 2667 | Pale historical reed pen with a straight body and shaped writing end. |
+| `umber-reed-rollerball` | Ballpoint & Rollerball Pens | [Met object](https://www.metmuseum.org/art/collection/search/568207) | 4000 x 2667 | Deep brown historical reed pen with a slim natural profile. |
+| `moss-reed-rollerball` | Ballpoint & Rollerball Pens | [Met object](https://www.metmuseum.org/art/collection/search/568211) | 4000 x 2667 | Muted historical reed pen with a long straight body and tapered point. |
+| `ochre-reed-rollerball` | Ballpoint & Rollerball Pens | [Met object](https://www.metmuseum.org/art/collection/search/474922) | 669 x 2187 | Ochre-toned historical reed pen isolated against a neutral ground. |
+| `charcoal-reed-rollerball` | Ballpoint & Rollerball Pens | [Met object](https://www.metmuseum.org/art/collection/search/474921) | 2193 x 1773 | Dark historical reed pen with a narrow shaft and cut writing tip. |
+| `russet-reed-rollerball` | Ballpoint & Rollerball Pens | [Met object](https://www.metmuseum.org/art/collection/search/474923) | 615 x 2364 | Russet-toned historical reed pen shown in a clean museum photograph. |
+| `linen-reed-rollerball` | Ballpoint & Rollerball Pens | [Met object](https://www.metmuseum.org/art/collection/search/568206) | 4000 x 2667 | Light historical reed pen with a simple straight profile. |
+| `walnut-reed-rollerball` | Ballpoint & Rollerball Pens | [Met object](https://www.metmuseum.org/art/collection/search/568209) | 4000 x 2667 | Brown historical reed pen with a shaped point on a pale background. |
+| `clay-reed-rollerball` | Ballpoint & Rollerball Pens | [Met object](https://www.metmuseum.org/art/collection/search/568213) | 4000 x 2667 | Clay-toned historical reed pen with a compact tapered end. |
+| `flax-reed-rollerball` | Ballpoint & Rollerball Pens | [Met object](https://www.metmuseum.org/art/collection/search/568214) | 4000 x 2667 | Pale flax-toned historical reed pen shown horizontally. |
+| `bark-reed-rollerball` | Ballpoint & Rollerball Pens | [Met object](https://www.metmuseum.org/art/collection/search/568205) | 4000 x 2667 | Natural brown historical reed pen with a long slender body. |
+| `honey-reed-rollerball` | Ballpoint & Rollerball Pens | [Met object](https://www.metmuseum.org/art/collection/search/568204) | 4000 x 2667 | Honey-toned historical reed pen with a clean tapered writing end. |
+| `ash-reed-rollerball` | Ballpoint & Rollerball Pens | [Met object](https://www.metmuseum.org/art/collection/search/568212) | 4000 x 2667 | Soft gray-brown historical reed pen with a straight profile. |
+| `ink-letter-paper` | Paper | [Met object](https://www.metmuseum.org/art/collection/search/45748) | 3725 x 3084 | Historical handwritten letter mounted as an album leaf. |
+| `heritage-letter-paper` | Paper | [Met object](https://www.metmuseum.org/art/collection/search/45775) | 3764 x 2807 | Historical handwritten letter on softly aged paper. |
+| `landscape-fan-paper` | Paper | [Met object](https://www.metmuseum.org/art/collection/search/49455) | 4000 x 2351 | Fan-shaped album leaf with a delicate landscape drawing and calligraphy. |
+| `quiet-studies-notebook` | Paper | [Met object](https://www.metmuseum.org/art/collection/search/37395) | 3351 x 3849 | Pale album leaf with a small line drawing and generous open space. |
+| `cutwork-leaf-paper` | Paper | [Met object](https://www.metmuseum.org/art/collection/search/726740) | 1789 x 2485 | Light paper leaf with an intricate cutwork botanical pattern. |
+| `archive-pattern-notebook` | Paper | [Met object](https://www.metmuseum.org/art/collection/search/229659) | 1920 x 1256 | Open historical sample book with handwritten notes and pattern studies. |
+| `textile-index-notebook` | Paper | [Met object](https://www.metmuseum.org/art/collection/search/229171) | 2008 x 1616 | Open historical sample book filled with richly patterned textile swatches. |
+| `material-study-notebook` | Paper | [Met object](https://www.metmuseum.org/art/collection/search/229876) | 2008 x 1032 | Open material sample book with arranged fragments and handwritten notes. |
+| `color-stripe-notebook` | Paper | [Met object](https://www.metmuseum.org/art/collection/search/229167) | 2024 x 1720 | Open historical sample book with narrow striped color studies. |
+| `folded-script-paper` | Paper | [Met object](https://www.metmuseum.org/art/collection/search/49006) | 3555 x 3258 | Folded square historical letter with expressive black calligraphy and red seals. |
+| `indigo-textile-paper` | Paper | [Met object](https://www.metmuseum.org/art/collection/search/68443) | 2000 x 1769 | Paper sample sheet presenting several indigo textile patterns. |
+| `grace-script-paper` | Paper | [Met object](https://www.metmuseum.org/art/collection/search/48927) | 1824 x 3191 | Vertical historical letter with compact flowing calligraphy and red seals. |
+| `bound-pattern-paper` | Paper | [Met object](https://www.metmuseum.org/art/collection/search/229453) | 2048 x 1792 | Open bound sample book presenting rows of geometric and floral patterns. |
+| `marbled-color-paper` | Paper | [Met object](https://www.metmuseum.org/art/collection/search/892571) | 1429 x 2337 | Vivid marbled paper sheet with flowing red, blue, yellow, and black forms. |
+| `cloud-script-notebook` | Paper | [Met object](https://www.metmuseum.org/art/collection/search/822466) | 3175 x 822 | Open historical calligraphy notebook with cloud-like decorative bands. |
+| `grand-tour-notebook` | Paper | [Met object](https://www.metmuseum.org/art/collection/search/343408) | 2649 x 3762 | Open historical notebook page with architectural notes and vessel sketches. |
+| `mon-pattern-notebook` | Paper | [Met object](https://www.metmuseum.org/art/collection/search/57906) | 4000 x 1042 | Open historical pattern book with ordered black geometric emblems. |
+| `fan-letter-paper` | Paper | [Met object](https://www.metmuseum.org/art/collection/search/48928) | 3479 x 1667 | Fan-shaped historical letter filled with fine handwritten calligraphy. |
+| `running-script-paper` | Paper | [Met object](https://www.metmuseum.org/art/collection/search/49033) | 2168 x 3782 | Vertical historical letter with flowing black calligraphy on warm paper. |
+| `bold-script-paper` | Paper | [Met object](https://www.metmuseum.org/art/collection/search/49009) | 2623 x 3515 | Vertical historical letter with bold black calligraphy and red seals. |
+
 ## Rejected candidates
 
 | Source | Decision | Reason |
@@ -86,6 +133,9 @@ The Fountain Pen records use archive writing tools, pen cases, and fitted writin
 | [Met object 231587](https://www.metmuseum.org/art/collection/search/231587) | Rejected | The official original is only 1381 ? 1419 px. |
 | [Met object 59976](https://www.metmuseum.org/art/collection/search/59976) | Rejected | The official original is only 1231 ? 355 px. |
 | [Met object 244374](https://www.metmuseum.org/art/collection/search/244374) | Rejected | A prominent museum collection number is visible on the object. |
+| [Met object 217913](https://www.metmuseum.org/art/collection/search/217913) | Rejected | The official original has a longest edge below 1600 px. |
+| [Met object 228942](https://www.metmuseum.org/art/collection/search/228942) | Rejected | A museum collection number is visible in the lower-right edge of the image. |
+| [Met stylus objects 246455, 246457, 246459, 246460, 246462, 246464, and 449177](https://www.metmuseum.org/art/collection/search/246455) | Rejected | Visible red museum markings make the objects unsuitable for clean concept cards. |
 
 ## Source policy evidence
 
