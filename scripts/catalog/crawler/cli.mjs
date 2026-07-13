@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { pathToFileURL } from "node:url";
 import path from "node:path";
-import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { createSourcePolicySnapshot, loadSourceRegistry } from "./source-registry.mjs";
 import { isRobotsAllowed } from "./robots.mjs";
 import { createFetcher } from "./fetcher.mjs";
@@ -91,35 +91,34 @@ export async function orchestrateCrawl({ sourceName, deps }) {
       const parsed = await deps.parseProduct(html, url);
       assertSafeCandidateIdentity(sourceName, parsed.id);
       const media = [];
-      const mediaCleanups = [];
-      let revisionWritten = false;
       try {
         if (parsed.mediaEligible === true) {
           for (const image of parsed.images ?? []) {
             const sourceUrl = typeof image === "string" ? image : image?.url;
-            const acquisition = await deps.downloadMedia(image, parsed.id, {
+            media.push(await deps.downloadMedia(image, parsed.id, {
               productUrl: url, imageEvidence: { productUrl: url, sourceUrl }
-            });
-            if (acquisition && Object.hasOwn(acquisition, "media")) {
-              media.push(acquisition.media);
-              if (typeof acquisition.cleanup === "function") mediaCleanups.push(acquisition.cleanup);
-            } else media.push(acquisition);
+            }));
           }
         }
-        const candidate = await deps.buildCandidate({ parsed, media, url, sourceName });
-        const revision = await deps.writeRevision(candidate);
-        revisionWritten = true;
-        records.push({ candidate, ...revision });
-        if (candidate.status === "blocked") blocked++;
-        completed.add(url);
-        checkpoint.completed = [...completed].sort();
-        checkpoint.failures = checkpoint.failures.filter((failure) => failure.url !== url);
       } catch (error) {
-        if (!revisionWritten) {
-          await Promise.allSettled(mediaCleanups.reverse().map((cleanup) => Promise.resolve().then(cleanup)));
+        if (media.length > 0) {
+          const partialParsed = { ...parsed, status: "needs-input",
+            reasons: [...new Set([...(parsed.reasons ?? []), "media-acquisition-failed"])] };
+          const built = await deps.buildCandidate({ parsed: partialParsed, media, url, sourceName });
+          const candidate = { ...built, status: "needs-input",
+            reasons: [...new Set([...(built.reasons ?? []), "media-acquisition-failed"])] };
+          const revision = await deps.writeRevision(candidate);
+          records.push({ candidate, ...revision });
         }
         throw error;
       }
+      const candidate = await deps.buildCandidate({ parsed, media, url, sourceName });
+      const revision = await deps.writeRevision(candidate);
+      records.push({ candidate, ...revision });
+      if (candidate.status === "blocked") blocked++;
+      completed.add(url);
+      checkpoint.completed = [...completed].sort();
+      checkpoint.failures = checkpoint.failures.filter((failure) => failure.url !== url);
     } catch (error) {
       checkpoint.failures = checkpoint.failures.filter((failure) => failure.url !== url);
       checkpoint.failures.push({ url, error: clean(error.message) });
@@ -246,8 +245,8 @@ async function defaultCrawl({ source: sourceName }) {
         candidateRoot: revisionRoot,
         destination: "media"
       });
-      const { mime, created, ...normalized } = downloaded;
-      const media = {
+      const { mime, ...normalized } = downloaded;
+      return {
         ...normalized,
         mimeType: mime,
         candidatePath: path.relative(revisionRoot, downloaded.candidatePath).replaceAll("\\", "/"),
@@ -258,7 +257,6 @@ async function defaultCrawl({ source: sourceName }) {
         semanticMatch: "pending",
         watermark: null
       };
-      return created ? { media, cleanup: () => rm(downloaded.candidatePath, { force: true }) } : { media };
     },
     buildCandidate: (context) => buildCandidateArtifact({ ...context, sourceName, sourcePolicy }),
     writeRevision: (candidate) => writeCandidateRevision(candidate, candidateRoot),

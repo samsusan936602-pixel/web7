@@ -203,15 +203,6 @@ test("publishes concurrent identical downloads without replacement", async (t) =
   assert.deepEqual((await readdir(path.dirname(first.candidatePath))).filter((name) => !name.startsWith(".")), [path.basename(first.candidatePath)]);
 });
 
-test("reports whether a content-addressed winner was newly published", async (t) => {
-  const paths = await sandbox(t);
-  const first = await downloadCandidateImage(options(paths));
-  const second = await downloadCandidateImage(options(paths));
-  assert.equal(first.created, true);
-  assert.equal(second.created, false);
-  assert.equal(first.candidatePath, second.candidatePath);
-});
-
 test("rejects a pre-planted hash-name symlink or junction without touching its target", async (t) => {
   const paths = await sandbox(t);
   const directory = path.join(paths.candidateRoot, paths.destination);

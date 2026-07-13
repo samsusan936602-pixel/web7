@@ -237,38 +237,59 @@ test("unsafe candidate identities fail before media contact or filesystem creati
   }
 });
 
-test("a later media failure cleans only newly acquired files", async (t) => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-media-cleanup-"));
-  t.after(() => rm(root, { recursive: true, force: true }));
-  const acquired = path.join(root, "newly-acquired.jpg");
-  const preExistingWinner = path.join(root, "shared-winner.jpg");
-  const unrelatedUserFile = path.join(root, "user-notes.txt");
-  await writeFile(preExistingWinner, "shared");
-  await writeFile(unrelatedUserFile, "user");
-  const checkpoint = { completed: [], failures: [] };
-  let calls = 0;
-  const result = await orchestrateCrawl({ sourceName: "ferris-wheel-press", deps: {
-    loadCheckpoint: async () => checkpoint,
-    saveCheckpoint: async (value) => Object.assign(checkpoint, structuredClone(value)),
-    discover: async () => ["https://example/products/two-images"],
-    fetchProduct: async () => "<html></html>",
-    parseProduct: async () => ({ id: "safe-id", status: "reviewable", mediaEligible: true,
-      images: ["https://img/one.jpg", "https://img/two.jpg"] }),
-    downloadMedia: async (image) => {
-      calls++;
-      if (image.endsWith("two.jpg")) throw new Error("second image failed");
-      await writeFile(acquired, "new");
-      return { media: { candidatePath: "media/newly-acquired.jpg", sourceUrl: image }, cleanup: () => rm(acquired) };
-    },
-    buildCandidate: async () => assert.fail("partial media must not build a candidate"),
-    writeRevision: async () => assert.fail("partial media must not write a revision"),
-    writeManifest: async () => ({ reviewable: 0, "needs-input": 0, blocked: 0 })
-  } });
-  assert.equal(calls, 2);
-  assert.equal(result.failed, 1);
-  assert.deepEqual((await readdir(root)).sort(), ["shared-winner.jpg", "user-notes.txt"]);
-  assert.equal(await readFile(preExistingWinner, "utf8"), "shared");
-  assert.equal(await readFile(unrelatedUserFile, "utf8"), "user");
+test("a later media failure retains shared or replaced files and writes immutable partial evidence", async (t) => {
+  for (const scenario of ["concurrent-adoption", "replacement"]) {
+    await t.test(scenario, async (t) => {
+    const root = await mkdtemp(path.join(os.tmpdir(), `crawler-media-${scenario}-`));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    const acquired = path.join(root, "content-addressed.jpg");
+    const adoptedLink = path.join(root, "adopted-by-concurrent-crawl.jpg");
+    const unrelatedUserFile = path.join(root, "user-notes.txt");
+    await writeFile(unrelatedUserFile, "user");
+    const checkpoint = { completed: [], failures: [] };
+    const revisions = [];
+    const successfulMedia = {
+      candidatePath: "media/content-addressed.jpg", sourceUrl: "https://img/one.jpg",
+      sourceProductUrl: "https://example/products/two-images", mimeType: "image/jpeg",
+      width: 2400, height: 1800, sha256: "a".repeat(64), status: "eligible",
+      rightsBasis: "unverified", visualReview: "pending", semanticMatch: "pending", watermark: null
+    };
+    const result = await orchestrateCrawl({ sourceName: "ferris-wheel-press", deps: {
+      loadCheckpoint: async () => checkpoint,
+      saveCheckpoint: async (value) => Object.assign(checkpoint, structuredClone(value)),
+      discover: async () => ["https://example/products/two-images"],
+      fetchProduct: async () => "<html></html>",
+      parseProduct: async () => ({ id: "safe-id", status: "reviewable", mediaEligible: true,
+        images: ["https://img/one.jpg", "https://img/two.jpg"] }),
+      downloadMedia: async (image) => {
+        if (image.endsWith("one.jpg")) {
+          await writeFile(acquired, "first image bytes");
+          return successfulMedia;
+        }
+        if (scenario === "concurrent-adoption") await import("node:fs/promises").then(({ link }) => link(acquired, adoptedLink));
+        else await writeFile(acquired, "replacement bytes");
+        throw new Error("second image failed");
+      },
+      buildCandidate: async ({ parsed, media }) => ({ source: "ferris-wheel-press", id: parsed.id,
+        status: parsed.status, reasons: parsed.reasons, evidence: media.map((image) => ({
+          field: "image", productUrl: image.sourceProductUrl, url: image.sourceUrl
+        })), product: { images: structuredClone(media) } }),
+      writeRevision: async (candidate) => { revisions.push(structuredClone(candidate)); return { revision: "b".repeat(64) }; },
+      writeManifest: async () => ({ reviewable: 0, "needs-input": 1, blocked: 0 })
+    } });
+    assert.equal(result.failed, 1, scenario);
+    assert.equal(checkpoint.failures[0].error, "second image failed", scenario);
+    assert.deepEqual(checkpoint.completed, [], scenario);
+    assert.equal(await readFile(acquired, "utf8"), scenario === "replacement" ? "replacement bytes" : "first image bytes", scenario);
+    assert.equal(await readFile(unrelatedUserFile, "utf8"), "user", scenario);
+    if (scenario === "concurrent-adoption") assert.equal(await readFile(adoptedLink, "utf8"), "first image bytes");
+    assert.equal(revisions.length, 1, scenario);
+    assert.equal(revisions[0].status, "needs-input", scenario);
+    assert.deepEqual(revisions[0].evidence, [{ field: "image", productUrl: successfulMedia.sourceProductUrl,
+      url: successfulMedia.sourceUrl }], scenario);
+    assert.deepEqual(revisions[0].product.images, [successfulMedia], scenario);
+    });
+  }
 });
 
 async function treeDigest(root) {
