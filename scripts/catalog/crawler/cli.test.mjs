@@ -6,7 +6,7 @@ import path from "node:path";
 import { test } from "node:test";
 
 import { buildReviewManifest } from "./review.mjs";
-import { canonicalJson, writeCandidateRevision } from "./candidate-store.mjs";
+import { canonicalJson, readCurrentCandidate, writeCandidateRevision } from "./candidate-store.mjs";
 import { createDefaultDependencies, orchestrateCrawl, runCli } from "./cli.mjs";
 import * as cliModule from "./cli.mjs";
 
@@ -290,6 +290,55 @@ test("a later media failure retains shared or replaced files and writes immutabl
     assert.deepEqual(revisions[0].product.images, [successfulMedia], scenario);
     });
   }
+});
+
+test("a successful retry deterministically supersedes its immutable partial revision", async (t) => {
+  const candidateRoot = await mkdtemp(path.join(os.tmpdir(), "crawler-retry-revisions-"));
+  t.after(() => rm(candidateRoot, { recursive: true, force: true }));
+  const url = "https://ferriswheelpress.com/products/retry-product";
+  const checkpoint = { completed: [], failures: [] };
+  const sourcePolicy = { adapter: "ferris-wheel-press", sourceType: "retail" };
+  const run = (retrievedAt, failSecond) => orchestrateCrawl({ sourceName: "ferris-wheel-press", deps: {
+    loadCheckpoint: async () => checkpoint,
+    saveCheckpoint: async (value) => Object.assign(checkpoint, structuredClone(value)),
+    discover: async () => [url],
+    fetchProduct: async () => "<html></html>",
+    parseProduct: async () => ({ ...completeParsedProduct(), mediaEligible: true,
+      source: { url, retrievedAt }, images: ["https://img/one.jpg", "https://img/two.jpg"] }),
+    downloadMedia: async (image) => {
+      if (failSecond && image.endsWith("two.jpg")) throw new Error("second image failed");
+      return { ...reviewedUnverifiedImage, sourceUrl: image,
+        sha256: (image.endsWith("one.jpg") ? "a" : "b").repeat(64) };
+    },
+    buildCandidate: (context) => cliModule.buildCandidateArtifact({ ...context,
+      sourceName: "ferris-wheel-press", sourcePolicy }),
+    writeRevision: (candidate) => writeCandidateRevision(candidate, candidateRoot),
+    writeManifest: async () => ({ reviewable: failSecond ? 0 : 1, "needs-input": failSecond ? 1 : 0, blocked: 0 })
+  } });
+
+  const failed = await run("2026-07-14T00:00:00.000Z", true);
+  const partial = await readCurrentCandidate("ferris-wheel-press", "SUP-1", candidateRoot);
+  const retryableAfterFailure = checkpoint.completed.length === 0;
+  const succeeded = await run("2026-07-14T01:00:00.000Z", false);
+  const current = await readCurrentCandidate("ferris-wheel-press", "SUP-1", candidateRoot);
+
+  assert.equal(failed.failed, 1);
+  assert.equal(partial.candidate.status, "needs-input");
+  assert.equal(partial.candidate.sourceRevisionTimestamp, "2026-07-14T00:00:00.000Z");
+  assert.equal(retryableAfterFailure, true);
+  assert.equal(succeeded.failed, 0);
+  assert.deepEqual(checkpoint.completed, [url]);
+  assert.equal(current.candidate.status, "reviewable");
+  assert.equal(current.candidate.sourceRevisionTimestamp, "2026-07-14T01:00:00.000Z");
+  assert.notEqual(current.revision, partial.revision);
+});
+
+test("candidate builder rejects a non-canonical source retrieval timestamp", () => {
+  const parsed = completeParsedProduct();
+  parsed.source.retrievedAt = "2026-07-14";
+  assert.throws(() => cliModule.buildCandidateArtifact({ parsed, media: [reviewedUnverifiedImage],
+    url: "https://ferriswheelpress.com/products/source-backed", sourceName: "ferris-wheel-press",
+    sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } }), /canonical.*timestamp/i);
 });
 
 async function treeDigest(root) {

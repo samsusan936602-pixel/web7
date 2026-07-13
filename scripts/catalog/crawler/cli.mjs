@@ -134,6 +134,11 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace
 const USER_AGENT = "SlowPaperCatalogCrawler/1.0";
 
 export function buildCandidateArtifact({ parsed, media, url, sourceName, sourcePolicy }) {
+  const sourceRevisionTimestamp = parsed.source?.retrievedAt;
+  const sourceMilliseconds = typeof sourceRevisionTimestamp === "string" ? Date.parse(sourceRevisionTimestamp) : NaN;
+  if (!Number.isFinite(sourceMilliseconds) || new Date(sourceMilliseconds).toISOString() !== sourceRevisionTimestamp) {
+    throw new TypeError("candidate source retrieval time must be a canonical ISO timestamp");
+  }
   const generic = parsed.genericEvidence?.evidence ?? {};
   const variants = (parsed.product?.variants ?? []).map((variant) => ({
     supplierVariantId: variant.id, title: variant.title, supplierSku: variant.sku,
@@ -197,6 +202,7 @@ export function buildCandidateArtifact({ parsed, media, url, sourceName, sourceP
     : [];
   return {
     source: sourceName, id: parsed.id, status, reasons,
+    sourceRevisionTimestamp,
     sourceAdapter: sourcePolicy.adapter, sourceType: sourcePolicy.sourceType, retrievedAt: parsed.source?.retrievedAt,
     evidence,
     product: { ...structuredClone(parsed.product), category: parsed.category, vendor: "Ferris Wheel Press",
