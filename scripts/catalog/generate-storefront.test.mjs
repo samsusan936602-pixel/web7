@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { buildStorefrontProducts } from "./generate-storefront.mjs";
+import * as storefront from "./generate-storefront.mjs";
+
+const { buildStorefrontProducts } = storefront;
 
 const product = {
   id: "p1", handle: "midnight-pen", title: "Midnight Pen", category: "Fountain Pens",
@@ -29,5 +31,60 @@ test("uses first approved image, lowest available price, and first available def
   assert.equal(result.defaultVariantId, "v2");
   assert.equal(result.shopifyProductId, null);
   assert.equal(result.stockStatus, "in-stock");
+});
+
+test("reviewed storefront excludes rejected concepts and includes approved concepts", () => {
+  assert.equal(typeof storefront.buildReviewedStorefrontProducts, "function");
+  const { buildReviewedStorefrontProducts } = storefront;
+  const rawConcept = {
+    handle: "midnight-fountain-pen",
+    title: "Midnight Fountain Pen",
+    category: "Fountain Pens",
+    price: 28,
+    description: "A quiet fountain pen concept for evening notes.",
+    materials: [],
+    safetyNotes: [],
+    specifications: [{ label: "Preview format", value: "Fountain pen" }],
+    tags: ["fountain pen", "local concept"],
+    imageIds: ["midnight-pen-image"],
+    options: {},
+  };
+  const conceptImage = {
+    id: "midnight-pen-image",
+    productHandle: "midnight-fountain-pen",
+    sourceUrl: "https://media.example/midnight-pen.jpg",
+    sourcePageUrl: "https://media.example/photos/midnight-pen",
+    licenseId: "cc-by-4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+    creator: "Example Creator",
+    licenseChecked: true,
+    retrievedAt: "2026-07-13",
+    watermark: false,
+    branded: false,
+    localPath: "public/products/local-concepts/midnight-fountain-pen/midnight-pen-image.jpg",
+    src: "/products/local-concepts/midnight-fountain-pen/midnight-pen-image.jpg",
+    width: 2000,
+    height: 2000,
+    mimeType: "image/jpeg",
+    sha256: "a".repeat(64),
+    alt: "A dark blue fountain pen concept on cream paper.",
+    visualReview: "passed",
+  };
+
+  const rejected = buildReviewedStorefrontProducts(
+    [product],
+    [rawConcept],
+    [conceptImage],
+    [{ productHandle: rawConcept.handle, decision: "rejected" }],
+  );
+  const approved = buildReviewedStorefrontProducts(
+    [product],
+    [rawConcept],
+    [conceptImage],
+    [{ productHandle: rawConcept.handle, decision: "approved" }],
+  );
+
+  assert.deepEqual(rejected.map(({ handle }) => handle), ["midnight-pen"]);
+  assert.deepEqual(approved.map(({ handle }) => handle), ["midnight-pen", "midnight-fountain-pen"]);
 });
 

@@ -1,0 +1,1442 @@
+[
+    {
+        "productHandle":  "amber-reed-rollerball",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "ancient-point-rollerball",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "ash-reed-rollerball",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "bark-reed-rollerball",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "bronze-stem-rollerball",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "charcoal-reed-rollerball",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "clay-reed-rollerball",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "dark-alloy-rollerball",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "flax-reed-rollerball",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "honey-reed-rollerball",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "linen-reed-rollerball",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "moss-reed-rollerball",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "ochre-reed-rollerball",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "patina-line-rollerball",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "russet-reed-rollerball",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "sand-reed-rollerball",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "sienna-reed-rollerball",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "umber-reed-rollerball",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "verdigris-point-rollerball",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "walnut-reed-rollerball",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "blossom-orb-paperweight",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "botanical-letter-opener",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "cobalt-crest-inkstand",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "crimson-dial-paperweight",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "crystal-rail-inkstand",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "enamel-crest-writing-box",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "engraved-rail-inkstand",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "feather-letter-opener",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "fitted-study-writing-box",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "gilded-atelier-inkstand",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "jade-ring-paperweight",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "lacquer-drawer-writing-box",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "midnight-fold-writing-box",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "millefiori-orbit-paperweight",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "monochrome-chest-writing-box",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "mosaic-cabinet-writing-box",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "silver-scroll-inkstand",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "silver-studio-desk-set",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "tangerine-orb-paperweight",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "verdigris-handle-paperweight",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "amber-lacquer-fountain-pen",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "archive-brass-nib-fountain-pen",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "archive-bronze-fountain-pen",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "blossom-writing-set-fountain-pen",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "bronze-rail-fountain-pen",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "coral-lacquer-fountain-pen",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "etched-panel-fountain-pen",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "geometric-inlay-fountain-pen",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "gilded-capsule-fountain-pen",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "golden-atelier-fountain-pen",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "graphite-archive-fountain-pen",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "ivory-fluted-fountain-pen",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "koi-lacquer-fountain-pen",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "midnight-inlay-fountain-pen",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "pearl-line-fountain-pen",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "rose-lacquer-fountain-pen",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "silver-clip-fountain-pen",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "turquoise-writing-set-fountain-pen",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "verdigris-round-fountain-pen",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "verdigris-slim-fountain-pen",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "apollo-atelier-gift-set",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "bookplate-writing-gift-set",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "burgundy-writing-gift-set",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "butterfly-inkwell-gift-set",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "cameo-writing-gift-set",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "charcoal-inkstand-gift-set",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "crane-writing-gift-set",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "epistle-writing-gift-set",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "filigree-writing-gift-set",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "five-box-writing-gift-set",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "gilded-studio-gift-set",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "illustrated-inkstone-gift-set",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "lattice-writing-gift-set",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "matching-poem-card-gift-set",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "mountain-inkstone-gift-set",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "mouse-and-fan-writing-gift-set",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "pastoral-writing-gift-set",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "porcelain-desk-gift-set",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "relief-chest-gift-set",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "silver-tone-drawer-gift-set",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "aqua-orb-ink",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "bronze-goblet-ink",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "carved-cross-ink",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "celadon-studio-ink",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "charcoal-lattice-ink",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "clear-pitcher-ink",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "cobalt-frame-ink",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "column-ridge-ink",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "crystal-square-ink",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "dragon-relief-ink",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "duck-form-ink",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "hinged-silver-ink",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "indigo-floret-ink",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "meadow-band-ink",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "moss-glass-ink",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "pewter-ring-ink",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "porcelain-bird-ink",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "pressed-green-glass-ink",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "rococo-scroll-ink",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "sculpted-figure-ink",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "aged-frame-purse",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "amber-wrap-wallet",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "archive-corner-portfolio",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "black-blossom-pouch",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "blue-floral-pouch",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "burgundy-clasp-bag",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "cascade-bead-bag",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "charcoal-clasp-wallet",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "column-bead-bag",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "cream-garden-pouch",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "garden-bead-pouch",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "geometric-fringe-bag",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "indigo-bloom-pouch",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "midnight-vine-pouch",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "ochre-drawcord-bag",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "palm-scene-pouch",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "powder-blue-pouch",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "rose-landscape-pouch",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "russet-stitch-bag",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "soft-fold-pouch",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "archive-pattern-notebook",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "bold-script-paper",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "bound-pattern-paper",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "cloud-script-notebook",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "color-stripe-notebook",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "cutwork-leaf-paper",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "fan-letter-paper",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "folded-script-paper",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "grace-script-paper",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "grand-tour-notebook",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "heritage-letter-paper",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "indigo-textile-paper",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "ink-letter-paper",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "landscape-fan-paper",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "marbled-color-paper",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "material-study-notebook",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "mon-pattern-notebook",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "quiet-studies-notebook",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "running-script-paper",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "textile-index-notebook",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "archive-brass-ballpoint-refills",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "charcoal-point-refill-concept",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "classic-pen-refill-kit",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "cobalt-ink-cartridge-concept",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "falcon-point-refill-concept",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "fluted-point-refill-concept",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "graphite-ballpoint-refill-kit",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "ivory-point-refill-concept",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "linear-ink-tube-refill",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "pale-bone-refill-concept",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "ring-pull-converter-concept",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "sculpted-lead-refill-concept",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "silver-line-refill-concept",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "slim-brass-ballpoint-refill",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "spiral-stripe-refill-concept",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "spring-mechanism-converter",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "tower-clip-converter-concept",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "verdigris-point-refill-concept",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "vermilion-spiral-converter",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    },
+    {
+        "productHandle":  "vintage-brass-ballpoint-refill",
+        "decision":  "rejected",
+        "reviewedAt":  "2026-07-13",
+        "reasonCodes":  [
+                            "archive-or-generic-reference",
+                            "not-exact-product-match"
+                        ]
+    }
+]

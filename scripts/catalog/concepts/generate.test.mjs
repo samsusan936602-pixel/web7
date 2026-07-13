@@ -51,6 +51,14 @@ function rawProduct(overrides = {}) {
   };
 }
 
+function semanticReview(overrides = {}) {
+  return {
+    productHandle: "midnight-fountain-pen",
+    decision: "approved",
+    ...overrides,
+  };
+}
+
 test("generation is deterministic, sorted, and does not mutate raw inputs", () => {
   const images = [
     image(),
@@ -76,8 +84,12 @@ test("generation is deterministic, sorted, and does not mutate raw inputs", () =
   ];
   const before = structuredClone({ raw, images });
 
-  const first = buildConceptProducts(raw, images);
-  const second = buildConceptProducts(structuredClone(raw), structuredClone(images));
+  const reviews = [
+    semanticReview(),
+    semanticReview({ productHandle: "amber-bottle-ink" }),
+  ];
+  const first = buildConceptProducts(raw, images, reviews);
+  const second = buildConceptProducts(structuredClone(raw), structuredClone(images), structuredClone(reviews));
 
   assert.deepEqual(first, second);
   assert.deepEqual({ raw, images }, before);
@@ -86,7 +98,7 @@ test("generation is deterministic, sorted, and does not mutate raw inputs", () =
 });
 
 test("a concept without options gets one stable default variant and internal SKU", () => {
-  const [product] = buildConceptProducts([rawProduct()], [image()]);
+  const [product] = buildConceptProducts([rawProduct()], [image()], [semanticReview()]);
 
   assert.match(product.id, /^sp-local-fp-[a-f0-9]{8}$/);
   assert.equal(product.catalogStatus, "local-concept");
@@ -101,7 +113,7 @@ test("a concept without options gets one stable default variant and internal SKU
 test("meaningful options generate a stable selectable variant matrix", () => {
   const [product] = buildConceptProducts([
     rawProduct({ options: { "Nib Size": ["Medium", "Fine"], Finish: ["Blue", "Black"] } }),
-  ], [image()]);
+  ], [image()], [semanticReview()]);
 
   assert.equal(product.variants.length, 4);
   assert.deepEqual(product.variants.map(({ options }) => options), [
@@ -115,17 +127,29 @@ test("meaningful options generate a stable selectable variant matrix", () => {
 
 test("invalid source records fail before generation", () => {
   assert.throws(
-    () => buildConceptProducts([rawProduct({ price: 0 })], [image()]),
+    () => buildConceptProducts([rawProduct({ price: 0 })], [image()], [semanticReview()]),
     /price must be a positive number/i,
   );
   assert.throws(
-    () => buildConceptProducts([rawProduct({ imageIds: ["missing-image"] })], [image()]),
+    () => buildConceptProducts([rawProduct({ imageIds: ["missing-image"] })], [image()], [semanticReview()]),
     /missing image/i,
   );
   assert.throws(
-    () => buildConceptProducts([rawProduct({ options: { "Nib Size": ["Fine", "Fine"] } })], [image()]),
+    () => buildConceptProducts([rawProduct({ options: { "Nib Size": ["Fine", "Fine"] } })], [image()], [semanticReview()]),
     /duplicate option value/i,
   );
+});
+
+test("storefront excludes concepts without semantic approval", () => {
+  const rejected = buildConceptProducts([rawProduct()], [image()], [
+    semanticReview({ decision: "rejected" }),
+  ]);
+  const unreviewed = buildConceptProducts([rawProduct()], [image()], []);
+  const approved = buildConceptProducts([rawProduct()], [image()], [semanticReview()]);
+
+  assert.deepEqual(rejected, []);
+  assert.deepEqual(unreviewed, []);
+  assert.deepEqual(approved.map(({ handle }) => handle), ["midnight-fountain-pen"]);
 });
 
 test("merged storefront output preserves audited input and marks both statuses", () => {
@@ -167,7 +191,7 @@ test("merged storefront output preserves audited input and marks both statuses",
       available: true,
     }],
   }];
-  const concepts = buildConceptProducts([rawProduct()], [image()]);
+  const concepts = buildConceptProducts([rawProduct()], [image()], [semanticReview()]);
   const before = structuredClone({ audited, concepts });
 
   const merged = buildMergedStorefrontProducts(audited, concepts);

@@ -7,6 +7,7 @@ import {
   getDefaultAvailableVariant,
   resolveProductVariant,
 } from "../../src/commerce/catalog/queries.ts";
+import { products } from "../../src/data/catalog.generated.ts";
 
 test("resolves only real catalog products and local variants", () => {
   const product = findProductByHandle(
@@ -17,6 +18,7 @@ test("resolves only real catalog products and local variants", () => {
   assert.equal(findProductById("sp-dw-0001"), product);
   assert.equal(findProductByHandle("invented-product"), undefined);
   assert.equal(findProductById("invented-product"), undefined);
+  assert.equal(findProductByHandle("koi-lacquer-fountain-pen"), undefined);
   assert.equal(findVariantByLocalId(product!, "sp-dw-0001-f")?.available, false);
   assert.equal(findVariantByLocalId(product!, "sp-dw-0001-m")?.available, true);
   assert.equal(findVariantByLocalId(product!, "missing"), undefined);
@@ -24,6 +26,11 @@ test("resolves only real catalog products and local variants", () => {
     findVariantByLocalId(product!, "gid://shopify/ProductVariant/1"),
     undefined,
   );
+});
+
+test("generated catalog contains only the audited supplier product", () => {
+  assert.equal(products.length, 1);
+  assert.deepEqual(products.map(({ catalogStatus }) => catalogStatus), ["audited"]);
 });
 
 test("chooses the first available variant and never synthesizes a mapping", () => {

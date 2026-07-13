@@ -85,11 +85,17 @@ function storefrontImage(record) {
   };
 }
 
-export function buildConceptProducts(rawProducts, imageManifest) {
+export function buildConceptProducts(rawProducts, imageManifest, semanticReviews) {
   if (!Array.isArray(rawProducts)) throw new TypeError("rawProducts must be an array");
   if (!Array.isArray(imageManifest)) throw new TypeError("imageManifest must be an array");
+  if (!Array.isArray(semanticReviews)) throw new TypeError("semanticReviews must be an array");
+  const approvedHandles = new Set(
+    semanticReviews
+      .filter((review) => review?.decision === "approved")
+      .map((review) => review.productHandle),
+  );
   const imagesById = new Map(imageManifest.map((record) => [record.id, record]));
-  const draft = rawProducts.map((raw) => {
+  const draft = rawProducts.filter((raw) => approvedHandles.has(raw.handle)).map((raw) => {
     const code = CATEGORY_CODES.get(raw.category) ?? "UNK";
     const identity = token(String(raw.handle ?? ""));
     const id = "sp-local-" + code.toLowerCase() + "-" + identity;
@@ -146,10 +152,12 @@ async function main() {
   const root = process.cwd();
   const rawPath = path.join(root, "data/catalog/concepts/products.json");
   const manifestPath = path.join(root, "data/catalog/concepts/image-manifest.json");
+  const semanticReviewPath = path.join(root, "data/catalog/concepts/semantic-review.json");
   const outputPath = path.join(root, "data/catalog/concepts/generated-products.json");
   const raw = JSON.parse(await readFile(rawPath, "utf8"));
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
-  const products = buildConceptProducts(raw, manifest);
+  const semanticReviews = JSON.parse(await readFile(semanticReviewPath, "utf8"));
+  const products = buildConceptProducts(raw, manifest, semanticReviews);
   await writeFile(outputPath, renderConceptProducts(products), "utf8");
   console.log("Generated concept products=" + products.length);
 }
