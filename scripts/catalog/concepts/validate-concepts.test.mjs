@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 
 import { validateConceptCatalog } from "./validate-concepts.mjs";
@@ -52,6 +53,23 @@ function validProduct(overrides = {}) {
       currency: "USD",
       available: true,
     }],
+    ...overrides,
+  };
+}
+
+function validSemanticReview(overrides = {}) {
+  return {
+    productHandle: "midnight-fountain-pen",
+    imageId: "concept-image-001",
+    decision: "approved",
+    reviewer: "semantic-audit-test",
+    reviewedAt: "2026-07-13",
+    exactProductMatch: true,
+    exactVariantMatch: true,
+    sourceProductUrl: "https://images.example/license-record/midnight-fountain-pen",
+    sourceImageUrl: "https://images.example/midnight-fountain-pen.jpg",
+    observedSubject: "A dark blue fountain pen on cream paper.",
+    rejectionReasons: [],
     ...overrides,
   };
 }
@@ -119,4 +137,31 @@ test("multi-variant concepts require a meaningful differing option", () => {
   const { errors } = validateConceptCatalog([product], [validImage()], { minimumPerCategory: 0 });
 
   assert.match(errors.join("\n"), /meaningful option/i);
+});
+
+test("catalog validation fails closed without approved exact-product image evidence", () => {
+  const review = validSemanticReview({
+    decision: "rejected",
+    exactProductMatch: false,
+    exactVariantMatch: false,
+    rejectionReasons: ["not-exact-product-match"],
+  });
+
+  const { errors } = validateConceptCatalog([validProduct()], [validImage()], {
+    minimumPerCategory: 0,
+    semanticReview: [review],
+  });
+
+  assert.match(errors.join("\n"), /requires an approved exact-product semantic review/i);
+});
+
+test("the CLI validates raw semantic evidence before accepting zero sellable products", () => {
+  const result = spawnSync(process.execPath, [
+    "scripts/catalog/concepts/validate-concepts.mjs",
+    "data/catalog/concepts/products.json",
+  ], { cwd: process.cwd(), encoding: "utf8" });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, "");
+  assert.match(result.stdout, /PASS products=0/);
 });

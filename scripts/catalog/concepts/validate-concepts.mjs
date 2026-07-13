@@ -2,6 +2,11 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import {
+  buildSemanticProductEvidence,
+  validateSemanticReview,
+} from "./validate-semantic-review.mjs";
+
 export const CONCEPT_CATEGORIES = [
   "Fountain Pens",
   "Inks",
@@ -112,6 +117,18 @@ export function validateConceptCatalog(catalog, imageManifest, options = {}) {
     if (image && text(image.id) && !imagesById.has(image.id)) imagesById.set(image.id, image);
   });
 
+  const semanticReview = options.semanticReview;
+  let approvedReviewKeys;
+  if (semanticReview !== undefined) {
+    const semanticResult = validateSemanticReview(semanticReview, products, images);
+    errors.push(...semanticResult.errors.map((error) => "semanticReview: " + error));
+    approvedReviewKeys = new Set(
+      (Array.isArray(semanticReview) ? semanticReview : [])
+        .filter((review) => review?.decision === "approved" && review.exactProductMatch === true)
+        .map((review) => review.productHandle + "\u0000" + review.imageId),
+    );
+  }
+
   const ids = new Set();
   const handles = new Set();
   const variantIds = new Set();
@@ -145,6 +162,9 @@ export function validateConceptCatalog(catalog, imageManifest, options = {}) {
       const image = imagesById.get(imageId);
       if (!image) errors.push(at + ".images references missing image: " + imageId);
       else if (image.productHandle !== product.handle) errors.push(at + ".images " + imageId + " belongs to another product");
+      if (approvedReviewKeys && !approvedReviewKeys.has(product.handle + "\u0000" + imageId)) {
+        errors.push(at + ".images " + imageId + " requires an approved exact-product semantic review");
+      }
     }
     validateVariants(product, at, errors, variantIds, skus);
   }
@@ -165,9 +185,13 @@ async function main() {
   const root = process.cwd();
   let products = JSON.parse(await readFile(path.resolve(root, input), "utf8"));
   const images = JSON.parse(await readFile(path.join(root, "data/catalog/concepts/image-manifest.json"), "utf8"));
+  const semanticReview = JSON.parse(await readFile(path.join(root, "data/catalog/concepts/semantic-review.json"), "utf8"));
+  let authoringSemanticErrors = [];
   if (Array.isArray(products) && products.some((product) => product?.catalogStatus !== "local-concept")) {
+    const authoringEvidence = buildSemanticProductEvidence(products, images);
+    authoringSemanticErrors = validateSemanticReview(semanticReview, authoringEvidence, images).errors;
     const { buildConceptProducts } = await import("./generate.mjs");
-    products = buildConceptProducts(products, images);
+    products = buildConceptProducts(products, images, semanticReview);
   }
   const validationProducts = Array.isArray(products) ? products.map((product) => ({
     ...product,
@@ -175,7 +199,15 @@ async function main() {
       ? product.images.map((image) => typeof image === "string" ? image : image?.id)
       : product?.images,
   })) : products;
-  const result = validateConceptCatalog(validationProducts, images);
+  const productHandles = new Set(
+    (Array.isArray(validationProducts) ? validationProducts : []).map((product) => product?.handle),
+  );
+  const catalogSemanticReview = semanticReview.filter((review) => productHandles.has(review?.productHandle));
+  const result = validateConceptCatalog(validationProducts, images, {
+    minimumPerCategory: 0,
+    semanticReview: catalogSemanticReview,
+  });
+  result.errors.unshift(...authoringSemanticErrors.map((error) => "semanticReview: " + error));
   const counts = JSON.stringify(result.summary.categories);
   if (result.errors.length) {
     console.error("FAIL products=" + result.summary.total + " categories=" + counts);

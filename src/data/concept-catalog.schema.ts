@@ -4,6 +4,20 @@ export const CONCEPT_CATALOG_STATUS = "local-concept" as const;
 
 export type ConceptCatalogStatus = typeof CONCEPT_CATALOG_STATUS;
 
+export type ProductImageMatchReview = {
+  productHandle: string;
+  imageId: string;
+  decision: "approved" | "rejected";
+  reviewer: string;
+  reviewedAt: string;
+  exactProductMatch: boolean;
+  exactVariantMatch: boolean;
+  sourceProductUrl: string;
+  sourceImageUrl: string;
+  observedSubject: string;
+  rejectionReasons: string[];
+};
+
 export type ConceptImage = {
   id: string;
   productHandle: string;

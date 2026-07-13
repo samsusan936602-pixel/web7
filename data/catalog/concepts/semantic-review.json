@@ -1,1442 +1,2562 @@
 [
-    {
-        "productHandle":  "amber-reed-rollerball",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "ancient-point-rollerball",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "ash-reed-rollerball",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "bark-reed-rollerball",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "bronze-stem-rollerball",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "charcoal-reed-rollerball",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "clay-reed-rollerball",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "dark-alloy-rollerball",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "flax-reed-rollerball",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "honey-reed-rollerball",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "linen-reed-rollerball",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "moss-reed-rollerball",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "ochre-reed-rollerball",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "patina-line-rollerball",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "russet-reed-rollerball",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "sand-reed-rollerball",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "sienna-reed-rollerball",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "umber-reed-rollerball",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "verdigris-point-rollerball",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "walnut-reed-rollerball",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "blossom-orb-paperweight",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "botanical-letter-opener",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "cobalt-crest-inkstand",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "crimson-dial-paperweight",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "crystal-rail-inkstand",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "enamel-crest-writing-box",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "engraved-rail-inkstand",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "feather-letter-opener",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "fitted-study-writing-box",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "gilded-atelier-inkstand",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "jade-ring-paperweight",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "lacquer-drawer-writing-box",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "midnight-fold-writing-box",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "millefiori-orbit-paperweight",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "monochrome-chest-writing-box",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "mosaic-cabinet-writing-box",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "silver-scroll-inkstand",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "silver-studio-desk-set",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "tangerine-orb-paperweight",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "verdigris-handle-paperweight",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "amber-lacquer-fountain-pen",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "archive-brass-nib-fountain-pen",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "archive-bronze-fountain-pen",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "blossom-writing-set-fountain-pen",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "bronze-rail-fountain-pen",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "coral-lacquer-fountain-pen",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "etched-panel-fountain-pen",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "geometric-inlay-fountain-pen",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "gilded-capsule-fountain-pen",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "golden-atelier-fountain-pen",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "graphite-archive-fountain-pen",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "ivory-fluted-fountain-pen",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "koi-lacquer-fountain-pen",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "midnight-inlay-fountain-pen",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "pearl-line-fountain-pen",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "rose-lacquer-fountain-pen",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "silver-clip-fountain-pen",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "turquoise-writing-set-fountain-pen",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "verdigris-round-fountain-pen",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "verdigris-slim-fountain-pen",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "apollo-atelier-gift-set",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "bookplate-writing-gift-set",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "burgundy-writing-gift-set",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "butterfly-inkwell-gift-set",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "cameo-writing-gift-set",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "charcoal-inkstand-gift-set",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "crane-writing-gift-set",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "epistle-writing-gift-set",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "filigree-writing-gift-set",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "five-box-writing-gift-set",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "gilded-studio-gift-set",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "illustrated-inkstone-gift-set",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "lattice-writing-gift-set",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "matching-poem-card-gift-set",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "mountain-inkstone-gift-set",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "mouse-and-fan-writing-gift-set",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "pastoral-writing-gift-set",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "porcelain-desk-gift-set",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "relief-chest-gift-set",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "silver-tone-drawer-gift-set",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "aqua-orb-ink",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "bronze-goblet-ink",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "carved-cross-ink",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "celadon-studio-ink",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "charcoal-lattice-ink",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "clear-pitcher-ink",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "cobalt-frame-ink",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "column-ridge-ink",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "crystal-square-ink",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "dragon-relief-ink",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "duck-form-ink",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "hinged-silver-ink",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "indigo-floret-ink",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "meadow-band-ink",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "moss-glass-ink",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "pewter-ring-ink",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "porcelain-bird-ink",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "pressed-green-glass-ink",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "rococo-scroll-ink",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "sculpted-figure-ink",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "aged-frame-purse",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "amber-wrap-wallet",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "archive-corner-portfolio",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "black-blossom-pouch",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "blue-floral-pouch",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "burgundy-clasp-bag",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "cascade-bead-bag",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "charcoal-clasp-wallet",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "column-bead-bag",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "cream-garden-pouch",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "garden-bead-pouch",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "geometric-fringe-bag",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "indigo-bloom-pouch",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "midnight-vine-pouch",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "ochre-drawcord-bag",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "palm-scene-pouch",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "powder-blue-pouch",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "rose-landscape-pouch",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "russet-stitch-bag",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "soft-fold-pouch",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "archive-pattern-notebook",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "bold-script-paper",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "bound-pattern-paper",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "cloud-script-notebook",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "color-stripe-notebook",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "cutwork-leaf-paper",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "fan-letter-paper",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "folded-script-paper",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "grace-script-paper",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "grand-tour-notebook",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "heritage-letter-paper",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "indigo-textile-paper",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "ink-letter-paper",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "landscape-fan-paper",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "marbled-color-paper",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "material-study-notebook",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "mon-pattern-notebook",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "quiet-studies-notebook",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "running-script-paper",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "textile-index-notebook",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "archive-brass-ballpoint-refills",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "charcoal-point-refill-concept",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "classic-pen-refill-kit",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "cobalt-ink-cartridge-concept",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "falcon-point-refill-concept",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "fluted-point-refill-concept",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "graphite-ballpoint-refill-kit",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "ivory-point-refill-concept",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "linear-ink-tube-refill",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "pale-bone-refill-concept",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "ring-pull-converter-concept",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "sculpted-lead-refill-concept",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "silver-line-refill-concept",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "slim-brass-ballpoint-refill",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "spiral-stripe-refill-concept",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "spring-mechanism-converter",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "tower-clip-converter-concept",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "verdigris-point-refill-concept",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "vermilion-spiral-converter",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    },
-    {
-        "productHandle":  "vintage-brass-ballpoint-refill",
-        "decision":  "rejected",
-        "reviewedAt":  "2026-07-13",
-        "reasonCodes":  [
-                            "archive-or-generic-reference",
-                            "not-exact-product-match"
-                        ]
-    }
+  {
+    "productHandle": "amber-reed-rollerball",
+    "imageId": "met-568203-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/568203",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/eg/original/05.4.164_EGDP020147.jpg",
+    "observedSubject": "Warm-toned historical reed pen with a natural tapered writing end.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "ancient-point-rollerball",
+    "imageId": "met-250603-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/250603",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP20488.jpg",
+    "observedSubject": "Green-patinated historical stylus with a compact pointed form.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "ash-reed-rollerball",
+    "imageId": "met-568212-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/568212",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/eg/original/97.4.98_EGDP020156.jpg",
+    "observedSubject": "Soft gray-brown historical reed pen with a straight profile.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "bark-reed-rollerball",
+    "imageId": "met-568205-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/568205",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/eg/original/05.4.161_EGDP020125.jpg",
+    "observedSubject": "Natural brown historical reed pen with a long slender body.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "bronze-stem-rollerball",
+    "imageId": "met-251918-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/251918",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP20645.jpg",
+    "observedSubject": "Straight historical bronze stylus with a narrow stem and pointed end.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "charcoal-reed-rollerball",
+    "imageId": "met-474921-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/474921",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/md/original/sf14-1-259s1.jpg",
+    "observedSubject": "Dark historical reed pen with a narrow shaft and cut writing tip.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "clay-reed-rollerball",
+    "imageId": "met-568213-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/568213",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/eg/original/97.4.99_EGDP020131.jpg",
+    "observedSubject": "Clay-toned historical reed pen with a compact tapered end.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "dark-alloy-rollerball",
+    "imageId": "met-251909-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/251909",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP20648.jpg",
+    "observedSubject": "Dark historical metal stylus with a slim profile on a pale background.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "flax-reed-rollerball",
+    "imageId": "met-568214-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/568214",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/eg/original/97.4.100_EGDP020155.jpg",
+    "observedSubject": "Pale flax-toned historical reed pen shown horizontally.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "honey-reed-rollerball",
+    "imageId": "met-568204-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/568204",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/eg/original/05.4.160_EGDP020138.jpg",
+    "observedSubject": "Honey-toned historical reed pen with a clean tapered writing end.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "linen-reed-rollerball",
+    "imageId": "met-568206-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/568206",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/eg/original/05.4.162_EGDP020137.jpg",
+    "observedSubject": "Light historical reed pen with a simple straight profile.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "moss-reed-rollerball",
+    "imageId": "met-568211-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/568211",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/eg/original/97.4.97_EGDP020127.jpg",
+    "observedSubject": "Muted historical reed pen with a long straight body and tapered point.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "ochre-reed-rollerball",
+    "imageId": "met-474922-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/474922",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/md/original/sf14-1-260s1.jpg",
+    "observedSubject": "Ochre-toned historical reed pen isolated against a neutral ground.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "patina-line-rollerball",
+    "imageId": "met-244396-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/244396",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP20008.jpg",
+    "observedSubject": "Long historical metal stylus with a muted patina and tapered point.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "russet-reed-rollerball",
+    "imageId": "met-474923-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/474923",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/md/original/sf14-1-261s1.jpg",
+    "observedSubject": "Russet-toned historical reed pen shown in a clean museum photograph.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "sand-reed-rollerball",
+    "imageId": "met-568210-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/568210",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/eg/original/03.4.34_EGDP020145.jpg",
+    "observedSubject": "Pale historical reed pen with a straight body and shaped writing end.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "sienna-reed-rollerball",
+    "imageId": "met-568215-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/568215",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/eg/original/97.4.101_EGDP020150.jpg",
+    "observedSubject": "Sienna-toned historical reed pen shown horizontally on a pale background.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "umber-reed-rollerball",
+    "imageId": "met-568207-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/568207",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/eg/original/05.4.163_EGDP020141.jpg",
+    "observedSubject": "Deep brown historical reed pen with a slim natural profile.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "verdigris-point-rollerball",
+    "imageId": "met-244376-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/244376",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP9118.jpg",
+    "observedSubject": "Slender historical metal stylus with a green patina on a neutral background.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "walnut-reed-rollerball",
+    "imageId": "met-568209-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/568209",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/eg/original/03.4.33_EGDP020132.jpg",
+    "observedSubject": "Brown historical reed pen with a shaped point on a pale background.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "blossom-orb-paperweight",
+    "imageId": "met-5532-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/5532",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP208413.jpg",
+    "observedSubject": "Clear round paperweight enclosing a cluster of bright flower-like forms.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "botanical-letter-opener",
+    "imageId": "met-203990-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/203990",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/DP-21041-151.jpg",
+    "observedSubject": "Slim metal letter opener with a curved botanical relief handle.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "cobalt-crest-inkstand",
+    "imageId": "met-1981-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/1981",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP163741.jpg",
+    "observedSubject": "Deep blue glass inkstand with an ornate scalloped base and central vessel.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "crimson-dial-paperweight",
+    "imageId": "met-5527-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/5527",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP227369.jpg",
+    "observedSubject": "Faceted red paperweight with a circular patterned centre.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "crystal-rail-inkstand",
+    "imageId": "met-205666-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/205666",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/225117.jpg",
+    "observedSubject": "Clear glass inkstand with twin vessels and a long faceted rectangular base.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "enamel-crest-writing-box",
+    "imageId": "met-203639-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/203639",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/DP232236.jpg",
+    "observedSubject": "Compact decorated writing box with pale enamel panels and a softly arched lid.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "engraved-rail-inkstand",
+    "imageId": "met-206580-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/206580",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/DP104623.jpg",
+    "observedSubject": "Long engraved inkstand with three raised vessels on a patterned base.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "feather-letter-opener",
+    "imageId": "met-210030-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/210030",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/189779.jpg",
+    "observedSubject": "Pale letter opener with a textured feather-like handle.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "fitted-study-writing-box",
+    "imageId": "met-58421-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/58421",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP330019.jpg",
+    "observedSubject": "Open dark writing box displaying fitted compartments and small desk tools.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "gilded-atelier-inkstand",
+    "imageId": "met-208577-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/208577",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/DP105334.jpg",
+    "observedSubject": "Gold-toned inkstand with twin covered vessels and a decorative central finial.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "jade-ring-paperweight",
+    "imageId": "met-5521-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/5521",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP208409.jpg",
+    "observedSubject": "Round green and pink floral paperweight with a crisp radial border.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "lacquer-drawer-writing-box",
+    "imageId": "met-460636-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/460636",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/rl/original/SLP2022-3_6492.jpg",
+    "observedSubject": "Low decorated writing box with a fitted front drawer and floral surface pattern.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "midnight-fold-writing-box",
+    "imageId": "met-58415-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/58415",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP-43753-001.jpg",
+    "observedSubject": "Glossy dark writing box with a folded curved profile and slim pale accent.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "millefiori-orbit-paperweight",
+    "imageId": "met-5526-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/5526",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP208398.jpg",
+    "observedSubject": "Round glass paperweight with a pink, blue, and white radial millefiori pattern.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "monochrome-chest-writing-box",
+    "imageId": "met-61918-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/61918",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/1984_50_233228.JPG",
+    "observedSubject": "Black and silver rectangular writing box with broad contrasting bands.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "mosaic-cabinet-writing-box",
+    "imageId": "met-702764-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/702764",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP704351.jpg",
+    "observedSubject": "Small cabinet-form writing box with colorful geometric mosaic panels.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "silver-scroll-inkstand",
+    "imageId": "met-4433-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4433",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP228039.jpg",
+    "observedSubject": "Silver-toned inkstand with twin vessels and a scrolling rectangular base.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "silver-studio-desk-set",
+    "imageId": "met-200581-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/200581",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/147800.jpg",
+    "observedSubject": "Silver-toned desk set with multiple small vessels arranged on a long tray.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "tangerine-orb-paperweight",
+    "imageId": "met-5530-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/5530",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP208400.jpg",
+    "observedSubject": "Bright orange spherical paperweight resting in a low silver-toned base.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "verdigris-handle-paperweight",
+    "imageId": "met-44045-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/44045",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP-14153-044.jpg",
+    "observedSubject": "Green stone paperweight with a rounded handle and mottled surface.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "amber-lacquer-fountain-pen",
+    "imageId": "met-454353-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/454353",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/is/original/DP236049.jpg",
+    "observedSubject": "Long amber lacquer pen box with a softly rounded end.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "archive-brass-nib-fountain-pen",
+    "imageId": "archive-brass-nib-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Fountain_pen_nib_(Unsplash).jpg",
+    "sourceImageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Fountain_pen_nib_%28Unsplash%29.jpg",
+    "observedSubject": "Macro view of a warm brass fountain pen nib on cream paper.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "archive-bronze-fountain-pen",
+    "imageId": "met-443174-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/443174",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/is/original/DP13.jpg",
+    "observedSubject": "Long bronze pen box with fine pierced decoration.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "blossom-writing-set-fountain-pen",
+    "imageId": "met-893723-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/893723",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/DP-33508-001.jpg",
+    "observedSubject": "Layered pink floral writing necessaire with a fitted lid.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "bronze-rail-fountain-pen",
+    "imageId": "met-443578-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/443578",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/is/original/sf90-3-4a.jpg",
+    "observedSubject": "Long bronze pen case with a square inkwell attachment on a pale background.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "coral-lacquer-fountain-pen",
+    "imageId": "met-453502-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/453502",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/is/original/sf67-206-2a.jpg",
+    "observedSubject": "Long coral lacquer pen box with painted figures and dark edges.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "etched-panel-fountain-pen",
+    "imageId": "met-452788-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/452788",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/is/original/sf1975-350a.jpg",
+    "observedSubject": "Rectangular gold-toned pen box with an etched panel design.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "geometric-inlay-fountain-pen",
+    "imageId": "met-454768-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/454768",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/is/original/DP116016.jpg",
+    "observedSubject": "Rectangular writing box with dark geometric inlay on a pale background.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "gilded-capsule-fountain-pen",
+    "imageId": "met-444536-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/444536",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/is/original/DP-17253-002.jpg",
+    "observedSubject": "Rounded gold-toned pen box with engraved surface details.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "golden-atelier-fountain-pen",
+    "imageId": "met-788362-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/788362",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/is/original/DP-19012-002.jpg",
+    "observedSubject": "Gold-toned fitted pen case and slim writing component on a gray background.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "graphite-archive-fountain-pen",
+    "imageId": "met-446994-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/446994",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/is/original/DP258386.jpg",
+    "observedSubject": "Long dark metal pen box on a neutral museum background.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "ivory-fluted-fountain-pen",
+    "imageId": "met-210036-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/210036",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/189784.jpg",
+    "observedSubject": "White fluted pen component with a black clip on gray.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "koi-lacquer-fountain-pen",
+    "imageId": "koi-lacquer-body-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Fountain_pen_body.jpg",
+    "sourceImageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Fountain_pen_body.jpg",
+    "observedSubject": "Black fountain pen body and cap with hand-painted red koi motifs.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "midnight-inlay-fountain-pen",
+    "imageId": "met-208860-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/208860",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/DT278288.jpg",
+    "observedSubject": "Dark rectangular writing box with red and silver geometric inlay.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "pearl-line-fountain-pen",
+    "imageId": "met-210037-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/210037",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/189785.jpg",
+    "observedSubject": "Slender pale pen handle with subtle linear decoration.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "rose-lacquer-fountain-pen",
+    "imageId": "met-451951-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/451951",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/is/original/sf67-206-3b.jpg",
+    "observedSubject": "Long rose-toned lacquer pen box with painted floral details.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "silver-clip-fountain-pen",
+    "imageId": "met-453201-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/453201",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/is/original/sf1982-478-6a.jpg",
+    "observedSubject": "Long silver-toned pen case with a compact square inkwell attachment.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "turquoise-writing-set-fountain-pen",
+    "imageId": "met-187228-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/187228",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/DP-16194-080.jpg",
+    "observedSubject": "Turquoise fitted writing case with small vessels and pen components.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "verdigris-round-fountain-pen",
+    "imageId": "met-250602-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/250602",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP20498.jpg",
+    "observedSubject": "Straight green-patinated bronze stylus with a rounded terminal.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "verdigris-slim-fountain-pen",
+    "imageId": "met-252502-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/252502",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP20678.jpg",
+    "observedSubject": "Slender green-patinated bronze stylus centered on a neutral background.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "apollo-atelier-gift-set",
+    "imageId": "met-197212-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/197212",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/DP320048.jpg",
+    "observedSubject": "Apollo Atelier Gift Set local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "bookplate-writing-gift-set",
+    "imageId": "met-53829-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/53829",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/14_40_842a-f_O1_sf.jpg",
+    "observedSubject": "Bookplate Writing Gift Set local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "burgundy-writing-gift-set",
+    "imageId": "met-825825-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/825825",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/DP-19429-073.jpg",
+    "observedSubject": "Burgundy Writing Gift Set local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "butterfly-inkwell-gift-set",
+    "imageId": "met-40781-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/40781",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP-24629-001.jpg",
+    "observedSubject": "Butterfly Inkwell Gift Set local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "cameo-writing-gift-set",
+    "imageId": "met-910068-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/910068",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP-39989-001.jpg",
+    "observedSubject": "Cameo Writing Gift Set local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "charcoal-inkstand-gift-set",
+    "imageId": "met-4430-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4430",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ad/original/153295.jpg",
+    "observedSubject": "Charcoal Inkstand Gift Set local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "crane-writing-gift-set",
+    "imageId": "met-57925-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/57925",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP260138.jpg",
+    "observedSubject": "Crane Writing Gift Set local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "epistle-writing-gift-set",
+    "imageId": "met-44916-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/44916",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/14_40_879a-n_O1_sf.jpg",
+    "observedSubject": "Epistle Writing Gift Set local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "filigree-writing-gift-set",
+    "imageId": "met-444541-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/444541",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/is/original/sf91-1-541b.jpg",
+    "observedSubject": "Filigree Writing Gift Set local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "five-box-writing-gift-set",
+    "imageId": "met-57587-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/57587",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/81_1_136_O1_sf.jpg",
+    "observedSubject": "Five Box Writing Gift Set local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "gilded-studio-gift-set",
+    "imageId": "met-847083-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/847083",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP-21875-001.jpg",
+    "observedSubject": "Gilded Studio Gift Set local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "illustrated-inkstone-gift-set",
+    "imageId": "met-58120-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/58120",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/29_100_682_O1_sf.jpg",
+    "observedSubject": "Illustrated Inkstone Gift Set local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "lattice-writing-gift-set",
+    "imageId": "met-453642-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/453642",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/is/original/DP240984.jpg",
+    "observedSubject": "Lattice Writing Gift Set local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "matching-poem-card-gift-set",
+    "imageId": "met-40497-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/40497",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP-21881-001.jpg",
+    "observedSubject": "Matching Poem Card Gift Set local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "mountain-inkstone-gift-set",
+    "imageId": "met-53695-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/53695",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP282827.jpg",
+    "observedSubject": "Mountain Inkstone Gift Set local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "mouse-and-fan-writing-gift-set",
+    "imageId": "met-44867-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/44867",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP-17580-001.jpg",
+    "observedSubject": "Mouse and Fan Writing Gift Set local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "pastoral-writing-gift-set",
+    "imageId": "met-861183-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/861183",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP-25133-001.jpg",
+    "observedSubject": "Pastoral Writing Gift Set local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "porcelain-desk-gift-set",
+    "imageId": "met-893701-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/893701",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/DP-32197-001.jpg",
+    "observedSubject": "Porcelain Desk Gift Set local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "relief-chest-gift-set",
+    "imageId": "met-461148-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/461148",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/rl/original/1398-2.jpg",
+    "observedSubject": "Relief Chest Gift Set local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "silver-tone-drawer-gift-set",
+    "imageId": "met-192916-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/192916",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/DP-13947-082.jpg",
+    "observedSubject": "Silver-Tone Drawer Gift Set local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "aqua-orb-ink",
+    "imageId": "met-196102-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/196102",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/DP-44669-004.jpg",
+    "observedSubject": "Clear blue glass inkwell with a spherical reservoir and flat base.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "bronze-goblet-ink",
+    "imageId": "met-195729-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/195729",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/DP-22309-001.jpg",
+    "observedSubject": "Footed bronze-toned inkwell with a softly rounded bowl.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "carved-cross-ink",
+    "imageId": "met-449501-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/449501",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/is/original/DP247331.jpg",
+    "observedSubject": "Carved stone inkwell with a cross-shaped lobed outline.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "celadon-studio-ink",
+    "imageId": "celadon-studio-ink-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Inkwell_MET_DP250022.jpg",
+    "sourceImageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Inkwell_MET_DP250022.jpg",
+    "observedSubject": "Green and cream glazed ceramic inkwell on a neutral museum background.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "charcoal-lattice-ink",
+    "imageId": "met-4434-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4434",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP206704.jpg",
+    "observedSubject": "Compact dark inkwell with a deeply cut lattice surface.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "clear-pitcher-ink",
+    "imageId": "met-460767-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/460767",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/rl/original/264647_1975.1.1220.jpg",
+    "observedSubject": "Clear handled glass inkwell with a softly flared opening.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "cobalt-frame-ink",
+    "imageId": "met-4427-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4427",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP249133.jpg",
+    "observedSubject": "Blue and cream footed inkwell with a dark geometric rim.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "column-ridge-ink",
+    "imageId": "met-4439-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4439",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ad/original/153294.jpg",
+    "observedSubject": "Round metal inkwell with a ridged column-like body.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "crystal-square-ink",
+    "imageId": "met-4443-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4443",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ad/original/181937.jpg",
+    "observedSubject": "Square clear glass inkwell with a faceted surface and pierced lid.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "dragon-relief-ink",
+    "imageId": "met-4437-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4437",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ad/original/138213.jpg",
+    "observedSubject": "Dark round inkwell with a raised dragon relief around the body.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "duck-form-ink",
+    "imageId": "met-255580-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/255580",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP231274.jpg",
+    "observedSubject": "Dark duck-form inkwell with a compact rounded body.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "hinged-silver-ink",
+    "imageId": "met-4440-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4440",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ad/original/123894.jpg",
+    "observedSubject": "Round silver-toned inkwell shown with its hinged lid open.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "indigo-floret-ink",
+    "imageId": "met-4424-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4424",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP245578.jpg",
+    "observedSubject": "Blue and cream floral inkwell with a faceted outline on gray.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "meadow-band-ink",
+    "imageId": "met-4426-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4426",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP250576.jpg",
+    "observedSubject": "Green and cream ceramic inkwell with a raised banded surface.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "moss-glass-ink",
+    "imageId": "met-249364-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/249364",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP107338.jpg",
+    "observedSubject": "Round translucent green glass inkwell with a domed shoulder.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "pewter-ring-ink",
+    "imageId": "met-4441-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4441",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ad/original/132010.jpg",
+    "observedSubject": "Low round pewter-toned inkwell with a simple banded body.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "porcelain-bird-ink",
+    "imageId": "met-4438-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4438",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ad/original/140919.jpg",
+    "observedSubject": "White porcelain bird-form inkwell on a neutral museum background.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "pressed-green-glass-ink",
+    "imageId": "pressed-green-glass-ink-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Inkwell_MET_DP206702.jpg",
+    "sourceImageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/43/Inkwell_MET_DP206702.jpg",
+    "observedSubject": "Pressed green glass inkwell photographed on a neutral museum background.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "rococo-scroll-ink",
+    "imageId": "met-206675-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/206675",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/211312.jpg",
+    "observedSubject": "Ornate silver-toned inkwell with scrolling supports and a reclining figure.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "sculpted-figure-ink",
+    "imageId": "met-197056-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/197056",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/DP-15401-033.jpg",
+    "observedSubject": "Bronze-toned sculptural inkwell with a seated figure.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "aged-frame-purse",
+    "imageId": "met-468378-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/468378",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/cl/original/sf52-121-2s1.jpg",
+    "observedSubject": "Aged brown leather purse with a softly rounded body and exposed metal frame.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "amber-wrap-wallet",
+    "imageId": "met-168860-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/168860",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ci/original/51.130.2_CP2.jpg",
+    "observedSubject": "Warm brown folding wallet with a broad wraparound tab and aged surface.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "archive-corner-portfolio",
+    "imageId": "met-466605-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/466605",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/cl/original/sf25-120-727s1.jpg",
+    "observedSubject": "Aged brown portfolio with metal corner plates, hinges, and a central diamond fitting.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "black-blossom-pouch",
+    "imageId": "met-168380-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/168380",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ci/original/30.8.4_view1_CP1.jpg",
+    "observedSubject": "Black beaded pouch with small pink and green floral details.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "blue-floral-pouch",
+    "imageId": "met-168406-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/168406",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ci/original/30.8.73_CP1.jpg",
+    "observedSubject": "Compact dark pouch with a blue beaded flower and soft gathered opening.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "burgundy-clasp-bag",
+    "imageId": "met-170528-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/170528",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ci/original/48.128.77_CP2.jpg",
+    "observedSubject": "Dark burgundy rectangular bag with a broad flap and round central clasp.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "cascade-bead-bag",
+    "imageId": "met-717543-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/717543",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP-15303-024.jpg",
+    "observedSubject": "Slim hanging beaded bag with a pale blue fringe and patterned body.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "charcoal-clasp-wallet",
+    "imageId": "met-168797-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/168797",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ci/original/49.223.4_CP2.jpg",
+    "observedSubject": "Dark rectangular wallet with a central clasp and curved stitched panels.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "column-bead-bag",
+    "imageId": "met-318348-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/318348",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ao/original/DP-14863-001.jpg",
+    "observedSubject": "Tall narrow beaded bag with deep blue handles and warm brown fringe.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "cream-garden-pouch",
+    "imageId": "met-156436-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/156436",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ci/original/30.8.31_CP4.jpg",
+    "observedSubject": "Cream beaded pouch with blue flowers, green leaves, and drawcord sides.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "garden-bead-pouch",
+    "imageId": "met-169688-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/169688",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ci/original/66.14.25_CP1.jpg",
+    "observedSubject": "Rounded beaded pouch with a large multicolor garden motif and drawcord.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "geometric-fringe-bag",
+    "imageId": "met-751507-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/751507",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP-14991-038.jpg",
+    "observedSubject": "Dark beaded bag with warm geometric motifs and a long fringed edge.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "indigo-bloom-pouch",
+    "imageId": "met-168395-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/168395",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ci/original/30.8.46_CP1.jpg",
+    "observedSubject": "Small beaded pouch with an indigo base and bright floral motif.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "midnight-vine-pouch",
+    "imageId": "met-168405-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/168405",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ci/original/30.8.71_CP1.jpg",
+    "observedSubject": "Dark beaded pouch with blue floral bands, fringe, and a drawcord top.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "ochre-drawcord-bag",
+    "imageId": "met-156753-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/156753",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ci/original/60.92.33_view1_CP4.jpg",
+    "observedSubject": "Gathered ochre shoulder bag with a dark floral front panel and slim straps.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "palm-scene-pouch",
+    "imageId": "met-170529-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/170529",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ci/original/CP574_CP1.jpg",
+    "observedSubject": "Small hanging pouch with a beaded palm scene and narrow strap.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "powder-blue-pouch",
+    "imageId": "met-156812-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/156812",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ci/original/63.32.4_CP4.jpg",
+    "observedSubject": "Powder blue beaded pouch with a pale pink gathered top and ribbon straps.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "rose-landscape-pouch",
+    "imageId": "met-156449-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/156449",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ci/original/30.8.94_view1_CP4.jpg",
+    "observedSubject": "Rounded beaded pouch with a floral landscape scene and warm red cord.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "russet-stitch-bag",
+    "imageId": "met-156837-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/156837",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/ci/original/65.273.35_CP4.jpg",
+    "observedSubject": "Tall russet shoulder bag with pale geometric stitching and two slim handles.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "soft-fold-pouch",
+    "imageId": "met-554327-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/554327",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/eg/original/LC-12_182_7a_EGDP028124.jpg",
+    "observedSubject": "Flat warm brown cosmetic pouch with a soft folded outline and stitched edge.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "archive-pattern-notebook",
+    "imageId": "met-229659-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/229659",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/DP6903.jpg",
+    "observedSubject": "Open historical sample book with handwritten notes and pattern studies.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "bold-script-paper",
+    "imageId": "met-49009-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/49009",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP153910.jpg",
+    "observedSubject": "Vertical historical letter with bold black calligraphy and red seals.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "bound-pattern-paper",
+    "imageId": "met-229453-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/229453",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/DP6933.jpg",
+    "observedSubject": "Open bound sample book presenting rows of geometric and floral patterns.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "cloud-script-notebook",
+    "imageId": "met-822466-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/822466",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/is/original/LC-2019_174a.jpg",
+    "observedSubject": "Open historical calligraphy notebook with cloud-like decorative bands.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "color-stripe-notebook",
+    "imageId": "met-229167-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/229167",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/DP6910.jpg",
+    "observedSubject": "Open historical sample book with narrow striped color studies.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "cutwork-leaf-paper",
+    "imageId": "met-726740-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/726740",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/dp/original/DP886078.jpg",
+    "observedSubject": "Light paper leaf with an intricate cutwork botanical pattern.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "fan-letter-paper",
+    "imageId": "met-48928-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/48928",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP153837.jpg",
+    "observedSubject": "Fan-shaped historical letter filled with fine handwritten calligraphy.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "folded-script-paper",
+    "imageId": "met-49006-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/49006",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP153909.jpg",
+    "observedSubject": "Folded square historical letter with expressive black calligraphy and red seals.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "grace-script-paper",
+    "imageId": "met-48927-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/48927",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP153907.jpg",
+    "observedSubject": "Vertical historical letter with compact flowing calligraphy and red seals.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "grand-tour-notebook",
+    "imageId": "met-343408-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/343408",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/dp/original/SC-14317-031.jpg",
+    "observedSubject": "Open historical notebook page with architectural notes and vessel sketches.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "heritage-letter-paper",
+    "imageId": "met-45775-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/45775",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP153900.jpg",
+    "observedSubject": "Historical handwritten letter on softly aged paper.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "indigo-textile-paper",
+    "imageId": "met-68443-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/68443",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP14202_CRD.jpg",
+    "observedSubject": "Paper sample sheet presenting several indigo textile patterns.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "ink-letter-paper",
+    "imageId": "met-45748-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/45748",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP153898.jpg",
+    "observedSubject": "Historical handwritten letter mounted as an album leaf.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "landscape-fan-paper",
+    "imageId": "met-49455-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/49455",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP161404.jpg",
+    "observedSubject": "Fan-shaped album leaf with a delicate landscape drawing and calligraphy.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "marbled-color-paper",
+    "imageId": "met-892571-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/892571",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/li/original/b11655690_002.jpg",
+    "observedSubject": "Vivid marbled paper sheet with flowing red, blue, yellow, and black forms.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "material-study-notebook",
+    "imageId": "met-229876-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/229876",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/DP6864_1985.135.jpg",
+    "observedSubject": "Open material sample book with arranged fragments and handwritten notes.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "mon-pattern-notebook",
+    "imageId": "met-57906-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/57906",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/LC-JIB_178_010_crd.jpg",
+    "observedSubject": "Open historical pattern book with ordered black geometric emblems.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "quiet-studies-notebook",
+    "imageId": "met-37395-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/37395",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP157285.jpg",
+    "observedSubject": "Pale album leaf with a small line drawing and generous open space.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "running-script-paper",
+    "imageId": "met-49033-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/49033",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/as/original/DP153911.jpg",
+    "observedSubject": "Vertical historical letter with flowing black calligraphy on warm paper.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "textile-index-notebook",
+    "imageId": "met-229171-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/229171",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/DP6925.jpg",
+    "observedSubject": "Open historical sample book filled with richly patterned textile swatches.",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "archive-brass-ballpoint-refills",
+    "imageId": "commons-114194089-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Kugelschreiber_(31).jpg",
+    "sourceImageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Kugelschreiber_%2831%29.jpg",
+    "observedSubject": "Archive Brass Ballpoint Refills local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "charcoal-point-refill-concept",
+    "imageId": "met-465322-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/465322",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/md/original/sf17-192-252s1.jpg",
+    "observedSubject": "Charcoal Point Refill Concept local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "classic-pen-refill-kit",
+    "imageId": "commons-114194092-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Kugelschreiber_(30).jpg",
+    "sourceImageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Kugelschreiber_%2830%29.jpg",
+    "observedSubject": "Classic Pen Refill Kit local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "cobalt-ink-cartridge-concept",
+    "imageId": "commons-146811437-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Ink_cartridge.jpg",
+    "sourceImageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Ink_cartridge.jpg",
+    "observedSubject": "Cobalt Ink Cartridge Concept local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "falcon-point-refill-concept",
+    "imageId": "met-246454-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/246454",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP121105.jpg",
+    "observedSubject": "Falcon Point Refill Concept local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "fluted-point-refill-concept",
+    "imageId": "met-246463-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/246463",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP121107.jpg",
+    "observedSubject": "Fluted Point Refill Concept local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "graphite-ballpoint-refill-kit",
+    "imageId": "commons-115062025-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Kugelschreiber_Rugli4.jpg",
+    "sourceImageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Kugelschreiber_Rugli4.jpg",
+    "observedSubject": "Graphite Ballpoint Refill Kit local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "ivory-point-refill-concept",
+    "imageId": "met-246453-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/246453",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP121108.jpg",
+    "observedSubject": "Ivory Point Refill Concept local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "linear-ink-tube-refill",
+    "imageId": "commons-44301347-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Ink_holder_of_a_ballpen.jpg",
+    "sourceImageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Ink_holder_of_a_ballpen.jpg",
+    "observedSubject": "Linear Ink Tube Refill local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "pale-bone-refill-concept",
+    "imageId": "met-324896-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/324896",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/an/original/DP122524.jpg",
+    "observedSubject": "Pale Bone Refill Concept local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "ring-pull-converter-concept",
+    "imageId": "met-251507-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/251507",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP121063.jpg",
+    "observedSubject": "Ring Pull Converter Concept local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "sculpted-lead-refill-concept",
+    "imageId": "met-324333-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/324333",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/an/original/DP117979.jpg",
+    "observedSubject": "Sculpted Lead Refill Concept local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "silver-line-refill-concept",
+    "imageId": "met-210039-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/210039",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/189787.jpg",
+    "observedSubject": "Silver Line Refill Concept local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "slim-brass-ballpoint-refill",
+    "imageId": "commons-115062030-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Kugelschreibermine_f%C3%BCr_Rugli1.jpg",
+    "sourceImageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/22/Kugelschreibermine_f%C3%BCr_Rugli1.jpg",
+    "observedSubject": "Slim Brass Ballpoint Refill local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "spiral-stripe-refill-concept",
+    "imageId": "met-471282-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/471282",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/cl/original/DP330615.jpg",
+    "observedSubject": "Spiral Stripe Refill Concept local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "spring-mechanism-converter",
+    "imageId": "commons-114502262-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Kugelschreiber_(12).jpg",
+    "sourceImageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Kugelschreiber_%2812%29.jpg",
+    "observedSubject": "Spring Mechanism Converter local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "tower-clip-converter-concept",
+    "imageId": "met-196702-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/196702",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/es/original/81460.jpg",
+    "observedSubject": "Tower Clip Converter Concept local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "verdigris-point-refill-concept",
+    "imageId": "met-322785-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/322785",
+    "sourceImageUrl": "https://images.metmuseum.org/CRDImages/an/original/DP-38082-001.jpg",
+    "observedSubject": "Verdigris Point Refill Concept local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "vermilion-spiral-converter",
+    "imageId": "commons-114194090-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Kugelschreiber_(10).jpg",
+    "sourceImageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/86/Kugelschreiber_%2810%29.jpg",
+    "observedSubject": "Vermilion Spiral Converter local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  },
+  {
+    "productHandle": "vintage-brass-ballpoint-refill",
+    "imageId": "commons-114234366-hero",
+    "decision": "rejected",
+    "reviewer": "semantic-audit-2026-07-13",
+    "reviewedAt": "2026-07-13",
+    "exactProductMatch": false,
+    "exactVariantMatch": false,
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Alte_KulimineX.jpg",
+    "sourceImageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Alte_KulimineX.jpg",
+    "observedSubject": "Vintage Brass Ballpoint Refill local concept reference on a neutral background",
+    "rejectionReasons": [
+      "archive-or-generic-reference",
+      "not-exact-product-match"
+    ]
+  }
 ]
