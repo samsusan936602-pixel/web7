@@ -115,6 +115,53 @@ The 40 records below use the official Met `primaryImage` original and were indep
 | `running-script-paper` | Paper | [Met object](https://www.metmuseum.org/art/collection/search/49033) | 2168 x 3782 | Vertical historical letter with flowing black calligraphy on warm paper. |
 | `bold-script-paper` | Paper | [Met object](https://www.metmuseum.org/art/collection/search/49009) | 2623 x 3515 | Vertical historical letter with bold black calligraphy and red seals. |
 
+## Accepted desk and leather-accessory batch
+
+All 40 records below use Met Open Access CC0 originals credited to The Metropolitan Museum of Art. Each original passed full decode, hash uniqueness, minimum-resolution, watermark, branding, and crop review. Desk objects and historical leather accessories are visual direction only; they do not establish final materials, finish, construction, dimensions, capacity, or function.
+
+| Concept handle | Category | Source | Decoded size | Alt text |
+| --- | --- | --- | --- | --- |
+| `millefiori-orbit-paperweight` | Desk Accessories | [Met object](https://www.metmuseum.org/art/collection/search/5526) | 3000 x 4000 | Round glass paperweight with a pink, blue, and white radial millefiori pattern. |
+| `blossom-orb-paperweight` | Desk Accessories | [Met object](https://www.metmuseum.org/art/collection/search/5532) | 3353 x 4000 | Clear round paperweight enclosing a cluster of bright flower-like forms. |
+| `jade-ring-paperweight` | Desk Accessories | [Met object](https://www.metmuseum.org/art/collection/search/5521) | 3627 x 4000 | Round green and pink floral paperweight with a crisp radial border. |
+| `crimson-dial-paperweight` | Desk Accessories | [Met object](https://www.metmuseum.org/art/collection/search/5527) | 3324 x 4000 | Faceted red paperweight with a circular patterned centre. |
+| `verdigris-handle-paperweight` | Desk Accessories | [Met object](https://www.metmuseum.org/art/collection/search/44045) | 4000 x 3000 | Green stone paperweight with a rounded handle and mottled surface. |
+| `tangerine-orb-paperweight` | Desk Accessories | [Met object](https://www.metmuseum.org/art/collection/search/5530) | 4000 x 3001 | Bright orange spherical paperweight resting in a low silver-toned base. |
+| `silver-scroll-inkstand` | Desk Accessories | [Met object](https://www.metmuseum.org/art/collection/search/4433) | 4000 x 3000 | Silver-toned inkstand with twin vessels and a scrolling rectangular base. |
+| `cobalt-crest-inkstand` | Desk Accessories | [Met object](https://www.metmuseum.org/art/collection/search/1981) | 2000 x 1643 | Deep blue glass inkstand with an ornate scalloped base and central vessel. |
+| `gilded-atelier-inkstand` | Desk Accessories | [Met object](https://www.metmuseum.org/art/collection/search/208577) | 3859 x 3178 | Gold-toned inkstand with twin covered vessels and a decorative central finial. |
+| `crystal-rail-inkstand` | Desk Accessories | [Met object](https://www.metmuseum.org/art/collection/search/205666) | 3783 x 2780 | Clear glass inkstand with twin vessels and a long faceted rectangular base. |
+| `silver-studio-desk-set` | Desk Accessories | [Met object](https://www.metmuseum.org/art/collection/search/200581) | 1916 x 1296 | Silver-toned desk set with multiple small vessels arranged on a long tray. |
+| `engraved-rail-inkstand` | Desk Accessories | [Met object](https://www.metmuseum.org/art/collection/search/206580) | 3859 x 3399 | Long engraved inkstand with three raised vessels on a patterned base. |
+| `botanical-letter-opener` | Desk Accessories | [Met object](https://www.metmuseum.org/art/collection/search/203990) | 1777 x 4000 | Slim metal letter opener with a curved botanical relief handle. |
+| `feather-letter-opener` | Desk Accessories | [Met object](https://www.metmuseum.org/art/collection/search/210030) | 1952 x 952 | Pale letter opener with a textured feather-like handle. |
+| `lacquer-drawer-writing-box` | Desk Accessories | [Met object](https://www.metmuseum.org/art/collection/search/460636) | 2000 x 1500 | Low decorated writing box with a fitted front drawer and floral surface pattern. |
+| `fitted-study-writing-box` | Desk Accessories | [Met object](https://www.metmuseum.org/art/collection/search/58421) | 3919 x 2940 | Open dark writing box displaying fitted compartments and small desk tools. |
+| `enamel-crest-writing-box` | Desk Accessories | [Met object](https://www.metmuseum.org/art/collection/search/203639) | 4000 x 3064 | Compact decorated writing box with pale enamel panels and a softly arched lid. |
+| `midnight-fold-writing-box` | Desk Accessories | [Met object](https://www.metmuseum.org/art/collection/search/58415) | 4000 x 3000 | Glossy dark writing box with a folded curved profile and slim pale accent. |
+| `monochrome-chest-writing-box` | Desk Accessories | [Met object](https://www.metmuseum.org/art/collection/search/61918) | 1796 x 1451 | Black and silver rectangular writing box with broad contrasting bands. |
+| `mosaic-cabinet-writing-box` | Desk Accessories | [Met object](https://www.metmuseum.org/art/collection/search/702764) | 4000 x 2687 | Small cabinet-form writing box with colorful geometric mosaic panels. |
+| `indigo-bloom-pouch` | Leather Accessories | [Met object](https://www.metmuseum.org/art/collection/search/168395) | 1761 x 2000 | Small beaded pouch with an indigo base and bright floral motif. |
+| `garden-bead-pouch` | Leather Accessories | [Met object](https://www.metmuseum.org/art/collection/search/169688) | 1788 x 2000 | Rounded beaded pouch with a large multicolor garden motif and drawcord. |
+| `midnight-vine-pouch` | Leather Accessories | [Met object](https://www.metmuseum.org/art/collection/search/168405) | 1914 x 2000 | Dark beaded pouch with blue floral bands, fringe, and a drawcord top. |
+| `blue-floral-pouch` | Leather Accessories | [Met object](https://www.metmuseum.org/art/collection/search/168406) | 2050 x 2000 | Compact dark pouch with a blue beaded flower and soft gathered opening. |
+| `palm-scene-pouch` | Leather Accessories | [Met object](https://www.metmuseum.org/art/collection/search/170529) | 1234 x 2709 | Small hanging pouch with a beaded palm scene and narrow strap. |
+| `rose-landscape-pouch` | Leather Accessories | [Met object](https://www.metmuseum.org/art/collection/search/156449) | 2913 x 4000 | Rounded beaded pouch with a floral landscape scene and warm red cord. |
+| `cream-garden-pouch` | Leather Accessories | [Met object](https://www.metmuseum.org/art/collection/search/156436) | 4000 x 3238 | Cream beaded pouch with blue flowers, green leaves, and drawcord sides. |
+| `black-blossom-pouch` | Leather Accessories | [Met object](https://www.metmuseum.org/art/collection/search/168380) | 1910 x 2000 | Black beaded pouch with small pink and green floral details. |
+| `powder-blue-pouch` | Leather Accessories | [Met object](https://www.metmuseum.org/art/collection/search/156812) | 3678 x 4000 | Powder blue beaded pouch with a pale pink gathered top and ribbon straps. |
+| `amber-wrap-wallet` | Leather Accessories | [Met object](https://www.metmuseum.org/art/collection/search/168860) | 2000 x 1389 | Warm brown folding wallet with a broad wraparound tab and aged surface. |
+| `soft-fold-pouch` | Leather Accessories | [Met object](https://www.metmuseum.org/art/collection/search/554327) | 4000 x 2667 | Flat warm brown cosmetic pouch with a soft folded outline and stitched edge. |
+| `charcoal-clasp-wallet` | Leather Accessories | [Met object](https://www.metmuseum.org/art/collection/search/168797) | 2000 x 1205 | Dark rectangular wallet with a central clasp and curved stitched panels. |
+| `aged-frame-purse` | Leather Accessories | [Met object](https://www.metmuseum.org/art/collection/search/468378) | 1920 x 2560 | Aged brown leather purse with a softly rounded body and exposed metal frame. |
+| `russet-stitch-bag` | Leather Accessories | [Met object](https://www.metmuseum.org/art/collection/search/156837) | 2430 x 4000 | Tall russet shoulder bag with pale geometric stitching and two slim handles. |
+| `burgundy-clasp-bag` | Leather Accessories | [Met object](https://www.metmuseum.org/art/collection/search/170528) | 2000 x 1115 | Dark burgundy rectangular bag with a broad flap and round central clasp. |
+| `geometric-fringe-bag` | Leather Accessories | [Met object](https://www.metmuseum.org/art/collection/search/751507) | 2971 x 4000 | Dark beaded bag with warm geometric motifs and a long fringed edge. |
+| `ochre-drawcord-bag` | Leather Accessories | [Met object](https://www.metmuseum.org/art/collection/search/156753) | 2847 x 4000 | Gathered ochre shoulder bag with a dark floral front panel and slim straps. |
+| `column-bead-bag` | Leather Accessories | [Met object](https://www.metmuseum.org/art/collection/search/318348) | 2699 x 4000 | Tall narrow beaded bag with deep blue handles and warm brown fringe. |
+| `cascade-bead-bag` | Leather Accessories | [Met object](https://www.metmuseum.org/art/collection/search/717543) | 2088 x 4000 | Slim hanging beaded bag with a pale blue fringe and patterned body. |
+| `archive-corner-portfolio` | Leather Accessories | [Met object](https://www.metmuseum.org/art/collection/search/466605) | 1769 x 2385 | Aged brown portfolio with metal corner plates, hinges, and a central diamond fitting. |
+
 ## Rejected candidates
 
 | Source | Decision | Reason |
@@ -136,6 +183,10 @@ The 40 records below use the official Met `primaryImage` original and were indep
 | [Met object 217913](https://www.metmuseum.org/art/collection/search/217913) | Rejected | The official original has a longest edge below 1600 px. |
 | [Met object 228942](https://www.metmuseum.org/art/collection/search/228942) | Rejected | A museum collection number is visible in the lower-right edge of the image. |
 | [Met stylus objects 246455, 246457, 246459, 246460, 246462, 246464, and 449177](https://www.metmuseum.org/art/collection/search/246455) | Rejected | Visible red museum markings make the objects unsuitable for clean concept cards. |
+| [Met desk objects 202260, 5533, 4432, and 53414](https://www.metmuseum.org/art/collection/search/202260) | Rejected | The official originals have a longest edge below 1600 px. |
+| [Met object 196676](https://www.metmuseum.org/art/collection/search/196676) | Rejected | The official `primaryImage` returned 404 during guarded retrieval. |
+| [Met leather objects 102715, 116990, 170532, 116933, 87671, 116917, 116973, 116947, 117198, and 116942](https://www.metmuseum.org/art/collection/search/102715) | Rejected | The official originals have a longest edge below 1600 px. |
+| [Met object 751519](https://www.metmuseum.org/art/collection/search/751519) | Rejected | The prominent flag motif was not suitable for a neutral local concept direction. |
 
 ## Source policy evidence
 

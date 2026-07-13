@@ -6799,5 +6799,3325 @@ export const products: Product[] = [
       }
     ],
     "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-dsk-5b93824f",
+    "catalogStatus": "local-concept",
+    "handle": "blossom-orb-paperweight",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-dsk-5b93824f-01",
+    "title": "Blossom Orb Paperweight",
+    "category": "Desk Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/5532",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 28,
+    "currency": "USD",
+    "image": "/products/local-concepts/blossom-orb-paperweight/met-5532-hero.jpg",
+    "imageAlt": "Clear round paperweight enclosing a cluster of bright flower-like forms.",
+    "description": "Blossom Orb Paperweight is a local desk-accessory concept shaped by an openly licensed historical desk-object image. The photographed object provides visual direction only; the final finish, dimensions, materials, and function are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; finish, dimensions, materials, and function are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "desk accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-5532-hero",
+        "src": "/products/local-concepts/blossom-orb-paperweight/met-5532-hero.jpg",
+        "localPath": "public/products/local-concepts/blossom-orb-paperweight/met-5532-hero.jpg",
+        "alt": "Clear round paperweight enclosing a cluster of bright flower-like forms.",
+        "width": 3353,
+        "height": 4000,
+        "mimeType": "image/jpeg",
+        "sha256": "fe2420a0c44e41b3c89b97895f7537a922aae0cebef2f8c23c545cc2a28b4474",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP208413.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/5532",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-dsk-5b93824f-01",
+        "sku": "SP-LOCAL-DSK-5B93824F-01",
+        "title": "Cool tone",
+        "options": {
+          "Finish": "Cool tone"
+        },
+        "price": 28,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-5532-hero"
+      },
+      {
+        "id": "sp-local-dsk-5b93824f-02",
+        "sku": "SP-LOCAL-DSK-5B93824F-02",
+        "title": "Warm tone",
+        "options": {
+          "Finish": "Warm tone"
+        },
+        "price": 28,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-5532-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-dsk-4b78679d",
+    "catalogStatus": "local-concept",
+    "handle": "botanical-letter-opener",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-dsk-4b78679d-01",
+    "title": "Botanical Letter Opener",
+    "category": "Desk Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/203990",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 22,
+    "currency": "USD",
+    "image": "/products/local-concepts/botanical-letter-opener/met-203990-hero.jpg",
+    "imageAlt": "Slim metal letter opener with a curved botanical relief handle.",
+    "description": "Botanical Letter Opener is a local desk-accessory concept shaped by an openly licensed historical desk-object image. The photographed object provides visual direction only; the final finish, dimensions, materials, and function are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; finish, dimensions, materials, and function are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "desk accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-203990-hero",
+        "src": "/products/local-concepts/botanical-letter-opener/met-203990-hero.jpg",
+        "localPath": "public/products/local-concepts/botanical-letter-opener/met-203990-hero.jpg",
+        "alt": "Slim metal letter opener with a curved botanical relief handle.",
+        "width": 1777,
+        "height": 4000,
+        "mimeType": "image/jpeg",
+        "sha256": "a406452558fa80f1d62faf0756dc0dcd1046894248cf46861b8bdc8041b4df11",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/es/original/DP-21041-151.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/203990",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-dsk-4b78679d-01",
+        "sku": "SP-LOCAL-DSK-4B78679D-01",
+        "title": "Cool tone",
+        "options": {
+          "Finish": "Cool tone"
+        },
+        "price": 22,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-203990-hero"
+      },
+      {
+        "id": "sp-local-dsk-4b78679d-02",
+        "sku": "SP-LOCAL-DSK-4B78679D-02",
+        "title": "Warm tone",
+        "options": {
+          "Finish": "Warm tone"
+        },
+        "price": 22,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-203990-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-dsk-628a0a35",
+    "catalogStatus": "local-concept",
+    "handle": "cobalt-crest-inkstand",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-dsk-628a0a35-01",
+    "title": "Cobalt Crest Inkstand",
+    "category": "Desk Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/1981",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 46,
+    "currency": "USD",
+    "image": "/products/local-concepts/cobalt-crest-inkstand/met-1981-hero.jpg",
+    "imageAlt": "Deep blue glass inkstand with an ornate scalloped base and central vessel.",
+    "description": "Cobalt Crest Inkstand is a local desk-accessory concept shaped by an openly licensed historical desk-object image. The photographed object provides visual direction only; the final finish, dimensions, materials, and function are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; finish, dimensions, materials, and function are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "desk accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-1981-hero",
+        "src": "/products/local-concepts/cobalt-crest-inkstand/met-1981-hero.jpg",
+        "localPath": "public/products/local-concepts/cobalt-crest-inkstand/met-1981-hero.jpg",
+        "alt": "Deep blue glass inkstand with an ornate scalloped base and central vessel.",
+        "width": 2000,
+        "height": 1643,
+        "mimeType": "image/jpeg",
+        "sha256": "c664f57d99c9cd71c38fceee65cc938a6d9383f8ec900724f753a64fce72ebd5",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP163741.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/1981",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-dsk-628a0a35-01",
+        "sku": "SP-LOCAL-DSK-628A0A35-01",
+        "title": "Cool tone",
+        "options": {
+          "Finish": "Cool tone"
+        },
+        "price": 46,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-1981-hero"
+      },
+      {
+        "id": "sp-local-dsk-628a0a35-02",
+        "sku": "SP-LOCAL-DSK-628A0A35-02",
+        "title": "Warm tone",
+        "options": {
+          "Finish": "Warm tone"
+        },
+        "price": 46,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-1981-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-dsk-b349f72a",
+    "catalogStatus": "local-concept",
+    "handle": "crimson-dial-paperweight",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-dsk-b349f72a-01",
+    "title": "Crimson Dial Paperweight",
+    "category": "Desk Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/5527",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 30,
+    "currency": "USD",
+    "image": "/products/local-concepts/crimson-dial-paperweight/met-5527-hero.jpg",
+    "imageAlt": "Faceted red paperweight with a circular patterned centre.",
+    "description": "Crimson Dial Paperweight is a local desk-accessory concept shaped by an openly licensed historical desk-object image. The photographed object provides visual direction only; the final finish, dimensions, materials, and function are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; finish, dimensions, materials, and function are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "desk accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-5527-hero",
+        "src": "/products/local-concepts/crimson-dial-paperweight/met-5527-hero.jpg",
+        "localPath": "public/products/local-concepts/crimson-dial-paperweight/met-5527-hero.jpg",
+        "alt": "Faceted red paperweight with a circular patterned centre.",
+        "width": 3324,
+        "height": 4000,
+        "mimeType": "image/jpeg",
+        "sha256": "b8f472b9cc66b3e9faac47797c3900d83b7587eda7b52067e258679ed0d9f3c8",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP227369.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/5527",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-dsk-b349f72a-01",
+        "sku": "SP-LOCAL-DSK-B349F72A-01",
+        "title": "Cool tone",
+        "options": {
+          "Finish": "Cool tone"
+        },
+        "price": 30,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-5527-hero"
+      },
+      {
+        "id": "sp-local-dsk-b349f72a-02",
+        "sku": "SP-LOCAL-DSK-B349F72A-02",
+        "title": "Warm tone",
+        "options": {
+          "Finish": "Warm tone"
+        },
+        "price": 30,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-5527-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-dsk-d3796179",
+    "catalogStatus": "local-concept",
+    "handle": "crystal-rail-inkstand",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-dsk-d3796179-01",
+    "title": "Crystal Rail Inkstand",
+    "category": "Desk Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/205666",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 40,
+    "currency": "USD",
+    "image": "/products/local-concepts/crystal-rail-inkstand/met-205666-hero.jpg",
+    "imageAlt": "Clear glass inkstand with twin vessels and a long faceted rectangular base.",
+    "description": "Crystal Rail Inkstand is a local desk-accessory concept shaped by an openly licensed historical desk-object image. The photographed object provides visual direction only; the final finish, dimensions, materials, and function are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; finish, dimensions, materials, and function are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "desk accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-205666-hero",
+        "src": "/products/local-concepts/crystal-rail-inkstand/met-205666-hero.jpg",
+        "localPath": "public/products/local-concepts/crystal-rail-inkstand/met-205666-hero.jpg",
+        "alt": "Clear glass inkstand with twin vessels and a long faceted rectangular base.",
+        "width": 3783,
+        "height": 2780,
+        "mimeType": "image/jpeg",
+        "sha256": "daf71bbf11c6e65de8ed76a10768a8bfecb6117e62aab4d1944d00a8f0664841",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/es/original/225117.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/205666",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-dsk-d3796179-01",
+        "sku": "SP-LOCAL-DSK-D3796179-01",
+        "title": "Cool tone",
+        "options": {
+          "Finish": "Cool tone"
+        },
+        "price": 40,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-205666-hero"
+      },
+      {
+        "id": "sp-local-dsk-d3796179-02",
+        "sku": "SP-LOCAL-DSK-D3796179-02",
+        "title": "Warm tone",
+        "options": {
+          "Finish": "Warm tone"
+        },
+        "price": 40,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-205666-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-dsk-28febf2f",
+    "catalogStatus": "local-concept",
+    "handle": "enamel-crest-writing-box",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-dsk-28febf2f-01",
+    "title": "Enamel Crest Writing Box",
+    "category": "Desk Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/203639",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 50,
+    "currency": "USD",
+    "image": "/products/local-concepts/enamel-crest-writing-box/met-203639-hero.jpg",
+    "imageAlt": "Compact decorated writing box with pale enamel panels and a softly arched lid.",
+    "description": "Enamel Crest Writing Box is a local desk-accessory concept shaped by an openly licensed historical desk-object image. The photographed object provides visual direction only; the final finish, dimensions, materials, and function are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; finish, dimensions, materials, and function are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "desk accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-203639-hero",
+        "src": "/products/local-concepts/enamel-crest-writing-box/met-203639-hero.jpg",
+        "localPath": "public/products/local-concepts/enamel-crest-writing-box/met-203639-hero.jpg",
+        "alt": "Compact decorated writing box with pale enamel panels and a softly arched lid.",
+        "width": 4000,
+        "height": 3064,
+        "mimeType": "image/jpeg",
+        "sha256": "aa87e6abd956be6186cda4f8a58e4e05211c60ea5ca16731c1ae83230ca0e1bc",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/es/original/DP232236.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/203639",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-dsk-28febf2f-01",
+        "sku": "SP-LOCAL-DSK-28FEBF2F-01",
+        "title": "Cool tone",
+        "options": {
+          "Finish": "Cool tone"
+        },
+        "price": 50,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-203639-hero"
+      },
+      {
+        "id": "sp-local-dsk-28febf2f-02",
+        "sku": "SP-LOCAL-DSK-28FEBF2F-02",
+        "title": "Warm tone",
+        "options": {
+          "Finish": "Warm tone"
+        },
+        "price": 50,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-203639-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-dsk-25c5c7b9",
+    "catalogStatus": "local-concept",
+    "handle": "engraved-rail-inkstand",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-dsk-25c5c7b9-01",
+    "title": "Engraved Rail Inkstand",
+    "category": "Desk Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/206580",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 48,
+    "currency": "USD",
+    "image": "/products/local-concepts/engraved-rail-inkstand/met-206580-hero.jpg",
+    "imageAlt": "Long engraved inkstand with three raised vessels on a patterned base.",
+    "description": "Engraved Rail Inkstand is a local desk-accessory concept shaped by an openly licensed historical desk-object image. The photographed object provides visual direction only; the final finish, dimensions, materials, and function are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; finish, dimensions, materials, and function are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "desk accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-206580-hero",
+        "src": "/products/local-concepts/engraved-rail-inkstand/met-206580-hero.jpg",
+        "localPath": "public/products/local-concepts/engraved-rail-inkstand/met-206580-hero.jpg",
+        "alt": "Long engraved inkstand with three raised vessels on a patterned base.",
+        "width": 3859,
+        "height": 3399,
+        "mimeType": "image/jpeg",
+        "sha256": "7e0ef7e360d3dcfff7cca8ad6b911147a63afba63e43c39b34cb58e4165748d3",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/es/original/DP104623.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/206580",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-dsk-25c5c7b9-01",
+        "sku": "SP-LOCAL-DSK-25C5C7B9-01",
+        "title": "Cool tone",
+        "options": {
+          "Finish": "Cool tone"
+        },
+        "price": 48,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-206580-hero"
+      },
+      {
+        "id": "sp-local-dsk-25c5c7b9-02",
+        "sku": "SP-LOCAL-DSK-25C5C7B9-02",
+        "title": "Warm tone",
+        "options": {
+          "Finish": "Warm tone"
+        },
+        "price": 48,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-206580-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-dsk-2d7b1ffd",
+    "catalogStatus": "local-concept",
+    "handle": "feather-letter-opener",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-dsk-2d7b1ffd-01",
+    "title": "Feather Letter Opener",
+    "category": "Desk Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/210030",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 20,
+    "currency": "USD",
+    "image": "/products/local-concepts/feather-letter-opener/met-210030-hero.jpg",
+    "imageAlt": "Pale letter opener with a textured feather-like handle.",
+    "description": "Feather Letter Opener is a local desk-accessory concept shaped by an openly licensed historical desk-object image. The photographed object provides visual direction only; the final finish, dimensions, materials, and function are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; finish, dimensions, materials, and function are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "desk accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-210030-hero",
+        "src": "/products/local-concepts/feather-letter-opener/met-210030-hero.jpg",
+        "localPath": "public/products/local-concepts/feather-letter-opener/met-210030-hero.jpg",
+        "alt": "Pale letter opener with a textured feather-like handle.",
+        "width": 1952,
+        "height": 952,
+        "mimeType": "image/jpeg",
+        "sha256": "86db0da6fbcc96b0f4ba5e0eff0cac93154adae76c73da0f20fcef3220f4fa7f",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/es/original/189779.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/210030",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-dsk-2d7b1ffd-01",
+        "sku": "SP-LOCAL-DSK-2D7B1FFD-01",
+        "title": "Cool tone",
+        "options": {
+          "Finish": "Cool tone"
+        },
+        "price": 20,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-210030-hero"
+      },
+      {
+        "id": "sp-local-dsk-2d7b1ffd-02",
+        "sku": "SP-LOCAL-DSK-2D7B1FFD-02",
+        "title": "Warm tone",
+        "options": {
+          "Finish": "Warm tone"
+        },
+        "price": 20,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-210030-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-dsk-5718285b",
+    "catalogStatus": "local-concept",
+    "handle": "fitted-study-writing-box",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-dsk-5718285b-01",
+    "title": "Fitted Study Writing Box",
+    "category": "Desk Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/58421",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 58,
+    "currency": "USD",
+    "image": "/products/local-concepts/fitted-study-writing-box/met-58421-hero.jpg",
+    "imageAlt": "Open dark writing box displaying fitted compartments and small desk tools.",
+    "description": "Fitted Study Writing Box is a local desk-accessory concept shaped by an openly licensed historical desk-object image. The photographed object provides visual direction only; the final finish, dimensions, materials, and function are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; finish, dimensions, materials, and function are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "desk accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-58421-hero",
+        "src": "/products/local-concepts/fitted-study-writing-box/met-58421-hero.jpg",
+        "localPath": "public/products/local-concepts/fitted-study-writing-box/met-58421-hero.jpg",
+        "alt": "Open dark writing box displaying fitted compartments and small desk tools.",
+        "width": 3919,
+        "height": 2940,
+        "mimeType": "image/jpeg",
+        "sha256": "836938bfc0e0e4005d356a8396c2a8a8904397d8cb5f2eb3d61cc0dbdc3e6ed5",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/as/original/DP330019.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/58421",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-dsk-5718285b-01",
+        "sku": "SP-LOCAL-DSK-5718285B-01",
+        "title": "Cool tone",
+        "options": {
+          "Finish": "Cool tone"
+        },
+        "price": 58,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-58421-hero"
+      },
+      {
+        "id": "sp-local-dsk-5718285b-02",
+        "sku": "SP-LOCAL-DSK-5718285B-02",
+        "title": "Warm tone",
+        "options": {
+          "Finish": "Warm tone"
+        },
+        "price": 58,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-58421-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-dsk-1241983f",
+    "catalogStatus": "local-concept",
+    "handle": "gilded-atelier-inkstand",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-dsk-1241983f-01",
+    "title": "Gilded Atelier Inkstand",
+    "category": "Desk Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/208577",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 52,
+    "currency": "USD",
+    "image": "/products/local-concepts/gilded-atelier-inkstand/met-208577-hero.jpg",
+    "imageAlt": "Gold-toned inkstand with twin covered vessels and a decorative central finial.",
+    "description": "Gilded Atelier Inkstand is a local desk-accessory concept shaped by an openly licensed historical desk-object image. The photographed object provides visual direction only; the final finish, dimensions, materials, and function are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; finish, dimensions, materials, and function are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "desk accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-208577-hero",
+        "src": "/products/local-concepts/gilded-atelier-inkstand/met-208577-hero.jpg",
+        "localPath": "public/products/local-concepts/gilded-atelier-inkstand/met-208577-hero.jpg",
+        "alt": "Gold-toned inkstand with twin covered vessels and a decorative central finial.",
+        "width": 3859,
+        "height": 3178,
+        "mimeType": "image/jpeg",
+        "sha256": "b24377f528484751d0913824ec9380066b3d27e9a069a2d6db4ca698a0558e9e",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/es/original/DP105334.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/208577",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-dsk-1241983f-01",
+        "sku": "SP-LOCAL-DSK-1241983F-01",
+        "title": "Cool tone",
+        "options": {
+          "Finish": "Cool tone"
+        },
+        "price": 52,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-208577-hero"
+      },
+      {
+        "id": "sp-local-dsk-1241983f-02",
+        "sku": "SP-LOCAL-DSK-1241983F-02",
+        "title": "Warm tone",
+        "options": {
+          "Finish": "Warm tone"
+        },
+        "price": 52,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-208577-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-dsk-dfc0ef36",
+    "catalogStatus": "local-concept",
+    "handle": "jade-ring-paperweight",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-dsk-dfc0ef36-01",
+    "title": "Jade Ring Paperweight",
+    "category": "Desk Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/5521",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 24,
+    "currency": "USD",
+    "image": "/products/local-concepts/jade-ring-paperweight/met-5521-hero.jpg",
+    "imageAlt": "Round green and pink floral paperweight with a crisp radial border.",
+    "description": "Jade Ring Paperweight is a local desk-accessory concept shaped by an openly licensed historical desk-object image. The photographed object provides visual direction only; the final finish, dimensions, materials, and function are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; finish, dimensions, materials, and function are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "desk accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-5521-hero",
+        "src": "/products/local-concepts/jade-ring-paperweight/met-5521-hero.jpg",
+        "localPath": "public/products/local-concepts/jade-ring-paperweight/met-5521-hero.jpg",
+        "alt": "Round green and pink floral paperweight with a crisp radial border.",
+        "width": 3627,
+        "height": 4000,
+        "mimeType": "image/jpeg",
+        "sha256": "39a624f290953223405b824a09e11ebf24e0bc607d10ae37b75cbb8c297f9099",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP208409.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/5521",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-dsk-dfc0ef36-01",
+        "sku": "SP-LOCAL-DSK-DFC0EF36-01",
+        "title": "Cool tone",
+        "options": {
+          "Finish": "Cool tone"
+        },
+        "price": 24,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-5521-hero"
+      },
+      {
+        "id": "sp-local-dsk-dfc0ef36-02",
+        "sku": "SP-LOCAL-DSK-DFC0EF36-02",
+        "title": "Warm tone",
+        "options": {
+          "Finish": "Warm tone"
+        },
+        "price": 24,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-5521-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-dsk-b0f41f51",
+    "catalogStatus": "local-concept",
+    "handle": "lacquer-drawer-writing-box",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-dsk-b0f41f51-01",
+    "title": "Lacquer Drawer Writing Box",
+    "category": "Desk Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/460636",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 54,
+    "currency": "USD",
+    "image": "/products/local-concepts/lacquer-drawer-writing-box/met-460636-hero.jpg",
+    "imageAlt": "Low decorated writing box with a fitted front drawer and floral surface pattern.",
+    "description": "Lacquer Drawer Writing Box is a local desk-accessory concept shaped by an openly licensed historical desk-object image. The photographed object provides visual direction only; the final finish, dimensions, materials, and function are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; finish, dimensions, materials, and function are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "desk accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-460636-hero",
+        "src": "/products/local-concepts/lacquer-drawer-writing-box/met-460636-hero.jpg",
+        "localPath": "public/products/local-concepts/lacquer-drawer-writing-box/met-460636-hero.jpg",
+        "alt": "Low decorated writing box with a fitted front drawer and floral surface pattern.",
+        "width": 2000,
+        "height": 1500,
+        "mimeType": "image/jpeg",
+        "sha256": "0ca30901eb61f4aa93d261faa161a6cd4f74c9ad0d558f49d92426028f24c113",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/rl/original/SLP2022-3_6492.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/460636",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-dsk-b0f41f51-01",
+        "sku": "SP-LOCAL-DSK-B0F41F51-01",
+        "title": "Cool tone",
+        "options": {
+          "Finish": "Cool tone"
+        },
+        "price": 54,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-460636-hero"
+      },
+      {
+        "id": "sp-local-dsk-b0f41f51-02",
+        "sku": "SP-LOCAL-DSK-B0F41F51-02",
+        "title": "Warm tone",
+        "options": {
+          "Finish": "Warm tone"
+        },
+        "price": 54,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-460636-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-dsk-822cd442",
+    "catalogStatus": "local-concept",
+    "handle": "midnight-fold-writing-box",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-dsk-822cd442-01",
+    "title": "Midnight Fold Writing Box",
+    "category": "Desk Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/58415",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 46,
+    "currency": "USD",
+    "image": "/products/local-concepts/midnight-fold-writing-box/met-58415-hero.jpg",
+    "imageAlt": "Glossy dark writing box with a folded curved profile and slim pale accent.",
+    "description": "Midnight Fold Writing Box is a local desk-accessory concept shaped by an openly licensed historical desk-object image. The photographed object provides visual direction only; the final finish, dimensions, materials, and function are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; finish, dimensions, materials, and function are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "desk accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-58415-hero",
+        "src": "/products/local-concepts/midnight-fold-writing-box/met-58415-hero.jpg",
+        "localPath": "public/products/local-concepts/midnight-fold-writing-box/met-58415-hero.jpg",
+        "alt": "Glossy dark writing box with a folded curved profile and slim pale accent.",
+        "width": 4000,
+        "height": 3000,
+        "mimeType": "image/jpeg",
+        "sha256": "beb384ee65010e7505f6e9d5d034d0e36ef176b5e0e5bdb892eb7aac85227a28",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/as/original/DP-43753-001.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/58415",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-dsk-822cd442-01",
+        "sku": "SP-LOCAL-DSK-822CD442-01",
+        "title": "Cool tone",
+        "options": {
+          "Finish": "Cool tone"
+        },
+        "price": 46,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-58415-hero"
+      },
+      {
+        "id": "sp-local-dsk-822cd442-02",
+        "sku": "SP-LOCAL-DSK-822CD442-02",
+        "title": "Warm tone",
+        "options": {
+          "Finish": "Warm tone"
+        },
+        "price": 46,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-58415-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-dsk-6d8817df",
+    "catalogStatus": "local-concept",
+    "handle": "millefiori-orbit-paperweight",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-dsk-6d8817df-01",
+    "title": "Millefiori Orbit Paperweight",
+    "category": "Desk Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/5526",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 26,
+    "currency": "USD",
+    "image": "/products/local-concepts/millefiori-orbit-paperweight/met-5526-hero.jpg",
+    "imageAlt": "Round glass paperweight with a pink, blue, and white radial millefiori pattern.",
+    "description": "Millefiori Orbit Paperweight is a local desk-accessory concept shaped by an openly licensed historical desk-object image. The photographed object provides visual direction only; the final finish, dimensions, materials, and function are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; finish, dimensions, materials, and function are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "desk accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-5526-hero",
+        "src": "/products/local-concepts/millefiori-orbit-paperweight/met-5526-hero.jpg",
+        "localPath": "public/products/local-concepts/millefiori-orbit-paperweight/met-5526-hero.jpg",
+        "alt": "Round glass paperweight with a pink, blue, and white radial millefiori pattern.",
+        "width": 3000,
+        "height": 4000,
+        "mimeType": "image/jpeg",
+        "sha256": "2e892d1086e8f189d109634784b4e1929269a5d9f50e5892482eafd74a87d497",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP208398.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/5526",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-dsk-6d8817df-01",
+        "sku": "SP-LOCAL-DSK-6D8817DF-01",
+        "title": "Cool tone",
+        "options": {
+          "Finish": "Cool tone"
+        },
+        "price": 26,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-5526-hero"
+      },
+      {
+        "id": "sp-local-dsk-6d8817df-02",
+        "sku": "SP-LOCAL-DSK-6D8817DF-02",
+        "title": "Warm tone",
+        "options": {
+          "Finish": "Warm tone"
+        },
+        "price": 26,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-5526-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-dsk-4e3fae55",
+    "catalogStatus": "local-concept",
+    "handle": "monochrome-chest-writing-box",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-dsk-4e3fae55-01",
+    "title": "Monochrome Chest Writing Box",
+    "category": "Desk Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/61918",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 52,
+    "currency": "USD",
+    "image": "/products/local-concepts/monochrome-chest-writing-box/met-61918-hero.jpg",
+    "imageAlt": "Black and silver rectangular writing box with broad contrasting bands.",
+    "description": "Monochrome Chest Writing Box is a local desk-accessory concept shaped by an openly licensed historical desk-object image. The photographed object provides visual direction only; the final finish, dimensions, materials, and function are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; finish, dimensions, materials, and function are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "desk accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-61918-hero",
+        "src": "/products/local-concepts/monochrome-chest-writing-box/met-61918-hero.jpg",
+        "localPath": "public/products/local-concepts/monochrome-chest-writing-box/met-61918-hero.jpg",
+        "alt": "Black and silver rectangular writing box with broad contrasting bands.",
+        "width": 1796,
+        "height": 1451,
+        "mimeType": "image/jpeg",
+        "sha256": "3ff9b47f4775d6f29da8e0407c690b8d4bbabd068ce94d8664935b4462c8db81",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/as/original/1984_50_233228.JPG",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/61918",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-dsk-4e3fae55-01",
+        "sku": "SP-LOCAL-DSK-4E3FAE55-01",
+        "title": "Cool tone",
+        "options": {
+          "Finish": "Cool tone"
+        },
+        "price": 52,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-61918-hero"
+      },
+      {
+        "id": "sp-local-dsk-4e3fae55-02",
+        "sku": "SP-LOCAL-DSK-4E3FAE55-02",
+        "title": "Warm tone",
+        "options": {
+          "Finish": "Warm tone"
+        },
+        "price": 52,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-61918-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-dsk-72e4357c",
+    "catalogStatus": "local-concept",
+    "handle": "mosaic-cabinet-writing-box",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-dsk-72e4357c-01",
+    "title": "Mosaic Cabinet Writing Box",
+    "category": "Desk Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/702764",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 56,
+    "currency": "USD",
+    "image": "/products/local-concepts/mosaic-cabinet-writing-box/met-702764-hero.jpg",
+    "imageAlt": "Small cabinet-form writing box with colorful geometric mosaic panels.",
+    "description": "Mosaic Cabinet Writing Box is a local desk-accessory concept shaped by an openly licensed historical desk-object image. The photographed object provides visual direction only; the final finish, dimensions, materials, and function are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; finish, dimensions, materials, and function are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "desk accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-702764-hero",
+        "src": "/products/local-concepts/mosaic-cabinet-writing-box/met-702764-hero.jpg",
+        "localPath": "public/products/local-concepts/mosaic-cabinet-writing-box/met-702764-hero.jpg",
+        "alt": "Small cabinet-form writing box with colorful geometric mosaic panels.",
+        "width": 4000,
+        "height": 2687,
+        "mimeType": "image/jpeg",
+        "sha256": "dcec533cacfd2f836cc10eab3303f1fe7770a142f5bb744ea7930cb742f5e2e3",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP704351.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/702764",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-dsk-72e4357c-01",
+        "sku": "SP-LOCAL-DSK-72E4357C-01",
+        "title": "Cool tone",
+        "options": {
+          "Finish": "Cool tone"
+        },
+        "price": 56,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-702764-hero"
+      },
+      {
+        "id": "sp-local-dsk-72e4357c-02",
+        "sku": "SP-LOCAL-DSK-72E4357C-02",
+        "title": "Warm tone",
+        "options": {
+          "Finish": "Warm tone"
+        },
+        "price": 56,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-702764-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-dsk-3063e0d3",
+    "catalogStatus": "local-concept",
+    "handle": "silver-scroll-inkstand",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-dsk-3063e0d3-01",
+    "title": "Silver Scroll Inkstand",
+    "category": "Desk Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4433",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 44,
+    "currency": "USD",
+    "image": "/products/local-concepts/silver-scroll-inkstand/met-4433-hero.jpg",
+    "imageAlt": "Silver-toned inkstand with twin vessels and a scrolling rectangular base.",
+    "description": "Silver Scroll Inkstand is a local desk-accessory concept shaped by an openly licensed historical desk-object image. The photographed object provides visual direction only; the final finish, dimensions, materials, and function are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; finish, dimensions, materials, and function are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "desk accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-4433-hero",
+        "src": "/products/local-concepts/silver-scroll-inkstand/met-4433-hero.jpg",
+        "localPath": "public/products/local-concepts/silver-scroll-inkstand/met-4433-hero.jpg",
+        "alt": "Silver-toned inkstand with twin vessels and a scrolling rectangular base.",
+        "width": 4000,
+        "height": 3000,
+        "mimeType": "image/jpeg",
+        "sha256": "89176cde502a8fcc3fdffbb4b96d6d703e7398e303e2be4893ab96d2d16c9d28",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP228039.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/4433",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-dsk-3063e0d3-01",
+        "sku": "SP-LOCAL-DSK-3063E0D3-01",
+        "title": "Cool tone",
+        "options": {
+          "Finish": "Cool tone"
+        },
+        "price": 44,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4433-hero"
+      },
+      {
+        "id": "sp-local-dsk-3063e0d3-02",
+        "sku": "SP-LOCAL-DSK-3063E0D3-02",
+        "title": "Warm tone",
+        "options": {
+          "Finish": "Warm tone"
+        },
+        "price": 44,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4433-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-dsk-225109e0",
+    "catalogStatus": "local-concept",
+    "handle": "silver-studio-desk-set",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-dsk-225109e0-01",
+    "title": "Silver Studio Desk Set",
+    "category": "Desk Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/200581",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 56,
+    "currency": "USD",
+    "image": "/products/local-concepts/silver-studio-desk-set/met-200581-hero.jpg",
+    "imageAlt": "Silver-toned desk set with multiple small vessels arranged on a long tray.",
+    "description": "Silver Studio Desk Set is a local desk-accessory concept shaped by an openly licensed historical desk-object image. The photographed object provides visual direction only; the final finish, dimensions, materials, and function are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; finish, dimensions, materials, and function are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "desk accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-200581-hero",
+        "src": "/products/local-concepts/silver-studio-desk-set/met-200581-hero.jpg",
+        "localPath": "public/products/local-concepts/silver-studio-desk-set/met-200581-hero.jpg",
+        "alt": "Silver-toned desk set with multiple small vessels arranged on a long tray.",
+        "width": 1916,
+        "height": 1296,
+        "mimeType": "image/jpeg",
+        "sha256": "4ab54223b0b06b89eda5b5d623b2cf7f93cb1ba0b9389607ef8ff15767921b01",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/es/original/147800.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/200581",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-dsk-225109e0-01",
+        "sku": "SP-LOCAL-DSK-225109E0-01",
+        "title": "Cool tone",
+        "options": {
+          "Finish": "Cool tone"
+        },
+        "price": 56,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-200581-hero"
+      },
+      {
+        "id": "sp-local-dsk-225109e0-02",
+        "sku": "SP-LOCAL-DSK-225109E0-02",
+        "title": "Warm tone",
+        "options": {
+          "Finish": "Warm tone"
+        },
+        "price": 56,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-200581-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-dsk-683a5ff0",
+    "catalogStatus": "local-concept",
+    "handle": "tangerine-orb-paperweight",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-dsk-683a5ff0-01",
+    "title": "Tangerine Orb Paperweight",
+    "category": "Desk Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/5530",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 28,
+    "currency": "USD",
+    "image": "/products/local-concepts/tangerine-orb-paperweight/met-5530-hero.jpg",
+    "imageAlt": "Bright orange spherical paperweight resting in a low silver-toned base.",
+    "description": "Tangerine Orb Paperweight is a local desk-accessory concept shaped by an openly licensed historical desk-object image. The photographed object provides visual direction only; the final finish, dimensions, materials, and function are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; finish, dimensions, materials, and function are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "desk accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-5530-hero",
+        "src": "/products/local-concepts/tangerine-orb-paperweight/met-5530-hero.jpg",
+        "localPath": "public/products/local-concepts/tangerine-orb-paperweight/met-5530-hero.jpg",
+        "alt": "Bright orange spherical paperweight resting in a low silver-toned base.",
+        "width": 4000,
+        "height": 3001,
+        "mimeType": "image/jpeg",
+        "sha256": "a4ac7239162d816700d47432c749f60b97622ec0f6d173fae3eba0c42396b05a",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP208400.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/5530",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-dsk-683a5ff0-01",
+        "sku": "SP-LOCAL-DSK-683A5FF0-01",
+        "title": "Cool tone",
+        "options": {
+          "Finish": "Cool tone"
+        },
+        "price": 28,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-5530-hero"
+      },
+      {
+        "id": "sp-local-dsk-683a5ff0-02",
+        "sku": "SP-LOCAL-DSK-683A5FF0-02",
+        "title": "Warm tone",
+        "options": {
+          "Finish": "Warm tone"
+        },
+        "price": 28,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-5530-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-dsk-63c16fe4",
+    "catalogStatus": "local-concept",
+    "handle": "verdigris-handle-paperweight",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-dsk-63c16fe4-01",
+    "title": "Verdigris Handle Paperweight",
+    "category": "Desk Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/44045",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 32,
+    "currency": "USD",
+    "image": "/products/local-concepts/verdigris-handle-paperweight/met-44045-hero.jpg",
+    "imageAlt": "Green stone paperweight with a rounded handle and mottled surface.",
+    "description": "Verdigris Handle Paperweight is a local desk-accessory concept shaped by an openly licensed historical desk-object image. The photographed object provides visual direction only; the final finish, dimensions, materials, and function are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; finish, dimensions, materials, and function are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "desk accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-44045-hero",
+        "src": "/products/local-concepts/verdigris-handle-paperweight/met-44045-hero.jpg",
+        "localPath": "public/products/local-concepts/verdigris-handle-paperweight/met-44045-hero.jpg",
+        "alt": "Green stone paperweight with a rounded handle and mottled surface.",
+        "width": 4000,
+        "height": 3000,
+        "mimeType": "image/jpeg",
+        "sha256": "5ffd12d8eea16f71b53db0aa679f42d479731e6cd29721543cabc2c1632d96ad",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/as/original/DP-14153-044.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/44045",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-dsk-63c16fe4-01",
+        "sku": "SP-LOCAL-DSK-63C16FE4-01",
+        "title": "Cool tone",
+        "options": {
+          "Finish": "Cool tone"
+        },
+        "price": 32,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-44045-hero"
+      },
+      {
+        "id": "sp-local-dsk-63c16fe4-02",
+        "sku": "SP-LOCAL-DSK-63C16FE4-02",
+        "title": "Warm tone",
+        "options": {
+          "Finish": "Warm tone"
+        },
+        "price": 32,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-44045-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-lth-9ac93016",
+    "catalogStatus": "local-concept",
+    "handle": "aged-frame-purse",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-lth-9ac93016-01",
+    "title": "Aged Frame Purse",
+    "category": "Leather Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/468378",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 38,
+    "currency": "USD",
+    "image": "/products/local-concepts/aged-frame-purse/met-468378-hero.jpg",
+    "imageAlt": "Aged brown leather purse with a softly rounded body and exposed metal frame.",
+    "description": "Aged Frame Purse is a local accessory concept shaped by an openly licensed historical leather-accessory image. The photographed object provides visual direction only; the final materials, construction, dimensions, and capacity are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; materials, construction, dimensions, and capacity are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "leather accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-468378-hero",
+        "src": "/products/local-concepts/aged-frame-purse/met-468378-hero.jpg",
+        "localPath": "public/products/local-concepts/aged-frame-purse/met-468378-hero.jpg",
+        "alt": "Aged brown leather purse with a softly rounded body and exposed metal frame.",
+        "width": 1920,
+        "height": 2560,
+        "mimeType": "image/jpeg",
+        "sha256": "ba03b701797f3d2f51ad1f06bc53ad2e1837369e0e828c7e3acd7258c238d222",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/cl/original/sf52-121-2s1.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/468378",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-lth-9ac93016-01",
+        "sku": "SP-LOCAL-LTH-9AC93016-01",
+        "title": "Compact",
+        "options": {
+          "Size": "Compact"
+        },
+        "price": 38,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-468378-hero"
+      },
+      {
+        "id": "sp-local-lth-9ac93016-02",
+        "sku": "SP-LOCAL-LTH-9AC93016-02",
+        "title": "Standard",
+        "options": {
+          "Size": "Standard"
+        },
+        "price": 38,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-468378-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-lth-07da7a3b",
+    "catalogStatus": "local-concept",
+    "handle": "amber-wrap-wallet",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-lth-07da7a3b-01",
+    "title": "Amber Wrap Wallet",
+    "category": "Leather Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/168860",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 34,
+    "currency": "USD",
+    "image": "/products/local-concepts/amber-wrap-wallet/met-168860-hero.jpg",
+    "imageAlt": "Warm brown folding wallet with a broad wraparound tab and aged surface.",
+    "description": "Amber Wrap Wallet is a local accessory concept shaped by an openly licensed historical leather-accessory image. The photographed object provides visual direction only; the final materials, construction, dimensions, and capacity are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; materials, construction, dimensions, and capacity are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "leather accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-168860-hero",
+        "src": "/products/local-concepts/amber-wrap-wallet/met-168860-hero.jpg",
+        "localPath": "public/products/local-concepts/amber-wrap-wallet/met-168860-hero.jpg",
+        "alt": "Warm brown folding wallet with a broad wraparound tab and aged surface.",
+        "width": 2000,
+        "height": 1389,
+        "mimeType": "image/jpeg",
+        "sha256": "33d53afb199e8e06c98d03eddd4e76f3ea8a31dcf4ecf99236ea9a61690fea8c",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ci/original/51.130.2_CP2.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/168860",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-lth-07da7a3b-01",
+        "sku": "SP-LOCAL-LTH-07DA7A3B-01",
+        "title": "Compact",
+        "options": {
+          "Size": "Compact"
+        },
+        "price": 34,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-168860-hero"
+      },
+      {
+        "id": "sp-local-lth-07da7a3b-02",
+        "sku": "SP-LOCAL-LTH-07DA7A3B-02",
+        "title": "Standard",
+        "options": {
+          "Size": "Standard"
+        },
+        "price": 34,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-168860-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-lth-5438795f",
+    "catalogStatus": "local-concept",
+    "handle": "archive-corner-portfolio",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-lth-5438795f-01",
+    "title": "Archive Corner Portfolio",
+    "category": "Leather Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/466605",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 44,
+    "currency": "USD",
+    "image": "/products/local-concepts/archive-corner-portfolio/met-466605-hero.jpg",
+    "imageAlt": "Aged brown portfolio with metal corner plates, hinges, and a central diamond fitting.",
+    "description": "Archive Corner Portfolio is a local accessory concept shaped by an openly licensed historical leather-accessory image. The photographed object provides visual direction only; the final materials, construction, dimensions, and capacity are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; materials, construction, dimensions, and capacity are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "leather accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-466605-hero",
+        "src": "/products/local-concepts/archive-corner-portfolio/met-466605-hero.jpg",
+        "localPath": "public/products/local-concepts/archive-corner-portfolio/met-466605-hero.jpg",
+        "alt": "Aged brown portfolio with metal corner plates, hinges, and a central diamond fitting.",
+        "width": 1769,
+        "height": 2385,
+        "mimeType": "image/jpeg",
+        "sha256": "ec67c95431995e2e24f368769d98cdb26ee75f605e80bac7d5cbc2b4d17a9fde",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/cl/original/sf25-120-727s1.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/466605",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-lth-5438795f-01",
+        "sku": "SP-LOCAL-LTH-5438795F-01",
+        "title": "Compact",
+        "options": {
+          "Size": "Compact"
+        },
+        "price": 44,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-466605-hero"
+      },
+      {
+        "id": "sp-local-lth-5438795f-02",
+        "sku": "SP-LOCAL-LTH-5438795F-02",
+        "title": "Standard",
+        "options": {
+          "Size": "Standard"
+        },
+        "price": 44,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-466605-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-lth-0928ee88",
+    "catalogStatus": "local-concept",
+    "handle": "black-blossom-pouch",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-lth-0928ee88-01",
+    "title": "Black Blossom Pouch",
+    "category": "Leather Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/168380",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 30,
+    "currency": "USD",
+    "image": "/products/local-concepts/black-blossom-pouch/met-168380-hero.jpg",
+    "imageAlt": "Black beaded pouch with small pink and green floral details.",
+    "description": "Black Blossom Pouch is a local accessory concept shaped by an openly licensed historical leather-accessory image. The photographed object provides visual direction only; the final materials, construction, dimensions, and capacity are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; materials, construction, dimensions, and capacity are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "leather accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-168380-hero",
+        "src": "/products/local-concepts/black-blossom-pouch/met-168380-hero.jpg",
+        "localPath": "public/products/local-concepts/black-blossom-pouch/met-168380-hero.jpg",
+        "alt": "Black beaded pouch with small pink and green floral details.",
+        "width": 1910,
+        "height": 2000,
+        "mimeType": "image/jpeg",
+        "sha256": "800aff41ae431f7c0782524a0711d02670a1cdba678d29fd073d8b4010554f36",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ci/original/30.8.4_view1_CP1.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/168380",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-lth-0928ee88-01",
+        "sku": "SP-LOCAL-LTH-0928EE88-01",
+        "title": "Compact",
+        "options": {
+          "Size": "Compact"
+        },
+        "price": 30,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-168380-hero"
+      },
+      {
+        "id": "sp-local-lth-0928ee88-02",
+        "sku": "SP-LOCAL-LTH-0928EE88-02",
+        "title": "Standard",
+        "options": {
+          "Size": "Standard"
+        },
+        "price": 30,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-168380-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-lth-1aa7ae23",
+    "catalogStatus": "local-concept",
+    "handle": "blue-floral-pouch",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-lth-1aa7ae23-01",
+    "title": "Blue Floral Pouch",
+    "category": "Leather Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/168406",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 28,
+    "currency": "USD",
+    "image": "/products/local-concepts/blue-floral-pouch/met-168406-hero.jpg",
+    "imageAlt": "Compact dark pouch with a blue beaded flower and soft gathered opening.",
+    "description": "Blue Floral Pouch is a local accessory concept shaped by an openly licensed historical leather-accessory image. The photographed object provides visual direction only; the final materials, construction, dimensions, and capacity are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; materials, construction, dimensions, and capacity are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "leather accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-168406-hero",
+        "src": "/products/local-concepts/blue-floral-pouch/met-168406-hero.jpg",
+        "localPath": "public/products/local-concepts/blue-floral-pouch/met-168406-hero.jpg",
+        "alt": "Compact dark pouch with a blue beaded flower and soft gathered opening.",
+        "width": 2050,
+        "height": 2000,
+        "mimeType": "image/jpeg",
+        "sha256": "28f58e8f02b5eee44d24975e05a72c4e904c5e59156da5afcc62b4d68b8a3927",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ci/original/30.8.73_CP1.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/168406",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-lth-1aa7ae23-01",
+        "sku": "SP-LOCAL-LTH-1AA7AE23-01",
+        "title": "Compact",
+        "options": {
+          "Size": "Compact"
+        },
+        "price": 28,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-168406-hero"
+      },
+      {
+        "id": "sp-local-lth-1aa7ae23-02",
+        "sku": "SP-LOCAL-LTH-1AA7AE23-02",
+        "title": "Standard",
+        "options": {
+          "Size": "Standard"
+        },
+        "price": 28,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-168406-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-lth-d1485be2",
+    "catalogStatus": "local-concept",
+    "handle": "burgundy-clasp-bag",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-lth-d1485be2-01",
+    "title": "Burgundy Clasp Bag",
+    "category": "Leather Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/170528",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 36,
+    "currency": "USD",
+    "image": "/products/local-concepts/burgundy-clasp-bag/met-170528-hero.jpg",
+    "imageAlt": "Dark burgundy rectangular bag with a broad flap and round central clasp.",
+    "description": "Burgundy Clasp Bag is a local accessory concept shaped by an openly licensed historical leather-accessory image. The photographed object provides visual direction only; the final materials, construction, dimensions, and capacity are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; materials, construction, dimensions, and capacity are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "leather accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-170528-hero",
+        "src": "/products/local-concepts/burgundy-clasp-bag/met-170528-hero.jpg",
+        "localPath": "public/products/local-concepts/burgundy-clasp-bag/met-170528-hero.jpg",
+        "alt": "Dark burgundy rectangular bag with a broad flap and round central clasp.",
+        "width": 2000,
+        "height": 1115,
+        "mimeType": "image/jpeg",
+        "sha256": "6089fff6179d38f89f04a5800307e371d5354ec0548c3f0732384d4a57ac910b",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ci/original/48.128.77_CP2.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/170528",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-lth-d1485be2-01",
+        "sku": "SP-LOCAL-LTH-D1485BE2-01",
+        "title": "Compact",
+        "options": {
+          "Size": "Compact"
+        },
+        "price": 36,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-170528-hero"
+      },
+      {
+        "id": "sp-local-lth-d1485be2-02",
+        "sku": "SP-LOCAL-LTH-D1485BE2-02",
+        "title": "Standard",
+        "options": {
+          "Size": "Standard"
+        },
+        "price": 36,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-170528-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-lth-2673d043",
+    "catalogStatus": "local-concept",
+    "handle": "cascade-bead-bag",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-lth-2673d043-01",
+    "title": "Cascade Bead Bag",
+    "category": "Leather Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/717543",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 40,
+    "currency": "USD",
+    "image": "/products/local-concepts/cascade-bead-bag/met-717543-hero.jpg",
+    "imageAlt": "Slim hanging beaded bag with a pale blue fringe and patterned body.",
+    "description": "Cascade Bead Bag is a local accessory concept shaped by an openly licensed historical leather-accessory image. The photographed object provides visual direction only; the final materials, construction, dimensions, and capacity are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; materials, construction, dimensions, and capacity are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "leather accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-717543-hero",
+        "src": "/products/local-concepts/cascade-bead-bag/met-717543-hero.jpg",
+        "localPath": "public/products/local-concepts/cascade-bead-bag/met-717543-hero.jpg",
+        "alt": "Slim hanging beaded bag with a pale blue fringe and patterned body.",
+        "width": 2088,
+        "height": 4000,
+        "mimeType": "image/jpeg",
+        "sha256": "36b52f94f2327bdcf9c02992a77260ba69e61a321516e027eab61d785416547e",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP-15303-024.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/717543",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-lth-2673d043-01",
+        "sku": "SP-LOCAL-LTH-2673D043-01",
+        "title": "Compact",
+        "options": {
+          "Size": "Compact"
+        },
+        "price": 40,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-717543-hero"
+      },
+      {
+        "id": "sp-local-lth-2673d043-02",
+        "sku": "SP-LOCAL-LTH-2673D043-02",
+        "title": "Standard",
+        "options": {
+          "Size": "Standard"
+        },
+        "price": 40,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-717543-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-lth-d67bc029",
+    "catalogStatus": "local-concept",
+    "handle": "charcoal-clasp-wallet",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-lth-d67bc029-01",
+    "title": "Charcoal Clasp Wallet",
+    "category": "Leather Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/168797",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 36,
+    "currency": "USD",
+    "image": "/products/local-concepts/charcoal-clasp-wallet/met-168797-hero.jpg",
+    "imageAlt": "Dark rectangular wallet with a central clasp and curved stitched panels.",
+    "description": "Charcoal Clasp Wallet is a local accessory concept shaped by an openly licensed historical leather-accessory image. The photographed object provides visual direction only; the final materials, construction, dimensions, and capacity are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; materials, construction, dimensions, and capacity are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "leather accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-168797-hero",
+        "src": "/products/local-concepts/charcoal-clasp-wallet/met-168797-hero.jpg",
+        "localPath": "public/products/local-concepts/charcoal-clasp-wallet/met-168797-hero.jpg",
+        "alt": "Dark rectangular wallet with a central clasp and curved stitched panels.",
+        "width": 2000,
+        "height": 1205,
+        "mimeType": "image/jpeg",
+        "sha256": "78385a6d58bb511fc5dcd31c2edf420fb76d149e6236a19532bf1e66967f77ef",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ci/original/49.223.4_CP2.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/168797",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-lth-d67bc029-01",
+        "sku": "SP-LOCAL-LTH-D67BC029-01",
+        "title": "Compact",
+        "options": {
+          "Size": "Compact"
+        },
+        "price": 36,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-168797-hero"
+      },
+      {
+        "id": "sp-local-lth-d67bc029-02",
+        "sku": "SP-LOCAL-LTH-D67BC029-02",
+        "title": "Standard",
+        "options": {
+          "Size": "Standard"
+        },
+        "price": 36,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-168797-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-lth-b5989917",
+    "catalogStatus": "local-concept",
+    "handle": "column-bead-bag",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-lth-b5989917-01",
+    "title": "Column Bead Bag",
+    "category": "Leather Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/318348",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 38,
+    "currency": "USD",
+    "image": "/products/local-concepts/column-bead-bag/met-318348-hero.jpg",
+    "imageAlt": "Tall narrow beaded bag with deep blue handles and warm brown fringe.",
+    "description": "Column Bead Bag is a local accessory concept shaped by an openly licensed historical leather-accessory image. The photographed object provides visual direction only; the final materials, construction, dimensions, and capacity are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; materials, construction, dimensions, and capacity are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "leather accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-318348-hero",
+        "src": "/products/local-concepts/column-bead-bag/met-318348-hero.jpg",
+        "localPath": "public/products/local-concepts/column-bead-bag/met-318348-hero.jpg",
+        "alt": "Tall narrow beaded bag with deep blue handles and warm brown fringe.",
+        "width": 2699,
+        "height": 4000,
+        "mimeType": "image/jpeg",
+        "sha256": "ca315a725eb0e24491c34e1b22c3312f81347984b1cf2a595b8876361e059014",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ao/original/DP-14863-001.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/318348",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-lth-b5989917-01",
+        "sku": "SP-LOCAL-LTH-B5989917-01",
+        "title": "Compact",
+        "options": {
+          "Size": "Compact"
+        },
+        "price": 38,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-318348-hero"
+      },
+      {
+        "id": "sp-local-lth-b5989917-02",
+        "sku": "SP-LOCAL-LTH-B5989917-02",
+        "title": "Standard",
+        "options": {
+          "Size": "Standard"
+        },
+        "price": 38,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-318348-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-lth-72d14925",
+    "catalogStatus": "local-concept",
+    "handle": "cream-garden-pouch",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-lth-72d14925-01",
+    "title": "Cream Garden Pouch",
+    "category": "Leather Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/156436",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 32,
+    "currency": "USD",
+    "image": "/products/local-concepts/cream-garden-pouch/met-156436-hero.jpg",
+    "imageAlt": "Cream beaded pouch with blue flowers, green leaves, and drawcord sides.",
+    "description": "Cream Garden Pouch is a local accessory concept shaped by an openly licensed historical leather-accessory image. The photographed object provides visual direction only; the final materials, construction, dimensions, and capacity are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; materials, construction, dimensions, and capacity are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "leather accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-156436-hero",
+        "src": "/products/local-concepts/cream-garden-pouch/met-156436-hero.jpg",
+        "localPath": "public/products/local-concepts/cream-garden-pouch/met-156436-hero.jpg",
+        "alt": "Cream beaded pouch with blue flowers, green leaves, and drawcord sides.",
+        "width": 4000,
+        "height": 3238,
+        "mimeType": "image/jpeg",
+        "sha256": "66866b1c981040b8ba06e0a387e7f161ece77456836f384f7ccbd4dd7a8978f7",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ci/original/30.8.31_CP4.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/156436",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-lth-72d14925-01",
+        "sku": "SP-LOCAL-LTH-72D14925-01",
+        "title": "Compact",
+        "options": {
+          "Size": "Compact"
+        },
+        "price": 32,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-156436-hero"
+      },
+      {
+        "id": "sp-local-lth-72d14925-02",
+        "sku": "SP-LOCAL-LTH-72D14925-02",
+        "title": "Standard",
+        "options": {
+          "Size": "Standard"
+        },
+        "price": 32,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-156436-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-lth-40785ae0",
+    "catalogStatus": "local-concept",
+    "handle": "garden-bead-pouch",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-lth-40785ae0-01",
+    "title": "Garden Bead Pouch",
+    "category": "Leather Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/169688",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 34,
+    "currency": "USD",
+    "image": "/products/local-concepts/garden-bead-pouch/met-169688-hero.jpg",
+    "imageAlt": "Rounded beaded pouch with a large multicolor garden motif and drawcord.",
+    "description": "Garden Bead Pouch is a local accessory concept shaped by an openly licensed historical leather-accessory image. The photographed object provides visual direction only; the final materials, construction, dimensions, and capacity are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; materials, construction, dimensions, and capacity are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "leather accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-169688-hero",
+        "src": "/products/local-concepts/garden-bead-pouch/met-169688-hero.jpg",
+        "localPath": "public/products/local-concepts/garden-bead-pouch/met-169688-hero.jpg",
+        "alt": "Rounded beaded pouch with a large multicolor garden motif and drawcord.",
+        "width": 1788,
+        "height": 2000,
+        "mimeType": "image/jpeg",
+        "sha256": "bfa6944959751a948b759c0d7dd75d4de99dd988e82d3e46a3743dd1744329aa",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ci/original/66.14.25_CP1.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/169688",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-lth-40785ae0-01",
+        "sku": "SP-LOCAL-LTH-40785AE0-01",
+        "title": "Compact",
+        "options": {
+          "Size": "Compact"
+        },
+        "price": 34,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-169688-hero"
+      },
+      {
+        "id": "sp-local-lth-40785ae0-02",
+        "sku": "SP-LOCAL-LTH-40785AE0-02",
+        "title": "Standard",
+        "options": {
+          "Size": "Standard"
+        },
+        "price": 34,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-169688-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-lth-3959a716",
+    "catalogStatus": "local-concept",
+    "handle": "geometric-fringe-bag",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-lth-3959a716-01",
+    "title": "Geometric Fringe Bag",
+    "category": "Leather Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/751507",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 40,
+    "currency": "USD",
+    "image": "/products/local-concepts/geometric-fringe-bag/met-751507-hero.jpg",
+    "imageAlt": "Dark beaded bag with warm geometric motifs and a long fringed edge.",
+    "description": "Geometric Fringe Bag is a local accessory concept shaped by an openly licensed historical leather-accessory image. The photographed object provides visual direction only; the final materials, construction, dimensions, and capacity are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; materials, construction, dimensions, and capacity are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "leather accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-751507-hero",
+        "src": "/products/local-concepts/geometric-fringe-bag/met-751507-hero.jpg",
+        "localPath": "public/products/local-concepts/geometric-fringe-bag/met-751507-hero.jpg",
+        "alt": "Dark beaded bag with warm geometric motifs and a long fringed edge.",
+        "width": 2971,
+        "height": 4000,
+        "mimeType": "image/jpeg",
+        "sha256": "663001c90b38e571447384b0f0bea5be18146d1c84256d10cf33b7b4c7a7d4d6",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP-14991-038.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/751507",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-lth-3959a716-01",
+        "sku": "SP-LOCAL-LTH-3959A716-01",
+        "title": "Compact",
+        "options": {
+          "Size": "Compact"
+        },
+        "price": 40,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-751507-hero"
+      },
+      {
+        "id": "sp-local-lth-3959a716-02",
+        "sku": "SP-LOCAL-LTH-3959A716-02",
+        "title": "Standard",
+        "options": {
+          "Size": "Standard"
+        },
+        "price": 40,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-751507-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-lth-9606bf0f",
+    "catalogStatus": "local-concept",
+    "handle": "indigo-bloom-pouch",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-lth-9606bf0f-01",
+    "title": "Indigo Bloom Pouch",
+    "category": "Leather Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/168395",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 30,
+    "currency": "USD",
+    "image": "/products/local-concepts/indigo-bloom-pouch/met-168395-hero.jpg",
+    "imageAlt": "Small beaded pouch with an indigo base and bright floral motif.",
+    "description": "Indigo Bloom Pouch is a local accessory concept shaped by an openly licensed historical leather-accessory image. The photographed object provides visual direction only; the final materials, construction, dimensions, and capacity are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; materials, construction, dimensions, and capacity are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "leather accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-168395-hero",
+        "src": "/products/local-concepts/indigo-bloom-pouch/met-168395-hero.jpg",
+        "localPath": "public/products/local-concepts/indigo-bloom-pouch/met-168395-hero.jpg",
+        "alt": "Small beaded pouch with an indigo base and bright floral motif.",
+        "width": 1761,
+        "height": 2000,
+        "mimeType": "image/jpeg",
+        "sha256": "d19ffcd9de1a50147219998b15b24e12dede25c3509b7b90cb85bd53340b684d",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ci/original/30.8.46_CP1.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/168395",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-lth-9606bf0f-01",
+        "sku": "SP-LOCAL-LTH-9606BF0F-01",
+        "title": "Compact",
+        "options": {
+          "Size": "Compact"
+        },
+        "price": 30,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-168395-hero"
+      },
+      {
+        "id": "sp-local-lth-9606bf0f-02",
+        "sku": "SP-LOCAL-LTH-9606BF0F-02",
+        "title": "Standard",
+        "options": {
+          "Size": "Standard"
+        },
+        "price": 30,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-168395-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-lth-84c25251",
+    "catalogStatus": "local-concept",
+    "handle": "midnight-vine-pouch",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-lth-84c25251-01",
+    "title": "Midnight Vine Pouch",
+    "category": "Leather Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/168405",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 32,
+    "currency": "USD",
+    "image": "/products/local-concepts/midnight-vine-pouch/met-168405-hero.jpg",
+    "imageAlt": "Dark beaded pouch with blue floral bands, fringe, and a drawcord top.",
+    "description": "Midnight Vine Pouch is a local accessory concept shaped by an openly licensed historical leather-accessory image. The photographed object provides visual direction only; the final materials, construction, dimensions, and capacity are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; materials, construction, dimensions, and capacity are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "leather accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-168405-hero",
+        "src": "/products/local-concepts/midnight-vine-pouch/met-168405-hero.jpg",
+        "localPath": "public/products/local-concepts/midnight-vine-pouch/met-168405-hero.jpg",
+        "alt": "Dark beaded pouch with blue floral bands, fringe, and a drawcord top.",
+        "width": 1914,
+        "height": 2000,
+        "mimeType": "image/jpeg",
+        "sha256": "4d59f6c48adb9e9f78ca70da25f8fb2b804b0f19226d5fdb754a45b305d12e71",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ci/original/30.8.71_CP1.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/168405",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-lth-84c25251-01",
+        "sku": "SP-LOCAL-LTH-84C25251-01",
+        "title": "Compact",
+        "options": {
+          "Size": "Compact"
+        },
+        "price": 32,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-168405-hero"
+      },
+      {
+        "id": "sp-local-lth-84c25251-02",
+        "sku": "SP-LOCAL-LTH-84C25251-02",
+        "title": "Standard",
+        "options": {
+          "Size": "Standard"
+        },
+        "price": 32,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-168405-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-lth-f8bfb458",
+    "catalogStatus": "local-concept",
+    "handle": "ochre-drawcord-bag",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-lth-f8bfb458-01",
+    "title": "Ochre Drawcord Bag",
+    "category": "Leather Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/156753",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 42,
+    "currency": "USD",
+    "image": "/products/local-concepts/ochre-drawcord-bag/met-156753-hero.jpg",
+    "imageAlt": "Gathered ochre shoulder bag with a dark floral front panel and slim straps.",
+    "description": "Ochre Drawcord Bag is a local accessory concept shaped by an openly licensed historical leather-accessory image. The photographed object provides visual direction only; the final materials, construction, dimensions, and capacity are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; materials, construction, dimensions, and capacity are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "leather accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-156753-hero",
+        "src": "/products/local-concepts/ochre-drawcord-bag/met-156753-hero.jpg",
+        "localPath": "public/products/local-concepts/ochre-drawcord-bag/met-156753-hero.jpg",
+        "alt": "Gathered ochre shoulder bag with a dark floral front panel and slim straps.",
+        "width": 2847,
+        "height": 4000,
+        "mimeType": "image/jpeg",
+        "sha256": "9d51848a32e44277ec3f5a2b723b84cb9419516ce77d249c91d6b35d0fe8e57f",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ci/original/60.92.33_view1_CP4.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/156753",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-lth-f8bfb458-01",
+        "sku": "SP-LOCAL-LTH-F8BFB458-01",
+        "title": "Compact",
+        "options": {
+          "Size": "Compact"
+        },
+        "price": 42,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-156753-hero"
+      },
+      {
+        "id": "sp-local-lth-f8bfb458-02",
+        "sku": "SP-LOCAL-LTH-F8BFB458-02",
+        "title": "Standard",
+        "options": {
+          "Size": "Standard"
+        },
+        "price": 42,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-156753-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-lth-af67137f",
+    "catalogStatus": "local-concept",
+    "handle": "palm-scene-pouch",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-lth-af67137f-01",
+    "title": "Palm Scene Pouch",
+    "category": "Leather Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/170529",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 34,
+    "currency": "USD",
+    "image": "/products/local-concepts/palm-scene-pouch/met-170529-hero.jpg",
+    "imageAlt": "Small hanging pouch with a beaded palm scene and narrow strap.",
+    "description": "Palm Scene Pouch is a local accessory concept shaped by an openly licensed historical leather-accessory image. The photographed object provides visual direction only; the final materials, construction, dimensions, and capacity are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; materials, construction, dimensions, and capacity are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "leather accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-170529-hero",
+        "src": "/products/local-concepts/palm-scene-pouch/met-170529-hero.jpg",
+        "localPath": "public/products/local-concepts/palm-scene-pouch/met-170529-hero.jpg",
+        "alt": "Small hanging pouch with a beaded palm scene and narrow strap.",
+        "width": 1234,
+        "height": 2709,
+        "mimeType": "image/jpeg",
+        "sha256": "000f19f28fb3c375f4ea66f906b6218e364aa734ab3e8cf54e42aaa3066e2928",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ci/original/CP574_CP1.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/170529",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-lth-af67137f-01",
+        "sku": "SP-LOCAL-LTH-AF67137F-01",
+        "title": "Compact",
+        "options": {
+          "Size": "Compact"
+        },
+        "price": 34,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-170529-hero"
+      },
+      {
+        "id": "sp-local-lth-af67137f-02",
+        "sku": "SP-LOCAL-LTH-AF67137F-02",
+        "title": "Standard",
+        "options": {
+          "Size": "Standard"
+        },
+        "price": 34,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-170529-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-lth-9e34c170",
+    "catalogStatus": "local-concept",
+    "handle": "powder-blue-pouch",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-lth-9e34c170-01",
+    "title": "Powder Blue Pouch",
+    "category": "Leather Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/156812",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 28,
+    "currency": "USD",
+    "image": "/products/local-concepts/powder-blue-pouch/met-156812-hero.jpg",
+    "imageAlt": "Powder blue beaded pouch with a pale pink gathered top and ribbon straps.",
+    "description": "Powder Blue Pouch is a local accessory concept shaped by an openly licensed historical leather-accessory image. The photographed object provides visual direction only; the final materials, construction, dimensions, and capacity are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; materials, construction, dimensions, and capacity are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "leather accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-156812-hero",
+        "src": "/products/local-concepts/powder-blue-pouch/met-156812-hero.jpg",
+        "localPath": "public/products/local-concepts/powder-blue-pouch/met-156812-hero.jpg",
+        "alt": "Powder blue beaded pouch with a pale pink gathered top and ribbon straps.",
+        "width": 3678,
+        "height": 4000,
+        "mimeType": "image/jpeg",
+        "sha256": "74978a92563c26dd197ace60f229789cd57e3228af1877513e975cadb73601e8",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ci/original/63.32.4_CP4.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/156812",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-lth-9e34c170-01",
+        "sku": "SP-LOCAL-LTH-9E34C170-01",
+        "title": "Compact",
+        "options": {
+          "Size": "Compact"
+        },
+        "price": 28,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-156812-hero"
+      },
+      {
+        "id": "sp-local-lth-9e34c170-02",
+        "sku": "SP-LOCAL-LTH-9E34C170-02",
+        "title": "Standard",
+        "options": {
+          "Size": "Standard"
+        },
+        "price": 28,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-156812-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-lth-9ec58ebc",
+    "catalogStatus": "local-concept",
+    "handle": "rose-landscape-pouch",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-lth-9ec58ebc-01",
+    "title": "Rose Landscape Pouch",
+    "category": "Leather Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/156449",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 36,
+    "currency": "USD",
+    "image": "/products/local-concepts/rose-landscape-pouch/met-156449-hero.jpg",
+    "imageAlt": "Rounded beaded pouch with a floral landscape scene and warm red cord.",
+    "description": "Rose Landscape Pouch is a local accessory concept shaped by an openly licensed historical leather-accessory image. The photographed object provides visual direction only; the final materials, construction, dimensions, and capacity are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; materials, construction, dimensions, and capacity are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "leather accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-156449-hero",
+        "src": "/products/local-concepts/rose-landscape-pouch/met-156449-hero.jpg",
+        "localPath": "public/products/local-concepts/rose-landscape-pouch/met-156449-hero.jpg",
+        "alt": "Rounded beaded pouch with a floral landscape scene and warm red cord.",
+        "width": 2913,
+        "height": 4000,
+        "mimeType": "image/jpeg",
+        "sha256": "26590127df6d19cab888f2c61a7ea120fe0b0f60e0f87f0dfce858a0392dc580",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ci/original/30.8.94_view1_CP4.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/156449",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-lth-9ec58ebc-01",
+        "sku": "SP-LOCAL-LTH-9EC58EBC-01",
+        "title": "Compact",
+        "options": {
+          "Size": "Compact"
+        },
+        "price": 36,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-156449-hero"
+      },
+      {
+        "id": "sp-local-lth-9ec58ebc-02",
+        "sku": "SP-LOCAL-LTH-9EC58EBC-02",
+        "title": "Standard",
+        "options": {
+          "Size": "Standard"
+        },
+        "price": 36,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-156449-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-lth-c1884c29",
+    "catalogStatus": "local-concept",
+    "handle": "russet-stitch-bag",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-lth-c1884c29-01",
+    "title": "Russet Stitch Bag",
+    "category": "Leather Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/156837",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 42,
+    "currency": "USD",
+    "image": "/products/local-concepts/russet-stitch-bag/met-156837-hero.jpg",
+    "imageAlt": "Tall russet shoulder bag with pale geometric stitching and two slim handles.",
+    "description": "Russet Stitch Bag is a local accessory concept shaped by an openly licensed historical leather-accessory image. The photographed object provides visual direction only; the final materials, construction, dimensions, and capacity are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; materials, construction, dimensions, and capacity are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "leather accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-156837-hero",
+        "src": "/products/local-concepts/russet-stitch-bag/met-156837-hero.jpg",
+        "localPath": "public/products/local-concepts/russet-stitch-bag/met-156837-hero.jpg",
+        "alt": "Tall russet shoulder bag with pale geometric stitching and two slim handles.",
+        "width": 2430,
+        "height": 4000,
+        "mimeType": "image/jpeg",
+        "sha256": "b9b6d698d276dfffe15d1af1f23b71d017105510e783c0849f8c988a078e69f9",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ci/original/65.273.35_CP4.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/156837",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-lth-c1884c29-01",
+        "sku": "SP-LOCAL-LTH-C1884C29-01",
+        "title": "Compact",
+        "options": {
+          "Size": "Compact"
+        },
+        "price": 42,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-156837-hero"
+      },
+      {
+        "id": "sp-local-lth-c1884c29-02",
+        "sku": "SP-LOCAL-LTH-C1884C29-02",
+        "title": "Standard",
+        "options": {
+          "Size": "Standard"
+        },
+        "price": 42,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-156837-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-lth-8eac7c75",
+    "catalogStatus": "local-concept",
+    "handle": "soft-fold-pouch",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-lth-8eac7c75-01",
+    "title": "Soft Fold Pouch",
+    "category": "Leather Accessories",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/554327",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 30,
+    "currency": "USD",
+    "image": "/products/local-concepts/soft-fold-pouch/met-554327-hero.jpg",
+    "imageAlt": "Flat warm brown cosmetic pouch with a soft folded outline and stitched edge.",
+    "description": "Soft Fold Pouch is a local accessory concept shaped by an openly licensed historical leather-accessory image. The photographed object provides visual direction only; the final materials, construction, dimensions, and capacity are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; materials, construction, dimensions, and capacity are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "leather accessory",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-554327-hero",
+        "src": "/products/local-concepts/soft-fold-pouch/met-554327-hero.jpg",
+        "localPath": "public/products/local-concepts/soft-fold-pouch/met-554327-hero.jpg",
+        "alt": "Flat warm brown cosmetic pouch with a soft folded outline and stitched edge.",
+        "width": 4000,
+        "height": 2667,
+        "mimeType": "image/jpeg",
+        "sha256": "8c07c818fbb3fbfc8dbbef2f601ed0c59b1cf1dd2e7fd15a113b42d6d07e00ab",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/eg/original/LC-12_182_7a_EGDP028124.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/554327",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-lth-8eac7c75-01",
+        "sku": "SP-LOCAL-LTH-8EAC7C75-01",
+        "title": "Compact",
+        "options": {
+          "Size": "Compact"
+        },
+        "price": 30,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-554327-hero"
+      },
+      {
+        "id": "sp-local-lth-8eac7c75-02",
+        "sku": "SP-LOCAL-LTH-8EAC7C75-02",
+        "title": "Standard",
+        "options": {
+          "Size": "Standard"
+        },
+        "price": 30,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-554327-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
   }
 ];
