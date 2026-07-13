@@ -174,13 +174,15 @@ for (const viewport of viewports) {
     await capture(page, browserName, viewport.name, "home");
 
     await page.getByRole("button", { name: "Inks", exact: true }).click();
-    await expect(page.locator("#shop .product-card")).toHaveCount(20);
-    await expectUnclipped(
-      page.locator("#shop .product-card").first().getByRole("button", { name: "Add to preview bag", exact: true }),
-      "concept card action",
-    );
+    const emptyState = page.locator("#shop .catalog-empty-state");
+    await expect(page.locator("#shop").getByRole("status")).toHaveText("0 products");
+    await expect(page.locator("#shop .product-card")).toHaveCount(0);
+    await expect(emptyState.getByText("No preview products are listed in this category yet.", { exact: true })).toBeVisible();
+    await expectUnclipped(emptyState, "Inks empty state");
+    await expectUnclipped(emptyState.getByRole("button", { name: "Browse Fountain Pens" }), "empty-state action");
+    await expectUnclipped(page.getByRole("button", { name: "Inks", exact: true }), "active Inks category");
     await expectNoDocumentOverflow(page);
-    await capture(page, browserName, viewport.name, "populated-inks");
+    await capture(page, browserName, viewport.name, "empty-inks");
 
     await page.getByRole("button", { name: "Open shopping bag" }).click();
     await expectDrawerOnscreen(page);

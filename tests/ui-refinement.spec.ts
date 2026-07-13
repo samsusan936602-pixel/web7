@@ -31,10 +31,10 @@ for (const viewport of [
   { name: "desktop", width: 1440, height: 1000 },
   { name: "laptop", width: 1024, height: 768 },
 ]) {
-  test(`the populated catalog uses a stable multi-card composition at ${viewport.name}`, async ({ page }) => {
+  test(`the single audited catalog card remains stable at ${viewport.name}`, async ({ page }) => {
     await page.setViewportSize(viewport);
     const grid = await openDeskWriting(page);
-    await expect(grid).toHaveAttribute("data-product-count", "21");
+    await expect(grid).toHaveAttribute("data-product-count", "1");
 
     const card = grid.locator('.product-card[data-catalog-status="audited"]');
     await expect(card).toHaveCount(1);
@@ -52,8 +52,8 @@ for (const viewport of [
     expect(titleBox).not.toBeNull();
     expect(optionsBox).not.toBeNull();
     expect(addBox).not.toBeNull();
-    expect(cardBox!.width / gridBox!.width).toBeLessThan(0.35);
-    expect(mediaBox!.width / cardBox!.width).toBeGreaterThan(0.85);
+    expect(cardBox!.width / gridBox!.width).toBeGreaterThan(0.95);
+    expect(mediaBox!.width / cardBox!.width).toBeGreaterThan(0.45);
     expect(titleBox!.x).toBeGreaterThanOrEqual(cardBox!.x);
     expect(addBox!.x).toBeGreaterThanOrEqual(cardBox!.x);
     expect(optionsBox!.height).toBeLessThanOrEqual(80);

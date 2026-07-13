@@ -8,20 +8,19 @@ test.beforeEach(async ({ page }) => {
   await page.reload();
 });
 
-test("catalog categories report truthful populated counts", async ({ page }) => {
+test("catalog categories report one audited product and seven truthful empty states", async ({ page }) => {
   const shop = page.locator("#shop");
   const categories = ["Fountain Pens", "Inks", "Ballpoint & Rollerball Pens", "Paper", "Desk Accessories", "Leather Accessories", "Refills & Converters", "Gift Sets"];
 
   for (const category of categories) {
     await page.getByRole("button", { name: category, exact: true }).click();
     await expect(shop.getByRole("heading", { name: category, exact: true })).toBeVisible();
-    const expected = category === "Fountain Pens" ? 21 : 20;
-    await expect(shop.getByRole("status")).toHaveText(`${expected} products`);
-    await expect(shop.locator(".product-grid")).toHaveAttribute("data-product-count", String(expected));
-    await expect(shop.locator(".product-card")).toHaveCount(expected);
-    await expect(shop.getByText("No preview products are listed in this category yet.", { exact: true })).toHaveCount(0);
-
     if (category === "Fountain Pens") {
+      await expect(shop.getByRole("status")).toHaveText("1 product");
+      await expect(shop.locator(".product-grid")).toHaveAttribute("data-product-count", "1");
+      await expect(shop.locator(".product-card")).toHaveCount(1);
+      await expect(shop.getByText("No preview products are listed in this category yet.", { exact: true })).toHaveCount(0);
+
       const product = shop.locator('.product-card[data-catalog-status="audited"]');
       await expect(product).toHaveCount(1);
       await expect(product).toContainText("The Carousel Fountain Pen");
@@ -30,6 +29,11 @@ test("catalog categories report truthful populated counts", async ({ page }) => 
         "href",
         "/products/limited-edition-the-carousel-fountain-pen-malibu-blush",
       );
+    } else {
+      await expect(shop.getByRole("status")).toHaveText("0 products");
+      await expect(shop.locator(".product-grid")).toHaveCount(0);
+      await expect(shop.locator(".product-card")).toHaveCount(0);
+      await expect(shop.getByText("No preview products are listed in this category yet.", { exact: true })).toBeVisible();
     }
   }
 });
