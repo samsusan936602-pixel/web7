@@ -363,17 +363,17 @@ Expected: FAIL because both validators currently whitelist only authorized bases
 
 Add `unverified` to `RIGHTS` in `validate-catalog.mjs` and to `CatalogImage['rightsBasis']` in `src/data/catalog.schema.ts`.
 
-In `validate-images.mjs`, always require:
+In `validate-images.mjs`, keep the existing required fields and validation path unchanged for the already-audited authorized images. Require the expanded review fields only when `rightsBasis === "unverified"`:
 
 ```js
-const required = [
+const unverifiedReviewFields = [
   'localPath', 'width', 'height', 'mimeType', 'sha256', 'sourceUrl',
   'sourceProductUrl', 'rightsBasis', 'rightsScope', 'retrievedAt', 'alt',
   'visualReview', 'semanticMatch', 'watermark', 'reviewer', 'reviewedAt', 'reviewReason'
 ];
 ```
 
-Require `assetPortalUrl`, `portalAllowlistPath`, and `rightsEvidencePath` only when `rightsBasis !== "unverified"`. For every image require `semanticMatch === "exact-product"`, `watermark === false`, a passed visual review, a valid review timestamp, and non-empty reviewer/reason. Preserve all existing decode, MIME, dimensions, 1600-pixel, hash, duplicate, and three-distinct-image checks unchanged.
+Require `assetPortalUrl`, `portalAllowlistPath`, and `rightsEvidencePath` only when `rightsBasis !== "unverified"`. For an unverified image require `semanticMatch === "exact-product"`, `watermark === false`, a passed visual review, a valid review timestamp, and non-empty reviewer/reason. Existing authorized images continue through their current `visualReview`, portal, and rights-evidence checks without data migration or re-review. Preserve all existing decode, MIME, dimensions, 1600-pixel, hash, duplicate, and three-distinct-image checks unchanged for both paths.
 
 - [ ] **Step 4: Add a failing local-import acceptance test**
 
