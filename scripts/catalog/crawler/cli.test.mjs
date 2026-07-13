@@ -214,6 +214,63 @@ test("offline crawl resumes idempotently and records a per-product failure", asy
   assert.deepEqual(checkpoint.completed, ["https://example/products/done", "https://example/products/good"]);
 });
 
+test("unsafe candidate identities fail before media contact or filesystem creation", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-unsafe-id-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  for (const id of ["../outside", "D:\\absolute", "nested/child", "CON", "unsafe."]) {
+    let mediaCalls = 0;
+    const checkpoint = { completed: [], failures: [] };
+    const result = await orchestrateCrawl({ sourceName: "ferris-wheel-press", deps: {
+      loadCheckpoint: async () => checkpoint,
+      saveCheckpoint: async (value) => Object.assign(checkpoint, structuredClone(value)),
+      discover: async () => ["https://example/products/unsafe"],
+      fetchProduct: async () => "<html></html>",
+      parseProduct: async () => ({ id, status: "reviewable", mediaEligible: true, images: ["https://img/unsafe.jpg"] }),
+      downloadMedia: async () => { mediaCalls++; await mkdir(path.join(root, "media")); return {}; },
+      buildCandidate: async () => assert.fail("unsafe candidate must not be built"),
+      writeRevision: async () => assert.fail("unsafe candidate must not be written"),
+      writeManifest: async () => ({ reviewable: 0, "needs-input": 0, blocked: 0 })
+    } });
+    assert.equal(result.failed, 1, id);
+    assert.equal(mediaCalls, 0, id);
+    assert.deepEqual(await readdir(root), [], id);
+  }
+});
+
+test("a later media failure cleans only newly acquired files", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-media-cleanup-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const acquired = path.join(root, "newly-acquired.jpg");
+  const preExistingWinner = path.join(root, "shared-winner.jpg");
+  const unrelatedUserFile = path.join(root, "user-notes.txt");
+  await writeFile(preExistingWinner, "shared");
+  await writeFile(unrelatedUserFile, "user");
+  const checkpoint = { completed: [], failures: [] };
+  let calls = 0;
+  const result = await orchestrateCrawl({ sourceName: "ferris-wheel-press", deps: {
+    loadCheckpoint: async () => checkpoint,
+    saveCheckpoint: async (value) => Object.assign(checkpoint, structuredClone(value)),
+    discover: async () => ["https://example/products/two-images"],
+    fetchProduct: async () => "<html></html>",
+    parseProduct: async () => ({ id: "safe-id", status: "reviewable", mediaEligible: true,
+      images: ["https://img/one.jpg", "https://img/two.jpg"] }),
+    downloadMedia: async (image) => {
+      calls++;
+      if (image.endsWith("two.jpg")) throw new Error("second image failed");
+      await writeFile(acquired, "new");
+      return { media: { candidatePath: "media/newly-acquired.jpg", sourceUrl: image }, cleanup: () => rm(acquired) };
+    },
+    buildCandidate: async () => assert.fail("partial media must not build a candidate"),
+    writeRevision: async () => assert.fail("partial media must not write a revision"),
+    writeManifest: async () => ({ reviewable: 0, "needs-input": 0, blocked: 0 })
+  } });
+  assert.equal(calls, 2);
+  assert.equal(result.failed, 1);
+  assert.deepEqual((await readdir(root)).sort(), ["shared-winner.jpg", "user-notes.txt"]);
+  assert.equal(await readFile(preExistingWinner, "utf8"), "shared");
+  assert.equal(await readFile(unrelatedUserFile, "utf8"), "user");
+});
+
 async function treeDigest(root) {
   const hash = createHash("sha256");
   async function visit(directory, prefix = "") {

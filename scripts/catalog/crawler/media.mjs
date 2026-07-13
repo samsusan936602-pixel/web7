@@ -268,8 +268,10 @@ export async function downloadCandidateImage({
     if (!detected || !metadata.width || !metadata.height) throw new Error("Response is not a supported raster image");
     await recheckDestination(safe.root, safe.lexicalRoot, safe.components, safe.directory);
     const finalPath = path.join(safe.directory, `${sha256}.${detected.extension}`);
+    let created = true;
     try { await link(temporaryPath, finalPath); } catch (error) {
       if (error.code !== "EEXIST") throw error;
+      created = false;
       await validateWinner(finalPath, safe.root);
       const winner = await hashFile(finalPath);
       if (winner.sha256 !== sha256 || winner.bytes !== byteSize) throw new Error("Existing candidate does not match its content hash");
@@ -280,7 +282,7 @@ export async function downloadCandidateImage({
     if (metadata.width < minWidth) warnings.push(`Width is below ${minWidth}px`);
     if (metadata.height < minHeight) warnings.push(`Height is below ${minHeight}px`);
     return { mime: detected.mime, bytes: byteSize, width: metadata.width, height: metadata.height, sha256,
-      candidatePath: finalPath, status: warnings.length ? "blocked" : "eligible", warnings };
+      candidatePath: finalPath, status: warnings.length ? "blocked" : "eligible", warnings, created };
   } finally {
     clearTimeout(timer);
     if (reader) { try { await reader.cancel("Candidate download failed"); } catch {} try { reader.releaseLock(); } catch {} }

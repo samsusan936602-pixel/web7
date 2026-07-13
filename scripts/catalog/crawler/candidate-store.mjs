@@ -3,6 +3,16 @@ import { link, lstat, mkdir, open, readdir, realpath, rm } from "node:fs/promise
 import path from "node:path";
 
 const SAFE_ID = /^(?!\.\.?$)[^<>:"/\\|?*\u0000-\u001f]{1,128}$/u;
+const RESERVED_ID = /^(?:con|prn|aux|nul|clock\$|com[1-9]|lpt[1-9])(?:\.|$)/iu;
+
+export function assertSafeCandidateIdentity(source, id) {
+  for (const [name, value] of [["source", source], ["id", id]]) {
+    if (typeof value !== "string" || !SAFE_ID.test(value) || /[. ]$/u.test(value) || RESERVED_ID.test(value)) {
+      throw new TypeError(`candidate ${name} must be a safe path identifier`);
+    }
+  }
+  return { source, id };
+}
 
 export function compareCodeUnits(left, right) {
   return left < right ? -1 : left > right ? 1 : 0;
@@ -117,7 +127,7 @@ async function readVerifiedFile(file, root) {
 export async function writeCandidateRevision(candidate, root) {
   if (!candidate || typeof candidate !== "object") throw new TypeError("candidate must be an object");
   const { source, id } = candidate;
-  if (!SAFE_ID.test(source ?? "") || !SAFE_ID.test(id ?? "")) throw new TypeError("candidate source and id must be safe path identifiers");
+  assertSafeCandidateIdentity(source, id);
   const resolvedRoot = path.resolve(root);
   await rejectLinks(resolvedRoot);
   const bytes = canonicalJson(candidate);
@@ -143,7 +153,7 @@ function validTimestamp(candidate) {
 }
 
 export async function readCurrentCandidate(source, id, root) {
-  if (!SAFE_ID.test(source ?? "") || !SAFE_ID.test(id ?? "")) throw new TypeError("candidate source and id must be safe path identifiers");
+  assertSafeCandidateIdentity(source, id);
   const revisionsDir = path.join(path.resolve(root), source, id, "revisions");
   await rejectLinks(revisionsDir);
   let names;
