@@ -14,8 +14,11 @@ export type ProductCategory =
   | "Refills & Converters"
   | "Gift Sets";
 
+export type CatalogStatus = "audited" | "local-concept";
+
 export type Product = {
   id: string;
+  catalogStatus?: CatalogStatus;
   handle: string;
   shopifyProductId: string | null;
   defaultVariantId: string;
