@@ -6,7 +6,7 @@ Date: 2026-07-14
 
 This audit covers the authorization-neutral image-policy change from base commit `8b0e5a47ba1e1c228f8f1a580176a72886b011f7`. The reproducible Task 5 change range is `8b0e5a47ba1e1c228f8f1a580176a72886b011f7..HEAD` after the Task 5 documentation commit.
 
-Licensed-product and collaboration signals are informational. An `unverified` rights value does not prevent collection or local storefront use. Image approval still requires all of the following: exact product identity, at least 1600 pixels on the longest edge, no visible watermark, distinct decoded files, provenance, and recorded human review. A crawl or manifest is not approval. Shopify import or publication remains prohibited without separate explicit approval.
+Licensed-product and collaboration signals are informational. An `unverified` rights value does not prevent collection or local storefront use. Image approval still requires at least three distinct, fully decoded, hash-verified, provenance-bound exact-product images; each image must be at least 1600 pixels on the longest edge and have no visible watermark, and the approval must include recorded human review. A crawl or manifest is not approval. Shopify import or publication remains prohibited without separate explicit approval.
 
 No live crawl, actual import, Shopify or other API call, publication, or deployment occurred during this audit. The existing 160 semantic decisions were validated but were not regenerated or manually re-audited.
 
