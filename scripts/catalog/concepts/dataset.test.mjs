@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { buildConceptProducts } from "./generate.mjs";
 import {
@@ -10,6 +12,8 @@ import {
 
 const PRODUCTS_PATH = new URL("../../../data/catalog/concepts/products.json", import.meta.url);
 const IMAGES_PATH = new URL("../../../data/catalog/concepts/image-manifest.json", import.meta.url);
+const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+const VALIDATOR_PATH = fileURLToPath(new URL("./validate-concepts.mjs", import.meta.url));
 
 async function readJson(url) {
   return JSON.parse(await readFile(url, "utf8"));
@@ -40,4 +44,14 @@ test("the local concept dataset has 20 unique, image-backed products per categor
   assert.equal(new Set(imageHashes).size, imageHashes.length, "image hashes must be unique");
   assert.equal(new Set(skus).size, skus.length, "local SKUs must be unique");
   assert.equal(products.every(({ images }) => images.length >= 1), true, "every product must have an image");
+});
+
+test("the concept CLI validates the authoring dataset through the generator", () => {
+  const result = spawnSync(process.execPath, [
+    VALIDATOR_PATH,
+    "data/catalog/concepts/products.json",
+  ], { cwd: ROOT, encoding: "utf8" });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /PASS products=160/);
 });

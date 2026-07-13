@@ -5,12 +5,26 @@ import path from "node:path";
 import test from "node:test";
 import sharp from "sharp";
 
-import { validateDisposition, validateImageManifest } from "./validate-images.mjs";
+import { findOrphanProductAssets, validateDisposition, validateImageManifest } from "./validate-images.mjs";
 
 const onePixelPng = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
   "base64",
 );
+
+test("audited orphan detection ignores the isolated concept media root", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "catalog-image-test-"));
+  const reviewed = "public/products/reviewed/01.jpg";
+  const auditedOrphan = "public/products/unreviewed/01.jpg";
+  const conceptAsset = "public/products/local-concepts/concept/01.jpg";
+  for (const relativePath of [reviewed, auditedOrphan, conceptAsset]) {
+    await mkdir(path.dirname(path.join(root, relativePath)), { recursive: true });
+    await writeFile(path.join(root, relativePath), onePixelPng);
+  }
+
+  const orphans = await findOrphanProductAssets(root, new Set([path.normalize(reviewed)]));
+  assert.deepEqual(orphans, [path.normalize(auditedOrphan)]);
+});
 
 test("rejects a product with fewer than three qualifying images", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "catalog-image-test-"));

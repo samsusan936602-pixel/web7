@@ -163,9 +163,19 @@ async function main() {
   const input = process.argv[2];
   if (!input) throw new Error("concept catalog path is required");
   const root = process.cwd();
-  const products = JSON.parse(await readFile(path.resolve(root, input), "utf8"));
+  let products = JSON.parse(await readFile(path.resolve(root, input), "utf8"));
   const images = JSON.parse(await readFile(path.join(root, "data/catalog/concepts/image-manifest.json"), "utf8"));
-  const result = validateConceptCatalog(products, images);
+  if (Array.isArray(products) && products.some((product) => product?.catalogStatus !== "local-concept")) {
+    const { buildConceptProducts } = await import("./generate.mjs");
+    products = buildConceptProducts(products, images);
+  }
+  const validationProducts = Array.isArray(products) ? products.map((product) => ({
+    ...product,
+    images: Array.isArray(product?.images)
+      ? product.images.map((image) => typeof image === "string" ? image : image?.id)
+      : product?.images,
+  })) : products;
+  const result = validateConceptCatalog(validationProducts, images);
   const counts = JSON.stringify(result.summary.categories);
   if (result.errors.length) {
     console.error("FAIL products=" + result.summary.total + " categories=" + counts);

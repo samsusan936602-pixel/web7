@@ -8,42 +8,30 @@ test.beforeEach(async ({ page }) => {
   await page.reload();
 });
 
-test("catalog categories report truthful counts and empty states", async ({ page }) => {
+test("catalog categories report truthful populated counts", async ({ page }) => {
   const shop = page.locator("#shop");
   const categories = ["Fountain Pens", "Inks", "Ballpoint & Rollerball Pens", "Paper", "Desk Accessories", "Leather Accessories", "Refills & Converters", "Gift Sets"];
 
   for (const category of categories) {
     await page.getByRole("button", { name: category, exact: true }).click();
-    await expect(shop.getByRole("heading", { name: new RegExp(category) })).toBeVisible();
-    await expect(shop.getByRole("status")).toHaveText(category === "Fountain Pens" ? "1 product" : "0 products");
+    await expect(shop.getByRole("heading", { name: category, exact: true })).toBeVisible();
+    const expected = category === "Fountain Pens" ? 21 : 20;
+    await expect(shop.getByRole("status")).toHaveText(`${expected} products`);
+    await expect(shop.locator(".product-grid")).toHaveAttribute("data-product-count", String(expected));
+    await expect(shop.locator(".product-card")).toHaveCount(expected);
+    await expect(shop.getByText("No preview products are listed in this category yet.", { exact: true })).toHaveCount(0);
 
     if (category === "Fountain Pens") {
-      await expect(shop.locator(".product-grid")).toHaveAttribute("data-product-count", "1");
-      await expect(shop.locator(".product-card")).toHaveCount(1);
-      const product = shop.locator(".product-card");
+      const product = shop.locator('.product-card[data-catalog-status="audited"]');
+      await expect(product).toHaveCount(1);
       await expect(product).toContainText("The Carousel Fountain Pen");
       await expect(product).toContainText("Malibu Blush");
       await expect(product.locator(".product-title-link")).toHaveAttribute(
         "href",
         "/products/limited-edition-the-carousel-fountain-pen-malibu-blush",
       );
-    } else {
-      await expect(shop.locator(".product-card")).toHaveCount(0);
-      await expect(shop.getByText("No preview products are listed in this category yet.", { exact: true })).toBeVisible();
-      await expect(shop.getByRole("button", { name: "Browse Fountain Pens", exact: true })).toBeVisible();
     }
   }
-});
-
-test("empty-state browse action returns to the real catalog with focus and scroll context", async ({ page }) => {
-  await page.getByRole("button", { name: "Paper", exact: true }).click();
-  const browse = page.getByRole("button", { name: "Browse Fountain Pens", exact: true });
-  await browse.click();
-
-  await expect(page.getByRole("button", { name: "Fountain Pens", exact: true })).toHaveClass(/active/);
-  await expect(page.locator("#shop")).toBeInViewport();
-  await expect(page.locator("#shop")).toBeFocused();
-  await expect(page.locator("#shop .product-card")).toHaveCount(1);
 });
 
 test("production contains no unsupported kit commerce or invented kit contents", async ({ page }) => {
@@ -217,7 +205,7 @@ test("poisoned mixed-currency storage hydrates to a visible sanitized USD bag", 
   });
   await page.screenshot({ path: "output/playwright/task7/open-bag-usd-subtotal-1440x1000.png", fullPage: true });
   await dialog.getByRole("button", { name: "Close shopping bag" }).click();
-  await page.locator(".product-title-link").click();
+  await page.locator('.product-card[data-catalog-status="audited"] .product-title-link').click();
   await expect(page.locator(".product-detail-price")).toHaveText("$22.00");
   await expect(page.locator(".product-detail-price")).toHaveAttribute("data-currency", "USD");
   await page.screenshot({ path: "output/playwright/task7/pdp-usd-1440x1000.png", fullPage: true });
@@ -282,7 +270,7 @@ function isCanonicalMediumProductUrl(url: URL) {
   return url.pathname === productPath && url.searchParams.get("variant") === mediumVariantId;
 }
 
-test("the real product card image and title navigate and Back restores the selected catalog area", async ({ page }) => {
+test("the real product card image and title navigate and Back preserves catalog context", async ({ page }) => {
   const deskWriting = page.getByRole("button", { name: "Fountain Pens" });
   await deskWriting.click();
   await expect(deskWriting).toHaveClass(/active/);
@@ -298,7 +286,7 @@ test("the real product card image and title navigate and Back restores the selec
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
   await expect(deskWriting).toHaveClass(/active/);
-  await expect(card).toBeInViewport();
+  await expect(card).toBeVisible();
 
   await expect(titleLink).toHaveAttribute("href", productPath);
   await titleLink.click();

@@ -31,12 +31,13 @@ for (const viewport of [
   { name: "desktop", width: 1440, height: 1000 },
   { name: "laptop", width: 1024, height: 768 },
 ]) {
-  test(`the real single product is a featured two-region composition at ${viewport.name}`, async ({ page }) => {
+  test(`the populated catalog uses a stable multi-card composition at ${viewport.name}`, async ({ page }) => {
     await page.setViewportSize(viewport);
     const grid = await openDeskWriting(page);
-    await expect(grid).toHaveAttribute("data-product-count", "1");
+    await expect(grid).toHaveAttribute("data-product-count", "21");
 
-    const card = grid.locator(".product-card");
+    const card = grid.locator('.product-card[data-catalog-status="audited"]');
+    await expect(card).toHaveCount(1);
     const [gridBox, cardBox, mediaBox, titleBox, optionsBox, addBox] = await Promise.all([
       grid.boundingBox(),
       card.boundingBox(),
@@ -51,10 +52,10 @@ for (const viewport of [
     expect(titleBox).not.toBeNull();
     expect(optionsBox).not.toBeNull();
     expect(addBox).not.toBeNull();
-    expect(cardBox!.width / gridBox!.width).toBeGreaterThan(0.95);
-    expect(mediaBox!.width / cardBox!.width).toBeGreaterThan(0.45);
-    expect(titleBox!.x).toBeGreaterThan(mediaBox!.x + mediaBox!.width);
-    expect(addBox!.x).toBeGreaterThan(mediaBox!.x + mediaBox!.width);
+    expect(cardBox!.width / gridBox!.width).toBeLessThan(0.35);
+    expect(mediaBox!.width / cardBox!.width).toBeGreaterThan(0.85);
+    expect(titleBox!.x).toBeGreaterThanOrEqual(cardBox!.x);
+    expect(addBox!.x).toBeGreaterThanOrEqual(cardBox!.x);
     expect(optionsBox!.height).toBeLessThanOrEqual(80);
 
     await expect(card.locator(".product-media")).toHaveAttribute("href", /limited-edition-the-carousel/);
@@ -119,10 +120,11 @@ for (const viewport of [
   });
 }
 
-test("the featured product becomes one readable unclipped column at 390px", async ({ page }) => {
+test("the audited product remains one readable unclipped card at 390px", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const grid = await openDeskWriting(page);
-  const card = grid.locator(".product-card");
+  const card = grid.locator('.product-card[data-catalog-status="audited"]');
+  await expect(card).toHaveCount(1);
   const [cardBox, mediaBox, titleBox, addBox] = await Promise.all([
     card.boundingBox(),
     card.locator(".product-media").boundingBox(),

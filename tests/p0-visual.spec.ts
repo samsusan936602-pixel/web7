@@ -167,14 +167,20 @@ for (const viewport of viewports) {
 
     await expectNoDocumentOverflow(page);
     await expectUnclipped(page.getByRole("button", { name: "Add to bag" }), "home primary action");
-    await expectImageUndistorted(page.locator(".product-card .product-media img"), "home product image");
+    await expectImageUndistorted(
+      page.locator('.product-card[data-catalog-status="audited"] .product-media img'),
+      "home product image",
+    );
     await capture(page, browserName, viewport.name, "home");
 
     await page.getByRole("button", { name: "Inks", exact: true }).click();
-    await expect(page.getByText("No preview products are listed in this category yet.", { exact: true })).toBeVisible();
-    await expectUnclipped(page.getByRole("button", { name: "Browse Fountain Pens", exact: true }), "empty-category action");
+    await expect(page.locator("#shop .product-card")).toHaveCount(20);
+    await expectUnclipped(
+      page.locator("#shop .product-card").first().getByRole("button", { name: "Add to preview bag", exact: true }),
+      "concept card action",
+    );
     await expectNoDocumentOverflow(page);
-    await capture(page, browserName, viewport.name, "empty-category");
+    await capture(page, browserName, viewport.name, "populated-inks");
 
     await page.getByRole("button", { name: "Open shopping bag" }).click();
     await expectDrawerOnscreen(page);

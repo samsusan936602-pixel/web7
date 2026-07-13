@@ -32,7 +32,7 @@ The generated review artifacts remain untracked at `data/catalog/review-manifest
 - The shopping bag lists every selected option, not a hard-coded nib field.
 - The footer groups Customer Care, Legal, and Store Status links.
 - Nine policy/service pages state their review-build status, last-reviewed date, disabled services, and launch prerequisites without inventing contact details, payment methods, shipping windows, legal compliance, or support promises.
-- The production catalog remains one product: Malibu Blush fountain pen. No crawler candidate is in the catalog.
+- The audited production dataset remains one product: Malibu Blush fountain pen. No controlled Ferris Wheel Press crawler candidate was imported. A separate local-concept dataset now contributes 160 clearly labelled preview concepts to the local storefront; its media, licensing, generation, and browser evidence is recorded in `docs/qa/2026-07-13-local-concept-catalog.md`.
 
 Visual evidence:
 
@@ -58,3 +58,7 @@ Known non-blocking environment notices:
 ## Non-operation confirmation
 
 Shopify has not been imported into, published to, queried through an Admin API, or given a guessed GID. No real checkout, payment, shipping, newsletter, customer-support channel, or analytics integration has been enabled.
+
+## Local concept catalog follow-up
+
+The later concept-catalog work did not reuse the 27 controlled crawl candidates and did not change their review dispositions. It used only separately recorded CC0 1.0 or CC BY-SA 4.0 media, generated local `SP-LOCAL-*` identifiers, and remained local-only. The merged storefront now contains 161 records, but the strict audited catalog still validates independently as one product with two variants and five reviewed images.

@@ -95,6 +95,23 @@ export function validateDisposition(manifest, approvedHandles, needsPermissionHa
   return errors;
 }
 
+export async function findOrphanProductAssets(
+  rootDir,
+  recordedFiles,
+  { ignoredRoots = ["public/products/local-concepts"] } = {},
+) {
+  const productRoot = path.resolve(rootDir, "public/products");
+  const ignored = ignoredRoots.map((entry) => path.normalize(entry));
+  const diskFiles = (await readdir(productRoot, { recursive: true, withFileTypes: true }))
+    .filter((entry) => entry.isFile())
+    .map((entry) => path.normalize(path.relative(rootDir, path.join(entry.parentPath, entry.name))))
+    .sort();
+  return diskFiles.filter((file) => {
+    const isIgnored = ignored.some((ignoredRoot) => file === ignoredRoot || file.startsWith(`${ignoredRoot}${path.sep}`));
+    return !isIgnored && !recordedFiles.has(file);
+  });
+}
+
 async function main() {
   const rootDir = process.cwd();
   if (process.argv.includes("--concepts")) {
@@ -135,9 +152,8 @@ async function main() {
   }
   const result = await validateImageManifest(manifest.products, { rootDir, approvedHandles, approvedPortals, portalFileIds, portalSourceUrls });
   const recordedFiles = new Set((manifest.products ?? []).flatMap((product) => product.images.map((image) => path.normalize(image.localPath))));
-  const productRoot = path.resolve(rootDir, "public/products");
-  const diskFiles = (await readdir(productRoot, { recursive: true, withFileTypes: true })).filter((entry) => entry.isFile()).map((entry) => path.normalize(path.relative(rootDir, path.join(entry.parentPath, entry.name))));
-  for (const file of diskFiles) if (!recordedFiles.has(file)) result.errors.push(`orphan product asset is not in reviewed manifest: ${file}`);
+  const orphanFiles = await findOrphanProductAssets(rootDir, recordedFiles);
+  for (const file of orphanFiles) result.errors.push(`orphan product asset is not in reviewed manifest: ${file}`);
   result.ok = result.errors.length === 0;
   if (!result.ok) { for (const error of result.errors) console.error(`FAIL ${error}`); process.exitCode = 1; return; }
   console.log(`PASS products=${result.productCount} images=${result.imageCount} missing-provenance=0 duplicate-hashes=0 below-1600=0`);
