@@ -156,8 +156,10 @@ export async function readCurrentCandidate(source, id, root) {
   assertSafeCandidateIdentity(source, id);
   const revisionsDir = path.join(path.resolve(root), source, id, "revisions");
   await rejectLinks(revisionsDir);
-  let names;
-  try { names = await readdir(revisionsDir); } catch (error) { if (error.code === "ENOENT") throw new Error(`no candidate revisions for ${source}/${id}`); throw error; }
+  let entries;
+  try { entries = await readdir(revisionsDir, { withFileTypes: true }); }
+  catch (error) { if (error.code === "ENOENT") throw new Error(`no candidate revisions for ${source}/${id}`); throw error; }
+  const names = entries.map(({ name }) => name);
   const verified = [];
   for (const name of names.sort(compareCodeUnits)) {
     if (!/^[a-f0-9]{64}\.json$/.test(name)) continue;
@@ -170,7 +172,11 @@ export async function readCurrentCandidate(source, id, root) {
       throw new Error(`candidate revision artifact content mismatch: ${name}`);
     verified.push({ source, id, revision: expected, path: file, candidate, timestamp: validTimestamp(candidate) });
   }
-  if (verified.length === 0) throw new Error(`no verified candidate revisions for ${source}/${id}`);
+  if (verified.length === 0) {
+    const mediaOnly = entries.length === 0 || (entries.length === 1 && entries[0].name === "media" && entries[0].isDirectory());
+    if (!mediaOnly) throw new Error(`unrecognized candidate revision entries for ${source}/${id}`);
+    throw new Error(`no verified candidate revisions for ${source}/${id}`);
+  }
   verified.sort((left, right) => {
     if (left.timestamp !== null || right.timestamp !== null) {
       if (left.timestamp === null) return -1;

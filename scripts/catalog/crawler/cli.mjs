@@ -304,7 +304,12 @@ async function candidateRecords(candidateRoot) {
     if (!source.isDirectory()) continue;
     for (const id of await readdir(path.join(candidateRoot, source.name), { withFileTypes: true })) {
       if (!id.isDirectory()) continue;
-      const current = await readCurrentCandidate(source.name, id.name, candidateRoot);
+      let current;
+      try { current = await readCurrentCandidate(source.name, id.name, candidateRoot); }
+      catch (error) {
+        if (error.message === `no verified candidate revisions for ${source.name}/${id.name}`) continue;
+        throw error;
+      }
       records.push({ source: source.name, id: id.name, revision: current.revision, status: current.candidate.status,
         reasons: current.candidate.reasons, evidence: current.candidate.evidence, candidate: current.candidate });
     }

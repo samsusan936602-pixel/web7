@@ -38,6 +38,34 @@ test("manifest cannot crawl, approve, or import", async () => {
   assert.deepEqual(calls, [["manifest"]]);
 });
 
+test("default manifest skips only empty media-created candidate directories", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-empty-candidate-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const revisions = path.join(root, "data/catalog/candidates/ferris-wheel-press/42/revisions");
+  await mkdir(path.join(revisions, "media"), { recursive: true });
+  await mkdir(path.join(root, "data/catalog"), { recursive: true });
+  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [{
+    id: "ferris-wheel-press", host: "ferriswheelpress.com", sourceType: "retail", adapter: "ferris-wheel-press",
+    media: [{ host: "cdn.shopify.com", pathPrefix: "/s/files/" }]
+  }] }));
+
+  const empty = await runCli(["manifest"], createDefaultDependencies(root));
+  assert.equal(empty.exitCode, 0, empty.summary);
+  assert.equal(empty.summary, "manifest ok reviewable=0 needs-input=0 blocked=0");
+
+  const foreign = path.join(revisions, "not-a-valid-revision.json");
+  await writeFile(foreign, "{}");
+  const unexpected = await runCli(["manifest"], createDefaultDependencies(root));
+  assert.equal(unexpected.exitCode, 1);
+  assert.match(unexpected.summary, /unrecognized.*revision/i);
+  await rm(foreign);
+
+  await writeFile(path.join(revisions, `${"a".repeat(64)}.json`), "{malformed");
+  const tampered = await runCli(["manifest"], createDefaultDependencies(root));
+  assert.equal(tampered.exitCode, 1);
+  assert.match(tampered.summary, /hash mismatch/i);
+});
+
 test("import requires an explicit approval path", async () => {
   const { deps, calls } = harness();
   const result = await runCli(["import"], deps);
