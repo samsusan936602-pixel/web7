@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { CartProvider } from "@/commerce/cart/cart-provider";
 
-const display = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+const display = localFont({
+  src: "./fonts/cormorant-garamond-latin.woff2",
+  weight: "500 700",
   variable: "--font-display",
   display: "swap"
 });
 
-const sans = Manrope({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+const sans = localFont({
+  src: "./fonts/manrope-latin.woff2",
+  weight: "400 800",
   variable: "--font-sans",
   display: "swap"
 });
