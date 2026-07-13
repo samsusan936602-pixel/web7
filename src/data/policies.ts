@@ -2,144 +2,94 @@ export type Policy = {
   slug: string;
   title: string;
   summary: string;
-  sections: Array<{
-    heading: string;
-    body: string;
-  }>;
+  status: string;
+  lastReviewed: string;
+  sections: Array<{ heading: string; body: string }>;
 };
+
+const previewStatus = "Local review draft - commerce is not enabled";
+const lastReviewed = "July 13, 2026";
 
 export const policies: Policy[] = [
   {
-    slug: "privacy",
-    title: "Privacy Policy",
-    summary: "How SLOW PAPER collects, uses, stores, and honors privacy choices.",
+    slug: "privacy", title: "Privacy Policy", status: previewStatus, lastReviewed,
+    summary: "What this local storefront preview stores and which data features remain disabled.",
     sections: [
-      {
-        heading: "Information we collect",
-        body: "We collect account, checkout, contact, consent, analytics, and support information only when needed to operate the store, improve the experience, prevent fraud, and meet legal duties."
-      },
-      {
-        heading: "Your choices",
-        body: "Customers may request access, correction, deletion, portability, or opt-out choices where applicable. We honor valid Global Privacy Control signals where required."
-      },
-      {
-        heading: "Retention and security",
-        body: "Records are retained only for legitimate business, tax, legal, fraud prevention, and customer service purposes. Production systems must protect personal data with access control, encryption, and audit trails."
-      }
-    ]
+      { heading: "Current data use", body: "This preview has no customer accounts, checkout, payment form, newsletter form, analytics integration, or marketing integration. Shopping bag contents and the cookie-banner choice are stored only in the visitor’s browser." },
+      { heading: "Third-party services", body: "Product source links and externally hosted editorial imagery may send a request to their respective hosts. No third-party service is presented here as an approved production processor." },
+      { heading: "Before launch", body: "A production privacy notice must identify the merchant, contact channel, processors, purposes, retention periods, regional rights, and request procedure before personal data collection is enabled." },
+    ],
   },
   {
-    slug: "terms",
-    title: "Terms of Service",
-    summary: "The commercial terms for browsing, purchasing, and using this storefront.",
+    slug: "terms", title: "Terms of Service", status: previewStatus, lastReviewed,
+    summary: "The current limits of this review build and the terms that remain pending before launch.",
     sections: [
-      {
-        heading: "Store use",
-        body: "By using this storefront, customers agree to provide accurate information, respect intellectual property, and avoid misuse of the site, checkout, promotions, or customer support channels."
-      },
-      {
-        heading: "Orders",
-        body: "Prices, product descriptions, shipping availability, taxes, and duties must be displayed before payment. Orders are accepted only when confirmed by the merchant or commerce platform."
-      },
-      {
-        heading: "Liability",
-        body: "Nothing in these terms limits rights that cannot be limited by law. Product use, safety notices, and legal remedies vary by region."
-      }
-    ]
+      { heading: "Preview use", body: "This website is a local review build. It may be used to inspect product information, variant behavior, the local shopping bag, accessibility, and policy structure." },
+      { heading: "No order contract", body: "Adding an item to the local bag does not reserve inventory, create an order, authorize payment, or form a sales contract. Checkout is not available." },
+      { heading: "Launch requirements", body: "Merchant identity, governing terms, tax treatment, order acceptance, cancellation rights, warranties, dispute handling, and market-specific consumer rights must be approved before commerce is enabled." },
+    ],
   },
   {
-    slug: "shipping",
-    title: "Shipping Policy",
-    summary: "Processing, delivery windows, tracking, duties, and delayed order handling.",
+    slug: "shipping", title: "Shipping Policy", status: previewStatus, lastReviewed,
+    summary: "Shipping is not offered in this review build; operational terms remain pending.",
     sections: [
-      {
-        heading: "Processing",
-        body: "Static demo content uses sample delivery windows. The live store should state processing time, carrier options, tracking availability, shipping origin, and cut-off times before checkout."
-      },
-      {
-        heading: "International orders",
-        body: "The live store should disclose taxes, duties, customs responsibility, restricted destinations, and product limitations before payment."
-      },
-      {
-        heading: "Delays",
-        body: "If an order cannot ship on time, customers should receive a revised date and the option to cancel where required by law."
-      }
-    ]
+      { heading: "Current status", body: "No shipping service, destination, carrier, processing window, delivery estimate, tracking service, or shipping fee is currently offered through this preview." },
+      { heading: "International orders", body: "No statement is made about duties, taxes, customs clearance, restricted destinations, or importer responsibility because international checkout is not enabled." },
+      { heading: "Before launch", body: "The merchant must approve the shipping origin, available destinations, carriers, processing times, delivery estimates, fees, tracking process, delay handling, and customs responsibilities before accepting orders." },
+    ],
   },
   {
-    slug: "returns",
-    title: "Returns and Refunds",
-    summary: "Return windows, refund methods, damaged goods, and regional rights.",
+    slug: "returns", title: "Returns and Refunds", status: previewStatus, lastReviewed,
+    summary: "No active return or refund program applies because this preview does not accept orders.",
     sections: [
-      {
-        heading: "Return window",
-        body: "Unopened stationery may be returnable within the stated live-store window. Customized, used, final sale, and hygiene-sensitive items may have different rules when lawful."
-      },
-      {
-        heading: "Refunds",
-        body: "Refunds should return to the original payment method after inspection. Original shipping, return shipping, taxes, and duties must be disclosed according to market rules."
-      },
-      {
-        heading: "Regional rights",
-        body: "EU and UK customers may have statutory withdrawal rights for eligible distance purchases. The live store should provide cancellation instructions and model forms where required."
-      }
-    ]
+      { heading: "Current status", body: "No purchase can be completed through this preview, so no return window, return address, return authorization process, refund timeline, or refund method is active." },
+      { heading: "Damaged or incorrect goods", body: "A production policy must state how customers report damaged, defective, unsafe, missing, or incorrect goods and which evidence is reasonably required." },
+      { heading: "Before launch", body: "The merchant must approve eligibility, exclusions, statutory cancellation rights, return shipping responsibility, inspection, refund timing, taxes, duties, exchanges, and a working contact route." },
+    ],
   },
   {
-    slug: "accessibility",
-    title: "Accessibility Statement",
-    summary: "The store target is WCAG 2.2 AA with keyboard, contrast, and reduced motion support.",
+    slug: "payments", title: "Payments and Checkout", status: previewStatus, lastReviewed,
+    summary: "Payment collection and checkout are disabled in this review build.",
     sections: [
-      {
-        heading: "Commitment",
-        body: "SLOW PAPER aims to provide a storefront that supports keyboard navigation, readable contrast, visible focus, text scaling, reduced motion, and assistive technologies."
-      },
-      {
-        heading: "Feedback",
-        body: "Customers should be able to report accessibility barriers by email or contact form. Reports should be reviewed, tracked, and resolved with priority based on impact."
-      },
-      {
-        heading: "Ongoing work",
-        body: "A live store should run accessibility checks during design, development, content updates, and third-party app changes."
-      }
-    ]
+      { heading: "Current status", body: "No payment method, payment processor, checkout session, authorization, capture, subscription, gift card, discount, tax calculation, or fraud-screening service is connected." },
+      { heading: "Displayed prices", body: "Displayed USD prices reproduce recorded source facts for local review. They do not include a promise about taxes, duties, shipping fees, currency conversion, or final checkout totals." },
+      { heading: "Before launch", body: "The merchant must approve payment methods, processor disclosures, currencies, taxes, authorization and capture timing, refunds, chargebacks, fraud controls, and checkout accessibility before payment is enabled." },
+    ],
   },
   {
-    slug: "cookies",
-    title: "Cookie Policy",
-    summary: "Consent categories, essential cookies, analytics, advertising, and preference storage.",
+    slug: "contact", title: "Contact and Support", status: previewStatus, lastReviewed,
+    summary: "Customer support is not yet open and no contact detail is invented for this preview.",
     sections: [
-      {
-        heading: "Cookie types",
-        body: "Essential cookies support security, cart, checkout, consent, and session continuity. Analytics and marketing cookies must be blocked until consent where required."
-      },
-      {
-        heading: "Consent",
-        body: "The live store should provide clear accept, reject, and manage choices, with records of consent version, region, time, and category."
-      },
-      {
-        heading: "Browser signals",
-        body: "Global Privacy Control and similar legally recognized signals should be detected and respected in applicable regions."
-      }
-    ]
+      { heading: "Current status", body: "This review build does not publish an email address, telephone number, postal address, contact form, live chat, or promised response time because no verified support channel has been supplied." },
+      { heading: "Urgent product concerns", body: "No emergency or product-safety reporting channel is represented as active. The store must publish an appropriate verified route before products are offered for sale." },
+      { heading: "Before launch", body: "The merchant must provide verified business identity and support details, operating hours or response expectations, accessibility support, complaint escalation, and any legally required contact information." },
+    ],
   },
   {
-    slug: "product-safety",
-    title: "Product Safety",
-    summary: "Material disclosures, warnings, art material labeling, and small parts notices.",
+    slug: "accessibility", title: "Accessibility Statement", status: previewStatus, lastReviewed,
+    summary: "Accessibility features implemented in the preview and the limits of current verification.",
     sections: [
-      {
-        heading: "Materials and warnings",
-        body: "Each live product should list materials, age guidance, small parts warnings, ink or wax cautions, allergen or chemical notices, and region-specific safety labels."
-      },
-      {
-        heading: "Art materials",
-        body: "Pens, inks, paints, markers, adhesives, and creative supplies may require art material labeling, hazard warnings, and conformity records depending on market and formulation."
-      },
-      {
-        heading: "Traceability",
-        body: "The live store should maintain supplier, batch, manufacturer, importer, and responsible person records where applicable."
-      }
-    ]
-  }
+      { heading: "Implemented features", body: "The preview includes keyboard-operable navigation, visible focus styles, labeled dialogs and controls, reduced-motion handling, responsive reflow, text scaling checks, and semantic policy pages." },
+      { heading: "Verification scope", body: "Automated tests and Chromium browser checks have been run. This is not a claim of full WCAG conformance, a legal certification, or complete assistive-technology coverage." },
+      { heading: "Feedback before launch", body: "A verified accessibility contact route and a documented remediation process must be added before the public store opens." },
+    ],
+  },
+  {
+    slug: "cookies", title: "Cookie and Local Storage Notice", status: previewStatus, lastReviewed,
+    summary: "Browser storage used by the preview and integrations that remain disabled.",
+    sections: [
+      { heading: "Local storage", body: "The preview uses browser local storage to retain the shopping bag and remember the cookie-banner choice on the same device. Clearing site data removes these values." },
+      { heading: "Disabled categories", body: "No analytics or marketing integration is configured in this build. The banner does not activate advertising, profiling, or cross-site tracking." },
+      { heading: "Before launch", body: "A production consent tool must accurately list each cookie and storage technology, purpose, provider, duration, legal basis, regional behavior, and withdrawal method before optional technologies are enabled." },
+    ],
+  },
+  {
+    slug: "product-safety", title: "Product Safety", status: previewStatus, lastReviewed,
+    summary: "How recorded product facts are shown and which safety work remains before sale.",
+    sections: [
+      { heading: "Recorded information", body: "Product pages display the materials, specifications, source notes, and warnings present in the approved local catalog. Missing warnings are not replaced with invented claims." },
+      { heading: "No compliance claim", body: "This preview does not claim certification, age suitability, chemical conformity, food-contact suitability, or market authorization unless that evidence is recorded for the specific product." },
+      { heading: "Before launch", body: "Supplier identity, traceability, applicable warnings, responsible-person details, recall handling, and market-specific labeling must be verified for every approved product before sale." },
+    ],
+  },
 ];

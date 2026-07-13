@@ -8,6 +8,25 @@ async function openDeskWriting(page: Page) {
   return page.locator("#shop .product-grid");
 }
 
+test("footer and policy pages are English-only, grouped, and honest about preview services", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.locator("footer.site-footer");
+  await expect(footer.getByText("Customer care", { exact: true })).toBeVisible();
+  await expect(footer.getByText("Legal", { exact: true })).toBeVisible();
+  await expect(footer.getByText("Local review build", { exact: true })).toBeVisible();
+  await expect(footer.getByText(/No checkout, payment, shipping, newsletter, or customer support is active/)).toBeVisible();
+  await expect(footer.getByRole("link")).toHaveCount(10);
+
+  for (const slug of ["privacy", "terms", "shipping", "returns", "payments", "contact", "accessibility", "cookies", "product-safety"]) {
+    await page.goto(`/policies/${slug}`);
+    const text = await page.locator("body").innerText();
+    expect(text).not.toMatch(/[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/);
+    expect(text).toContain("Local review draft - commerce is not enabled");
+    expect(text).toMatch(/Last reviewed/i);
+    expect(text).not.toMatch(/sample delivery window|newsletter signup is open|checkout is available/i);
+  }
+});
+
 for (const viewport of [
   { name: "desktop", width: 1440, height: 1000 },
   { name: "laptop", width: 1024, height: 768 },

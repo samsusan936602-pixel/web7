@@ -170,9 +170,9 @@ for (const viewport of viewports) {
     await expectImageUndistorted(page.locator(".product-card .product-media img"), "home product image");
     await capture(page, browserName, viewport.name, "home");
 
-    await page.getByRole("button", { name: "Letter Writing", exact: true }).click();
+    await page.getByRole("button", { name: "Inks", exact: true }).click();
     await expect(page.getByText("No approved products are listed in this category yet.", { exact: true })).toBeVisible();
-    await expectUnclipped(page.getByRole("button", { name: "Browse Desk Writing", exact: true }), "empty-category action");
+    await expectUnclipped(page.getByRole("button", { name: "Browse Fountain Pens", exact: true }), "empty-category action");
     await expectNoDocumentOverflow(page);
     await capture(page, browserName, viewport.name, "empty-category");
 
@@ -182,7 +182,7 @@ for (const viewport of viewports) {
     await capture(page, browserName, viewport.name, "empty-bag");
     await page.keyboard.press("Escape");
 
-    await page.getByRole("button", { name: "Desk Writing", exact: true }).click();
+    await page.getByRole("button", { name: "Fountain Pens", exact: true }).click();
     await page.getByRole("button", { name: "Add to bag" }).click();
     await expectDrawerOnscreen(page);
     await expectUnclipped(page.getByRole("button", { name: "Checkout unavailable" }), "bag unavailable action");

@@ -345,13 +345,13 @@ export function HomePage() {
         </div>
         <div>
           <Truck size={26} weight="regular" />
-          <h3>Clear delivery terms</h3>
-          <p>Processing windows, duties, restricted destinations, and delayed order rights have policy homes.</p>
+          <h3>Honest store status</h3>
+          <p>Shipping, checkout, payment, and support remain clearly marked as unavailable in this review build.</p>
         </div>
         <div>
           <Package size={26} weight="regular" />
-          <h3>Product safety fields</h3>
-          <p>Materials, age guidance, small parts, ink, wax, and market warnings are modeled per SKU.</p>
+          <h3>Source-backed product facts</h3>
+          <p>Materials, specifications, variants, availability, and source notes are shown only when recorded.</p>
         </div>
       </motion.section>
 
@@ -375,11 +375,21 @@ export function HomePage() {
           </a>
           <p>Slow paper goods for letters, journals and everyday notes.</p>
         </div>
-        <div className="footer-links">
-          {policies.map((policy) => (
-            <Link href={`/policies/${policy.slug}`} key={policy.slug}>
-              {policy.title}
-            </Link>
+        <div className="footer-status">
+          <p className="footer-heading">Store status</p>
+          <p>Local review build</p>
+          <p>No checkout, payment, shipping, newsletter, or customer support is active.</p>
+        </div>
+        <div className="footer-links" aria-label="Customer care policies">
+          <p className="footer-heading">Customer care</p>
+          {policies.filter(({ slug }) => ["shipping", "returns", "payments", "contact", "accessibility", "product-safety"].includes(slug)).map((policy) => (
+            <Link href={`/policies/${policy.slug}`} key={policy.slug}>{policy.title}</Link>
+          ))}
+        </div>
+        <div className="footer-links" aria-label="Legal policies">
+          <p className="footer-heading">Legal</p>
+          {policies.filter(({ slug }) => ["privacy", "terms", "cookies"].includes(slug)).map((policy) => (
+            <Link href={`/policies/${policy.slug}`} key={policy.slug}>{policy.title}</Link>
           ))}
         </div>
       </footer>
@@ -392,7 +402,7 @@ export function HomePage() {
             exit={reduceMotion ? undefined : { opacity: 0, y: 24 }}
           >
             <Cookie size={22} weight="regular" />
-            <p>Essential cookies keep the bag and security working. Analytics and marketing stay off until consent.</p>
+            <p>Local storage keeps this bag on your device. No analytics or marketing integration is active.</p>
             <div>
               <button onClick={() => setCookieVisible(false)} aria-label="Reject nonessential cookies">
                 Reject

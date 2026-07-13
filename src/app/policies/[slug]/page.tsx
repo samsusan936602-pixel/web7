@@ -47,6 +47,10 @@ export default async function PolicyPage({ params }: PolicyPageProps) {
         <p className="policy-label">Store policy</p>
         <h1>{policy.title}</h1>
         <p className="policy-summary">{policy.summary}</p>
+        <dl className="policy-meta">
+          <div><dt>Status</dt><dd>{policy.status}</dd></div>
+          <div><dt>Last reviewed</dt><dd>{policy.lastReviewed}</dd></div>
+        </dl>
 
         <div className="policy-list">
           {policy.sections.map((section) => (
@@ -58,8 +62,8 @@ export default async function PolicyPage({ params }: PolicyPageProps) {
         </div>
 
         <p className="policy-note">
-          This static page is a strict commerce baseline, not legal advice. A live store should be reviewed against
-          merchant location, target markets, suppliers, actual products, fulfillment, taxes, and installed apps.
+          This review draft is not legal advice and does not enable commerce. Merchant identity, operating markets,
+          fulfillment, taxes, payment services, support channels, and applicable law must be approved before launch.
         </p>
       </article>
     </main>

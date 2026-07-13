@@ -74,7 +74,9 @@ export function CartDrawer() {
               <div>
                 <h3>{product.title}</h3>
                 <p className="cart-variant">{variant.title}</p>
-                {variant.options["Nib Size"] ? <p className="cart-variant-option">{variant.options["Nib Size"]}</p> : null}
+                {Object.entries(variant.options).map(([name, value]) => (
+                  <p className="cart-variant-option" key={name}><span>{name}:</span> <span>{value}</span></p>
+                ))}
                 <p className="cart-sku">{variant.sku}</p>
                 <p className="cart-price" data-currency={variant.currency}>{formatPrice(lineTotal, variant.currency)}</p>
                 <div className="cart-line-actions">

@@ -8,6 +8,7 @@ import type { Product } from "@/commerce/domain/types";
 import { useCart } from "@/commerce/cart/cart-provider";
 import { formatPrice } from "@/lib/format";
 import { resolveProductDetailVariant } from "@/components/product-json-ld";
+import { getOptionValues, getSelectableOptionNames, isOptionValueAvailable, selectVariantForOption } from "@/commerce/catalog/variant-selection";
 
 export function ProductDetail({
   product,
@@ -19,6 +20,8 @@ export function ProductDetail({
   const searchParams = useSearchParams();
   const requestedVariantId = searchParams.get("variant") ?? "";
   const variant = resolveProductDetailVariant(product, requestedVariantId)!;
+  const selectableOptionNames = getSelectableOptionNames(variants);
+  const ctaVariantLabel = (variant.options["Nib Size"] ?? variant.title).split(" ")[0];
   const initialImage = Math.max(0, images.findIndex(({ id }) => id === variant.imageId));
   const [imageIndex, setImageIndex] = useState(initialImage);
   const [zoomed, setZoomed] = useState(false);
@@ -144,26 +147,29 @@ export function ProductDetail({
           <p className="product-detail-price" data-currency={variant.currency}>{formatPrice(variant.price, variant.currency)}</p>
           <p className="product-detail-description">{product.description}</p>
 
-          <fieldset className="variant-picker">
-            <legend>Nib Size</legend>
-            <div>
-              {variants.map((option) => {
-                const label = option.options["Nib Size"] ?? option.title;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={option.id === variant.id}
-                    disabled={!option.available}
-                    onClick={() => chooseVariant(option)}
-                  >{label}</button>
-                );
-              })}
-            </div>
-          </fieldset>
+          {selectableOptionNames.map((optionName) => (
+            <fieldset className="variant-picker" key={optionName}>
+              <legend>{optionName}</legend>
+              <div>
+                {getOptionValues(variants, optionName).map((value) => {
+                  const next = selectVariantForOption(variants, variant, optionName, value);
+                  const available = isOptionValueAvailable(variants, variant, optionName, value);
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      role="radio"
+                      aria-checked={variant.options[optionName] === value}
+                      disabled={!available || !next}
+                      onClick={() => next && chooseVariant(next)}
+                    >{value}</button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          ))}
           {variants.filter(({ available }) => !available).map((option) => (
-            <p className="variant-unavailable" key={option.id}>{option.options["Nib Size"]} is unavailable.</p>
+            <p className="variant-unavailable" key={option.id}>{option.options["Nib Size"] ?? Object.values(option.options).join(" / ")} is unavailable.</p>
           ))}
           <div className="product-status" aria-label="Product availability and local SKU">
             <p className={variant.available ? "variant-available" : "variant-unavailable"}>
@@ -171,8 +177,8 @@ export function ProductDetail({
             </p>
             <p className="product-sku">Local catalog SKU: <strong>{variant.sku}</strong></p>
           </div>
-          <button className="primary-cta product-add" type="button" onClick={(event) => addVariant(variant.id, event.currentTarget)}>
-            Add {variant.options["Nib Size"]?.split(" ")[0]} to bag
+          <button className="primary-cta product-add" type="button" aria-label={`Add ${ctaVariantLabel} to bag`} onClick={(event) => addVariant(variant.id, event.currentTarget)}>
+            Add to bag
           </button>
 
           <section className="product-source-facts">
