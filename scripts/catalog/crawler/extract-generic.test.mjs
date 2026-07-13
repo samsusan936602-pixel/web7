@@ -111,6 +111,59 @@ test('accepts only an exact canonical Product and Offer href including its query
   }
 });
 
+test('accepts a base product page when an Offer URL selects an extracted Shopify variant', () => {
+  const pageUrl = 'https://shop.example/products/requested-product';
+  const variantId = 42657305067614;
+  const html = script('application/ld+json', {
+    '@type': 'Product', name: 'Requested', url: pageUrl,
+    offers: { url: `${pageUrl}?variant=${variantId}` }
+  }) + script('application/json', { product: {
+    id: 42, title: 'Requested', product_type: 'Fountain Pen', vendor: 'Example Works', tags: [],
+    options: [{ name: 'Nib', position: 1, values: ['Fine'] }],
+    variants: [{ id: variantId, title: 'Fine', option1: 'Fine', available: true }]
+  } });
+
+  const result = extractGenericProduct(html, pageUrl);
+
+  assert.equal(result.fields.title, 'Requested');
+  assert.equal(result.fields.supplierProductId, 42);
+  assert.equal(result.fields.url, pageUrl);
+  const offerEvidence = result.evidence.url.find(({ offerUrl }) => offerUrl === true);
+  assert.deepEqual(offerEvidence, {
+    source: 'json-ld', path: 'scripts[0].$.offers[0].url', value: pageUrl,
+    canonicalProductUrl: true, offerUrl: true, declaredUrl: `${pageUrl}?variant=${variantId}`
+  });
+  assert.deepEqual(result.warnings, []);
+});
+
+test('rejects non-canonical or unbound Shopify Offer variant selectors', () => {
+  const pageUrl = 'https://shop.example/products/requested-product';
+  const cases = [
+    { label: 'null ID', id: null, offerUrl: `${pageUrl}?variant=null` },
+    { label: 'non-decimal ID', id: 'foo', offerUrl: `${pageUrl}?variant=foo` },
+    { label: 'non-canonical decimal ID', id: '01', offerUrl: `${pageUrl}?variant=01` },
+    { label: 'zero ID', id: 0, offerUrl: `${pageUrl}?variant=0` },
+    { label: 'negative ID', id: -1, offerUrl: `${pageUrl}?variant=-1` },
+    { label: 'unsafe numeric ID', id: Number.MAX_SAFE_INTEGER + 1, offerUrl: `${pageUrl}?variant=${Number.MAX_SAFE_INTEGER + 1}` },
+    { label: 'unknown ID', id: 123, offerUrl: `${pageUrl}?variant=124` },
+    { label: 'duplicate selector', id: 123, offerUrl: `${pageUrl}?variant=123&variant=123` },
+    { label: 'extra parameter', id: 123, offerUrl: `${pageUrl}?variant=123&utm_source=test` },
+    { label: 'encoded key', id: 123, offerUrl: `${pageUrl}?%76ariant=123` },
+    { label: 'encoded value', id: 123, offerUrl: `${pageUrl}?variant=%31%32%33` }
+  ];
+  for (const { label, id, offerUrl } of cases) {
+    const html = script('application/ld+json', {
+      '@type': 'Product', name: 'Requested', url: pageUrl, offers: { url: offerUrl }
+    }) + script('application/json', { product: {
+      id: 42, title: 'Requested', options: [{ name: 'Nib', position: 1, values: ['Fine'] }],
+      variants: [{ id, title: 'Fine', option1: 'Fine' }]
+    } });
+    const result = extractGenericProduct(html, pageUrl);
+    assert.equal(result.fields.title, null, label);
+    assert.deepEqual(result.warnings, [{ code: 'product-page-mismatch' }], label);
+  }
+});
+
 test('rejects credential-bearing and fragment-bearing Product and Offer canonical URLs', () => {
   for (const product of [
     { '@type': 'Product', name: 'Credentials', url: 'https://user:pass@shop.example/products/requested-product' },

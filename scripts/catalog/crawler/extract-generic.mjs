@@ -32,6 +32,20 @@ function safeUrl(value, pageUrl) {
   } catch { return null; }
 }
 
+function canonicalShopifyVariantId(value) {
+  if (typeof value === 'number') return Number.isSafeInteger(value) && value > 0 ? String(value) : null;
+  return typeof value === 'string' && /^[1-9]\d*$/.test(value) ? value : null;
+}
+
+function selectsKnownShopifyVariant(observed, requested, offerUrl, variantIds) {
+  if (offerUrl !== true || requested.search !== '' || observed.origin !== requested.origin ||
+      observed.pathname !== requested.pathname) return false;
+  const keys = [...observed.searchParams.keys()];
+  const variantId = observed.searchParams.get('variant');
+  return keys.length === 1 && keys[0] === 'variant' && variantIds.has(variantId) &&
+    observed.search === `?variant=${variantId}`;
+}
+
 function warnOnce(warnings, code, extra = {}) {
   if (!warnings.some((warning) => warning.code === code && warning.field === extra.field)) {
     warnings.push({ code, ...extra });
@@ -144,7 +158,7 @@ function readJsonLdProduct(product, basePath, source, pageUrl, result) {
     if (isText(offer.priceCurrency)) addCandidate(result, 'currency', source, `${offerPath}.priceCurrency`, offer.priceCurrency);
     const url = safeUrl(offer.url, pageUrl);
     if (offer.url !== undefined && !url) warnOnce(result.warnings, 'invalid-product-page-url');
-    if (url) addCandidate(result, 'url', source, `${offerPath}.url`, url, { canonicalProductUrl: true });
+    if (url) addCandidate(result, 'url', source, `${offerPath}.url`, url, { canonicalProductUrl: true, offerUrl: true });
   });
   const imageValues = Array.isArray(product.image) ? product.image : product.image === undefined ? [] : [product.image];
   imageValues.forEach((image, index) => addImage(image, pageUrl, source, `${basePath}.image[${index}]`, result));
@@ -330,15 +344,24 @@ export function extractGenericProduct(html, pageUrl) {
       if (identified) readEmbeddedProduct(identified.product, `scripts[${scriptIndex}].${identified.path}`, source, pageUrl, result);
     }
   });
+  const requested = new URL(pageUrl);
+  const variantIds = new Set(result.variants.map(({ id }) => canonicalShopifyVariantId(id)).filter(Boolean));
+  for (const evidence of result.evidence.url ?? []) {
+    const observed = new URL(evidence.value);
+    if (selectsKnownShopifyVariant(observed, requested, evidence.offerUrl, variantIds)) {
+      evidence.declaredUrl = evidence.value;
+      evidence.value = requested.href;
+    }
+  }
   resolveScalars(result);
   if (result.warnings.some(({ code }) => code === 'invalid-product-page-url')) {
     return emptyResult([{ code: 'invalid-product-page-url' }]);
   }
   const canonicalUrls = (result.evidence.url ?? []).filter(({ canonicalProductUrl }) => canonicalProductUrl);
-  const requested = new URL(pageUrl);
-  for (const { value: canonicalUrl } of canonicalUrls) {
+  for (const { value, declaredUrl, offerUrl } of canonicalUrls) {
+    const canonicalUrl = declaredUrl ?? value;
     const observed = new URL(canonicalUrl);
-    if (observed.href !== requested.href) {
+    if (observed.href !== requested.href && !selectsKnownShopifyVariant(observed, requested, offerUrl, variantIds)) {
       return emptyResult([{ code: 'product-page-mismatch' }]);
     }
   }
