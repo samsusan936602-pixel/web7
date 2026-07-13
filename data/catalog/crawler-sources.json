@@ -11,7 +11,10 @@
       "delay": 750,
       "concurrency": 1,
       "genericFallback": true,
-      "media": [{ "host": "cdn.shopify.com", "pathPrefix": "/s/files/" }]
+      "media": [
+        { "host": "cdn.shopify.com", "pathPrefix": "/s/files/" },
+        { "host": "ferriswheelpress.com", "pathPrefix": "/cdn/shop/files/" }
+      ]
     }
   ]
 }

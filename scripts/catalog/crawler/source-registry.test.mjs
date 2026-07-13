@@ -23,7 +23,10 @@ test("loads the configured Ferris Wheel Press collection", async () => {
       delay: 750,
       concurrency: 1,
       genericFallback: true,
-      media: [{ host: "cdn.shopify.com", pathPrefix: "/s/files/" }],
+      media: [
+        { host: "cdn.shopify.com", pathPrefix: "/s/files/" },
+        { host: "ferriswheelpress.com", pathPrefix: "/cdn/shop/files/" },
+      ],
     },
   ]);
 });
@@ -91,15 +94,21 @@ test("rejects a cross-host redirect target", async () => {
   assert.throws(() => resolveAllowedUrl(redirectLocation, source));
 });
 
-test("accepts only the reviewed Ferris CDN host and s/files path", async () => {
+test("accepts only the reviewed Ferris media hosts and exact paths", async () => {
   const { sources: [source] } = await loadSourceRegistry(registryPath);
   assert.equal(typeof registryModule.resolveAllowedMediaUrl, "function");
   assert.equal(registryModule.resolveAllowedMediaUrl("https://cdn.shopify.com/s/files/1/0001/product.jpg?v=1", source.media).href,
     "https://cdn.shopify.com/s/files/1/0001/product.jpg?v=1");
+  assert.equal(registryModule.resolveAllowedMediaUrl("https://ferriswheelpress.com/cdn/shop/files/product.jpg?v=1", source.media).href,
+    "https://ferriswheelpress.com/cdn/shop/files/product.jpg?v=1");
   for (const value of [
     "https://cdn.shopify.com.evil.example/s/files/1/0001/product.jpg",
     "https://shopify.com/s/files/1/0001/product.jpg",
     "https://cdn.shopify.com/files/1/0001/product.jpg",
-    "https://cdn.shopify.com/s/files-archive/product.jpg"
+    "https://cdn.shopify.com/s/files-archive/product.jpg",
+    "https://ferriswheelpress.com.evil.example/cdn/shop/files/product.jpg",
+    "https://ferriswheelpress.com:444/cdn/shop/files/product.jpg",
+    "https://ferriswheelpress.com/cdn/shop/files-archive/product.jpg",
+    "https://ferriswheelpress.com/cdn/files/product.jpg"
   ]) assert.throws(() => registryModule.resolveAllowedMediaUrl(value, source.media), /media|policy|allowlist|path|host/i);
 });

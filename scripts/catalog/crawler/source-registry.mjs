@@ -51,6 +51,7 @@ function validateMediaPolicy(policy) {
 export function resolveAllowedMediaUrl(rawUrl, policy) {
   const url = new URL(rawUrl);
   if (url.protocol !== "https:") throw new Error("Media policy permits HTTPS URLs only");
+  if (url.port) throw new Error("Media policy permits the default HTTPS port only");
   if (url.username || url.password) throw new Error("Credentials are not allowed in media URLs");
   if (url.hash) throw new Error("Fragments are not allowed in media URLs");
   const reviewed = validateMediaPolicy(policy);

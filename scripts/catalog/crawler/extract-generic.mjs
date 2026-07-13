@@ -120,7 +120,7 @@ function embeddedProduct(parsed) {
   return marker && (isText(parsed.id) || Number.isFinite(parsed.id)) ? { product: parsed, path: '$' } : null;
 }
 
-function addImage(value, pageUrl, source, path, result) {
+function addImage(value, pageUrl, source, path, result, binding = {}) {
   if (result.images.length >= LIMITS.images) {
     warnOnce(result.warnings, 'image-limit');
     return;
@@ -130,11 +130,11 @@ function addImage(value, pageUrl, source, path, result) {
   if (!url) return;
   const numericWidth = isRecord(value) ? Number(value.width) : NaN;
   const width = Number.isFinite(numericWidth) && numericWidth >= 0 ? numericWidth : null;
-  if (!addCandidate(result, 'images', source, path, value)) {
+  if (!addCandidate(result, 'images', source, path, value, binding)) {
     warnOnce(result.warnings, 'image-limit');
     return;
   }
-  result.images.push({ url, width, source, path });
+  result.images.push({ url, width, source, path, ...binding });
 }
 
 function readJsonLdProduct(product, basePath, source, pageUrl, result) {
@@ -149,6 +149,7 @@ function readJsonLdProduct(product, basePath, source, pageUrl, result) {
     warnOnce(result.warnings, 'offer-limit');
     for (const field of ['price', 'currency', 'url']) markTruncated(result, field);
   }
+  const offerUrls = [];
   offers.slice(0, LIMITS.offers).forEach((offer, index) => {
     if (!isRecord(offer)) return;
     const offerPath = `${basePath}.offers[${index}]`;
@@ -158,10 +159,16 @@ function readJsonLdProduct(product, basePath, source, pageUrl, result) {
     if (isText(offer.priceCurrency)) addCandidate(result, 'currency', source, `${offerPath}.priceCurrency`, offer.priceCurrency);
     const url = safeUrl(offer.url, pageUrl);
     if (offer.url !== undefined && !url) warnOnce(result.warnings, 'invalid-product-page-url');
-    if (url) addCandidate(result, 'url', source, `${offerPath}.url`, url, { canonicalProductUrl: true, offerUrl: true });
+    if (url) {
+      offerUrls.push(url);
+      addCandidate(result, 'url', source, `${offerPath}.url`, url, { canonicalProductUrl: true, offerUrl: true });
+    }
   });
   const imageValues = Array.isArray(product.image) ? product.image : product.image === undefined ? [] : [product.image];
-  imageValues.forEach((image, index) => addImage(image, pageUrl, source, `${basePath}.image[${index}]`, result));
+  const requestedUrl = new URL(pageUrl).href;
+  const exactOfferProductUrl = offerUrls.length > 0 && offerUrls.every((url) => url === requestedUrl) ? requestedUrl : null;
+  const imageBinding = productUrl ? { productUrl } : exactOfferProductUrl ? { productUrl: exactOfferProductUrl } : {};
+  imageValues.forEach((image, index) => addImage(image, pageUrl, source, `${basePath}.image[${index}]`, result, imageBinding));
 }
 
 function readEmbeddedProduct(product, basePath, source, pageUrl, result) {
@@ -262,7 +269,9 @@ function readEmbeddedProduct(product, basePath, source, pageUrl, result) {
     }
   }
   const images = Array.isArray(product.images) ? product.images : [];
-  images.forEach((image, index) => addImage(image, pageUrl, source, `${basePath}.images[${index}]`, result));
+  const imageBinding = isText(product.id) || Number.isFinite(product.id) ? { supplierProductId: product.id }
+    : productUrl ? { productUrl } : {};
+  images.forEach((image, index) => addImage(image, pageUrl, source, `${basePath}.images[${index}]`, result, imageBinding));
 }
 
 function resolveScalars(result) {

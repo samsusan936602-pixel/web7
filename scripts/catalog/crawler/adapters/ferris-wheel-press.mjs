@@ -54,10 +54,29 @@ function unresolved(generic) {
     || code.includes('limit') || code.includes('truncated') || code === 'html-too-large');
 }
 
+function canonicalSupplierProductId(value) {
+  if (typeof value === 'number') return Number.isSafeInteger(value) && value > 0 ? String(value) : null;
+  return typeof value === 'string' && /^[1-9]\d*$/.test(value) ? value : null;
+}
+
+function unresolvedMediaIdentity(generic) {
+  return generic.warnings.some(({ code, field }) =>
+    code === 'html-too-large' || code === 'invalid-product-page-url' || code === 'product-page-mismatch' ||
+    code.includes('limit') || code.includes('truncated') ||
+    (code === 'conflicting-evidence' && ['title', 'supplierProductId', 'url'].includes(field))
+  );
+}
+
 export function parseFerrisWheelPressProduct({ html, pageUrl, retrievedAt }) {
   const genericEvidence = extractGenericProduct(html, pageUrl);
   const productType = genericEvidence.fields.productType;
   const productId = genericEvidence.fields.supplierProductId;
+  const canonicalProductId = canonicalSupplierProductId(productId);
+  const canonicalPageUrl = new URL(pageUrl).href;
+  const boundImages = genericEvidence.images.filter((image) =>
+    image.productUrl === canonicalPageUrl ||
+    (canonicalProductId !== null && canonicalSupplierProductId(image.supplierProductId) === canonicalProductId)
+  );
   const hasUnresolvedEvidence = unresolved(genericEvidence);
   let decision = classifyFerrisProduct({
     productType,
@@ -85,7 +104,8 @@ export function parseFerrisWheelPressProduct({ html, pageUrl, retrievedAt }) {
   return {
     status: decision.status,
     category: decision.category,
-    mediaEligible: Boolean(decision.category && !hasUnresolvedEvidence && genericEvidence.fields.title && productId && genericEvidence.images.length > 0),
+    mediaEligible: Boolean(typeof genericEvidence.fields.title === 'string' && genericEvidence.fields.title.trim() &&
+      canonicalProductId !== null && boundImages.length > 0 && !unresolvedMediaIdentity(genericEvidence)),
     decision,
     supplier: { name: 'Ferris Wheel Press', productId },
     source: { url: pageUrl, retrievedAt },
@@ -97,7 +117,7 @@ export function parseFerrisWheelPressProduct({ html, pageUrl, retrievedAt }) {
       priceScale: genericEvidence.fields.priceScale,
       currency: genericEvidence.fields.currency,
       variants,
-      images: genericEvidence.images.map((image) => ({ ...image })),
+      images: boundImages.map((image) => ({ ...image })),
       specifications: []
     },
     evidence: genericEvidence,

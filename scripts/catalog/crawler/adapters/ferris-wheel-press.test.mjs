@@ -16,6 +16,7 @@ test('parses the sanitized current public HTML shape and records licensed IP obs
   assert.equal(result.category, null);
   assert.equal(result.decision.reason, 'unresolved-generic-evidence');
   assert.equal(result.decision.observations.some(({ field }) => field === 'title'), true);
+  assert.equal(result.mediaEligible, true);
 });
 
 const TYPES = new Map([
@@ -76,12 +77,71 @@ test('leaves an unreviewed source type in needs-input', async () => {
   assert.equal(parsed.decision.reason, 'unmapped-source-type');
 });
 
+test('collects pending media for a stable product identity without approving an unmapped source type', () => {
+  const parsed = parseFerrisWheelPressProduct({
+    html: shopify({
+      id: 7626997497950, title: 'Dawn of Passage', product_type: 'Writing Ink',
+      images: [{ src: 'https://ferriswheelpress.com/cdn/shop/files/dawn-of-passage.jpg' }],
+      variants: [{ id: 42657305067614, title: 'Default Title' }]
+    }),
+    pageUrl: 'https://ferriswheelpress.com/products/dawn-of-passage', retrievedAt: '2026-07-14T00:00:00.000Z'
+  });
+  assert.equal(parsed.status, 'needs-input');
+  assert.equal(parsed.category, null);
+  assert.equal(parsed.decision.reason, 'unmapped-source-type');
+  assert.equal(parsed.mediaEligible, true);
+});
+
+test('does not collect media for a non-canonical supplier product identity', () => {
+  for (const id of [null, 'foo', '01', 0, -1, Number.MAX_SAFE_INTEGER + 1]) {
+    const parsed = parseFerrisWheelPressProduct({
+      html: shopify({
+        id, title: 'Unsafe Identity', product_type: 'Fountain Pen',
+        images: [{ src: 'https://ferriswheelpress.com/cdn/shop/files/unsafe.jpg' }],
+        variants: [{ id: 1, title: 'Default Title' }]
+      }),
+      pageUrl: 'https://ferriswheelpress.com/products/unsafe-identity', retrievedAt: '2026-07-14T00:00:00.000Z'
+    });
+    assert.equal(parsed.mediaEligible, false, String(id));
+  }
+});
+
+test('collects only images individually bound to the requested product identity', () => {
+  const pageUrl = 'https://ferriswheelpress.com/products/bound-product';
+  const embedded = shopify({
+    id: 42, title: 'Bound Product', product_type: 'Writing Ink',
+    images: [{ src: 'https://ferriswheelpress.com/cdn/shop/files/bound.jpg' }],
+    variants: [{ id: 101, title: 'Default Title' }]
+  });
+  const unbound = `<script type="application/ld+json">${JSON.stringify({
+    '@type': 'Product', name: 'Bound Product',
+    image: 'https://ferriswheelpress.com/cdn/shop/files/unbound.jpg'
+  })}</script>`;
+
+  const mixed = parseFerrisWheelPressProduct({
+    html: embedded + unbound, pageUrl, retrievedAt: '2026-07-14T00:00:00.000Z'
+  });
+  assert.deepEqual(mixed.product.images.map(({ url }) => url), [
+    'https://ferriswheelpress.com/cdn/shop/files/bound.jpg'
+  ]);
+  assert.equal(mixed.mediaEligible, true);
+
+  const unboundOnly = parseFerrisWheelPressProduct({
+    html: shopify({ id: 42, title: 'Bound Product', product_type: 'Writing Ink',
+      variants: [{ id: 101, title: 'Default Title' }] }) + unbound,
+    pageUrl, retrievedAt: '2026-07-14T00:00:00.000Z'
+  });
+  assert.deepEqual(unboundOnly.product.images, []);
+  assert.equal(unboundOnly.mediaEligible, false);
+});
+
 test('fails closed when generic evidence is conflicting or truncated', () => {
   const conflicting = `<script type="application/ld+json">{"@type":"Product","name":"A"}</script><script type="application/ld+json">{"@type":"Product","name":"B"}</script>`;
   const parsed = parseFerrisWheelPressProduct({ html: conflicting, pageUrl: 'https://ferriswheelpress.com/products/a', retrievedAt: '2026-07-13' });
   assert.equal(parsed.status, 'needs-input');
   assert.equal(parsed.decision.reason, 'unresolved-generic-evidence');
   assert.equal(parsed.genericEvidence.warnings[0].code, 'conflicting-evidence');
+  assert.equal(parsed.mediaEligible, false);
 });
 
 test('records named IP and collaboration signals as non-blocking observations', () => {
