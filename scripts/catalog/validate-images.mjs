@@ -43,7 +43,8 @@ export async function validateImageManifest(products, { rootDir = process.cwd(),
         if (image.semanticMatch !== "exact-product") errors.push(`${label}: semanticMatch must be exact-product`);
         if (image.watermark !== false) errors.push(`${label}: watermark review must confirm no visible watermark`);
         if (typeof image.reviewer !== "string" || !image.reviewer.trim()) errors.push(`${label}: reviewer is required`);
-        if (typeof image.reviewedAt !== "string" || !Number.isFinite(Date.parse(image.reviewedAt))) errors.push(`${label}: reviewedAt must be a valid timestamp`);
+        const reviewedAtTime = typeof image.reviewedAt === "string" ? Date.parse(image.reviewedAt) : Number.NaN;
+        if (!Number.isFinite(reviewedAtTime) || new Date(reviewedAtTime).toISOString() !== image.reviewedAt) errors.push(`${label}: reviewedAt must be a valid canonical timestamp`);
         if (typeof image.reviewReason !== "string" || !image.reviewReason.trim()) errors.push(`${label}: reviewReason is required`);
       }
       if (typeof image.alt !== "string" || image.alt.length < 10) errors.push(`${label}: alt text is not descriptive`);

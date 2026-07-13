@@ -79,7 +79,9 @@ test("reviewed unverified images retain decode, size, hash, distinctness, proven
     ["semantic review", async ({ manifest }) => Object.assign(manifest[0].images[0], { semanticMatch: "similar-product" }), /semanticMatch/],
     ["watermark review", async ({ manifest }) => Object.assign(manifest[0].images[0], { watermark: true }), /watermark/],
     ["reviewer", async ({ manifest }) => Object.assign(manifest[0].images[0], { reviewer: "" }), /reviewer/],
-    ["review timestamp", async ({ manifest }) => Object.assign(manifest[0].images[0], { reviewedAt: 0 }), /reviewedAt/],
+    ["numeric review timestamp", async ({ manifest }) => Object.assign(manifest[0].images[0], { reviewedAt: 0 }), /reviewedAt/],
+    ["date-only review timestamp", async ({ manifest }) => Object.assign(manifest[0].images[0], { reviewedAt: "2026-07-14" }), /reviewedAt/],
+    ["offset review timestamp", async ({ manifest }) => Object.assign(manifest[0].images[0], { reviewedAt: "2026-07-14T08:00:00.000+08:00" }), /reviewedAt/],
     ["review reason", async ({ manifest }) => Object.assign(manifest[0].images[0], { reviewReason: "" }), /reviewReason/],
   ]) {
     await t.test(label, async (t) => {
