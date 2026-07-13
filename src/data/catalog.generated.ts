@@ -159,5 +159,3325 @@ export const products: Product[] = [
       }
     ],
     "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-fp-6add2b96",
+    "catalogStatus": "local-concept",
+    "handle": "amber-lacquer-fountain-pen",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-fp-6add2b96-01",
+    "title": "Amber Lacquer Fountain Pen",
+    "category": "Fountain Pens",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/454353",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 52,
+    "currency": "USD",
+    "image": "/products/local-concepts/amber-lacquer-fountain-pen/met-454353-hero.jpg",
+    "imageAlt": "Long amber lacquer pen box with a softly rounded end.",
+    "description": "Amber Lacquer Fountain Pen is a local writing concept shaped by an openly licensed source image. The photographed object provides visual direction only; the final body, filling system, and writing performance are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; filling system and writing performance are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "fountain pen",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-454353-hero",
+        "src": "/products/local-concepts/amber-lacquer-fountain-pen/met-454353-hero.jpg",
+        "localPath": "public/products/local-concepts/amber-lacquer-fountain-pen/met-454353-hero.jpg",
+        "alt": "Long amber lacquer pen box with a softly rounded end.",
+        "width": 2454,
+        "height": 4000,
+        "mimeType": "image/jpeg",
+        "sha256": "3c327bf553fd1aa400865f41eb9f423b334f01cbebd1a10f60de4f8ed1c6e1fe",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/is/original/DP236049.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/454353",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-fp-6add2b96-01",
+        "sku": "SP-LOCAL-FP-6ADD2B96-01",
+        "title": "Fine",
+        "options": {
+          "Nib Size": "Fine"
+        },
+        "price": 52,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-454353-hero"
+      },
+      {
+        "id": "sp-local-fp-6add2b96-02",
+        "sku": "SP-LOCAL-FP-6ADD2B96-02",
+        "title": "Medium",
+        "options": {
+          "Nib Size": "Medium"
+        },
+        "price": 52,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-454353-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-fp-b1e559a1",
+    "catalogStatus": "local-concept",
+    "handle": "archive-brass-nib-fountain-pen",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-fp-b1e559a1-01",
+    "title": "Archive Brass Nib Fountain Pen",
+    "category": "Fountain Pens",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Fountain_pen_nib_(Unsplash).jpg",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 28,
+    "currency": "USD",
+    "image": "/products/local-concepts/archive-brass-nib-fountain-pen/archive-brass-nib-hero.jpg",
+    "imageAlt": "Macro view of a warm brass fountain pen nib on cream paper.",
+    "description": "Archive Brass Nib Fountain Pen is a local writing concept shaped by an openly licensed source image. The photographed object provides visual direction only; the final body, filling system, and writing performance are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; filling system and writing performance are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "fountain pen",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "archive-brass-nib-hero",
+        "src": "/products/local-concepts/archive-brass-nib-fountain-pen/archive-brass-nib-hero.jpg",
+        "localPath": "public/products/local-concepts/archive-brass-nib-fountain-pen/archive-brass-nib-hero.jpg",
+        "alt": "Macro view of a warm brass fountain pen nib on cream paper.",
+        "width": 3372,
+        "height": 2154,
+        "mimeType": "image/jpeg",
+        "sha256": "664ad8043ad3efe312752c3f31f8c5db41e2ea3082c3bb182b0bd9d69bde04b5",
+        "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Fountain_pen_nib_%28Unsplash%29.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:Fountain_pen_nib_(Unsplash).jpg",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "MJ S (seikco)",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-fp-b1e559a1-01",
+        "sku": "SP-LOCAL-FP-B1E559A1-01",
+        "title": "Fine",
+        "options": {
+          "Nib Size": "Fine"
+        },
+        "price": 28,
+        "currency": "USD",
+        "available": true,
+        "imageId": "archive-brass-nib-hero"
+      },
+      {
+        "id": "sp-local-fp-b1e559a1-02",
+        "sku": "SP-LOCAL-FP-B1E559A1-02",
+        "title": "Medium",
+        "options": {
+          "Nib Size": "Medium"
+        },
+        "price": 28,
+        "currency": "USD",
+        "available": true,
+        "imageId": "archive-brass-nib-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-fp-ed78b5f2",
+    "catalogStatus": "local-concept",
+    "handle": "archive-bronze-fountain-pen",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-fp-ed78b5f2-01",
+    "title": "Archive Bronze Fountain Pen",
+    "category": "Fountain Pens",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/443174",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 44,
+    "currency": "USD",
+    "image": "/products/local-concepts/archive-bronze-fountain-pen/met-443174-hero.jpg",
+    "imageAlt": "Long bronze pen box with fine pierced decoration.",
+    "description": "Archive Bronze Fountain Pen is a local writing concept shaped by an openly licensed source image. The photographed object provides visual direction only; the final body, filling system, and writing performance are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; filling system and writing performance are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "fountain pen",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-443174-hero",
+        "src": "/products/local-concepts/archive-bronze-fountain-pen/met-443174-hero.jpg",
+        "localPath": "public/products/local-concepts/archive-bronze-fountain-pen/met-443174-hero.jpg",
+        "alt": "Long bronze pen box with fine pierced decoration.",
+        "width": 2048,
+        "height": 2048,
+        "mimeType": "image/jpeg",
+        "sha256": "b73c52a50603b644eb3bc904925a0e0a10bf9998110a92da7c1444e04a73966b",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/is/original/DP13.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/443174",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-fp-ed78b5f2-01",
+        "sku": "SP-LOCAL-FP-ED78B5F2-01",
+        "title": "Fine",
+        "options": {
+          "Nib Size": "Fine"
+        },
+        "price": 44,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-443174-hero"
+      },
+      {
+        "id": "sp-local-fp-ed78b5f2-02",
+        "sku": "SP-LOCAL-FP-ED78B5F2-02",
+        "title": "Medium",
+        "options": {
+          "Nib Size": "Medium"
+        },
+        "price": 44,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-443174-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-fp-478d066c",
+    "catalogStatus": "local-concept",
+    "handle": "blossom-writing-set-fountain-pen",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-fp-478d066c-01",
+    "title": "Blossom Writing Set Fountain Pen",
+    "category": "Fountain Pens",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/893723",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 36,
+    "currency": "USD",
+    "image": "/products/local-concepts/blossom-writing-set-fountain-pen/met-893723-hero.jpg",
+    "imageAlt": "Layered pink floral writing necessaire with a fitted lid.",
+    "description": "Blossom Writing Set Fountain Pen is a local writing concept shaped by an openly licensed source image. The photographed object provides visual direction only; the final body, filling system, and writing performance are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; filling system and writing performance are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "fountain pen",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-893723-hero",
+        "src": "/products/local-concepts/blossom-writing-set-fountain-pen/met-893723-hero.jpg",
+        "localPath": "public/products/local-concepts/blossom-writing-set-fountain-pen/met-893723-hero.jpg",
+        "alt": "Layered pink floral writing necessaire with a fitted lid.",
+        "width": 4000,
+        "height": 3192,
+        "mimeType": "image/jpeg",
+        "sha256": "2b2d40153d3e91285d14dbce5a0b1738f57b0d59b7fcad09e4755f755e28d6a1",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/es/original/DP-33508-001.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/893723",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-fp-478d066c-01",
+        "sku": "SP-LOCAL-FP-478D066C-01",
+        "title": "Fine",
+        "options": {
+          "Nib Size": "Fine"
+        },
+        "price": 36,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-893723-hero"
+      },
+      {
+        "id": "sp-local-fp-478d066c-02",
+        "sku": "SP-LOCAL-FP-478D066C-02",
+        "title": "Medium",
+        "options": {
+          "Nib Size": "Medium"
+        },
+        "price": 36,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-893723-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-fp-d53e2cf5",
+    "catalogStatus": "local-concept",
+    "handle": "bronze-rail-fountain-pen",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-fp-d53e2cf5-01",
+    "title": "Bronze Rail Fountain Pen",
+    "category": "Fountain Pens",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/443578",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 40,
+    "currency": "USD",
+    "image": "/products/local-concepts/bronze-rail-fountain-pen/met-443578-hero.jpg",
+    "imageAlt": "Long bronze pen case with a square inkwell attachment on a pale background.",
+    "description": "Bronze Rail Fountain Pen is a local writing concept shaped by an openly licensed source image. The photographed object provides visual direction only; the final body, filling system, and writing performance are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; filling system and writing performance are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "fountain pen",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-443578-hero",
+        "src": "/products/local-concepts/bronze-rail-fountain-pen/met-443578-hero.jpg",
+        "localPath": "public/products/local-concepts/bronze-rail-fountain-pen/met-443578-hero.jpg",
+        "alt": "Long bronze pen case with a square inkwell attachment on a pale background.",
+        "width": 1650,
+        "height": 501,
+        "mimeType": "image/jpeg",
+        "sha256": "88f253c519101a3437093554e508094a860fb06eea77147899447da77eb1c955",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/is/original/sf90-3-4a.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/443578",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-fp-d53e2cf5-01",
+        "sku": "SP-LOCAL-FP-D53E2CF5-01",
+        "title": "Fine",
+        "options": {
+          "Nib Size": "Fine"
+        },
+        "price": 40,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-443578-hero"
+      },
+      {
+        "id": "sp-local-fp-d53e2cf5-02",
+        "sku": "SP-LOCAL-FP-D53E2CF5-02",
+        "title": "Medium",
+        "options": {
+          "Nib Size": "Medium"
+        },
+        "price": 40,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-443578-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-fp-01cf3811",
+    "catalogStatus": "local-concept",
+    "handle": "coral-lacquer-fountain-pen",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-fp-01cf3811-01",
+    "title": "Coral Lacquer Fountain Pen",
+    "category": "Fountain Pens",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/453502",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 40,
+    "currency": "USD",
+    "image": "/products/local-concepts/coral-lacquer-fountain-pen/met-453502-hero.jpg",
+    "imageAlt": "Long coral lacquer pen box with painted figures and dark edges.",
+    "description": "Coral Lacquer Fountain Pen is a local writing concept shaped by an openly licensed source image. The photographed object provides visual direction only; the final body, filling system, and writing performance are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; filling system and writing performance are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "fountain pen",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-453502-hero",
+        "src": "/products/local-concepts/coral-lacquer-fountain-pen/met-453502-hero.jpg",
+        "localPath": "public/products/local-concepts/coral-lacquer-fountain-pen/met-453502-hero.jpg",
+        "alt": "Long coral lacquer pen box with painted figures and dark edges.",
+        "width": 2068,
+        "height": 505,
+        "mimeType": "image/jpeg",
+        "sha256": "b6c22e6c68a2488ab57e3e829333f76f22bedcf98e38aeaee6f0f8f2ea248e76",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/is/original/sf67-206-2a.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/453502",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-fp-01cf3811-01",
+        "sku": "SP-LOCAL-FP-01CF3811-01",
+        "title": "Fine",
+        "options": {
+          "Nib Size": "Fine"
+        },
+        "price": 40,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-453502-hero"
+      },
+      {
+        "id": "sp-local-fp-01cf3811-02",
+        "sku": "SP-LOCAL-FP-01CF3811-02",
+        "title": "Medium",
+        "options": {
+          "Nib Size": "Medium"
+        },
+        "price": 40,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-453502-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-fp-96f9be18",
+    "catalogStatus": "local-concept",
+    "handle": "etched-panel-fountain-pen",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-fp-96f9be18-01",
+    "title": "Etched Panel Fountain Pen",
+    "category": "Fountain Pens",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/452788",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 28,
+    "currency": "USD",
+    "image": "/products/local-concepts/etched-panel-fountain-pen/met-452788-hero.jpg",
+    "imageAlt": "Rectangular gold-toned pen box with an etched panel design.",
+    "description": "Etched Panel Fountain Pen is a local writing concept shaped by an openly licensed source image. The photographed object provides visual direction only; the final body, filling system, and writing performance are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; filling system and writing performance are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "fountain pen",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-452788-hero",
+        "src": "/products/local-concepts/etched-panel-fountain-pen/met-452788-hero.jpg",
+        "localPath": "public/products/local-concepts/etched-panel-fountain-pen/met-452788-hero.jpg",
+        "alt": "Rectangular gold-toned pen box with an etched panel design.",
+        "width": 1605,
+        "height": 598,
+        "mimeType": "image/jpeg",
+        "sha256": "2c985701d120cea18788b7a190c782d4970bb34e32e7a0f7b1ff2c7ae7fbc268",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/is/original/sf1975-350a.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/452788",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-fp-96f9be18-01",
+        "sku": "SP-LOCAL-FP-96F9BE18-01",
+        "title": "Fine",
+        "options": {
+          "Nib Size": "Fine"
+        },
+        "price": 28,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-452788-hero"
+      },
+      {
+        "id": "sp-local-fp-96f9be18-02",
+        "sku": "SP-LOCAL-FP-96F9BE18-02",
+        "title": "Medium",
+        "options": {
+          "Nib Size": "Medium"
+        },
+        "price": 28,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-452788-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-fp-ebc2820d",
+    "catalogStatus": "local-concept",
+    "handle": "geometric-inlay-fountain-pen",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-fp-ebc2820d-01",
+    "title": "Geometric Inlay Fountain Pen",
+    "category": "Fountain Pens",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/454768",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 28,
+    "currency": "USD",
+    "image": "/products/local-concepts/geometric-inlay-fountain-pen/met-454768-hero.jpg",
+    "imageAlt": "Rectangular writing box with dark geometric inlay on a pale background.",
+    "description": "Geometric Inlay Fountain Pen is a local writing concept shaped by an openly licensed source image. The photographed object provides visual direction only; the final body, filling system, and writing performance are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; filling system and writing performance are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "fountain pen",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-454768-hero",
+        "src": "/products/local-concepts/geometric-inlay-fountain-pen/met-454768-hero.jpg",
+        "localPath": "public/products/local-concepts/geometric-inlay-fountain-pen/met-454768-hero.jpg",
+        "alt": "Rectangular writing box with dark geometric inlay on a pale background.",
+        "width": 3859,
+        "height": 2037,
+        "mimeType": "image/jpeg",
+        "sha256": "54bcb2b172d3233c3ce593132c59d2e4bd629ea5f3bc8610ce9f3bed01a6dc8f",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/is/original/DP116016.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/454768",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-fp-ebc2820d-01",
+        "sku": "SP-LOCAL-FP-EBC2820D-01",
+        "title": "Fine",
+        "options": {
+          "Nib Size": "Fine"
+        },
+        "price": 28,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-454768-hero"
+      },
+      {
+        "id": "sp-local-fp-ebc2820d-02",
+        "sku": "SP-LOCAL-FP-EBC2820D-02",
+        "title": "Medium",
+        "options": {
+          "Nib Size": "Medium"
+        },
+        "price": 28,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-454768-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-fp-01c0f882",
+    "catalogStatus": "local-concept",
+    "handle": "gilded-capsule-fountain-pen",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-fp-01c0f882-01",
+    "title": "Gilded Capsule Fountain Pen",
+    "category": "Fountain Pens",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/444536",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 52,
+    "currency": "USD",
+    "image": "/products/local-concepts/gilded-capsule-fountain-pen/met-444536-hero.jpg",
+    "imageAlt": "Rounded gold-toned pen box with engraved surface details.",
+    "description": "Gilded Capsule Fountain Pen is a local writing concept shaped by an openly licensed source image. The photographed object provides visual direction only; the final body, filling system, and writing performance are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; filling system and writing performance are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "fountain pen",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-444536-hero",
+        "src": "/products/local-concepts/gilded-capsule-fountain-pen/met-444536-hero.jpg",
+        "localPath": "public/products/local-concepts/gilded-capsule-fountain-pen/met-444536-hero.jpg",
+        "alt": "Rounded gold-toned pen box with engraved surface details.",
+        "width": 4000,
+        "height": 3000,
+        "mimeType": "image/jpeg",
+        "sha256": "491819cfd662785b922931e1b7514c9724a401bc27734a01b33e0b0c74dc4871",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/is/original/DP-17253-002.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/444536",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-fp-01c0f882-01",
+        "sku": "SP-LOCAL-FP-01C0F882-01",
+        "title": "Fine",
+        "options": {
+          "Nib Size": "Fine"
+        },
+        "price": 52,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-444536-hero"
+      },
+      {
+        "id": "sp-local-fp-01c0f882-02",
+        "sku": "SP-LOCAL-FP-01C0F882-02",
+        "title": "Medium",
+        "options": {
+          "Nib Size": "Medium"
+        },
+        "price": 52,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-444536-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-fp-92b1db26",
+    "catalogStatus": "local-concept",
+    "handle": "golden-atelier-fountain-pen",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-fp-92b1db26-01",
+    "title": "Golden Atelier Fountain Pen",
+    "category": "Fountain Pens",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/788362",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 36,
+    "currency": "USD",
+    "image": "/products/local-concepts/golden-atelier-fountain-pen/met-788362-hero.jpg",
+    "imageAlt": "Gold-toned fitted pen case and slim writing component on a gray background.",
+    "description": "Golden Atelier Fountain Pen is a local writing concept shaped by an openly licensed source image. The photographed object provides visual direction only; the final body, filling system, and writing performance are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; filling system and writing performance are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "fountain pen",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-788362-hero",
+        "src": "/products/local-concepts/golden-atelier-fountain-pen/met-788362-hero.jpg",
+        "localPath": "public/products/local-concepts/golden-atelier-fountain-pen/met-788362-hero.jpg",
+        "alt": "Gold-toned fitted pen case and slim writing component on a gray background.",
+        "width": 4000,
+        "height": 2537,
+        "mimeType": "image/jpeg",
+        "sha256": "e80d9a2561656431b5094bc9d1b6b7793020445dcb5a07bfb2ef8aa40d6d327c",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/is/original/DP-19012-002.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/788362",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-fp-92b1db26-01",
+        "sku": "SP-LOCAL-FP-92B1DB26-01",
+        "title": "Fine",
+        "options": {
+          "Nib Size": "Fine"
+        },
+        "price": 36,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-788362-hero"
+      },
+      {
+        "id": "sp-local-fp-92b1db26-02",
+        "sku": "SP-LOCAL-FP-92B1DB26-02",
+        "title": "Medium",
+        "options": {
+          "Nib Size": "Medium"
+        },
+        "price": 36,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-788362-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-fp-c1439836",
+    "catalogStatus": "local-concept",
+    "handle": "graphite-archive-fountain-pen",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-fp-c1439836-01",
+    "title": "Graphite Archive Fountain Pen",
+    "category": "Fountain Pens",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/446994",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 48,
+    "currency": "USD",
+    "image": "/products/local-concepts/graphite-archive-fountain-pen/met-446994-hero.jpg",
+    "imageAlt": "Long dark metal pen box on a neutral museum background.",
+    "description": "Graphite Archive Fountain Pen is a local writing concept shaped by an openly licensed source image. The photographed object provides visual direction only; the final body, filling system, and writing performance are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; filling system and writing performance are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "fountain pen",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-446994-hero",
+        "src": "/products/local-concepts/graphite-archive-fountain-pen/met-446994-hero.jpg",
+        "localPath": "public/products/local-concepts/graphite-archive-fountain-pen/met-446994-hero.jpg",
+        "alt": "Long dark metal pen box on a neutral museum background.",
+        "width": 3913,
+        "height": 2931,
+        "mimeType": "image/jpeg",
+        "sha256": "dd5de79474139f306c4e79caab837f125854e4e371557625a6c38b1a7d72bcca",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/is/original/DP258386.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/446994",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-fp-c1439836-01",
+        "sku": "SP-LOCAL-FP-C1439836-01",
+        "title": "Fine",
+        "options": {
+          "Nib Size": "Fine"
+        },
+        "price": 48,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-446994-hero"
+      },
+      {
+        "id": "sp-local-fp-c1439836-02",
+        "sku": "SP-LOCAL-FP-C1439836-02",
+        "title": "Medium",
+        "options": {
+          "Nib Size": "Medium"
+        },
+        "price": 48,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-446994-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-fp-0936f937",
+    "catalogStatus": "local-concept",
+    "handle": "ivory-fluted-fountain-pen",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-fp-0936f937-01",
+    "title": "Ivory Fluted Fountain Pen",
+    "category": "Fountain Pens",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/210036",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 32,
+    "currency": "USD",
+    "image": "/products/local-concepts/ivory-fluted-fountain-pen/met-210036-hero.jpg",
+    "imageAlt": "White fluted pen component with a black clip on gray.",
+    "description": "Ivory Fluted Fountain Pen is a local writing concept shaped by an openly licensed source image. The photographed object provides visual direction only; the final body, filling system, and writing performance are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; filling system and writing performance are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "fountain pen",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-210036-hero",
+        "src": "/products/local-concepts/ivory-fluted-fountain-pen/met-210036-hero.jpg",
+        "localPath": "public/products/local-concepts/ivory-fluted-fountain-pen/met-210036-hero.jpg",
+        "alt": "White fluted pen component with a black clip on gray.",
+        "width": 1972,
+        "height": 1188,
+        "mimeType": "image/jpeg",
+        "sha256": "07bcb2a332ea5ef4e82a61ebcd02ca5e60ea47a623c95b5e4136d5d6d7e7a1d4",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/es/original/189784.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/210036",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-fp-0936f937-01",
+        "sku": "SP-LOCAL-FP-0936F937-01",
+        "title": "Fine",
+        "options": {
+          "Nib Size": "Fine"
+        },
+        "price": 32,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-210036-hero"
+      },
+      {
+        "id": "sp-local-fp-0936f937-02",
+        "sku": "SP-LOCAL-FP-0936F937-02",
+        "title": "Medium",
+        "options": {
+          "Nib Size": "Medium"
+        },
+        "price": 32,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-210036-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-fp-35a2b33a",
+    "catalogStatus": "local-concept",
+    "handle": "koi-lacquer-fountain-pen",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-fp-35a2b33a-01",
+    "title": "Koi Lacquer Fountain Pen",
+    "category": "Fountain Pens",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Fountain_pen_body.jpg",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 32,
+    "currency": "USD",
+    "image": "/products/local-concepts/koi-lacquer-fountain-pen/koi-lacquer-body-hero.jpg",
+    "imageAlt": "Black fountain pen body and cap with hand-painted red koi motifs.",
+    "description": "Koi Lacquer Fountain Pen is a local writing concept shaped by an openly licensed source image. The photographed object provides visual direction only; the final body, filling system, and writing performance are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; filling system and writing performance are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "fountain pen",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "koi-lacquer-body-hero",
+        "src": "/products/local-concepts/koi-lacquer-fountain-pen/koi-lacquer-body-hero.jpg",
+        "localPath": "public/products/local-concepts/koi-lacquer-fountain-pen/koi-lacquer-body-hero.jpg",
+        "alt": "Black fountain pen body and cap with hand-painted red koi motifs.",
+        "width": 2000,
+        "height": 2000,
+        "mimeType": "image/jpeg",
+        "sha256": "b10970e721c3e6f718625cb15d5dbb78725445cf9fedcaa06bedfa7288b92fdb",
+        "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Fountain_pen_body.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:Fountain_pen_body.jpg",
+        "licenseId": "cc-by-sa-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "creator": "Baogao1616",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-fp-35a2b33a-01",
+        "sku": "SP-LOCAL-FP-35A2B33A-01",
+        "title": "Fine",
+        "options": {
+          "Nib Size": "Fine"
+        },
+        "price": 32,
+        "currency": "USD",
+        "available": true,
+        "imageId": "koi-lacquer-body-hero"
+      },
+      {
+        "id": "sp-local-fp-35a2b33a-02",
+        "sku": "SP-LOCAL-FP-35A2B33A-02",
+        "title": "Medium",
+        "options": {
+          "Nib Size": "Medium"
+        },
+        "price": 32,
+        "currency": "USD",
+        "available": true,
+        "imageId": "koi-lacquer-body-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-fp-61a8198f",
+    "catalogStatus": "local-concept",
+    "handle": "midnight-inlay-fountain-pen",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-fp-61a8198f-01",
+    "title": "Midnight Inlay Fountain Pen",
+    "category": "Fountain Pens",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/208860",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 32,
+    "currency": "USD",
+    "image": "/products/local-concepts/midnight-inlay-fountain-pen/met-208860-hero.jpg",
+    "imageAlt": "Dark rectangular writing box with red and silver geometric inlay.",
+    "description": "Midnight Inlay Fountain Pen is a local writing concept shaped by an openly licensed source image. The photographed object provides visual direction only; the final body, filling system, and writing performance are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; filling system and writing performance are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "fountain pen",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-208860-hero",
+        "src": "/products/local-concepts/midnight-inlay-fountain-pen/met-208860-hero.jpg",
+        "localPath": "public/products/local-concepts/midnight-inlay-fountain-pen/met-208860-hero.jpg",
+        "alt": "Dark rectangular writing box with red and silver geometric inlay.",
+        "width": 3811,
+        "height": 3049,
+        "mimeType": "image/jpeg",
+        "sha256": "374d0ecd249ac73fc12bc5b9cdde81f6bcff5774134e30e9879f49999a1c74c9",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/es/original/DT278288.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/208860",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-fp-61a8198f-01",
+        "sku": "SP-LOCAL-FP-61A8198F-01",
+        "title": "Fine",
+        "options": {
+          "Nib Size": "Fine"
+        },
+        "price": 32,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-208860-hero"
+      },
+      {
+        "id": "sp-local-fp-61a8198f-02",
+        "sku": "SP-LOCAL-FP-61A8198F-02",
+        "title": "Medium",
+        "options": {
+          "Nib Size": "Medium"
+        },
+        "price": 32,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-208860-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-fp-5fbc9115",
+    "catalogStatus": "local-concept",
+    "handle": "pearl-line-fountain-pen",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-fp-5fbc9115-01",
+    "title": "Pearl Line Fountain Pen",
+    "category": "Fountain Pens",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/210037",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 36,
+    "currency": "USD",
+    "image": "/products/local-concepts/pearl-line-fountain-pen/met-210037-hero.jpg",
+    "imageAlt": "Slender pale pen handle with subtle linear decoration.",
+    "description": "Pearl Line Fountain Pen is a local writing concept shaped by an openly licensed source image. The photographed object provides visual direction only; the final body, filling system, and writing performance are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; filling system and writing performance are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "fountain pen",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-210037-hero",
+        "src": "/products/local-concepts/pearl-line-fountain-pen/met-210037-hero.jpg",
+        "localPath": "public/products/local-concepts/pearl-line-fountain-pen/met-210037-hero.jpg",
+        "alt": "Slender pale pen handle with subtle linear decoration.",
+        "width": 1980,
+        "height": 1032,
+        "mimeType": "image/jpeg",
+        "sha256": "a688ae2e5c9e085d55265977290b1fc32484cf8fe92558b184b7377eadc71c31",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/es/original/189785.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/210037",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-fp-5fbc9115-01",
+        "sku": "SP-LOCAL-FP-5FBC9115-01",
+        "title": "Fine",
+        "options": {
+          "Nib Size": "Fine"
+        },
+        "price": 36,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-210037-hero"
+      },
+      {
+        "id": "sp-local-fp-5fbc9115-02",
+        "sku": "SP-LOCAL-FP-5FBC9115-02",
+        "title": "Medium",
+        "options": {
+          "Nib Size": "Medium"
+        },
+        "price": 36,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-210037-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-fp-43d27076",
+    "catalogStatus": "local-concept",
+    "handle": "rose-lacquer-fountain-pen",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-fp-43d27076-01",
+    "title": "Rose Lacquer Fountain Pen",
+    "category": "Fountain Pens",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/451951",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 48,
+    "currency": "USD",
+    "image": "/products/local-concepts/rose-lacquer-fountain-pen/met-451951-hero.jpg",
+    "imageAlt": "Long rose-toned lacquer pen box with painted floral details.",
+    "description": "Rose Lacquer Fountain Pen is a local writing concept shaped by an openly licensed source image. The photographed object provides visual direction only; the final body, filling system, and writing performance are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; filling system and writing performance are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "fountain pen",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-451951-hero",
+        "src": "/products/local-concepts/rose-lacquer-fountain-pen/met-451951-hero.jpg",
+        "localPath": "public/products/local-concepts/rose-lacquer-fountain-pen/met-451951-hero.jpg",
+        "alt": "Long rose-toned lacquer pen box with painted floral details.",
+        "width": 2028,
+        "height": 468,
+        "mimeType": "image/jpeg",
+        "sha256": "cc8d8bc983c26ac35f7f582ea09ceb854195da062f8db693a457922a29ba76b4",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/is/original/sf67-206-3b.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/451951",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-fp-43d27076-01",
+        "sku": "SP-LOCAL-FP-43D27076-01",
+        "title": "Fine",
+        "options": {
+          "Nib Size": "Fine"
+        },
+        "price": 48,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-451951-hero"
+      },
+      {
+        "id": "sp-local-fp-43d27076-02",
+        "sku": "SP-LOCAL-FP-43D27076-02",
+        "title": "Medium",
+        "options": {
+          "Nib Size": "Medium"
+        },
+        "price": 48,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-451951-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-fp-a07f128d",
+    "catalogStatus": "local-concept",
+    "handle": "silver-clip-fountain-pen",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-fp-a07f128d-01",
+    "title": "Silver Clip Fountain Pen",
+    "category": "Fountain Pens",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/453201",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 44,
+    "currency": "USD",
+    "image": "/products/local-concepts/silver-clip-fountain-pen/met-453201-hero.jpg",
+    "imageAlt": "Long silver-toned pen case with a compact square inkwell attachment.",
+    "description": "Silver Clip Fountain Pen is a local writing concept shaped by an openly licensed source image. The photographed object provides visual direction only; the final body, filling system, and writing performance are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; filling system and writing performance are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "fountain pen",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-453201-hero",
+        "src": "/products/local-concepts/silver-clip-fountain-pen/met-453201-hero.jpg",
+        "localPath": "public/products/local-concepts/silver-clip-fountain-pen/met-453201-hero.jpg",
+        "alt": "Long silver-toned pen case with a compact square inkwell attachment.",
+        "width": 2100,
+        "height": 522,
+        "mimeType": "image/jpeg",
+        "sha256": "390588f0341f810c3c87f45ea032a4568fab53b6188dbe59091b3ee47135efb0",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/is/original/sf1982-478-6a.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/453201",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-fp-a07f128d-01",
+        "sku": "SP-LOCAL-FP-A07F128D-01",
+        "title": "Fine",
+        "options": {
+          "Nib Size": "Fine"
+        },
+        "price": 44,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-453201-hero"
+      },
+      {
+        "id": "sp-local-fp-a07f128d-02",
+        "sku": "SP-LOCAL-FP-A07F128D-02",
+        "title": "Medium",
+        "options": {
+          "Nib Size": "Medium"
+        },
+        "price": 44,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-453201-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-fp-12cbd0c2",
+    "catalogStatus": "local-concept",
+    "handle": "turquoise-writing-set-fountain-pen",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-fp-12cbd0c2-01",
+    "title": "Turquoise Writing Set Fountain Pen",
+    "category": "Fountain Pens",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/187228",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 40,
+    "currency": "USD",
+    "image": "/products/local-concepts/turquoise-writing-set-fountain-pen/met-187228-hero.jpg",
+    "imageAlt": "Turquoise fitted writing case with small vessels and pen components.",
+    "description": "Turquoise Writing Set Fountain Pen is a local writing concept shaped by an openly licensed source image. The photographed object provides visual direction only; the final body, filling system, and writing performance are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; filling system and writing performance are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "fountain pen",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-187228-hero",
+        "src": "/products/local-concepts/turquoise-writing-set-fountain-pen/met-187228-hero.jpg",
+        "localPath": "public/products/local-concepts/turquoise-writing-set-fountain-pen/met-187228-hero.jpg",
+        "alt": "Turquoise fitted writing case with small vessels and pen components.",
+        "width": 4000,
+        "height": 3200,
+        "mimeType": "image/jpeg",
+        "sha256": "5250c5ea85fee41d05b84b4676fd9a2a0a393043c95cb5f7b9ad81bff5778118",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/es/original/DP-16194-080.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/187228",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-fp-12cbd0c2-01",
+        "sku": "SP-LOCAL-FP-12CBD0C2-01",
+        "title": "Fine",
+        "options": {
+          "Nib Size": "Fine"
+        },
+        "price": 40,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-187228-hero"
+      },
+      {
+        "id": "sp-local-fp-12cbd0c2-02",
+        "sku": "SP-LOCAL-FP-12CBD0C2-02",
+        "title": "Medium",
+        "options": {
+          "Nib Size": "Medium"
+        },
+        "price": 40,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-187228-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-fp-7b523bbf",
+    "catalogStatus": "local-concept",
+    "handle": "verdigris-round-fountain-pen",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-fp-7b523bbf-01",
+    "title": "Verdigris Round Fountain Pen",
+    "category": "Fountain Pens",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/250602",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 48,
+    "currency": "USD",
+    "image": "/products/local-concepts/verdigris-round-fountain-pen/met-250602-hero.jpg",
+    "imageAlt": "Straight green-patinated bronze stylus with a rounded terminal.",
+    "description": "Verdigris Round Fountain Pen is a local writing concept shaped by an openly licensed source image. The photographed object provides visual direction only; the final body, filling system, and writing performance are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; filling system and writing performance are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "fountain pen",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-250602-hero",
+        "src": "/products/local-concepts/verdigris-round-fountain-pen/met-250602-hero.jpg",
+        "localPath": "public/products/local-concepts/verdigris-round-fountain-pen/met-250602-hero.jpg",
+        "alt": "Straight green-patinated bronze stylus with a rounded terminal.",
+        "width": 1960,
+        "height": 1880,
+        "mimeType": "image/jpeg",
+        "sha256": "063548fa4e7b5e119d10225ae9ab89387a2c624d25546629a80f8d880b44e3ed",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP20498.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/250602",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-fp-7b523bbf-01",
+        "sku": "SP-LOCAL-FP-7B523BBF-01",
+        "title": "Fine",
+        "options": {
+          "Nib Size": "Fine"
+        },
+        "price": 48,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-250602-hero"
+      },
+      {
+        "id": "sp-local-fp-7b523bbf-02",
+        "sku": "SP-LOCAL-FP-7B523BBF-02",
+        "title": "Medium",
+        "options": {
+          "Nib Size": "Medium"
+        },
+        "price": 48,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-250602-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-fp-1cdf36a8",
+    "catalogStatus": "local-concept",
+    "handle": "verdigris-slim-fountain-pen",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-fp-1cdf36a8-01",
+    "title": "Verdigris Slim Fountain Pen",
+    "category": "Fountain Pens",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/252502",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 44,
+    "currency": "USD",
+    "image": "/products/local-concepts/verdigris-slim-fountain-pen/met-252502-hero.jpg",
+    "imageAlt": "Slender green-patinated bronze stylus centered on a neutral background.",
+    "description": "Verdigris Slim Fountain Pen is a local writing concept shaped by an openly licensed source image. The photographed object provides visual direction only; the final body, filling system, and writing performance are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; filling system and writing performance are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "fountain pen",
+      "local concept",
+      "archive direction"
+    ],
+    "images": [
+      {
+        "id": "met-252502-hero",
+        "src": "/products/local-concepts/verdigris-slim-fountain-pen/met-252502-hero.jpg",
+        "localPath": "public/products/local-concepts/verdigris-slim-fountain-pen/met-252502-hero.jpg",
+        "alt": "Slender green-patinated bronze stylus centered on a neutral background.",
+        "width": 1968,
+        "height": 1632,
+        "mimeType": "image/jpeg",
+        "sha256": "032f7193e865f16ded3db5f6e35bcaeaf7db3a8ccc0bba9528d48460038d1982",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP20678.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/252502",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-fp-1cdf36a8-01",
+        "sku": "SP-LOCAL-FP-1CDF36A8-01",
+        "title": "Fine",
+        "options": {
+          "Nib Size": "Fine"
+        },
+        "price": 44,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-252502-hero"
+      },
+      {
+        "id": "sp-local-fp-1cdf36a8-02",
+        "sku": "SP-LOCAL-FP-1CDF36A8-02",
+        "title": "Medium",
+        "options": {
+          "Nib Size": "Medium"
+        },
+        "price": 44,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-252502-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-ink-366bb6b3",
+    "catalogStatus": "local-concept",
+    "handle": "aqua-orb-ink",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-ink-366bb6b3-01",
+    "title": "Aqua Orb Ink",
+    "category": "Inks",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/196102",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 22,
+    "currency": "USD",
+    "image": "/products/local-concepts/aqua-orb-ink/met-196102-hero.jpg",
+    "imageAlt": "Clear blue glass inkwell with a spherical reservoir and flat base.",
+    "description": "Aqua Orb Ink is a local ink concept using an openly licensed inkwell image as visual direction. The photographed vessel is not stocked merchandise; colour, formula, and compatibility are not finalized.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; formulation and pen compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "ink",
+      "local concept",
+      "inkwell direction"
+    ],
+    "images": [
+      {
+        "id": "met-196102-hero",
+        "src": "/products/local-concepts/aqua-orb-ink/met-196102-hero.jpg",
+        "localPath": "public/products/local-concepts/aqua-orb-ink/met-196102-hero.jpg",
+        "alt": "Clear blue glass inkwell with a spherical reservoir and flat base.",
+        "width": 4000,
+        "height": 2727,
+        "mimeType": "image/jpeg",
+        "sha256": "f8543100f0c557b514176d746ecead483f6636dd54e18abc92397bd15315ca76",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/es/original/DP-44669-004.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/196102",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-ink-366bb6b3-01",
+        "sku": "SP-LOCAL-INK-366BB6B3-01",
+        "title": "30 ml",
+        "options": {
+          "Bottle Size": "30 ml"
+        },
+        "price": 22,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-196102-hero"
+      },
+      {
+        "id": "sp-local-ink-366bb6b3-02",
+        "sku": "SP-LOCAL-INK-366BB6B3-02",
+        "title": "50 ml",
+        "options": {
+          "Bottle Size": "50 ml"
+        },
+        "price": 22,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-196102-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-ink-e88109e9",
+    "catalogStatus": "local-concept",
+    "handle": "bronze-goblet-ink",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-ink-e88109e9-01",
+    "title": "Bronze Goblet Ink",
+    "category": "Inks",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/195729",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 20,
+    "currency": "USD",
+    "image": "/products/local-concepts/bronze-goblet-ink/met-195729-hero.jpg",
+    "imageAlt": "Footed bronze-toned inkwell with a softly rounded bowl.",
+    "description": "Bronze Goblet Ink is a local ink concept using an openly licensed inkwell image as visual direction. The photographed vessel is not stocked merchandise; colour, formula, and compatibility are not finalized.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; formulation and pen compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "ink",
+      "local concept",
+      "inkwell direction"
+    ],
+    "images": [
+      {
+        "id": "met-195729-hero",
+        "src": "/products/local-concepts/bronze-goblet-ink/met-195729-hero.jpg",
+        "localPath": "public/products/local-concepts/bronze-goblet-ink/met-195729-hero.jpg",
+        "alt": "Footed bronze-toned inkwell with a softly rounded bowl.",
+        "width": 3735,
+        "height": 4000,
+        "mimeType": "image/jpeg",
+        "sha256": "ca285cd90ec51c2b297e5ca7039a1217454053b59f5653359be21223ffaffca9",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/es/original/DP-22309-001.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/195729",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-ink-e88109e9-01",
+        "sku": "SP-LOCAL-INK-E88109E9-01",
+        "title": "30 ml",
+        "options": {
+          "Bottle Size": "30 ml"
+        },
+        "price": 20,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-195729-hero"
+      },
+      {
+        "id": "sp-local-ink-e88109e9-02",
+        "sku": "SP-LOCAL-INK-E88109E9-02",
+        "title": "50 ml",
+        "options": {
+          "Bottle Size": "50 ml"
+        },
+        "price": 20,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-195729-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-ink-eb94ebfc",
+    "catalogStatus": "local-concept",
+    "handle": "carved-cross-ink",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-ink-eb94ebfc-01",
+    "title": "Carved Cross Ink",
+    "category": "Inks",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/449501",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 22,
+    "currency": "USD",
+    "image": "/products/local-concepts/carved-cross-ink/met-449501-hero.jpg",
+    "imageAlt": "Carved stone inkwell with a cross-shaped lobed outline.",
+    "description": "Carved Cross Ink is a local ink concept using an openly licensed inkwell image as visual direction. The photographed vessel is not stocked merchandise; colour, formula, and compatibility are not finalized.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; formulation and pen compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "ink",
+      "local concept",
+      "inkwell direction"
+    ],
+    "images": [
+      {
+        "id": "met-449501-hero",
+        "src": "/products/local-concepts/carved-cross-ink/met-449501-hero.jpg",
+        "localPath": "public/products/local-concepts/carved-cross-ink/met-449501-hero.jpg",
+        "alt": "Carved stone inkwell with a cross-shaped lobed outline.",
+        "width": 4000,
+        "height": 3156,
+        "mimeType": "image/jpeg",
+        "sha256": "d684e4c501987d468c642965c29927aa890f8e636b51f0e33d2f9145593577d1",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/is/original/DP247331.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/449501",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-ink-eb94ebfc-01",
+        "sku": "SP-LOCAL-INK-EB94EBFC-01",
+        "title": "30 ml",
+        "options": {
+          "Bottle Size": "30 ml"
+        },
+        "price": 22,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-449501-hero"
+      },
+      {
+        "id": "sp-local-ink-eb94ebfc-02",
+        "sku": "SP-LOCAL-INK-EB94EBFC-02",
+        "title": "50 ml",
+        "options": {
+          "Bottle Size": "50 ml"
+        },
+        "price": 22,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-449501-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-ink-b5daa19f",
+    "catalogStatus": "local-concept",
+    "handle": "celadon-studio-ink",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-ink-b5daa19f-01",
+    "title": "Celadon Studio Ink",
+    "category": "Inks",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Inkwell_MET_DP250022.jpg",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 18,
+    "currency": "USD",
+    "image": "/products/local-concepts/celadon-studio-ink/celadon-studio-ink-hero.jpg",
+    "imageAlt": "Green and cream glazed ceramic inkwell on a neutral museum background.",
+    "description": "Celadon Studio Ink is a local ink concept using an openly licensed inkwell image as visual direction. The photographed vessel is not stocked merchandise; colour, formula, and compatibility are not finalized.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; formulation and pen compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "ink",
+      "local concept",
+      "inkwell direction"
+    ],
+    "images": [
+      {
+        "id": "celadon-studio-ink-hero",
+        "src": "/products/local-concepts/celadon-studio-ink/celadon-studio-ink-hero.jpg",
+        "localPath": "public/products/local-concepts/celadon-studio-ink/celadon-studio-ink-hero.jpg",
+        "alt": "Green and cream glazed ceramic inkwell on a neutral museum background.",
+        "width": 3000,
+        "height": 4000,
+        "mimeType": "image/jpeg",
+        "sha256": "cddf33366a855fb46f04d14e5da884b96d149a7e28d59beda1f18dcdb44c937f",
+        "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Inkwell_MET_DP250022.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:Inkwell_MET_DP250022.jpg",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-ink-b5daa19f-01",
+        "sku": "SP-LOCAL-INK-B5DAA19F-01",
+        "title": "30 ml",
+        "options": {
+          "Bottle Size": "30 ml"
+        },
+        "price": 18,
+        "currency": "USD",
+        "available": true,
+        "imageId": "celadon-studio-ink-hero"
+      },
+      {
+        "id": "sp-local-ink-b5daa19f-02",
+        "sku": "SP-LOCAL-INK-B5DAA19F-02",
+        "title": "50 ml",
+        "options": {
+          "Bottle Size": "50 ml"
+        },
+        "price": 18,
+        "currency": "USD",
+        "available": true,
+        "imageId": "celadon-studio-ink-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-ink-c6e7d3e2",
+    "catalogStatus": "local-concept",
+    "handle": "charcoal-lattice-ink",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-ink-c6e7d3e2-01",
+    "title": "Charcoal Lattice Ink",
+    "category": "Inks",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4434",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 16,
+    "currency": "USD",
+    "image": "/products/local-concepts/charcoal-lattice-ink/met-4434-hero.jpg",
+    "imageAlt": "Compact dark inkwell with a deeply cut lattice surface.",
+    "description": "Charcoal Lattice Ink is a local ink concept using an openly licensed inkwell image as visual direction. The photographed vessel is not stocked merchandise; colour, formula, and compatibility are not finalized.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; formulation and pen compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "ink",
+      "local concept",
+      "inkwell direction"
+    ],
+    "images": [
+      {
+        "id": "met-4434-hero",
+        "src": "/products/local-concepts/charcoal-lattice-ink/met-4434-hero.jpg",
+        "localPath": "public/products/local-concepts/charcoal-lattice-ink/met-4434-hero.jpg",
+        "alt": "Compact dark inkwell with a deeply cut lattice surface.",
+        "width": 3000,
+        "height": 4000,
+        "mimeType": "image/jpeg",
+        "sha256": "d4d2ecdc9aa6e588c02ae7ffa7c69b00f5716380d338e9b917bedc0388da047b",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP206704.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/4434",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-ink-c6e7d3e2-01",
+        "sku": "SP-LOCAL-INK-C6E7D3E2-01",
+        "title": "30 ml",
+        "options": {
+          "Bottle Size": "30 ml"
+        },
+        "price": 16,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4434-hero"
+      },
+      {
+        "id": "sp-local-ink-c6e7d3e2-02",
+        "sku": "SP-LOCAL-INK-C6E7D3E2-02",
+        "title": "50 ml",
+        "options": {
+          "Bottle Size": "50 ml"
+        },
+        "price": 16,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4434-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-ink-80ab73e9",
+    "catalogStatus": "local-concept",
+    "handle": "clear-pitcher-ink",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-ink-80ab73e9-01",
+    "title": "Clear Pitcher Ink",
+    "category": "Inks",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/460767",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 24,
+    "currency": "USD",
+    "image": "/products/local-concepts/clear-pitcher-ink/met-460767-hero.jpg",
+    "imageAlt": "Clear handled glass inkwell with a softly flared opening.",
+    "description": "Clear Pitcher Ink is a local ink concept using an openly licensed inkwell image as visual direction. The photographed vessel is not stocked merchandise; colour, formula, and compatibility are not finalized.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; formulation and pen compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "ink",
+      "local concept",
+      "inkwell direction"
+    ],
+    "images": [
+      {
+        "id": "met-460767-hero",
+        "src": "/products/local-concepts/clear-pitcher-ink/met-460767-hero.jpg",
+        "localPath": "public/products/local-concepts/clear-pitcher-ink/met-460767-hero.jpg",
+        "alt": "Clear handled glass inkwell with a softly flared opening.",
+        "width": 1646,
+        "height": 2000,
+        "mimeType": "image/jpeg",
+        "sha256": "1bbc6dddae6ab612ebb493c42e90a61d2140f76bc91524c668cd9542d75d60a5",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/rl/original/264647_1975.1.1220.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/460767",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-ink-80ab73e9-01",
+        "sku": "SP-LOCAL-INK-80AB73E9-01",
+        "title": "30 ml",
+        "options": {
+          "Bottle Size": "30 ml"
+        },
+        "price": 24,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-460767-hero"
+      },
+      {
+        "id": "sp-local-ink-80ab73e9-02",
+        "sku": "SP-LOCAL-INK-80AB73E9-02",
+        "title": "50 ml",
+        "options": {
+          "Bottle Size": "50 ml"
+        },
+        "price": 24,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-460767-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-ink-1c1f49cf",
+    "catalogStatus": "local-concept",
+    "handle": "cobalt-frame-ink",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-ink-1c1f49cf-01",
+    "title": "Cobalt Frame Ink",
+    "category": "Inks",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4427",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 24,
+    "currency": "USD",
+    "image": "/products/local-concepts/cobalt-frame-ink/met-4427-hero.jpg",
+    "imageAlt": "Blue and cream footed inkwell with a dark geometric rim.",
+    "description": "Cobalt Frame Ink is a local ink concept using an openly licensed inkwell image as visual direction. The photographed vessel is not stocked merchandise; colour, formula, and compatibility are not finalized.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; formulation and pen compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "ink",
+      "local concept",
+      "inkwell direction"
+    ],
+    "images": [
+      {
+        "id": "met-4427-hero",
+        "src": "/products/local-concepts/cobalt-frame-ink/met-4427-hero.jpg",
+        "localPath": "public/products/local-concepts/cobalt-frame-ink/met-4427-hero.jpg",
+        "alt": "Blue and cream footed inkwell with a dark geometric rim.",
+        "width": 3221,
+        "height": 4000,
+        "mimeType": "image/jpeg",
+        "sha256": "28f2cc08d7b9929e69a15be54e0420b62d7f5a97e14d2682528effc9f49837bb",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP249133.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/4427",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-ink-1c1f49cf-01",
+        "sku": "SP-LOCAL-INK-1C1F49CF-01",
+        "title": "30 ml",
+        "options": {
+          "Bottle Size": "30 ml"
+        },
+        "price": 24,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4427-hero"
+      },
+      {
+        "id": "sp-local-ink-1c1f49cf-02",
+        "sku": "SP-LOCAL-INK-1C1F49CF-02",
+        "title": "50 ml",
+        "options": {
+          "Bottle Size": "50 ml"
+        },
+        "price": 24,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4427-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-ink-e06d5633",
+    "catalogStatus": "local-concept",
+    "handle": "column-ridge-ink",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-ink-e06d5633-01",
+    "title": "Column Ridge Ink",
+    "category": "Inks",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4439",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 22,
+    "currency": "USD",
+    "image": "/products/local-concepts/column-ridge-ink/met-4439-hero.jpg",
+    "imageAlt": "Round metal inkwell with a ridged column-like body.",
+    "description": "Column Ridge Ink is a local ink concept using an openly licensed inkwell image as visual direction. The photographed vessel is not stocked merchandise; colour, formula, and compatibility are not finalized.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; formulation and pen compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "ink",
+      "local concept",
+      "inkwell direction"
+    ],
+    "images": [
+      {
+        "id": "met-4439-hero",
+        "src": "/products/local-concepts/column-ridge-ink/met-4439-hero.jpg",
+        "localPath": "public/products/local-concepts/column-ridge-ink/met-4439-hero.jpg",
+        "alt": "Round metal inkwell with a ridged column-like body.",
+        "width": 2172,
+        "height": 1586,
+        "mimeType": "image/jpeg",
+        "sha256": "9750644db49152a5b6ed46aad69c47dc0901fd4f8c92056ec8a3cbc796a29b43",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ad/original/153294.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/4439",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-ink-e06d5633-01",
+        "sku": "SP-LOCAL-INK-E06D5633-01",
+        "title": "30 ml",
+        "options": {
+          "Bottle Size": "30 ml"
+        },
+        "price": 22,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4439-hero"
+      },
+      {
+        "id": "sp-local-ink-e06d5633-02",
+        "sku": "SP-LOCAL-INK-E06D5633-02",
+        "title": "50 ml",
+        "options": {
+          "Bottle Size": "50 ml"
+        },
+        "price": 22,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4439-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-ink-48843e35",
+    "catalogStatus": "local-concept",
+    "handle": "crystal-square-ink",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-ink-48843e35-01",
+    "title": "Crystal Square Ink",
+    "category": "Inks",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4443",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 18,
+    "currency": "USD",
+    "image": "/products/local-concepts/crystal-square-ink/met-4443-hero.jpg",
+    "imageAlt": "Square clear glass inkwell with a faceted surface and pierced lid.",
+    "description": "Crystal Square Ink is a local ink concept using an openly licensed inkwell image as visual direction. The photographed vessel is not stocked merchandise; colour, formula, and compatibility are not finalized.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; formulation and pen compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "ink",
+      "local concept",
+      "inkwell direction"
+    ],
+    "images": [
+      {
+        "id": "met-4443-hero",
+        "src": "/products/local-concepts/crystal-square-ink/met-4443-hero.jpg",
+        "localPath": "public/products/local-concepts/crystal-square-ink/met-4443-hero.jpg",
+        "alt": "Square clear glass inkwell with a faceted surface and pierced lid.",
+        "width": 2354,
+        "height": 1768,
+        "mimeType": "image/jpeg",
+        "sha256": "167f9d17d13961bebf6d6f26cbb285447caf7b1a9e5216c3d6ddf395c61a0fc0",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ad/original/181937.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/4443",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-ink-48843e35-01",
+        "sku": "SP-LOCAL-INK-48843E35-01",
+        "title": "30 ml",
+        "options": {
+          "Bottle Size": "30 ml"
+        },
+        "price": 18,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4443-hero"
+      },
+      {
+        "id": "sp-local-ink-48843e35-02",
+        "sku": "SP-LOCAL-INK-48843E35-02",
+        "title": "50 ml",
+        "options": {
+          "Bottle Size": "50 ml"
+        },
+        "price": 18,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4443-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-ink-4f2abffd",
+    "catalogStatus": "local-concept",
+    "handle": "dragon-relief-ink",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-ink-4f2abffd-01",
+    "title": "Dragon Relief Ink",
+    "category": "Inks",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4437",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 18,
+    "currency": "USD",
+    "image": "/products/local-concepts/dragon-relief-ink/met-4437-hero.jpg",
+    "imageAlt": "Dark round inkwell with a raised dragon relief around the body.",
+    "description": "Dragon Relief Ink is a local ink concept using an openly licensed inkwell image as visual direction. The photographed vessel is not stocked merchandise; colour, formula, and compatibility are not finalized.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; formulation and pen compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "ink",
+      "local concept",
+      "inkwell direction"
+    ],
+    "images": [
+      {
+        "id": "met-4437-hero",
+        "src": "/products/local-concepts/dragon-relief-ink/met-4437-hero.jpg",
+        "localPath": "public/products/local-concepts/dragon-relief-ink/met-4437-hero.jpg",
+        "alt": "Dark round inkwell with a raised dragon relief around the body.",
+        "width": 2458,
+        "height": 1820,
+        "mimeType": "image/jpeg",
+        "sha256": "6e501214e2d6381d2d9458253b8f2b2c9c5cc4adc83c601101bb21ddcb1db6ab",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ad/original/138213.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/4437",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-ink-4f2abffd-01",
+        "sku": "SP-LOCAL-INK-4F2ABFFD-01",
+        "title": "30 ml",
+        "options": {
+          "Bottle Size": "30 ml"
+        },
+        "price": 18,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4437-hero"
+      },
+      {
+        "id": "sp-local-ink-4f2abffd-02",
+        "sku": "SP-LOCAL-INK-4F2ABFFD-02",
+        "title": "50 ml",
+        "options": {
+          "Bottle Size": "50 ml"
+        },
+        "price": 18,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4437-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-ink-21671eba",
+    "catalogStatus": "local-concept",
+    "handle": "duck-form-ink",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-ink-21671eba-01",
+    "title": "Duck Form Ink",
+    "category": "Inks",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/255580",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 20,
+    "currency": "USD",
+    "image": "/products/local-concepts/duck-form-ink/met-255580-hero.jpg",
+    "imageAlt": "Dark duck-form inkwell with a compact rounded body.",
+    "description": "Duck Form Ink is a local ink concept using an openly licensed inkwell image as visual direction. The photographed vessel is not stocked merchandise; colour, formula, and compatibility are not finalized.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; formulation and pen compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "ink",
+      "local concept",
+      "inkwell direction"
+    ],
+    "images": [
+      {
+        "id": "met-255580-hero",
+        "src": "/products/local-concepts/duck-form-ink/met-255580-hero.jpg",
+        "localPath": "public/products/local-concepts/duck-form-ink/met-255580-hero.jpg",
+        "alt": "Dark duck-form inkwell with a compact rounded body.",
+        "width": 4000,
+        "height": 3560,
+        "mimeType": "image/jpeg",
+        "sha256": "ee1bcba78f974ab045bc8c0f7a01dfb91329f3dff32fb52bab1c2c88c052cf10",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP231274.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/255580",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-ink-21671eba-01",
+        "sku": "SP-LOCAL-INK-21671EBA-01",
+        "title": "30 ml",
+        "options": {
+          "Bottle Size": "30 ml"
+        },
+        "price": 20,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-255580-hero"
+      },
+      {
+        "id": "sp-local-ink-21671eba-02",
+        "sku": "SP-LOCAL-INK-21671EBA-02",
+        "title": "50 ml",
+        "options": {
+          "Bottle Size": "50 ml"
+        },
+        "price": 20,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-255580-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-ink-fdbfa42d",
+    "catalogStatus": "local-concept",
+    "handle": "hinged-silver-ink",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-ink-fdbfa42d-01",
+    "title": "Hinged Silver Ink",
+    "category": "Inks",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4440",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 24,
+    "currency": "USD",
+    "image": "/products/local-concepts/hinged-silver-ink/met-4440-hero.jpg",
+    "imageAlt": "Round silver-toned inkwell shown with its hinged lid open.",
+    "description": "Hinged Silver Ink is a local ink concept using an openly licensed inkwell image as visual direction. The photographed vessel is not stocked merchandise; colour, formula, and compatibility are not finalized.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; formulation and pen compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "ink",
+      "local concept",
+      "inkwell direction"
+    ],
+    "images": [
+      {
+        "id": "met-4440-hero",
+        "src": "/products/local-concepts/hinged-silver-ink/met-4440-hero.jpg",
+        "localPath": "public/products/local-concepts/hinged-silver-ink/met-4440-hero.jpg",
+        "alt": "Round silver-toned inkwell shown with its hinged lid open.",
+        "width": 2015,
+        "height": 2497,
+        "mimeType": "image/jpeg",
+        "sha256": "56b068417673d7d8453900429197aec817654eeb1a0135ada30aab81c7d0c3f3",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ad/original/123894.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/4440",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-ink-fdbfa42d-01",
+        "sku": "SP-LOCAL-INK-FDBFA42D-01",
+        "title": "30 ml",
+        "options": {
+          "Bottle Size": "30 ml"
+        },
+        "price": 24,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4440-hero"
+      },
+      {
+        "id": "sp-local-ink-fdbfa42d-02",
+        "sku": "SP-LOCAL-INK-FDBFA42D-02",
+        "title": "50 ml",
+        "options": {
+          "Bottle Size": "50 ml"
+        },
+        "price": 24,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4440-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-ink-3cae17c2",
+    "catalogStatus": "local-concept",
+    "handle": "indigo-floret-ink",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-ink-3cae17c2-01",
+    "title": "Indigo Floret Ink",
+    "category": "Inks",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4424",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 20,
+    "currency": "USD",
+    "image": "/products/local-concepts/indigo-floret-ink/met-4424-hero.jpg",
+    "imageAlt": "Blue and cream floral inkwell with a faceted outline on gray.",
+    "description": "Indigo Floret Ink is a local ink concept using an openly licensed inkwell image as visual direction. The photographed vessel is not stocked merchandise; colour, formula, and compatibility are not finalized.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; formulation and pen compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "ink",
+      "local concept",
+      "inkwell direction"
+    ],
+    "images": [
+      {
+        "id": "met-4424-hero",
+        "src": "/products/local-concepts/indigo-floret-ink/met-4424-hero.jpg",
+        "localPath": "public/products/local-concepts/indigo-floret-ink/met-4424-hero.jpg",
+        "alt": "Blue and cream floral inkwell with a faceted outline on gray.",
+        "width": 4000,
+        "height": 3412,
+        "mimeType": "image/jpeg",
+        "sha256": "5073a7dee109c82328e7188c3022058f7cadb7c07f6691c7e732dcaed0b2a10b",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP245578.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/4424",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-ink-3cae17c2-01",
+        "sku": "SP-LOCAL-INK-3CAE17C2-01",
+        "title": "30 ml",
+        "options": {
+          "Bottle Size": "30 ml"
+        },
+        "price": 20,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4424-hero"
+      },
+      {
+        "id": "sp-local-ink-3cae17c2-02",
+        "sku": "SP-LOCAL-INK-3CAE17C2-02",
+        "title": "50 ml",
+        "options": {
+          "Bottle Size": "50 ml"
+        },
+        "price": 20,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4424-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-ink-43b01a51",
+    "catalogStatus": "local-concept",
+    "handle": "meadow-band-ink",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-ink-43b01a51-01",
+    "title": "Meadow Band Ink",
+    "category": "Inks",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4426",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 22,
+    "currency": "USD",
+    "image": "/products/local-concepts/meadow-band-ink/met-4426-hero.jpg",
+    "imageAlt": "Green and cream ceramic inkwell with a raised banded surface.",
+    "description": "Meadow Band Ink is a local ink concept using an openly licensed inkwell image as visual direction. The photographed vessel is not stocked merchandise; colour, formula, and compatibility are not finalized.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; formulation and pen compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "ink",
+      "local concept",
+      "inkwell direction"
+    ],
+    "images": [
+      {
+        "id": "met-4426-hero",
+        "src": "/products/local-concepts/meadow-band-ink/met-4426-hero.jpg",
+        "localPath": "public/products/local-concepts/meadow-band-ink/met-4426-hero.jpg",
+        "alt": "Green and cream ceramic inkwell with a raised banded surface.",
+        "width": 3505,
+        "height": 4000,
+        "mimeType": "image/jpeg",
+        "sha256": "b77a26f6db2d38d3466a448a1663fb27ff567c589b95616e0f1463ea151eed0a",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ad/original/DP250576.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/4426",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-ink-43b01a51-01",
+        "sku": "SP-LOCAL-INK-43B01A51-01",
+        "title": "30 ml",
+        "options": {
+          "Bottle Size": "30 ml"
+        },
+        "price": 22,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4426-hero"
+      },
+      {
+        "id": "sp-local-ink-43b01a51-02",
+        "sku": "SP-LOCAL-INK-43B01A51-02",
+        "title": "50 ml",
+        "options": {
+          "Bottle Size": "50 ml"
+        },
+        "price": 22,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4426-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-ink-d7752778",
+    "catalogStatus": "local-concept",
+    "handle": "moss-glass-ink",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-ink-d7752778-01",
+    "title": "Moss Glass Ink",
+    "category": "Inks",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/249364",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 18,
+    "currency": "USD",
+    "image": "/products/local-concepts/moss-glass-ink/met-249364-hero.jpg",
+    "imageAlt": "Round translucent green glass inkwell with a domed shoulder.",
+    "description": "Moss Glass Ink is a local ink concept using an openly licensed inkwell image as visual direction. The photographed vessel is not stocked merchandise; colour, formula, and compatibility are not finalized.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; formulation and pen compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "ink",
+      "local concept",
+      "inkwell direction"
+    ],
+    "images": [
+      {
+        "id": "met-249364-hero",
+        "src": "/products/local-concepts/moss-glass-ink/met-249364-hero.jpg",
+        "localPath": "public/products/local-concepts/moss-glass-ink/met-249364-hero.jpg",
+        "alt": "Round translucent green glass inkwell with a domed shoulder.",
+        "width": 4000,
+        "height": 4000,
+        "mimeType": "image/jpeg",
+        "sha256": "d781ac2549bbc30ea7b6253b5d555e8c3ac96d920aa0e65f60f0c7d48cad03ff",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP107338.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/249364",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-ink-d7752778-01",
+        "sku": "SP-LOCAL-INK-D7752778-01",
+        "title": "30 ml",
+        "options": {
+          "Bottle Size": "30 ml"
+        },
+        "price": 18,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-249364-hero"
+      },
+      {
+        "id": "sp-local-ink-d7752778-02",
+        "sku": "SP-LOCAL-INK-D7752778-02",
+        "title": "50 ml",
+        "options": {
+          "Bottle Size": "50 ml"
+        },
+        "price": 18,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-249364-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-ink-c3d57cbf",
+    "catalogStatus": "local-concept",
+    "handle": "pewter-ring-ink",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-ink-c3d57cbf-01",
+    "title": "Pewter Ring Ink",
+    "category": "Inks",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4441",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 16,
+    "currency": "USD",
+    "image": "/products/local-concepts/pewter-ring-ink/met-4441-hero.jpg",
+    "imageAlt": "Low round pewter-toned inkwell with a simple banded body.",
+    "description": "Pewter Ring Ink is a local ink concept using an openly licensed inkwell image as visual direction. The photographed vessel is not stocked merchandise; colour, formula, and compatibility are not finalized.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; formulation and pen compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "ink",
+      "local concept",
+      "inkwell direction"
+    ],
+    "images": [
+      {
+        "id": "met-4441-hero",
+        "src": "/products/local-concepts/pewter-ring-ink/met-4441-hero.jpg",
+        "localPath": "public/products/local-concepts/pewter-ring-ink/met-4441-hero.jpg",
+        "alt": "Low round pewter-toned inkwell with a simple banded body.",
+        "width": 2288,
+        "height": 1690,
+        "mimeType": "image/jpeg",
+        "sha256": "8c34c60bb7e8f16b3a37cd2a96db4d14d783303cd4dbddaf7839d628eaadc1bd",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ad/original/132010.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/4441",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-ink-c3d57cbf-01",
+        "sku": "SP-LOCAL-INK-C3D57CBF-01",
+        "title": "30 ml",
+        "options": {
+          "Bottle Size": "30 ml"
+        },
+        "price": 16,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4441-hero"
+      },
+      {
+        "id": "sp-local-ink-c3d57cbf-02",
+        "sku": "SP-LOCAL-INK-C3D57CBF-02",
+        "title": "50 ml",
+        "options": {
+          "Bottle Size": "50 ml"
+        },
+        "price": 16,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4441-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-ink-11562765",
+    "catalogStatus": "local-concept",
+    "handle": "porcelain-bird-ink",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-ink-11562765-01",
+    "title": "Porcelain Bird Ink",
+    "category": "Inks",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4438",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 20,
+    "currency": "USD",
+    "image": "/products/local-concepts/porcelain-bird-ink/met-4438-hero.jpg",
+    "imageAlt": "White porcelain bird-form inkwell on a neutral museum background.",
+    "description": "Porcelain Bird Ink is a local ink concept using an openly licensed inkwell image as visual direction. The photographed vessel is not stocked merchandise; colour, formula, and compatibility are not finalized.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; formulation and pen compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "ink",
+      "local concept",
+      "inkwell direction"
+    ],
+    "images": [
+      {
+        "id": "met-4438-hero",
+        "src": "/products/local-concepts/porcelain-bird-ink/met-4438-hero.jpg",
+        "localPath": "public/products/local-concepts/porcelain-bird-ink/met-4438-hero.jpg",
+        "alt": "White porcelain bird-form inkwell on a neutral museum background.",
+        "width": 1807,
+        "height": 2223,
+        "mimeType": "image/jpeg",
+        "sha256": "cfbcc381b4c5b24fd384bc67b853f57029b1328f6bc828aa2bf9be2725dd6f81",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ad/original/140919.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/4438",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-ink-11562765-01",
+        "sku": "SP-LOCAL-INK-11562765-01",
+        "title": "30 ml",
+        "options": {
+          "Bottle Size": "30 ml"
+        },
+        "price": 20,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4438-hero"
+      },
+      {
+        "id": "sp-local-ink-11562765-02",
+        "sku": "SP-LOCAL-INK-11562765-02",
+        "title": "50 ml",
+        "options": {
+          "Bottle Size": "50 ml"
+        },
+        "price": 20,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4438-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-ink-1d92f77c",
+    "catalogStatus": "local-concept",
+    "handle": "pressed-green-glass-ink",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-ink-1d92f77c-01",
+    "title": "Pressed Green Glass Ink",
+    "category": "Inks",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Inkwell_MET_DP206702.jpg",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 16,
+    "currency": "USD",
+    "image": "/products/local-concepts/pressed-green-glass-ink/pressed-green-glass-ink-hero.jpg",
+    "imageAlt": "Pressed green glass inkwell photographed on a neutral museum background.",
+    "description": "Pressed Green Glass Ink is a local ink concept using an openly licensed inkwell image as visual direction. The photographed vessel is not stocked merchandise; colour, formula, and compatibility are not finalized.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; formulation and pen compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "ink",
+      "local concept",
+      "inkwell direction"
+    ],
+    "images": [
+      {
+        "id": "pressed-green-glass-ink-hero",
+        "src": "/products/local-concepts/pressed-green-glass-ink/pressed-green-glass-ink-hero.jpg",
+        "localPath": "public/products/local-concepts/pressed-green-glass-ink/pressed-green-glass-ink-hero.jpg",
+        "alt": "Pressed green glass inkwell photographed on a neutral museum background.",
+        "width": 3000,
+        "height": 4000,
+        "mimeType": "image/jpeg",
+        "sha256": "39f08ffe2821de9af7042a750f0fe1b6b3451316c1d6b7ff3433b82d4a5ac89d",
+        "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/4/43/Inkwell_MET_DP206702.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:Inkwell_MET_DP206702.jpg",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-ink-1d92f77c-01",
+        "sku": "SP-LOCAL-INK-1D92F77C-01",
+        "title": "30 ml",
+        "options": {
+          "Bottle Size": "30 ml"
+        },
+        "price": 16,
+        "currency": "USD",
+        "available": true,
+        "imageId": "pressed-green-glass-ink-hero"
+      },
+      {
+        "id": "sp-local-ink-1d92f77c-02",
+        "sku": "SP-LOCAL-INK-1D92F77C-02",
+        "title": "50 ml",
+        "options": {
+          "Bottle Size": "50 ml"
+        },
+        "price": 16,
+        "currency": "USD",
+        "available": true,
+        "imageId": "pressed-green-glass-ink-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-ink-49213b82",
+    "catalogStatus": "local-concept",
+    "handle": "rococo-scroll-ink",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-ink-49213b82-01",
+    "title": "Rococo Scroll Ink",
+    "category": "Inks",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/206675",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 16,
+    "currency": "USD",
+    "image": "/products/local-concepts/rococo-scroll-ink/met-206675-hero.jpg",
+    "imageAlt": "Ornate silver-toned inkwell with scrolling supports and a reclining figure.",
+    "description": "Rococo Scroll Ink is a local ink concept using an openly licensed inkwell image as visual direction. The photographed vessel is not stocked merchandise; colour, formula, and compatibility are not finalized.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; formulation and pen compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "ink",
+      "local concept",
+      "inkwell direction"
+    ],
+    "images": [
+      {
+        "id": "met-206675-hero",
+        "src": "/products/local-concepts/rococo-scroll-ink/met-206675-hero.jpg",
+        "localPath": "public/products/local-concepts/rococo-scroll-ink/met-206675-hero.jpg",
+        "alt": "Ornate silver-toned inkwell with scrolling supports and a reclining figure.",
+        "width": 1916,
+        "height": 1424,
+        "mimeType": "image/jpeg",
+        "sha256": "3edb41dae26aeab8fb510e10ab82eaa0f4db7459b56be7e8860e8fda2d1d3be2",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/es/original/211312.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/206675",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-ink-49213b82-01",
+        "sku": "SP-LOCAL-INK-49213B82-01",
+        "title": "30 ml",
+        "options": {
+          "Bottle Size": "30 ml"
+        },
+        "price": 16,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-206675-hero"
+      },
+      {
+        "id": "sp-local-ink-49213b82-02",
+        "sku": "SP-LOCAL-INK-49213B82-02",
+        "title": "50 ml",
+        "options": {
+          "Bottle Size": "50 ml"
+        },
+        "price": 16,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-206675-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-ink-d15db66a",
+    "catalogStatus": "local-concept",
+    "handle": "sculpted-figure-ink",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-ink-d15db66a-01",
+    "title": "Sculpted Figure Ink",
+    "category": "Inks",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/197056",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 24,
+    "currency": "USD",
+    "image": "/products/local-concepts/sculpted-figure-ink/met-197056-hero.jpg",
+    "imageAlt": "Bronze-toned sculptural inkwell with a seated figure.",
+    "description": "Sculpted Figure Ink is a local ink concept using an openly licensed inkwell image as visual direction. The photographed vessel is not stocked merchandise; colour, formula, and compatibility are not finalized.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; formulation and pen compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "ink",
+      "local concept",
+      "inkwell direction"
+    ],
+    "images": [
+      {
+        "id": "met-197056-hero",
+        "src": "/products/local-concepts/sculpted-figure-ink/met-197056-hero.jpg",
+        "localPath": "public/products/local-concepts/sculpted-figure-ink/met-197056-hero.jpg",
+        "alt": "Bronze-toned sculptural inkwell with a seated figure.",
+        "width": 4000,
+        "height": 4000,
+        "mimeType": "image/jpeg",
+        "sha256": "44b466bc4afd60920136653a3f6b5fcdc8369ce735ba5c0eb20e21608d6f503d",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/es/original/DP-15401-033.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/197056",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-ink-d15db66a-01",
+        "sku": "SP-LOCAL-INK-D15DB66A-01",
+        "title": "30 ml",
+        "options": {
+          "Bottle Size": "30 ml"
+        },
+        "price": 24,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-197056-hero"
+      },
+      {
+        "id": "sp-local-ink-d15db66a-02",
+        "sku": "SP-LOCAL-INK-D15DB66A-02",
+        "title": "50 ml",
+        "options": {
+          "Bottle Size": "50 ml"
+        },
+        "price": 24,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-197056-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
   }
 ];

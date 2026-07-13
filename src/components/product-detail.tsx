@@ -9,7 +9,7 @@ import { useCart } from "@/commerce/cart/cart-provider";
 import { formatPrice } from "@/lib/format";
 import { resolveProductDetailVariant } from "@/components/product-json-ld";
 import { getOptionValues, getSelectableOptionNames, isOptionValueAvailable, selectVariantForOption } from "@/commerce/catalog/variant-selection";
-import { getProductAddAriaLabel, getProductAddLabel, getProductStatusAriaLabel, getSkuLabel, getVariantStatusLabel } from "@/commerce/catalog/presentation";
+import { getProductAddAriaLabel, getProductAddLabel, getProductImageAttribution, getProductStatusAriaLabel, getProductStatusLabel, getSkuLabel, getVariantStatusLabel } from "@/commerce/catalog/presentation";
 
 export function ProductDetail({
   product,
@@ -80,9 +80,10 @@ export function ProductDetail({
   };
 
   const currentImage = images[imageIndex];
+  const imageAttribution = getProductImageAttribution(product);
 
   return (
-    <main className="product-page">
+    <main className="product-page" data-catalog-status={product.catalogStatus ?? "audited"}>
       <header className="product-page-header">
         <Link className="brand-mark" href="/">SLOW<br />PAPER</Link>
         <button className="bag-button" type="button" aria-label="Open shopping bag" onClick={openCart}>
@@ -143,6 +144,9 @@ export function ProductDetail({
             <Link href="/">Store</Link> / <Link href="/#shop">{product.category}</Link>
           </nav>
           <p className="product-eyebrow">{product.vendor}</p>
+          {product.catalogStatus === "local-concept"
+            ? <p className="product-concept-label">{getProductStatusLabel(product)}</p>
+            : null}
           <h1>{product.title}</h1>
           <p className="product-detail-price" data-currency={variant.currency}>{formatPrice(variant.price, variant.currency)}</p>
           <p className="product-detail-description">{product.description}</p>
@@ -183,13 +187,25 @@ export function ProductDetail({
 
           <section className="product-source-facts">
             <h2>Materials</h2>
-            <ul>{product.materials.map((material) => <li key={material}>{material}</li>)}</ul>
+            <ul>{product.materials.length
+              ? product.materials.map((material) => <li key={material}>{material}</li>)
+              : <li>Not finalized for this local concept.</li>}</ul>
             <h2>Specifications</h2>
             <dl>{product.specifications?.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
             <h2>Source notes</h2>
             <p>{product.catalogStatus === "local-concept"
-              ? "This local concept preview does not represent stocked inventory."
+              ? ["This local concept preview does not represent stocked inventory.", ...product.safetyNotes].join(" ")
               : product.safetyNotes.length ? product.safetyNotes.join(" ") : "No additional source warnings were recorded for this product."}</p>
+            {imageAttribution ? (
+              <>
+                <h2>Image credit</h2>
+                <p className="product-image-credit">
+                  Visual direction by {imageAttribution.creator}.{" "}
+                  <a href={imageAttribution.sourcePageUrl} target="_blank" rel="noreferrer">Source image</a>{" "}
+                  ·{" "}<a href={imageAttribution.licenseUrl} target="_blank" rel="noreferrer">{imageAttribution.licenseId}</a>
+                </p>
+              </>
+            ) : null}
           </section>
         </article>
       </div>

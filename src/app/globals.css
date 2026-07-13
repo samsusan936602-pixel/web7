@@ -507,6 +507,12 @@ img {
   transform: scale(1.04);
 }
 
+.product-card[data-catalog-status="local-concept"] .product-media img {
+  object-fit: contain;
+  padding: 12px;
+  background: #e7e4dc;
+}
+
 .stock-chip {
   position: absolute;
   left: 12px;
@@ -1295,6 +1301,12 @@ a:focus-visible {
   min-width: 0;
 }
 .product-gallery-main > img { width: 100%; height: 100%; object-fit: cover; }
+.product-page[data-catalog-status="local-concept"] .product-gallery-main > img,
+.product-page[data-catalog-status="local-concept"] .product-thumbnails img {
+  object-fit: contain;
+  padding: 12px;
+  background: #e7e4dc;
+}
 .gallery-zoom { position: absolute; right: 16px; bottom: 16px; min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; color: var(--paper); background: rgba(13, 20, 36, 0.82); font-weight: 800; }
 .product-thumbnails { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 12px; }
 .product-thumbnails button { aspect-ratio: 1; overflow: hidden; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: transparent; opacity: 0.64; }
@@ -1302,6 +1314,7 @@ a:focus-visible {
 .product-thumbnails img { width: 100%; height: 100%; object-fit: cover; }
 .product-facts { min-width: 0; align-self: start; }
 .product-eyebrow { margin: 0 0 12px; color: var(--moon); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
+.product-concept-label { display: inline-flex; margin: 0 0 16px; padding: 7px 10px; border: 1px solid rgba(169, 189, 214, 0.34); border-radius: 999px; color: var(--moon); background: rgba(169, 189, 214, 0.1); font-size: 12px; font-weight: 800; letter-spacing: 0.02em; }
 .product-facts h1 { margin: 0; font-family: var(--font-display), Georgia, serif; font-size: clamp(46px, 5.25vw, 72px); font-weight: 600; line-height: 0.96; }
 .product-detail-price { margin: 22px 0; font-size: 20px; font-weight: 800; }
 .product-detail-description { color: rgba(239, 229, 210, 0.74); line-height: 1.7; }
@@ -1319,6 +1332,7 @@ a:focus-visible {
 .product-source-facts h2 { margin: 24px 0 10px; font-family: var(--font-display), Georgia, serif; font-size: 28px; }
 .product-source-facts ul { padding-left: 20px; }
 .product-source-facts p, .product-source-facts li, .product-source-facts dd { color: rgba(239, 229, 210, 0.72); line-height: 1.6; }
+.product-image-credit a { color: var(--moon); text-underline-offset: 3px; }
 .product-source-facts dl { display: grid; gap: 10px; }
 .product-source-facts dl div { display: grid; grid-template-columns: minmax(150px, 1fr) 1fr; gap: 12px; }
 .product-source-facts dt { font-weight: 800; }

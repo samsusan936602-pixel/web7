@@ -8,6 +8,29 @@ function isConcept(product: Product): boolean {
   return product.catalogStatus === "local-concept";
 }
 
+const LICENSE_LABELS: Record<string, string> = {
+  "cc0-1.0": "CC0 1.0",
+  "cc-by-4.0": "CC BY 4.0",
+  "cc-by-sa-4.0": "CC BY-SA 4.0",
+};
+
+export function getProductImageAttribution(product: Product): {
+  creator: string;
+  sourcePageUrl: string;
+  licenseId: string;
+  licenseUrl: string;
+} | null {
+  if (!isConcept(product)) return null;
+  const image = product.images?.[0];
+  if (!image?.creator || !image.sourcePageUrl || !image.licenseId || !image.licenseUrl) return null;
+  return {
+    creator: image.creator,
+    sourcePageUrl: image.sourcePageUrl,
+    licenseId: LICENSE_LABELS[image.licenseId] ?? image.licenseId.toUpperCase(),
+    licenseUrl: image.licenseUrl,
+  };
+}
+
 export function getProductStatusLabel(product: Product): string {
   if (isConcept(product)) return "Local concept preview";
   if (product.stockStatus === "low-stock") return "Few left";

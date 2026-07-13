@@ -8,6 +8,7 @@ import {
   CHECKOUT_PREVIEW_MESSAGE,
   getProductAddAriaLabel,
   getProductAddLabel,
+  getProductImageAttribution,
   getProductStatusAriaLabel,
   getProductStatusDataValue,
   getProductStatusLabel,
@@ -76,4 +77,32 @@ test("audited products preserve existing availability and bag language", () => {
 test("checkout copy states the local preview boundary", () => {
   assert.equal(CHECKOUT_PREVIEW_LABEL, "Preview checkout unavailable");
   assert.equal(CHECKOUT_PREVIEW_MESSAGE, "Preview only — checkout is not active.");
+});
+
+test("licensed concept images expose creator, source, and licence attribution", () => {
+  const images = [{
+    id: "licensed-hero",
+    src: "/products/local-concepts/midnight/hero.jpg",
+    localPath: "public/products/local-concepts/midnight/hero.jpg",
+    alt: "A fountain pen concept.",
+    width: 2000,
+    height: 2000,
+    mimeType: "image/jpeg" as const,
+    sha256: "a".repeat(64),
+    sourceUrl: "https://images.example/hero.jpg",
+    sourcePageUrl: "https://images.example/works/hero",
+    licenseId: "cc-by-sa-4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    creator: "Example Creator",
+    rightsBasis: "licensed-library" as const,
+  }];
+
+  assert.deepEqual(getProductImageAttribution(product({ images })), {
+    creator: "Example Creator",
+    sourcePageUrl: "https://images.example/works/hero",
+    licenseId: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+  });
+  assert.equal(getProductImageAttribution(product({ catalogStatus: "audited", images })), null);
+  assert.equal(getProductImageAttribution(product({ images: [{ ...images[0], creator: undefined }] })), null);
 });

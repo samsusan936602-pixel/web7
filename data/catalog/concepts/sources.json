@@ -44,6 +44,19 @@
       "retrievedAt": "2026-07-13",
       "directDownloadsPermitted": true,
       "reuseGuidanceUrl": "https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia"
+    },
+    {
+      "id": "met-open-access-cc0-1-0",
+      "provider": "The Metropolitan Museum of Art",
+      "sourcePageHost": "www.metmuseum.org",
+      "sourcePagePathPrefix": "/art/collection/search/",
+      "mediaHost": "images.metmuseum.org",
+      "mediaPathPrefix": "/CRDImages/",
+      "licenseId": "cc0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrievedAt": "2026-07-13",
+      "directDownloadsPermitted": true,
+      "reuseGuidanceUrl": "https://www.metmuseum.org/hubs/open-access"
     }
   ]
 }
