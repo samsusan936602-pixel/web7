@@ -16,6 +16,7 @@ export type CatalogImage = {
   creator?: string;
   retrievedAt?: string;
   rightsBasis:
+    | "unverified"
     | "supplier-authorized"
     | "manufacturer-authorized"
     | "licensed-library"

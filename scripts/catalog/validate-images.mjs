@@ -26,15 +26,26 @@ export async function validateImageManifest(products, { rootDir = process.cwd(),
     const productHashes = new Set();
     for (const [index, image] of (product.images ?? []).entries()) {
       const label = `${product.handle ?? "unknown"} image ${index + 1}`;
-      for (const field of ["localPath", "width", "height", "mimeType", "sha256", "sourceUrl", "sourceProductUrl", "assetPortalUrl", "portalAllowlistPath", "rightsBasis", "rightsEvidencePath", "rightsScope", "retrievedAt", "alt", "visualReview"]) {
+      const isUnverified = image.rightsBasis === "unverified";
+      const requiredFields = isUnverified
+        ? ["localPath", "width", "height", "mimeType", "sha256", "sourceUrl", "sourceProductUrl", "rightsBasis", "rightsScope", "retrievedAt", "alt", "visualReview", "semanticMatch", "watermark", "reviewer", "reviewedAt", "reviewReason"]
+        : ["localPath", "width", "height", "mimeType", "sha256", "sourceUrl", "sourceProductUrl", "assetPortalUrl", "portalAllowlistPath", "rightsBasis", "rightsEvidencePath", "rightsScope", "retrievedAt", "alt", "visualReview"];
+      for (const field of requiredFields) {
         if (image[field] === undefined || image[field] === null || image[field] === "") errors.push(`${label}: missing provenance field ${field}`);
       }
-      for (const field of ["sourceUrl", "sourceProductUrl", "assetPortalUrl"]) {
+      for (const field of isUnverified ? ["sourceUrl", "sourceProductUrl"] : ["sourceUrl", "sourceProductUrl", "assetPortalUrl"]) {
         try { if (new URL(image[field]).protocol !== "https:") throw new Error(); } catch { errors.push(`${label}: ${field} must be a valid HTTPS URL`); }
       }
-      if (!['supplier-authorized', 'manufacturer-authorized', 'licensed-library', 'merchant-owned'].includes(image.rightsBasis)) errors.push(`${label}: unsupported rightsBasis`);
+      if (!['unverified', 'supplier-authorized', 'manufacturer-authorized', 'licensed-library', 'merchant-owned'].includes(image.rightsBasis)) errors.push(`${label}: unsupported rightsBasis`);
       if (typeof image.rightsScope !== "string" || image.rightsScope.length < 20) errors.push(`${label}: rightsScope is not meaningful`);
       if (typeof image.visualReview !== "string" || !image.visualReview.startsWith("passed")) errors.push(`${label}: visualReview is not passed`);
+      if (isUnverified) {
+        if (image.semanticMatch !== "exact-product") errors.push(`${label}: semanticMatch must be exact-product`);
+        if (image.watermark !== false) errors.push(`${label}: watermark review must confirm no visible watermark`);
+        if (typeof image.reviewer !== "string" || !image.reviewer.trim()) errors.push(`${label}: reviewer is required`);
+        if (typeof image.reviewedAt !== "string" || !Number.isFinite(Date.parse(image.reviewedAt))) errors.push(`${label}: reviewedAt must be a valid timestamp`);
+        if (typeof image.reviewReason !== "string" || !image.reviewReason.trim()) errors.push(`${label}: reviewReason is required`);
+      }
       if (typeof image.alt !== "string" || image.alt.length < 10) errors.push(`${label}: alt text is not descriptive`);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(image.retrievedAt ?? "")) errors.push(`${label}: retrievedAt must be an ISO date`);
       if (image.rightsEvidencePath) {
@@ -43,7 +54,7 @@ export async function validateImageManifest(products, { rootDir = process.cwd(),
       if (image.portalAllowlistPath) {
         try { await access(path.resolve(rootDir, image.portalAllowlistPath)); } catch { errors.push(`${label}: portal allowlist evidence file is missing`); }
       }
-      if (approvedPortals?.has(product.handle)) {
+      if (!isUnverified && approvedPortals?.has(product.handle)) {
         const approvedPortal = approvedPortals.get(product.handle);
         if (image.assetPortalUrl !== approvedPortal) errors.push(`${label}: assetPortalUrl does not exactly match the approved candidate portal`);
         let fileId;

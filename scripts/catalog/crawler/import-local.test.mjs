@@ -8,6 +8,7 @@ import test from "node:test";
 import { canonicalJson } from "./candidate-store.mjs";
 import { buildReviewManifest } from "./review.mjs";
 import { importApprovedCandidates } from "./import-local.mjs";
+import { validateCatalog } from "../validate-catalog.mjs";
 
 const fixture = JSON.parse(await readFile(new URL("./fixtures/approved-candidate.json", import.meta.url), "utf8"));
 const hash = (value) => createHash("sha256").update(canonicalJson(value)).digest("hex");
@@ -131,6 +132,33 @@ test("dry-run is deterministic and performs zero production writes", async (t) =
   assert.deepEqual(first, second);
   assert.deepEqual(await readFile(paths.catalogPath), beforeCatalog);
   assert.deepEqual(await readdir(path.join(paths.publicRoot, "products")), beforeFiles);
+});
+
+test("dry-run accepts an approved reviewed candidate with truthful unverified image rights without production writes", async (t) => {
+  const paths = await setup(t);
+  const candidate = structuredClone(paths.candidate);
+  candidate.evidence = candidate.evidence.filter(({ field }) => field !== "rights");
+  for (const image of candidate.product.images) {
+    Object.assign(image, {
+      rightsBasis: "unverified",
+      visualReview: "passed",
+      semanticMatch: "exact-product",
+      watermark: false,
+      reviewer: "codex-image-review-2026-07-14",
+      reviewedAt: "2026-07-14T00:00:00.000Z",
+      reviewReason: "Exact source product view, high resolution, and no visible watermark.",
+    });
+    delete image.rightsReferenceUrl;
+  }
+  await replaceCandidate(paths, candidate);
+  const before = await snapshot(paths);
+  const result = await importApprovedCandidates({ ...paths, dryRun: true, runValidation: async (context) => {
+    const rightsErrors = validateCatalog(context.catalog).filter((error) => error.includes("rightsBasis"));
+    assert.deepEqual(rightsErrors, []);
+    return validate(context);
+  } });
+  assert.equal(result.added, 1);
+  assert.deepEqual(await snapshot(paths), before);
 });
 
 test("rejects tampered, missing, and symlink candidate media before production writes", async (t) => {

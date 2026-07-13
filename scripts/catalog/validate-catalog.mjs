@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const CATEGORIES = ["Fountain Pens", "Inks", "Ballpoint & Rollerball Pens", "Paper", "Desk Accessories", "Leather Accessories", "Refills & Converters", "Gift Sets"];
 const CURRENCIES = new Set(["USD", "CAD", "EUR", "GBP", "AUD", "JPY"]);
-const RIGHTS = ["supplier-authorized", "manufacturer-authorized", "licensed-library", "merchant-owned"];
+const RIGHTS = ["unverified", "supplier-authorized", "manufacturer-authorized", "licensed-library", "merchant-owned"];
 const SKU_PATTERN = /^SP-(LW|JR|PL|DW|GS)-[A-Z0-9-]+$/;
 
 export function validateCatalog(catalog, { allowEmpty = false } = {}) {

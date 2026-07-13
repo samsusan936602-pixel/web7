@@ -56,6 +56,12 @@ test("accepts a complete normalized catalog", () => {
   assert.deepEqual(validateCatalog([product()]), []);
 });
 
+test("accepts truthful unverified image rights while rejecting unsupported public-web rights", () => {
+  assert.deepEqual(validateCatalog([product({ images: [{ ...image(), rightsBasis: "unverified" }] })]), []);
+  const errors = validateCatalog([product({ images: [{ ...image(), rightsBasis: "public-web" }] })]);
+  assert(errors.some((error) => error.includes("rightsBasis")));
+});
+
 test("rejects an empty catalog unless explicitly allowed", () => {
   assert(validateCatalog([]).some((error) => error.includes("empty")));
   assert.deepEqual(validateCatalog([], { allowEmpty: true }), []);

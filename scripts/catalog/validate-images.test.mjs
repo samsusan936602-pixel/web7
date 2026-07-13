@@ -12,6 +12,86 @@ const onePixelPng = Buffer.from(
   "base64",
 );
 
+const unverifiedReview = {
+  rightsBasis: "unverified",
+  rightsScope: "reuse authorization has not been verified",
+  visualReview: "passed exact-product review; no visible watermark",
+  semanticMatch: "exact-product",
+  watermark: false,
+  reviewer: "codex-image-review-2026-07-14",
+  reviewedAt: "2026-07-14T00:00:00.000Z",
+  reviewReason: "Exact source product view, high resolution, and no visible watermark.",
+};
+
+async function reviewedUnverifiedManifest({ widths = [1600, 1600, 1600] } = {}) {
+  const root = await mkdtemp(path.join(os.tmpdir(), "catalog-image-test-"));
+  const images = [];
+  for (let index = 0; index < 3; index++) {
+    const buffer = await sharp({ create: { width: widths[index], height: 10, channels: 3, background: { r: index + 1, g: 0, b: 0 } } }).jpeg().toBuffer();
+    const localPath = `public/products/sample/0${index + 1}-view.jpg`;
+    await mkdir(path.dirname(path.join(root, localPath)), { recursive: true });
+    await writeFile(path.join(root, localPath), buffer);
+    images.push({
+      localPath,
+      width: widths[index],
+      height: 10,
+      mimeType: "image/jpeg",
+      sha256: (await import("node:crypto")).createHash("sha256").update(buffer).digest("hex"),
+      sourceUrl: `https://supplier.example/media/${index + 1}.jpg`,
+      sourceProductUrl: "https://supplier.example/products/sample",
+      retrievedAt: "2026-07-14",
+      alt: `Sample product view ${index + 1}.`,
+      ...unverifiedReview,
+    });
+  }
+  return { root, manifest: [{ handle: "sample", images }] };
+}
+
+test("accepts three distinct decoded reviewed images with unverified reuse authorization", async (t) => {
+  const { root, manifest } = await reviewedUnverifiedManifest();
+  t.after(() => import("node:fs/promises").then(({ rm }) => rm(root, { recursive: true, force: true })));
+  const result = await validateImageManifest(manifest, { rootDir: root, approvedHandles: new Set(["sample"]) });
+  assert.deepEqual(result.errors, []);
+});
+
+test("reviewed unverified images retain decode, size, hash, distinctness, provenance, semantic, and watermark gates", async (t) => {
+  for (const [label, prepare, pattern] of [
+    ["decode", async ({ root, manifest }) => writeFile(path.join(root, manifest[0].images[0].localPath), Buffer.from("not-an-image")), /fully decode/],
+    ["minimum longest edge", async ({ root, manifest }) => {
+      const buffer = await sharp({ create: { width: 1599, height: 10, channels: 3, background: { r: 1, g: 0, b: 0 } } }).jpeg().toBuffer();
+      await writeFile(path.join(root, manifest[0].images[0].localPath), buffer);
+      Object.assign(manifest[0].images[0], {
+        width: 1599,
+        sha256: (await import("node:crypto")).createHash("sha256").update(buffer).digest("hex"),
+      });
+    }, /below 1600/],
+    ["hash", async ({ manifest }) => Object.assign(manifest[0].images[0], { sha256: "0".repeat(64) }), /SHA-256/],
+    ["three distinct images", async ({ root, manifest }) => {
+      const first = await import("node:fs/promises").then(({ readFile }) => readFile(path.join(root, manifest[0].images[0].localPath)));
+      const firstHash = manifest[0].images[0].sha256;
+      for (const image of manifest[0].images.slice(1)) {
+        await writeFile(path.join(root, image.localPath), first);
+        image.sha256 = firstHash;
+      }
+    }, /at least 3 distinct/],
+    ["source product URL", async ({ manifest }) => Object.assign(manifest[0].images[0], { sourceProductUrl: "not-a-url" }), /sourceProductUrl.*HTTPS/],
+    ["visual review", async ({ manifest }) => Object.assign(manifest[0].images[0], { visualReview: "failed" }), /visualReview/],
+    ["semantic review", async ({ manifest }) => Object.assign(manifest[0].images[0], { semanticMatch: "similar-product" }), /semanticMatch/],
+    ["watermark review", async ({ manifest }) => Object.assign(manifest[0].images[0], { watermark: true }), /watermark/],
+    ["reviewer", async ({ manifest }) => Object.assign(manifest[0].images[0], { reviewer: "" }), /reviewer/],
+    ["review timestamp", async ({ manifest }) => Object.assign(manifest[0].images[0], { reviewedAt: 0 }), /reviewedAt/],
+    ["review reason", async ({ manifest }) => Object.assign(manifest[0].images[0], { reviewReason: "" }), /reviewReason/],
+  ]) {
+    await t.test(label, async (t) => {
+      const value = await reviewedUnverifiedManifest();
+      t.after(() => import("node:fs/promises").then(({ rm }) => rm(value.root, { recursive: true, force: true })));
+      await prepare(value);
+      const result = await validateImageManifest(value.manifest, { rootDir: value.root, approvedHandles: new Set(["sample"]) });
+      assert.match(result.errors.join("\n"), pattern);
+    });
+  }
+});
+
 test("audited orphan detection ignores the isolated concept media root", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "catalog-image-test-"));
   const reviewed = "public/products/reviewed/01.jpg";
