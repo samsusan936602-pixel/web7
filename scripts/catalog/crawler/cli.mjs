@@ -181,21 +181,39 @@ async function defaultManifest() {
   return manifest.summary;
 }
 
-async function defaultImport({ approvalPath, dryRun }) {
-  return importApprovedCandidates({ approvalPath: path.resolve(approvalPath), candidateRoot: path.join(ROOT, "data/catalog/candidates"),
-    catalogPath: path.join(ROOT, "data/catalog/normalized/products.json"), publicRoot: path.join(ROOT, "public"),
-    generatedPath: path.join(ROOT, "src/data/catalog.generated.ts"), dryRun,
+export function createDefaultDependencies(root = ROOT) {
+  return { crawl: defaultCrawl, manifest: defaultManifest, importApproved: ({ approvalPath, dryRun }) =>
+    importApprovedCandidates({ approvalPath: path.resolve(approvalPath), candidateRoot: path.join(root, "data/catalog/candidates"),
+    catalogPath: path.join(root, "data/catalog/normalized/products.json"), publicRoot: path.join(root, "public"),
+    generatedPath: path.join(root, "src/data/catalog.generated.ts"), dryRun,
     runValidation: async ({ catalog, publicRoot, generatedPath }) => {
       const catalogErrors = validateCatalog(catalog);
-      const media = await validateImageManifest(catalog, { rootDir: path.dirname(publicRoot) });
+      const audited = JSON.parse(await readFile(path.join(ROOT, "data/catalog/raw/fwp-image-inspection-manifest-2026-07-11.json"), "utf8"));
+      const provenance = new Map((audited.products ?? []).flatMap((product) =>
+        (product.images ?? []).map((image) => [image.sourceUrl, image])));
+      const validationCatalog = structuredClone(catalog);
+      for (const product of validationCatalog) {
+        product.images = (product.images ?? []).map((image) => {
+          const merged = { ...(provenance.get(image.sourceUrl) ?? {}), ...image };
+          merged.localPath = path.resolve(path.dirname(publicRoot), image.localPath);
+          for (const field of ["rightsEvidencePath", "portalAllowlistPath"]) {
+            if (merged[field] && !path.isAbsolute(merged[field])) merged[field] = path.resolve(ROOT, merged[field]);
+          }
+          return merged;
+        });
+      }
+      const media = await validateImageManifest(validationCatalog, { rootDir: ROOT });
       const bytes = renderStorefrontModule(buildStorefrontProducts(catalog));
       await writeFile(generatedPath, bytes, "utf8");
+      if (catalogErrors.length || !media.ok) {
+        throw new Error(`repository validation failed: ${[...catalogErrors, ...(media.errors ?? [])].join("; ")}`);
+      }
       return { catalog: { ok: catalogErrors.length === 0, errors: catalogErrors }, media,
         generated: { ok: true, bytes } };
-    } });
+    } }) };
 }
 
-export async function main(argv = process.argv.slice(2), deps = { crawl: defaultCrawl, manifest: defaultManifest, importApproved: defaultImport }) {
+export async function main(argv = process.argv.slice(2), deps = createDefaultDependencies()) {
   const result = await runCli(argv, deps);
   console.log(result.summary);
   return result.exitCode;

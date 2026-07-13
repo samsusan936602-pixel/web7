@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import { test } from "node:test";
 
-import { orchestrateCrawl, runCli } from "./cli.mjs";
+import { buildReviewManifest } from "./review.mjs";
+import { canonicalJson, writeCandidateRevision } from "./candidate-store.mjs";
+import { createDefaultDependencies, orchestrateCrawl, runCli } from "./cli.mjs";
 
 function harness(overrides = {}) {
   const calls = [];
@@ -106,4 +112,62 @@ test("offline crawl resumes idempotently and records a per-product failure", asy
   assert.equal(result.failed, 1);
   assert.deepEqual(checkpoint.failures, [{ url: "https://example/products/bad", error: "HTTP 503" }]);
   assert.deepEqual(checkpoint.completed, ["https://example/products/done", "https://example/products/good"]);
+});
+
+async function treeDigest(root) {
+  const hash = createHash("sha256");
+  async function visit(directory, prefix = "") {
+    for (const entry of await readdir(directory, { withFileTypes: true }).catch((error) => error.code === "ENOENT" ? [] : Promise.reject(error))) {
+      const relative = `${prefix}${entry.name}`; hash.update(relative);
+      if (entry.isDirectory()) await visit(path.join(directory, entry.name), `${relative}/`);
+      else hash.update(await readFile(path.join(directory, entry.name)));
+    }
+  }
+  await visit(root); return hash.digest("hex");
+}
+
+test("default import wiring dry-runs a valid approval with actual validators and writes zero temp production bytes", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-cli-import-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const catalogPath = path.join(root, "data/catalog/normalized/products.json");
+  const generatedPath = path.join(root, "src/data/catalog.generated.ts");
+  const publicRoot = path.join(root, "public");
+  await mkdir(path.dirname(catalogPath), { recursive: true }); await mkdir(path.dirname(generatedPath), { recursive: true }); await mkdir(publicRoot);
+  await writeFile(catalogPath, "[]\n"); await writeFile(generatedPath, "// unchanged\n");
+  const [template] = JSON.parse(await readFile(new URL("../../../data/catalog/normalized/products.json", import.meta.url), "utf8"));
+  const product = structuredClone(template); delete product.id; delete product.shopifyProductId;
+  const candidateMedia = [];
+  product.images = [];
+  for (const [index, templateImage] of template.images.entries()) {
+    const media = await readFile(new URL(`../../../${templateImage.localPath}`, import.meta.url));
+    const mediaHash = createHash("sha256").update(media).digest("hex");
+    const image = structuredClone(templateImage);
+    for (const key of ["id", "src", "localPath", "shopifyImageId", "sha256"]) delete image[key];
+    Object.assign(image, { candidatePath: `media/source-${index}.jpg`, sha256: mediaHash,
+      sourceUrl: templateImage.sourceUrl, rightsBasis: "supplier-authorized" });
+    product.images.push(image);
+    candidateMedia.push({ path: image.candidatePath, bytes: media });
+  }
+  product.variants = template.variants.map((variant) => { const value = structuredClone(variant);
+    delete value.id; delete value.sku; delete value.imageId; delete value.shopifyVariantId; value.supplierSku = variant.sku; return value; });
+  const candidate = { source: "ferris-wheel-press", id: "dry-run-valid", status: "reviewable", reasons: [],
+    evidence: [{ field: "product", url: template.sourceProductUrl }], product };
+  const candidateRoot = path.join(root, "data/catalog/candidates");
+  const revision = await writeCandidateRevision(candidate, candidateRoot);
+  for (const item of candidateMedia) {
+    const target = path.join(path.dirname(revision.path), item.path);
+    await mkdir(path.dirname(target), { recursive: true });
+    await writeFile(target, item.bytes);
+  }
+  const manifest = buildReviewManifest([{ source: candidate.source, id: candidate.id, revision: revision.revision,
+    status: candidate.status, reasons: candidate.reasons, evidence: candidate.evidence, candidate }]);
+  const approvalPath = path.join(root, "approval.json");
+  await writeFile(approvalPath, canonicalJson({ manifest, approval: { approvedBy: "offline-test", candidateRevisions: [revision.revision],
+    manifestRevision: manifest.revision, signature: "offline-test-signature", source: candidate.source } }));
+  const before = await treeDigest(root);
+  const result = await runCli(["import", "--approval", approvalPath, "--dry-run"], createDefaultDependencies(root));
+  assert.equal(result.exitCode, 0, result.summary); assert.match(result.summary, /^import dry-run ok /);
+  assert.equal(await treeDigest(root), before);
+  const omitted = await runCli(["import"], createDefaultDependencies(root));
+  assert.equal(omitted.exitCode, 2); assert.equal(await treeDigest(root), before);
 });
