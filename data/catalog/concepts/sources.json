@@ -5,5 +5,45 @@
     "cc-by-4.0",
     "cc-by-sa-4.0"
   ],
-  "sources": []
+  "sources": [
+    {
+      "id": "wikimedia-commons-cc0-1-0",
+      "provider": "Wikimedia Commons",
+      "sourcePageHost": "commons.wikimedia.org",
+      "sourcePagePathPrefix": "/wiki/File:",
+      "mediaHost": "upload.wikimedia.org",
+      "mediaPathPrefix": "/wikipedia/commons/",
+      "licenseId": "cc0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrievedAt": "2026-07-13",
+      "directDownloadsPermitted": true,
+      "reuseGuidanceUrl": "https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia"
+    },
+    {
+      "id": "wikimedia-commons-cc-by-4-0",
+      "provider": "Wikimedia Commons",
+      "sourcePageHost": "commons.wikimedia.org",
+      "sourcePagePathPrefix": "/wiki/File:",
+      "mediaHost": "upload.wikimedia.org",
+      "mediaPathPrefix": "/wikipedia/commons/",
+      "licenseId": "cc-by-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "retrievedAt": "2026-07-13",
+      "directDownloadsPermitted": true,
+      "reuseGuidanceUrl": "https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia"
+    },
+    {
+      "id": "wikimedia-commons-cc-by-sa-4-0",
+      "provider": "Wikimedia Commons",
+      "sourcePageHost": "commons.wikimedia.org",
+      "sourcePagePathPrefix": "/wiki/File:",
+      "mediaHost": "upload.wikimedia.org",
+      "mediaPathPrefix": "/wikipedia/commons/",
+      "licenseId": "cc-by-sa-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "retrievedAt": "2026-07-13",
+      "directDownloadsPermitted": true,
+      "reuseGuidanceUrl": "https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia"
+    }
+  ]
 }
