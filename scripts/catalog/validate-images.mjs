@@ -4,6 +4,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
+import { validateConceptMedia } from "./concepts/media.mjs";
+
 const MIME_BY_EXTENSION = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" };
 
 async function inspectImage(buffer) {
@@ -95,6 +97,20 @@ export function validateDisposition(manifest, approvedHandles, needsPermissionHa
 
 async function main() {
   const rootDir = process.cwd();
+  if (process.argv.includes("--concepts")) {
+    const conceptManifestPath = path.resolve(rootDir, "data/catalog/concepts/image-manifest.json");
+    let conceptManifest;
+    try { conceptManifest = JSON.parse(await readFile(conceptManifestPath, "utf8")); }
+    catch (error) { console.error(`FAIL unable to read concept manifest: ${error.message}`); process.exitCode = 1; return; }
+    const conceptResult = await validateConceptMedia(conceptManifest, { rootDir });
+    if (!conceptResult.ok) {
+      for (const error of conceptResult.errors) console.error(`FAIL ${error}`);
+      process.exitCode = 1;
+      return;
+    }
+    console.log(`PASS concept-images=${conceptResult.records} missing-license=0 duplicate-hashes=0 below-1600=0`);
+    return;
+  }
   const manifestPath = process.argv[2] ?? "data/catalog/raw/fwp-image-inspection-manifest-2026-07-11.json";
   let manifest;
   try { manifest = JSON.parse(await readFile(path.resolve(rootDir, manifestPath), "utf8")); }

@@ -12,6 +12,10 @@ export type ConceptImage = {
   licenseId: string;
   licenseUrl: string;
   creator?: string;
+  licenseChecked: true;
+  retrievedAt: string;
+  watermark: false;
+  branded: false;
   localPath: string;
   src: string;
   width: number;
