@@ -4198,5 +4198,1405 @@
         "Standard"
       ]
     }
+  },
+  {
+    "handle": "spiral-stripe-refill-concept",
+    "title": "Spiral Stripe Refill Concept",
+    "category": "Refills & Converters",
+    "price": 12,
+    "description": "Spiral Stripe Refill Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-471282-hero"
+    ],
+    "options": {
+      "Format": [
+        "Short",
+        "Long"
+      ]
+    }
+  },
+  {
+    "handle": "ivory-point-refill-concept",
+    "title": "Ivory Point Refill Concept",
+    "category": "Refills & Converters",
+    "price": 8,
+    "description": "Ivory Point Refill Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-246453-hero"
+    ],
+    "options": {
+      "Format": [
+        "Short",
+        "Long"
+      ]
+    }
+  },
+  {
+    "handle": "falcon-point-refill-concept",
+    "title": "Falcon Point Refill Concept",
+    "category": "Refills & Converters",
+    "price": 10,
+    "description": "Falcon Point Refill Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-246454-hero"
+    ],
+    "options": {
+      "Format": [
+        "Short",
+        "Long"
+      ]
+    }
+  },
+  {
+    "handle": "fluted-point-refill-concept",
+    "title": "Fluted Point Refill Concept",
+    "category": "Refills & Converters",
+    "price": 9,
+    "description": "Fluted Point Refill Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-246463-hero"
+    ],
+    "options": {
+      "Format": [
+        "Short",
+        "Long"
+      ]
+    }
+  },
+  {
+    "handle": "ring-pull-converter-concept",
+    "title": "Ring Pull Converter Concept",
+    "category": "Refills & Converters",
+    "price": 14,
+    "description": "Ring Pull Converter Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-251507-hero"
+    ],
+    "options": {
+      "Format": [
+        "Short",
+        "Long"
+      ]
+    }
+  },
+  {
+    "handle": "charcoal-point-refill-concept",
+    "title": "Charcoal Point Refill Concept",
+    "category": "Refills & Converters",
+    "price": 8,
+    "description": "Charcoal Point Refill Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-465322-hero"
+    ],
+    "options": {
+      "Format": [
+        "Short",
+        "Long"
+      ]
+    }
+  },
+  {
+    "handle": "pale-bone-refill-concept",
+    "title": "Pale Bone Refill Concept",
+    "category": "Refills & Converters",
+    "price": 7,
+    "description": "Pale Bone Refill Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-324896-hero"
+    ],
+    "options": {
+      "Format": [
+        "Short",
+        "Long"
+      ]
+    }
+  },
+  {
+    "handle": "sculpted-lead-refill-concept",
+    "title": "Sculpted Lead Refill Concept",
+    "category": "Refills & Converters",
+    "price": 9,
+    "description": "Sculpted Lead Refill Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-324333-hero"
+    ],
+    "options": {
+      "Format": [
+        "Short",
+        "Long"
+      ]
+    }
+  },
+  {
+    "handle": "verdigris-point-refill-concept",
+    "title": "Verdigris Point Refill Concept",
+    "category": "Refills & Converters",
+    "price": 8,
+    "description": "Verdigris Point Refill Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-322785-hero"
+    ],
+    "options": {
+      "Format": [
+        "Short",
+        "Long"
+      ]
+    }
+  },
+  {
+    "handle": "silver-line-refill-concept",
+    "title": "Silver Line Refill Concept",
+    "category": "Refills & Converters",
+    "price": 13,
+    "description": "Silver Line Refill Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-210039-hero"
+    ],
+    "options": {
+      "Format": [
+        "Short",
+        "Long"
+      ]
+    }
+  },
+  {
+    "handle": "tower-clip-converter-concept",
+    "title": "Tower Clip Converter Concept",
+    "category": "Refills & Converters",
+    "price": 15,
+    "description": "Tower Clip Converter Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-196702-hero"
+    ],
+    "options": {
+      "Format": [
+        "Short",
+        "Long"
+      ]
+    }
+  },
+  {
+    "handle": "linear-ink-tube-refill",
+    "title": "Linear Ink Tube Refill",
+    "category": "Refills & Converters",
+    "price": 6,
+    "description": "Linear Ink Tube Refill is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "imageIds": [
+      "commons-44301347-hero"
+    ],
+    "options": {
+      "Format": [
+        "Short",
+        "Long"
+      ]
+    }
+  },
+  {
+    "handle": "archive-brass-ballpoint-refills",
+    "title": "Archive Brass Ballpoint Refills",
+    "category": "Refills & Converters",
+    "price": 9,
+    "description": "Archive Brass Ballpoint Refills is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "imageIds": [
+      "commons-114194089-hero"
+    ],
+    "options": {
+      "Format": [
+        "Short",
+        "Long"
+      ]
+    }
+  },
+  {
+    "handle": "classic-pen-refill-kit",
+    "title": "Classic Pen Refill Kit",
+    "category": "Refills & Converters",
+    "price": 12,
+    "description": "Classic Pen Refill Kit is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "imageIds": [
+      "commons-114194092-hero"
+    ],
+    "options": {
+      "Format": [
+        "Short",
+        "Long"
+      ]
+    }
+  },
+  {
+    "handle": "vintage-brass-ballpoint-refill",
+    "title": "Vintage Brass Ballpoint Refill",
+    "category": "Refills & Converters",
+    "price": 8,
+    "description": "Vintage Brass Ballpoint Refill is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "imageIds": [
+      "commons-114234366-hero"
+    ],
+    "options": {
+      "Format": [
+        "Short",
+        "Long"
+      ]
+    }
+  },
+  {
+    "handle": "slim-brass-ballpoint-refill",
+    "title": "Slim Brass Ballpoint Refill",
+    "category": "Refills & Converters",
+    "price": 7,
+    "description": "Slim Brass Ballpoint Refill is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "imageIds": [
+      "commons-115062030-hero"
+    ],
+    "options": {
+      "Format": [
+        "Short",
+        "Long"
+      ]
+    }
+  },
+  {
+    "handle": "cobalt-ink-cartridge-concept",
+    "title": "Cobalt Ink Cartridge Concept",
+    "category": "Refills & Converters",
+    "price": 11,
+    "description": "Cobalt Ink Cartridge Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "imageIds": [
+      "commons-146811437-hero"
+    ],
+    "options": {
+      "Format": [
+        "Short",
+        "Long"
+      ]
+    }
+  },
+  {
+    "handle": "vermilion-spiral-converter",
+    "title": "Vermilion Spiral Converter",
+    "category": "Refills & Converters",
+    "price": 13,
+    "description": "Vermilion Spiral Converter is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "imageIds": [
+      "commons-114194090-hero"
+    ],
+    "options": {
+      "Format": [
+        "Short",
+        "Long"
+      ]
+    }
+  },
+  {
+    "handle": "spring-mechanism-converter",
+    "title": "Spring Mechanism Converter",
+    "category": "Refills & Converters",
+    "price": 14,
+    "description": "Spring Mechanism Converter is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "imageIds": [
+      "commons-114502262-hero"
+    ],
+    "options": {
+      "Format": [
+        "Short",
+        "Long"
+      ]
+    }
+  },
+  {
+    "handle": "graphite-ballpoint-refill-kit",
+    "title": "Graphite Ballpoint Refill Kit",
+    "category": "Refills & Converters",
+    "price": 12,
+    "description": "Graphite Ballpoint Refill Kit is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "imageIds": [
+      "commons-115062025-hero"
+    ],
+    "options": {
+      "Format": [
+        "Short",
+        "Long"
+      ]
+    }
+  },
+  {
+    "handle": "gilded-studio-gift-set",
+    "title": "Gilded Studio Gift Set",
+    "category": "Gift Sets",
+    "price": 88,
+    "description": "Gilded Studio Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-847083-hero"
+    ],
+    "options": {
+      "Presentation": [
+        "Classic",
+        "Deluxe"
+      ]
+    }
+  },
+  {
+    "handle": "lattice-writing-gift-set",
+    "title": "Lattice Writing Gift Set",
+    "category": "Gift Sets",
+    "price": 92,
+    "description": "Lattice Writing Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-453642-hero"
+    ],
+    "options": {
+      "Presentation": [
+        "Classic",
+        "Deluxe"
+      ]
+    }
+  },
+  {
+    "handle": "five-box-writing-gift-set",
+    "title": "Five Box Writing Gift Set",
+    "category": "Gift Sets",
+    "price": 96,
+    "description": "Five Box Writing Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-57587-hero"
+    ],
+    "options": {
+      "Presentation": [
+        "Classic",
+        "Deluxe"
+      ]
+    }
+  },
+  {
+    "handle": "epistle-writing-gift-set",
+    "title": "Epistle Writing Gift Set",
+    "category": "Gift Sets",
+    "price": 64,
+    "description": "Epistle Writing Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-44916-hero"
+    ],
+    "options": {
+      "Presentation": [
+        "Classic",
+        "Deluxe"
+      ]
+    }
+  },
+  {
+    "handle": "porcelain-desk-gift-set",
+    "title": "Porcelain Desk Gift Set",
+    "category": "Gift Sets",
+    "price": 94,
+    "description": "Porcelain Desk Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-893701-hero"
+    ],
+    "options": {
+      "Presentation": [
+        "Classic",
+        "Deluxe"
+      ]
+    }
+  },
+  {
+    "handle": "apollo-atelier-gift-set",
+    "title": "Apollo Atelier Gift Set",
+    "category": "Gift Sets",
+    "price": 96,
+    "description": "Apollo Atelier Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-197212-hero"
+    ],
+    "options": {
+      "Presentation": [
+        "Classic",
+        "Deluxe"
+      ]
+    }
+  },
+  {
+    "handle": "burgundy-writing-gift-set",
+    "title": "Burgundy Writing Gift Set",
+    "category": "Gift Sets",
+    "price": 78,
+    "description": "Burgundy Writing Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-825825-hero"
+    ],
+    "options": {
+      "Presentation": [
+        "Classic",
+        "Deluxe"
+      ]
+    }
+  },
+  {
+    "handle": "silver-tone-drawer-gift-set",
+    "title": "Silver-Tone Drawer Gift Set",
+    "category": "Gift Sets",
+    "price": 84,
+    "description": "Silver-Tone Drawer Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-192916-hero"
+    ],
+    "options": {
+      "Presentation": [
+        "Classic",
+        "Deluxe"
+      ]
+    }
+  },
+  {
+    "handle": "charcoal-inkstand-gift-set",
+    "title": "Charcoal Inkstand Gift Set",
+    "category": "Gift Sets",
+    "price": 72,
+    "description": "Charcoal Inkstand Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-4430-hero"
+    ],
+    "options": {
+      "Presentation": [
+        "Classic",
+        "Deluxe"
+      ]
+    }
+  },
+  {
+    "handle": "butterfly-inkwell-gift-set",
+    "title": "Butterfly Inkwell Gift Set",
+    "category": "Gift Sets",
+    "price": 76,
+    "description": "Butterfly Inkwell Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-40781-hero"
+    ],
+    "options": {
+      "Presentation": [
+        "Classic",
+        "Deluxe"
+      ]
+    }
+  },
+  {
+    "handle": "illustrated-inkstone-gift-set",
+    "title": "Illustrated Inkstone Gift Set",
+    "category": "Gift Sets",
+    "price": 68,
+    "description": "Illustrated Inkstone Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-58120-hero"
+    ],
+    "options": {
+      "Presentation": [
+        "Classic",
+        "Deluxe"
+      ]
+    }
+  },
+  {
+    "handle": "mountain-inkstone-gift-set",
+    "title": "Mountain Inkstone Gift Set",
+    "category": "Gift Sets",
+    "price": 74,
+    "description": "Mountain Inkstone Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-53695-hero"
+    ],
+    "options": {
+      "Presentation": [
+        "Classic",
+        "Deluxe"
+      ]
+    }
+  },
+  {
+    "handle": "bookplate-writing-gift-set",
+    "title": "Bookplate Writing Gift Set",
+    "category": "Gift Sets",
+    "price": 66,
+    "description": "Bookplate Writing Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-53829-hero"
+    ],
+    "options": {
+      "Presentation": [
+        "Classic",
+        "Deluxe"
+      ]
+    }
+  },
+  {
+    "handle": "cameo-writing-gift-set",
+    "title": "Cameo Writing Gift Set",
+    "category": "Gift Sets",
+    "price": 90,
+    "description": "Cameo Writing Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-910068-hero"
+    ],
+    "options": {
+      "Presentation": [
+        "Classic",
+        "Deluxe"
+      ]
+    }
+  },
+  {
+    "handle": "mouse-and-fan-writing-gift-set",
+    "title": "Mouse and Fan Writing Gift Set",
+    "category": "Gift Sets",
+    "price": 70,
+    "description": "Mouse and Fan Writing Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-44867-hero"
+    ],
+    "options": {
+      "Presentation": [
+        "Classic",
+        "Deluxe"
+      ]
+    }
+  },
+  {
+    "handle": "matching-poem-card-gift-set",
+    "title": "Matching Poem Card Gift Set",
+    "category": "Gift Sets",
+    "price": 82,
+    "description": "Matching Poem Card Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-40497-hero"
+    ],
+    "options": {
+      "Presentation": [
+        "Classic",
+        "Deluxe"
+      ]
+    }
+  },
+  {
+    "handle": "filigree-writing-gift-set",
+    "title": "Filigree Writing Gift Set",
+    "category": "Gift Sets",
+    "price": 86,
+    "description": "Filigree Writing Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-444541-hero"
+    ],
+    "options": {
+      "Presentation": [
+        "Classic",
+        "Deluxe"
+      ]
+    }
+  },
+  {
+    "handle": "pastoral-writing-gift-set",
+    "title": "Pastoral Writing Gift Set",
+    "category": "Gift Sets",
+    "price": 72,
+    "description": "Pastoral Writing Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-861183-hero"
+    ],
+    "options": {
+      "Presentation": [
+        "Classic",
+        "Deluxe"
+      ]
+    }
+  },
+  {
+    "handle": "relief-chest-gift-set",
+    "title": "Relief Chest Gift Set",
+    "category": "Gift Sets",
+    "price": 88,
+    "description": "Relief Chest Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-461148-hero"
+    ],
+    "options": {
+      "Presentation": [
+        "Classic",
+        "Deluxe"
+      ]
+    }
+  },
+  {
+    "handle": "crane-writing-gift-set",
+    "title": "Crane Writing Gift Set",
+    "category": "Gift Sets",
+    "price": 76,
+    "description": "Crane Writing Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "imageIds": [
+      "met-57925-hero"
+    ],
+    "options": {
+      "Presentation": [
+        "Classic",
+        "Deluxe"
+      ]
+    }
   }
 ]

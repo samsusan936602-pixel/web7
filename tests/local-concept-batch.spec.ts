@@ -16,12 +16,25 @@ async function expectImagesLoaded(images: Locator) {
   }).length)).toBe(count);
 }
 
+async function expectMobilePdp(page: Page, handle: string, option: string, screenshot: string) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/products/${handle}`);
+  await expect(page.getByRole("radio", { name: option, exact: true })).toBeVisible();
+  const image = page.getByTestId("product-gallery-main").locator("img");
+  await image.scrollIntoViewIfNeeded();
+  await expect.poll(() => image.evaluate((node) => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  const width = await page.evaluate(() => [document.documentElement.clientWidth, document.documentElement.scrollWidth]);
+  expect(width[1]).toBeLessThanOrEqual(width[0]);
+  await page.screenshot({ path: `output/playwright/local-concept-batch/${screenshot}`, fullPage: true });
+}
+
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await dismissCookies(page);
 });
 
 test("completed concept batches report truthful category counts and load their images", async ({ page }) => {
+  test.setTimeout(90_000);
   const shop = page.locator("#shop");
 
   await page.getByRole("button", { name: "Fountain Pens", exact: true }).click();
@@ -56,6 +69,54 @@ test("completed concept batches report truthful category counts and load their i
   await expectImagesLoaded(shop.locator(".product-media img"));
   await shop.scrollIntoViewIfNeeded();
   await page.screenshot({ path: "output/playwright/local-concept-batch/desktop-leather.png", fullPage: true });
+
+  await page.getByRole("button", { name: "Refills & Converters", exact: true }).click();
+  await expect(shop.getByRole("status")).toHaveText("20 products");
+  await expect(shop.locator(".product-card")).toHaveCount(20);
+  await expectImagesLoaded(shop.locator(".product-media img"));
+
+  await page.getByRole("button", { name: "Gift Sets", exact: true }).click();
+  await expect(shop.getByRole("status")).toHaveText("20 products");
+  await expect(shop.locator(".product-card")).toHaveCount(20);
+  await expectImagesLoaded(shop.locator(".product-media img"));
+  await page.screenshot({ path: "output/playwright/local-concept-batch/desktop-gift-sets.png", fullPage: true });
+});
+
+test("refill and gift concepts expose truthful options, attribution, and preview bag behavior", async ({ page }) => {
+  await page.goto("/products/spring-mechanism-converter");
+  const refillImage = page.getByTestId("product-gallery-main").locator("img");
+  await refillImage.scrollIntoViewIfNeeded();
+  await expect.poll(() => refillImage.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByRole("radio", { name: "Short", exact: true })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Long", exact: true })).toBeVisible();
+  await page.getByRole("radio", { name: "Long", exact: true }).click();
+  await expect(page).toHaveURL(/variant=/);
+  await expect(page.locator(".product-image-credit")).toContainText("Alutal");
+  await expect(page.locator(".product-image-credit").getByRole("link", { name: "CC BY-SA 4.0" })).toHaveAttribute("href", "https://creativecommons.org/licenses/by-sa/4.0/");
+  await page.getByRole("button", { name: "Add Long to preview bag" }).click();
+  await expect(page.getByRole("dialog", { name: "Shopping bag" })).toContainText("Spring Mechanism Converter");
+  await expect(page.getByRole("dialog", { name: "Shopping bag" })).toContainText("Preview checkout unavailable");
+  await page.screenshot({ path: "output/playwright/local-concept-batch/desktop-refill-pdp.png", fullPage: true });
+
+  await page.keyboard.press("Escape");
+  await page.goto("/products/gilded-studio-gift-set");
+  await expect(page.getByRole("radio", { name: "Classic", exact: true })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Deluxe", exact: true })).toBeVisible();
+  await page.getByRole("radio", { name: "Deluxe", exact: true }).click();
+  await expect(page).toHaveURL(/variant=/);
+  await expect(page.getByText("Local concept preview; contents, packaging, and availability are not finalized.")).toBeVisible();
+  await page.getByRole("button", { name: "Add Deluxe to preview bag" }).click();
+  await expect(page.getByRole("dialog", { name: "Shopping bag" })).toContainText("Gilded Studio Gift Set");
+  await expect(page.getByRole("dialog", { name: "Shopping bag" })).toContainText("Deluxe");
+  await page.screenshot({ path: "output/playwright/local-concept-batch/desktop-gift-pdp.png", fullPage: true });
+});
+
+test("final refill PDP fits a mobile viewport", async ({ page }) => {
+  await expectMobilePdp(page, "spring-mechanism-converter", "Short", "mobile-refill-pdp.png");
+});
+
+test("final gift PDP fits a mobile viewport", async ({ page }) => {
+  await expectMobilePdp(page, "gilded-studio-gift-set", "Classic", "mobile-gift-pdp.png");
 });
 
 test("a licensed concept PDP exposes variants, attribution, and preview bag language", async ({ page }) => {

@@ -162,6 +162,53 @@ All 40 records below use Met Open Access CC0 originals credited to The Metropoli
 | `cascade-bead-bag` | Leather Accessories | [Met object](https://www.metmuseum.org/art/collection/search/717543) | 2088 x 4000 | Slim hanging beaded bag with a pale blue fringe and patterned body. |
 | `archive-corner-portfolio` | Leather Accessories | [Met object](https://www.metmuseum.org/art/collection/search/466605) | 1769 x 2385 | Aged brown portfolio with metal corner plates, hinges, and a central diamond fitting. |
 
+## Accepted refill, converter, and gift-set batch
+
+These 40 originals passed full decode, SHA-256 uniqueness, the 1600 px longest-edge minimum, licence verification, and full-size visual review. Met records are Open Access CC0; Commons records retain their per-file CC0 or CC BY-SA 4.0 attribution. The images are concept direction only and do not establish final compatibility, dimensions, formulation, set contents, packaging, availability, or materials.
+
+| Concept handle | Category | Source | Decoded size | Licence |
+| --- | --- | --- | --- | --- |
+| `spiral-stripe-refill-concept` | Refills & Converters | [Met object](https://www.metmuseum.org/art/collection/search/471282) | 1609 x 3893 | CC0 1.0 |
+| `ivory-point-refill-concept` | Refills & Converters | [Met object](https://www.metmuseum.org/art/collection/search/246453) | 2882 x 3842 | CC0 1.0 |
+| `falcon-point-refill-concept` | Refills & Converters | [Met object](https://www.metmuseum.org/art/collection/search/246454) | 2882 x 3842 | CC0 1.0 |
+| `fluted-point-refill-concept` | Refills & Converters | [Met object](https://www.metmuseum.org/art/collection/search/246463) | 2882 x 3842 | CC0 1.0 |
+| `ring-pull-converter-concept` | Refills & Converters | [Met object](https://www.metmuseum.org/art/collection/search/251507) | 2882 x 3842 | CC0 1.0 |
+| `charcoal-point-refill-concept` | Refills & Converters | [Met object](https://www.metmuseum.org/art/collection/search/465322) | 1095 x 2477 | CC0 1.0 |
+| `pale-bone-refill-concept` | Refills & Converters | [Met object](https://www.metmuseum.org/art/collection/search/324896) | 2242 x 3788 | CC0 1.0 |
+| `sculpted-lead-refill-concept` | Refills & Converters | [Met object](https://www.metmuseum.org/art/collection/search/324333) | 4000 x 2554 | CC0 1.0 |
+| `verdigris-point-refill-concept` | Refills & Converters | [Met object](https://www.metmuseum.org/art/collection/search/322785) | 4000 x 2997 | CC0 1.0 |
+| `silver-line-refill-concept` | Refills & Converters | [Met object](https://www.metmuseum.org/art/collection/search/210039) | 1928 x 1216 | CC0 1.0 |
+| `tower-clip-converter-concept` | Refills & Converters | [Met object](https://www.metmuseum.org/art/collection/search/196702) | 944 x 1896 | CC0 1.0 |
+| `linear-ink-tube-refill` | Refills & Converters | [Commons file](https://commons.wikimedia.org/wiki/File:Ink_holder_of_a_ballpen.jpg) | 2048 x 626 | CC0 1.0 |
+| `archive-brass-ballpoint-refills` | Refills & Converters | [Commons file](https://commons.wikimedia.org/wiki/File:Kugelschreiber_(31).jpg) | 2881 x 2160 | CC BY-SA 4.0 |
+| `classic-pen-refill-kit` | Refills & Converters | [Commons file](https://commons.wikimedia.org/wiki/File:Kugelschreiber_(30).jpg) | 3074 x 2187 | CC BY-SA 4.0 |
+| `vintage-brass-ballpoint-refill` | Refills & Converters | [Commons file](https://commons.wikimedia.org/wiki/File:Alte_KulimineX.jpg) | 3100 x 1730 | CC BY-SA 4.0 |
+| `slim-brass-ballpoint-refill` | Refills & Converters | [Commons file](https://commons.wikimedia.org/wiki/File:Kugelschreibermine_f%C3%BCr_Rugli1.jpg) | 4320 x 3240 | CC BY-SA 4.0 |
+| `cobalt-ink-cartridge-concept` | Refills & Converters | [Commons file](https://commons.wikimedia.org/wiki/File:Ink_cartridge.jpg) | 1958 x 2610 | CC BY-SA 4.0 |
+| `vermilion-spiral-converter` | Refills & Converters | [Commons file](https://commons.wikimedia.org/wiki/File:Kugelschreiber_(10).jpg) | 3284 x 2456 | CC BY-SA 4.0 |
+| `spring-mechanism-converter` | Refills & Converters | [Commons file](https://commons.wikimedia.org/wiki/File:Kugelschreiber_(12).jpg) | 2014 x 1891 | CC BY-SA 4.0 |
+| `graphite-ballpoint-refill-kit` | Refills & Converters | [Commons file](https://commons.wikimedia.org/wiki/File:Kugelschreiber_Rugli4.jpg) | 3637 x 2187 | CC BY-SA 4.0 |
+| `gilded-studio-gift-set` | Gift Sets | [Met object](https://www.metmuseum.org/art/collection/search/847083) | 4000 x 2998 | CC0 1.0 |
+| `lattice-writing-gift-set` | Gift Sets | [Met object](https://www.metmuseum.org/art/collection/search/453642) | 4000 x 3403 | CC0 1.0 |
+| `five-box-writing-gift-set` | Gift Sets | [Met object](https://www.metmuseum.org/art/collection/search/57587) | 1848 x 1299 | CC0 1.0 |
+| `epistle-writing-gift-set` | Gift Sets | [Met object](https://www.metmuseum.org/art/collection/search/44916) | 4000 x 2662 | CC0 1.0 |
+| `porcelain-desk-gift-set` | Gift Sets | [Met object](https://www.metmuseum.org/art/collection/search/893701) | 4000 x 2722 | CC0 1.0 |
+| `apollo-atelier-gift-set` | Gift Sets | [Met object](https://www.metmuseum.org/art/collection/search/197212) | 3911 x 3118 | CC0 1.0 |
+| `burgundy-writing-gift-set` | Gift Sets | [Met object](https://www.metmuseum.org/art/collection/search/825825) | 4000 x 3040 | CC0 1.0 |
+| `silver-tone-drawer-gift-set` | Gift Sets | [Met object](https://www.metmuseum.org/art/collection/search/192916) | 4000 x 4000 | CC0 1.0 |
+| `charcoal-inkstand-gift-set` | Gift Sets | [Met object](https://www.metmuseum.org/art/collection/search/4430) | 2302 x 1431 | CC0 1.0 |
+| `butterfly-inkwell-gift-set` | Gift Sets | [Met object](https://www.metmuseum.org/art/collection/search/40781) | 4000 x 3002 | CC0 1.0 |
+| `illustrated-inkstone-gift-set` | Gift Sets | [Met object](https://www.metmuseum.org/art/collection/search/58120) | 4000 x 2662 | CC0 1.0 |
+| `mountain-inkstone-gift-set` | Gift Sets | [Met object](https://www.metmuseum.org/art/collection/search/53695) | 1500 x 2000 | CC0 1.0 |
+| `bookplate-writing-gift-set` | Gift Sets | [Met object](https://www.metmuseum.org/art/collection/search/53829) | 3442 x 2562 | CC0 1.0 |
+| `cameo-writing-gift-set` | Gift Sets | [Met object](https://www.metmuseum.org/art/collection/search/910068) | 4000 x 2998 | CC0 1.0 |
+| `mouse-and-fan-writing-gift-set` | Gift Sets | [Met object](https://www.metmuseum.org/art/collection/search/44867) | 4000 x 3002 | CC0 1.0 |
+| `matching-poem-card-gift-set` | Gift Sets | [Met object](https://www.metmuseum.org/art/collection/search/40497) | 4000 x 3000 | CC0 1.0 |
+| `filigree-writing-gift-set` | Gift Sets | [Met object](https://www.metmuseum.org/art/collection/search/444541) | 1650 x 576 | CC0 1.0 |
+| `pastoral-writing-gift-set` | Gift Sets | [Met object](https://www.metmuseum.org/art/collection/search/861183) | 4000 x 2997 | CC0 1.0 |
+| `relief-chest-gift-set` | Gift Sets | [Met object](https://www.metmuseum.org/art/collection/search/461148) | 4000 x 3000 | CC0 1.0 |
+| `crane-writing-gift-set` | Gift Sets | [Met object](https://www.metmuseum.org/art/collection/search/57925) | 1500 x 2000 | CC0 1.0 |
+
 ## Rejected candidates
 
 | Source | Decision | Reason |
@@ -187,6 +234,11 @@ All 40 records below use Met Open Access CC0 originals credited to The Metropoli
 | [Met object 196676](https://www.metmuseum.org/art/collection/search/196676) | Rejected | The official `primaryImage` returned 404 during guarded retrieval. |
 | [Met leather objects 102715, 116990, 170532, 116933, 87671, 116917, 116973, 116947, 117198, and 116942](https://www.metmuseum.org/art/collection/search/102715) | Rejected | The official originals have a longest edge below 1600 px. |
 | [Met object 751519](https://www.metmuseum.org/art/collection/search/751519) | Rejected | The prominent flag motif was not suitable for a neutral local concept direction. |
+| [Met refill objects 45448, 45446, and 246025](https://www.metmuseum.org/art/collection/search/45448) | Rejected | The official originals have a longest edge below 1600 px. |
+| [Met gift objects 37535, 45367, 58330, 53414, and 58278](https://www.metmuseum.org/art/collection/search/37535) | Rejected | The official originals have a longest edge below 1600 px. |
+| [Combination Pen Case and Pistol](https://www.metmuseum.org/art/collection/search/24476) | Rejected | The original passed rights and resolution checks but includes a weapon and is unsuitable for this storefront context. |
+| [Branded converter and refill candidates](https://commons.wikimedia.org/wiki/File:Lamy_ink_cartridge_and_converters.jpg) | Rejected | Visible Lamy, Parker, Schmidt, Jinhao, Berol, Pentel, or other maker branding made the images ineligible. |
+| [Retail ballpen display](https://commons.wikimedia.org/wiki/File:Biromes_-_bol%C3%ADgrafos_-_ballpens_diversos.jpg) | Rejected | The image is a branded retail display rather than a neutral refill reference. |
 
 ## Source policy evidence
 

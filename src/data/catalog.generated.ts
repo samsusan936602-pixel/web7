@@ -10119,5 +10119,3325 @@ export const products: Product[] = [
       }
     ],
     "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-rfc-0acfdb78",
+    "catalogStatus": "local-concept",
+    "handle": "archive-brass-ballpoint-refills",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-rfc-0acfdb78-01",
+    "title": "Archive Brass Ballpoint Refills",
+    "category": "Refills & Converters",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Kugelschreiber_(31).jpg",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 9,
+    "currency": "USD",
+    "image": "/products/local-concepts/archive-brass-ballpoint-refills/commons-114194089-hero.jpg",
+    "imageAlt": "Archive Brass Ballpoint Refills local concept reference on a neutral background",
+    "description": "Archive Brass Ballpoint Refills is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "commons-114194089-hero",
+        "src": "/products/local-concepts/archive-brass-ballpoint-refills/commons-114194089-hero.jpg",
+        "localPath": "public/products/local-concepts/archive-brass-ballpoint-refills/commons-114194089-hero.jpg",
+        "alt": "Archive Brass Ballpoint Refills local concept reference on a neutral background",
+        "width": 2881,
+        "height": 2160,
+        "mimeType": "image/jpeg",
+        "sha256": "2e2eaaee9292f46b4f60d4eb07fcf9a50ee96bb0c611a5b7318ae022b974cf31",
+        "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Kugelschreiber_%2831%29.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:Kugelschreiber_(31).jpg",
+        "licenseId": "cc-by-sa-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "creator": "Alutal",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-rfc-0acfdb78-01",
+        "sku": "SP-LOCAL-RFC-0ACFDB78-01",
+        "title": "Long",
+        "options": {
+          "Format": "Long"
+        },
+        "price": 9,
+        "currency": "USD",
+        "available": true,
+        "imageId": "commons-114194089-hero"
+      },
+      {
+        "id": "sp-local-rfc-0acfdb78-02",
+        "sku": "SP-LOCAL-RFC-0ACFDB78-02",
+        "title": "Short",
+        "options": {
+          "Format": "Short"
+        },
+        "price": 9,
+        "currency": "USD",
+        "available": true,
+        "imageId": "commons-114194089-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-rfc-68c1c7ec",
+    "catalogStatus": "local-concept",
+    "handle": "charcoal-point-refill-concept",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-rfc-68c1c7ec-01",
+    "title": "Charcoal Point Refill Concept",
+    "category": "Refills & Converters",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/465322",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 8,
+    "currency": "USD",
+    "image": "/products/local-concepts/charcoal-point-refill-concept/met-465322-hero.jpg",
+    "imageAlt": "Charcoal Point Refill Concept local concept reference on a neutral background",
+    "description": "Charcoal Point Refill Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-465322-hero",
+        "src": "/products/local-concepts/charcoal-point-refill-concept/met-465322-hero.jpg",
+        "localPath": "public/products/local-concepts/charcoal-point-refill-concept/met-465322-hero.jpg",
+        "alt": "Charcoal Point Refill Concept local concept reference on a neutral background",
+        "width": 1095,
+        "height": 2477,
+        "mimeType": "image/jpeg",
+        "sha256": "72565b8d10728cb3b7856cf9ac52225e3d44d4adfa7cea7976edea7044717805",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/md/original/sf17-192-252s1.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/465322",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-rfc-68c1c7ec-01",
+        "sku": "SP-LOCAL-RFC-68C1C7EC-01",
+        "title": "Long",
+        "options": {
+          "Format": "Long"
+        },
+        "price": 8,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-465322-hero"
+      },
+      {
+        "id": "sp-local-rfc-68c1c7ec-02",
+        "sku": "SP-LOCAL-RFC-68C1C7EC-02",
+        "title": "Short",
+        "options": {
+          "Format": "Short"
+        },
+        "price": 8,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-465322-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-rfc-abf45a30",
+    "catalogStatus": "local-concept",
+    "handle": "classic-pen-refill-kit",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-rfc-abf45a30-01",
+    "title": "Classic Pen Refill Kit",
+    "category": "Refills & Converters",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Kugelschreiber_(30).jpg",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 12,
+    "currency": "USD",
+    "image": "/products/local-concepts/classic-pen-refill-kit/commons-114194092-hero.jpg",
+    "imageAlt": "Classic Pen Refill Kit local concept reference on a neutral background",
+    "description": "Classic Pen Refill Kit is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "commons-114194092-hero",
+        "src": "/products/local-concepts/classic-pen-refill-kit/commons-114194092-hero.jpg",
+        "localPath": "public/products/local-concepts/classic-pen-refill-kit/commons-114194092-hero.jpg",
+        "alt": "Classic Pen Refill Kit local concept reference on a neutral background",
+        "width": 3074,
+        "height": 2187,
+        "mimeType": "image/jpeg",
+        "sha256": "dbcd351bad809abd47d8fdd961ff0ed987f339bd4f7f4f8e2201778521ea789a",
+        "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Kugelschreiber_%2830%29.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:Kugelschreiber_(30).jpg",
+        "licenseId": "cc-by-sa-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "creator": "Alutal",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-rfc-abf45a30-01",
+        "sku": "SP-LOCAL-RFC-ABF45A30-01",
+        "title": "Long",
+        "options": {
+          "Format": "Long"
+        },
+        "price": 12,
+        "currency": "USD",
+        "available": true,
+        "imageId": "commons-114194092-hero"
+      },
+      {
+        "id": "sp-local-rfc-abf45a30-02",
+        "sku": "SP-LOCAL-RFC-ABF45A30-02",
+        "title": "Short",
+        "options": {
+          "Format": "Short"
+        },
+        "price": 12,
+        "currency": "USD",
+        "available": true,
+        "imageId": "commons-114194092-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-rfc-192ab6eb",
+    "catalogStatus": "local-concept",
+    "handle": "cobalt-ink-cartridge-concept",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-rfc-192ab6eb-01",
+    "title": "Cobalt Ink Cartridge Concept",
+    "category": "Refills & Converters",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Ink_cartridge.jpg",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 11,
+    "currency": "USD",
+    "image": "/products/local-concepts/cobalt-ink-cartridge-concept/commons-146811437-hero.jpg",
+    "imageAlt": "Cobalt Ink Cartridge Concept local concept reference on a neutral background",
+    "description": "Cobalt Ink Cartridge Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "commons-146811437-hero",
+        "src": "/products/local-concepts/cobalt-ink-cartridge-concept/commons-146811437-hero.jpg",
+        "localPath": "public/products/local-concepts/cobalt-ink-cartridge-concept/commons-146811437-hero.jpg",
+        "alt": "Cobalt Ink Cartridge Concept local concept reference on a neutral background",
+        "width": 1958,
+        "height": 2610,
+        "mimeType": "image/jpeg",
+        "sha256": "b6a9529d219ec0fed3317eb67a7756f6da36c7e38402a65b7b3e853f98953b5b",
+        "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b5/Ink_cartridge.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:Ink_cartridge.jpg",
+        "licenseId": "cc-by-sa-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "creator": "MichalPL",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-rfc-192ab6eb-01",
+        "sku": "SP-LOCAL-RFC-192AB6EB-01",
+        "title": "Long",
+        "options": {
+          "Format": "Long"
+        },
+        "price": 11,
+        "currency": "USD",
+        "available": true,
+        "imageId": "commons-146811437-hero"
+      },
+      {
+        "id": "sp-local-rfc-192ab6eb-02",
+        "sku": "SP-LOCAL-RFC-192AB6EB-02",
+        "title": "Short",
+        "options": {
+          "Format": "Short"
+        },
+        "price": 11,
+        "currency": "USD",
+        "available": true,
+        "imageId": "commons-146811437-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-rfc-45154311",
+    "catalogStatus": "local-concept",
+    "handle": "falcon-point-refill-concept",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-rfc-45154311-01",
+    "title": "Falcon Point Refill Concept",
+    "category": "Refills & Converters",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/246454",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 10,
+    "currency": "USD",
+    "image": "/products/local-concepts/falcon-point-refill-concept/met-246454-hero.jpg",
+    "imageAlt": "Falcon Point Refill Concept local concept reference on a neutral background",
+    "description": "Falcon Point Refill Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-246454-hero",
+        "src": "/products/local-concepts/falcon-point-refill-concept/met-246454-hero.jpg",
+        "localPath": "public/products/local-concepts/falcon-point-refill-concept/met-246454-hero.jpg",
+        "alt": "Falcon Point Refill Concept local concept reference on a neutral background",
+        "width": 2882,
+        "height": 3842,
+        "mimeType": "image/jpeg",
+        "sha256": "91edc2971913a785268f5d73024f4b00c92b2cfe1d4b5b4480726d5d25a841d2",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP121105.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/246454",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-rfc-45154311-01",
+        "sku": "SP-LOCAL-RFC-45154311-01",
+        "title": "Long",
+        "options": {
+          "Format": "Long"
+        },
+        "price": 10,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-246454-hero"
+      },
+      {
+        "id": "sp-local-rfc-45154311-02",
+        "sku": "SP-LOCAL-RFC-45154311-02",
+        "title": "Short",
+        "options": {
+          "Format": "Short"
+        },
+        "price": 10,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-246454-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-rfc-030db823",
+    "catalogStatus": "local-concept",
+    "handle": "fluted-point-refill-concept",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-rfc-030db823-01",
+    "title": "Fluted Point Refill Concept",
+    "category": "Refills & Converters",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/246463",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 9,
+    "currency": "USD",
+    "image": "/products/local-concepts/fluted-point-refill-concept/met-246463-hero.jpg",
+    "imageAlt": "Fluted Point Refill Concept local concept reference on a neutral background",
+    "description": "Fluted Point Refill Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-246463-hero",
+        "src": "/products/local-concepts/fluted-point-refill-concept/met-246463-hero.jpg",
+        "localPath": "public/products/local-concepts/fluted-point-refill-concept/met-246463-hero.jpg",
+        "alt": "Fluted Point Refill Concept local concept reference on a neutral background",
+        "width": 2882,
+        "height": 3842,
+        "mimeType": "image/jpeg",
+        "sha256": "1f3c705cb7082b09a36eb18ba6f147d405b5adf9a4820ba3c007124b71b71030",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP121107.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/246463",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-rfc-030db823-01",
+        "sku": "SP-LOCAL-RFC-030DB823-01",
+        "title": "Long",
+        "options": {
+          "Format": "Long"
+        },
+        "price": 9,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-246463-hero"
+      },
+      {
+        "id": "sp-local-rfc-030db823-02",
+        "sku": "SP-LOCAL-RFC-030DB823-02",
+        "title": "Short",
+        "options": {
+          "Format": "Short"
+        },
+        "price": 9,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-246463-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-rfc-3d9735c5",
+    "catalogStatus": "local-concept",
+    "handle": "graphite-ballpoint-refill-kit",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-rfc-3d9735c5-01",
+    "title": "Graphite Ballpoint Refill Kit",
+    "category": "Refills & Converters",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Kugelschreiber_Rugli4.jpg",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 12,
+    "currency": "USD",
+    "image": "/products/local-concepts/graphite-ballpoint-refill-kit/commons-115062025-hero.jpg",
+    "imageAlt": "Graphite Ballpoint Refill Kit local concept reference on a neutral background",
+    "description": "Graphite Ballpoint Refill Kit is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "commons-115062025-hero",
+        "src": "/products/local-concepts/graphite-ballpoint-refill-kit/commons-115062025-hero.jpg",
+        "localPath": "public/products/local-concepts/graphite-ballpoint-refill-kit/commons-115062025-hero.jpg",
+        "alt": "Graphite Ballpoint Refill Kit local concept reference on a neutral background",
+        "width": 3637,
+        "height": 2187,
+        "mimeType": "image/jpeg",
+        "sha256": "456ee73ad88cbae42b29d2304a1f6f1d4675fca2dfcc27f51763ebbd2d91dba0",
+        "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Kugelschreiber_Rugli4.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:Kugelschreiber_Rugli4.jpg",
+        "licenseId": "cc-by-sa-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "creator": "Stiftchen2",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-rfc-3d9735c5-01",
+        "sku": "SP-LOCAL-RFC-3D9735C5-01",
+        "title": "Long",
+        "options": {
+          "Format": "Long"
+        },
+        "price": 12,
+        "currency": "USD",
+        "available": true,
+        "imageId": "commons-115062025-hero"
+      },
+      {
+        "id": "sp-local-rfc-3d9735c5-02",
+        "sku": "SP-LOCAL-RFC-3D9735C5-02",
+        "title": "Short",
+        "options": {
+          "Format": "Short"
+        },
+        "price": 12,
+        "currency": "USD",
+        "available": true,
+        "imageId": "commons-115062025-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-rfc-9be68965",
+    "catalogStatus": "local-concept",
+    "handle": "ivory-point-refill-concept",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-rfc-9be68965-01",
+    "title": "Ivory Point Refill Concept",
+    "category": "Refills & Converters",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/246453",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 8,
+    "currency": "USD",
+    "image": "/products/local-concepts/ivory-point-refill-concept/met-246453-hero.jpg",
+    "imageAlt": "Ivory Point Refill Concept local concept reference on a neutral background",
+    "description": "Ivory Point Refill Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-246453-hero",
+        "src": "/products/local-concepts/ivory-point-refill-concept/met-246453-hero.jpg",
+        "localPath": "public/products/local-concepts/ivory-point-refill-concept/met-246453-hero.jpg",
+        "alt": "Ivory Point Refill Concept local concept reference on a neutral background",
+        "width": 2882,
+        "height": 3842,
+        "mimeType": "image/jpeg",
+        "sha256": "f94a875a9f8a290fcb89097f0e4936a88756ffff636cd412da054fc449147322",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP121108.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/246453",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-rfc-9be68965-01",
+        "sku": "SP-LOCAL-RFC-9BE68965-01",
+        "title": "Long",
+        "options": {
+          "Format": "Long"
+        },
+        "price": 8,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-246453-hero"
+      },
+      {
+        "id": "sp-local-rfc-9be68965-02",
+        "sku": "SP-LOCAL-RFC-9BE68965-02",
+        "title": "Short",
+        "options": {
+          "Format": "Short"
+        },
+        "price": 8,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-246453-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-rfc-92cb9ef8",
+    "catalogStatus": "local-concept",
+    "handle": "linear-ink-tube-refill",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-rfc-92cb9ef8-01",
+    "title": "Linear Ink Tube Refill",
+    "category": "Refills & Converters",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Ink_holder_of_a_ballpen.jpg",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 6,
+    "currency": "USD",
+    "image": "/products/local-concepts/linear-ink-tube-refill/commons-44301347-hero.jpg",
+    "imageAlt": "Linear Ink Tube Refill local concept reference on a neutral background",
+    "description": "Linear Ink Tube Refill is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "commons-44301347-hero",
+        "src": "/products/local-concepts/linear-ink-tube-refill/commons-44301347-hero.jpg",
+        "localPath": "public/products/local-concepts/linear-ink-tube-refill/commons-44301347-hero.jpg",
+        "alt": "Linear Ink Tube Refill local concept reference on a neutral background",
+        "width": 2048,
+        "height": 626,
+        "mimeType": "image/jpeg",
+        "sha256": "7f32c426437dbbf0341a580ae5e2cca768a27317d9706d58e048719caebdbbf3",
+        "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Ink_holder_of_a_ballpen.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:Ink_holder_of_a_ballpen.jpg",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "Pokéfan95",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-rfc-92cb9ef8-01",
+        "sku": "SP-LOCAL-RFC-92CB9EF8-01",
+        "title": "Long",
+        "options": {
+          "Format": "Long"
+        },
+        "price": 6,
+        "currency": "USD",
+        "available": true,
+        "imageId": "commons-44301347-hero"
+      },
+      {
+        "id": "sp-local-rfc-92cb9ef8-02",
+        "sku": "SP-LOCAL-RFC-92CB9EF8-02",
+        "title": "Short",
+        "options": {
+          "Format": "Short"
+        },
+        "price": 6,
+        "currency": "USD",
+        "available": true,
+        "imageId": "commons-44301347-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-rfc-a6597558",
+    "catalogStatus": "local-concept",
+    "handle": "pale-bone-refill-concept",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-rfc-a6597558-01",
+    "title": "Pale Bone Refill Concept",
+    "category": "Refills & Converters",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/324896",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 7,
+    "currency": "USD",
+    "image": "/products/local-concepts/pale-bone-refill-concept/met-324896-hero.jpg",
+    "imageAlt": "Pale Bone Refill Concept local concept reference on a neutral background",
+    "description": "Pale Bone Refill Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-324896-hero",
+        "src": "/products/local-concepts/pale-bone-refill-concept/met-324896-hero.jpg",
+        "localPath": "public/products/local-concepts/pale-bone-refill-concept/met-324896-hero.jpg",
+        "alt": "Pale Bone Refill Concept local concept reference on a neutral background",
+        "width": 2242,
+        "height": 3788,
+        "mimeType": "image/jpeg",
+        "sha256": "f747f60f786f7bf43a08dc73b5c6cfb02959a880d76a9ceb4e1ade0ee8499e1c",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/an/original/DP122524.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/324896",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-rfc-a6597558-01",
+        "sku": "SP-LOCAL-RFC-A6597558-01",
+        "title": "Long",
+        "options": {
+          "Format": "Long"
+        },
+        "price": 7,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-324896-hero"
+      },
+      {
+        "id": "sp-local-rfc-a6597558-02",
+        "sku": "SP-LOCAL-RFC-A6597558-02",
+        "title": "Short",
+        "options": {
+          "Format": "Short"
+        },
+        "price": 7,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-324896-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-rfc-ab8c09ad",
+    "catalogStatus": "local-concept",
+    "handle": "ring-pull-converter-concept",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-rfc-ab8c09ad-01",
+    "title": "Ring Pull Converter Concept",
+    "category": "Refills & Converters",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/251507",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 14,
+    "currency": "USD",
+    "image": "/products/local-concepts/ring-pull-converter-concept/met-251507-hero.jpg",
+    "imageAlt": "Ring Pull Converter Concept local concept reference on a neutral background",
+    "description": "Ring Pull Converter Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-251507-hero",
+        "src": "/products/local-concepts/ring-pull-converter-concept/met-251507-hero.jpg",
+        "localPath": "public/products/local-concepts/ring-pull-converter-concept/met-251507-hero.jpg",
+        "alt": "Ring Pull Converter Concept local concept reference on a neutral background",
+        "width": 2882,
+        "height": 3842,
+        "mimeType": "image/jpeg",
+        "sha256": "d009acd6fff2478034a8a13445c90ff304f4e38c774831ee59254a97183f0f5a",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP121063.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/251507",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-rfc-ab8c09ad-01",
+        "sku": "SP-LOCAL-RFC-AB8C09AD-01",
+        "title": "Long",
+        "options": {
+          "Format": "Long"
+        },
+        "price": 14,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-251507-hero"
+      },
+      {
+        "id": "sp-local-rfc-ab8c09ad-02",
+        "sku": "SP-LOCAL-RFC-AB8C09AD-02",
+        "title": "Short",
+        "options": {
+          "Format": "Short"
+        },
+        "price": 14,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-251507-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-rfc-1f4d694c",
+    "catalogStatus": "local-concept",
+    "handle": "sculpted-lead-refill-concept",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-rfc-1f4d694c-01",
+    "title": "Sculpted Lead Refill Concept",
+    "category": "Refills & Converters",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/324333",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 9,
+    "currency": "USD",
+    "image": "/products/local-concepts/sculpted-lead-refill-concept/met-324333-hero.jpg",
+    "imageAlt": "Sculpted Lead Refill Concept local concept reference on a neutral background",
+    "description": "Sculpted Lead Refill Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-324333-hero",
+        "src": "/products/local-concepts/sculpted-lead-refill-concept/met-324333-hero.jpg",
+        "localPath": "public/products/local-concepts/sculpted-lead-refill-concept/met-324333-hero.jpg",
+        "alt": "Sculpted Lead Refill Concept local concept reference on a neutral background",
+        "width": 4000,
+        "height": 2554,
+        "mimeType": "image/jpeg",
+        "sha256": "6e1d7d6c16a324c045a06b0ce9c029f14cc4b8ee2961f1a380b7f1fa953532bd",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/an/original/DP117979.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/324333",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-rfc-1f4d694c-01",
+        "sku": "SP-LOCAL-RFC-1F4D694C-01",
+        "title": "Long",
+        "options": {
+          "Format": "Long"
+        },
+        "price": 9,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-324333-hero"
+      },
+      {
+        "id": "sp-local-rfc-1f4d694c-02",
+        "sku": "SP-LOCAL-RFC-1F4D694C-02",
+        "title": "Short",
+        "options": {
+          "Format": "Short"
+        },
+        "price": 9,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-324333-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-rfc-0f63e97b",
+    "catalogStatus": "local-concept",
+    "handle": "silver-line-refill-concept",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-rfc-0f63e97b-01",
+    "title": "Silver Line Refill Concept",
+    "category": "Refills & Converters",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/210039",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 13,
+    "currency": "USD",
+    "image": "/products/local-concepts/silver-line-refill-concept/met-210039-hero.jpg",
+    "imageAlt": "Silver Line Refill Concept local concept reference on a neutral background",
+    "description": "Silver Line Refill Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-210039-hero",
+        "src": "/products/local-concepts/silver-line-refill-concept/met-210039-hero.jpg",
+        "localPath": "public/products/local-concepts/silver-line-refill-concept/met-210039-hero.jpg",
+        "alt": "Silver Line Refill Concept local concept reference on a neutral background",
+        "width": 1928,
+        "height": 1216,
+        "mimeType": "image/jpeg",
+        "sha256": "f0862716787ac4e5bfa54bbf5e00a78289f37e5e974c7c740fe1f096f8220a9d",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/es/original/189787.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/210039",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-rfc-0f63e97b-01",
+        "sku": "SP-LOCAL-RFC-0F63E97B-01",
+        "title": "Long",
+        "options": {
+          "Format": "Long"
+        },
+        "price": 13,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-210039-hero"
+      },
+      {
+        "id": "sp-local-rfc-0f63e97b-02",
+        "sku": "SP-LOCAL-RFC-0F63E97B-02",
+        "title": "Short",
+        "options": {
+          "Format": "Short"
+        },
+        "price": 13,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-210039-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-rfc-c6ddfdbe",
+    "catalogStatus": "local-concept",
+    "handle": "slim-brass-ballpoint-refill",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-rfc-c6ddfdbe-01",
+    "title": "Slim Brass Ballpoint Refill",
+    "category": "Refills & Converters",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Kugelschreibermine_f%C3%BCr_Rugli1.jpg",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 7,
+    "currency": "USD",
+    "image": "/products/local-concepts/slim-brass-ballpoint-refill/commons-115062030-hero.jpg",
+    "imageAlt": "Slim Brass Ballpoint Refill local concept reference on a neutral background",
+    "description": "Slim Brass Ballpoint Refill is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "commons-115062030-hero",
+        "src": "/products/local-concepts/slim-brass-ballpoint-refill/commons-115062030-hero.jpg",
+        "localPath": "public/products/local-concepts/slim-brass-ballpoint-refill/commons-115062030-hero.jpg",
+        "alt": "Slim Brass Ballpoint Refill local concept reference on a neutral background",
+        "width": 4320,
+        "height": 3240,
+        "mimeType": "image/jpeg",
+        "sha256": "e44084aafd07d66546c9fe4c8cd092b152117900c6696117c1129d1199170fda",
+        "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/2/22/Kugelschreibermine_f%C3%BCr_Rugli1.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:Kugelschreibermine_f%C3%BCr_Rugli1.jpg",
+        "licenseId": "cc-by-sa-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "creator": "Stiftchen2",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-rfc-c6ddfdbe-01",
+        "sku": "SP-LOCAL-RFC-C6DDFDBE-01",
+        "title": "Long",
+        "options": {
+          "Format": "Long"
+        },
+        "price": 7,
+        "currency": "USD",
+        "available": true,
+        "imageId": "commons-115062030-hero"
+      },
+      {
+        "id": "sp-local-rfc-c6ddfdbe-02",
+        "sku": "SP-LOCAL-RFC-C6DDFDBE-02",
+        "title": "Short",
+        "options": {
+          "Format": "Short"
+        },
+        "price": 7,
+        "currency": "USD",
+        "available": true,
+        "imageId": "commons-115062030-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-rfc-ba2e4a75",
+    "catalogStatus": "local-concept",
+    "handle": "spiral-stripe-refill-concept",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-rfc-ba2e4a75-01",
+    "title": "Spiral Stripe Refill Concept",
+    "category": "Refills & Converters",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/471282",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 12,
+    "currency": "USD",
+    "image": "/products/local-concepts/spiral-stripe-refill-concept/met-471282-hero.jpg",
+    "imageAlt": "Spiral Stripe Refill Concept local concept reference on a neutral background",
+    "description": "Spiral Stripe Refill Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-471282-hero",
+        "src": "/products/local-concepts/spiral-stripe-refill-concept/met-471282-hero.jpg",
+        "localPath": "public/products/local-concepts/spiral-stripe-refill-concept/met-471282-hero.jpg",
+        "alt": "Spiral Stripe Refill Concept local concept reference on a neutral background",
+        "width": 1609,
+        "height": 3893,
+        "mimeType": "image/jpeg",
+        "sha256": "bd570f2e502144a2717a1a501d465992e93e2cce114f7d986b5e0cda21420abe",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/cl/original/DP330615.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/471282",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-rfc-ba2e4a75-01",
+        "sku": "SP-LOCAL-RFC-BA2E4A75-01",
+        "title": "Long",
+        "options": {
+          "Format": "Long"
+        },
+        "price": 12,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-471282-hero"
+      },
+      {
+        "id": "sp-local-rfc-ba2e4a75-02",
+        "sku": "SP-LOCAL-RFC-BA2E4A75-02",
+        "title": "Short",
+        "options": {
+          "Format": "Short"
+        },
+        "price": 12,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-471282-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-rfc-cc7d1ab0",
+    "catalogStatus": "local-concept",
+    "handle": "spring-mechanism-converter",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-rfc-cc7d1ab0-01",
+    "title": "Spring Mechanism Converter",
+    "category": "Refills & Converters",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Kugelschreiber_(12).jpg",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 14,
+    "currency": "USD",
+    "image": "/products/local-concepts/spring-mechanism-converter/commons-114502262-hero.jpg",
+    "imageAlt": "Spring Mechanism Converter local concept reference on a neutral background",
+    "description": "Spring Mechanism Converter is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "commons-114502262-hero",
+        "src": "/products/local-concepts/spring-mechanism-converter/commons-114502262-hero.jpg",
+        "localPath": "public/products/local-concepts/spring-mechanism-converter/commons-114502262-hero.jpg",
+        "alt": "Spring Mechanism Converter local concept reference on a neutral background",
+        "width": 2014,
+        "height": 1891,
+        "mimeType": "image/jpeg",
+        "sha256": "599cd8e353cf3614ab2340f9aca34b29c624934aeeb0885a62e144f022bcaca6",
+        "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Kugelschreiber_%2812%29.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:Kugelschreiber_(12).jpg",
+        "licenseId": "cc-by-sa-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "creator": "Alutal",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-rfc-cc7d1ab0-01",
+        "sku": "SP-LOCAL-RFC-CC7D1AB0-01",
+        "title": "Long",
+        "options": {
+          "Format": "Long"
+        },
+        "price": 14,
+        "currency": "USD",
+        "available": true,
+        "imageId": "commons-114502262-hero"
+      },
+      {
+        "id": "sp-local-rfc-cc7d1ab0-02",
+        "sku": "SP-LOCAL-RFC-CC7D1AB0-02",
+        "title": "Short",
+        "options": {
+          "Format": "Short"
+        },
+        "price": 14,
+        "currency": "USD",
+        "available": true,
+        "imageId": "commons-114502262-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-rfc-5830666b",
+    "catalogStatus": "local-concept",
+    "handle": "tower-clip-converter-concept",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-rfc-5830666b-01",
+    "title": "Tower Clip Converter Concept",
+    "category": "Refills & Converters",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/196702",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 15,
+    "currency": "USD",
+    "image": "/products/local-concepts/tower-clip-converter-concept/met-196702-hero.jpg",
+    "imageAlt": "Tower Clip Converter Concept local concept reference on a neutral background",
+    "description": "Tower Clip Converter Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-196702-hero",
+        "src": "/products/local-concepts/tower-clip-converter-concept/met-196702-hero.jpg",
+        "localPath": "public/products/local-concepts/tower-clip-converter-concept/met-196702-hero.jpg",
+        "alt": "Tower Clip Converter Concept local concept reference on a neutral background",
+        "width": 944,
+        "height": 1896,
+        "mimeType": "image/jpeg",
+        "sha256": "8ecbdc0694de6ff0e21176386e644fbb40ec84bce44c1f85b283d484a05b28e3",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/es/original/81460.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/196702",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-rfc-5830666b-01",
+        "sku": "SP-LOCAL-RFC-5830666B-01",
+        "title": "Long",
+        "options": {
+          "Format": "Long"
+        },
+        "price": 15,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-196702-hero"
+      },
+      {
+        "id": "sp-local-rfc-5830666b-02",
+        "sku": "SP-LOCAL-RFC-5830666B-02",
+        "title": "Short",
+        "options": {
+          "Format": "Short"
+        },
+        "price": 15,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-196702-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-rfc-4977dd40",
+    "catalogStatus": "local-concept",
+    "handle": "verdigris-point-refill-concept",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-rfc-4977dd40-01",
+    "title": "Verdigris Point Refill Concept",
+    "category": "Refills & Converters",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/322785",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 8,
+    "currency": "USD",
+    "image": "/products/local-concepts/verdigris-point-refill-concept/met-322785-hero.jpg",
+    "imageAlt": "Verdigris Point Refill Concept local concept reference on a neutral background",
+    "description": "Verdigris Point Refill Concept is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-322785-hero",
+        "src": "/products/local-concepts/verdigris-point-refill-concept/met-322785-hero.jpg",
+        "localPath": "public/products/local-concepts/verdigris-point-refill-concept/met-322785-hero.jpg",
+        "alt": "Verdigris Point Refill Concept local concept reference on a neutral background",
+        "width": 4000,
+        "height": 2997,
+        "mimeType": "image/jpeg",
+        "sha256": "6555922ed8d47ad3127f70b7471b81100f32fde7a3be0b00800e6b193c1aff32",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/an/original/DP-38082-001.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/322785",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-rfc-4977dd40-01",
+        "sku": "SP-LOCAL-RFC-4977DD40-01",
+        "title": "Long",
+        "options": {
+          "Format": "Long"
+        },
+        "price": 8,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-322785-hero"
+      },
+      {
+        "id": "sp-local-rfc-4977dd40-02",
+        "sku": "SP-LOCAL-RFC-4977DD40-02",
+        "title": "Short",
+        "options": {
+          "Format": "Short"
+        },
+        "price": 8,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-322785-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-rfc-c9b0395e",
+    "catalogStatus": "local-concept",
+    "handle": "vermilion-spiral-converter",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-rfc-c9b0395e-01",
+    "title": "Vermilion Spiral Converter",
+    "category": "Refills & Converters",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Kugelschreiber_(10).jpg",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 13,
+    "currency": "USD",
+    "image": "/products/local-concepts/vermilion-spiral-converter/commons-114194090-hero.jpg",
+    "imageAlt": "Vermilion Spiral Converter local concept reference on a neutral background",
+    "description": "Vermilion Spiral Converter is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "commons-114194090-hero",
+        "src": "/products/local-concepts/vermilion-spiral-converter/commons-114194090-hero.jpg",
+        "localPath": "public/products/local-concepts/vermilion-spiral-converter/commons-114194090-hero.jpg",
+        "alt": "Vermilion Spiral Converter local concept reference on a neutral background",
+        "width": 3284,
+        "height": 2456,
+        "mimeType": "image/jpeg",
+        "sha256": "e17c39a3e3d279e411cc5d793c8c2d5a0e36210a7f8717789d61033656aaa005",
+        "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/8/86/Kugelschreiber_%2810%29.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:Kugelschreiber_(10).jpg",
+        "licenseId": "cc-by-sa-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "creator": "Alutal",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-rfc-c9b0395e-01",
+        "sku": "SP-LOCAL-RFC-C9B0395E-01",
+        "title": "Long",
+        "options": {
+          "Format": "Long"
+        },
+        "price": 13,
+        "currency": "USD",
+        "available": true,
+        "imageId": "commons-114194090-hero"
+      },
+      {
+        "id": "sp-local-rfc-c9b0395e-02",
+        "sku": "SP-LOCAL-RFC-C9B0395E-02",
+        "title": "Short",
+        "options": {
+          "Format": "Short"
+        },
+        "price": 13,
+        "currency": "USD",
+        "available": true,
+        "imageId": "commons-114194090-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-rfc-d460335c",
+    "catalogStatus": "local-concept",
+    "handle": "vintage-brass-ballpoint-refill",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-rfc-d460335c-01",
+    "title": "Vintage Brass Ballpoint Refill",
+    "category": "Refills & Converters",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://commons.wikimedia.org/wiki/File:Alte_KulimineX.jpg",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 8,
+    "currency": "USD",
+    "image": "/products/local-concepts/vintage-brass-ballpoint-refill/commons-114234366-hero.jpg",
+    "imageAlt": "Vintage Brass Ballpoint Refill local concept reference on a neutral background",
+    "description": "Vintage Brass Ballpoint Refill is a local refill or converter concept shaped by an openly licensed writing-component image. The photographed object provides visual direction only; final dimensions, ink formulation, mechanism, and compatibility are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; dimensions, mechanism, and compatibility are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "refill",
+      "converter",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "commons-114234366-hero",
+        "src": "/products/local-concepts/vintage-brass-ballpoint-refill/commons-114234366-hero.jpg",
+        "localPath": "public/products/local-concepts/vintage-brass-ballpoint-refill/commons-114234366-hero.jpg",
+        "alt": "Vintage Brass Ballpoint Refill local concept reference on a neutral background",
+        "width": 3100,
+        "height": 1730,
+        "mimeType": "image/jpeg",
+        "sha256": "decdfb6f731b87f2391eb236dcc951764368e8b3f8ef63958e5e6d1278e95715",
+        "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Alte_KulimineX.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:Alte_KulimineX.jpg",
+        "licenseId": "cc-by-sa-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "creator": "Stiftchen2",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-rfc-d460335c-01",
+        "sku": "SP-LOCAL-RFC-D460335C-01",
+        "title": "Long",
+        "options": {
+          "Format": "Long"
+        },
+        "price": 8,
+        "currency": "USD",
+        "available": true,
+        "imageId": "commons-114234366-hero"
+      },
+      {
+        "id": "sp-local-rfc-d460335c-02",
+        "sku": "SP-LOCAL-RFC-D460335C-02",
+        "title": "Short",
+        "options": {
+          "Format": "Short"
+        },
+        "price": 8,
+        "currency": "USD",
+        "available": true,
+        "imageId": "commons-114234366-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-gft-44ad8fb6",
+    "catalogStatus": "local-concept",
+    "handle": "apollo-atelier-gift-set",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-gft-44ad8fb6-01",
+    "title": "Apollo Atelier Gift Set",
+    "category": "Gift Sets",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/197212",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 96,
+    "currency": "USD",
+    "image": "/products/local-concepts/apollo-atelier-gift-set/met-197212-hero.jpg",
+    "imageAlt": "Apollo Atelier Gift Set local concept reference on a neutral background",
+    "description": "Apollo Atelier Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-197212-hero",
+        "src": "/products/local-concepts/apollo-atelier-gift-set/met-197212-hero.jpg",
+        "localPath": "public/products/local-concepts/apollo-atelier-gift-set/met-197212-hero.jpg",
+        "alt": "Apollo Atelier Gift Set local concept reference on a neutral background",
+        "width": 3911,
+        "height": 3118,
+        "mimeType": "image/jpeg",
+        "sha256": "59c93015e684bf4f0bcb735a1b60b5a9a949de9e3a81f641f84e05ce94e61036",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/es/original/DP320048.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/197212",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-gft-44ad8fb6-01",
+        "sku": "SP-LOCAL-GFT-44AD8FB6-01",
+        "title": "Classic",
+        "options": {
+          "Presentation": "Classic"
+        },
+        "price": 96,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-197212-hero"
+      },
+      {
+        "id": "sp-local-gft-44ad8fb6-02",
+        "sku": "SP-LOCAL-GFT-44AD8FB6-02",
+        "title": "Deluxe",
+        "options": {
+          "Presentation": "Deluxe"
+        },
+        "price": 96,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-197212-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-gft-3ede7ffd",
+    "catalogStatus": "local-concept",
+    "handle": "bookplate-writing-gift-set",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-gft-3ede7ffd-01",
+    "title": "Bookplate Writing Gift Set",
+    "category": "Gift Sets",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/53829",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 66,
+    "currency": "USD",
+    "image": "/products/local-concepts/bookplate-writing-gift-set/met-53829-hero.jpg",
+    "imageAlt": "Bookplate Writing Gift Set local concept reference on a neutral background",
+    "description": "Bookplate Writing Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-53829-hero",
+        "src": "/products/local-concepts/bookplate-writing-gift-set/met-53829-hero.jpg",
+        "localPath": "public/products/local-concepts/bookplate-writing-gift-set/met-53829-hero.jpg",
+        "alt": "Bookplate Writing Gift Set local concept reference on a neutral background",
+        "width": 3442,
+        "height": 2562,
+        "mimeType": "image/jpeg",
+        "sha256": "886206c30779a763edd4af7dc5a6839db5b778206890661119022adc68c104d5",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/as/original/14_40_842a-f_O1_sf.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/53829",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-gft-3ede7ffd-01",
+        "sku": "SP-LOCAL-GFT-3EDE7FFD-01",
+        "title": "Classic",
+        "options": {
+          "Presentation": "Classic"
+        },
+        "price": 66,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-53829-hero"
+      },
+      {
+        "id": "sp-local-gft-3ede7ffd-02",
+        "sku": "SP-LOCAL-GFT-3EDE7FFD-02",
+        "title": "Deluxe",
+        "options": {
+          "Presentation": "Deluxe"
+        },
+        "price": 66,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-53829-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-gft-eda174d4",
+    "catalogStatus": "local-concept",
+    "handle": "burgundy-writing-gift-set",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-gft-eda174d4-01",
+    "title": "Burgundy Writing Gift Set",
+    "category": "Gift Sets",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/825825",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 78,
+    "currency": "USD",
+    "image": "/products/local-concepts/burgundy-writing-gift-set/met-825825-hero.jpg",
+    "imageAlt": "Burgundy Writing Gift Set local concept reference on a neutral background",
+    "description": "Burgundy Writing Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-825825-hero",
+        "src": "/products/local-concepts/burgundy-writing-gift-set/met-825825-hero.jpg",
+        "localPath": "public/products/local-concepts/burgundy-writing-gift-set/met-825825-hero.jpg",
+        "alt": "Burgundy Writing Gift Set local concept reference on a neutral background",
+        "width": 4000,
+        "height": 3040,
+        "mimeType": "image/jpeg",
+        "sha256": "27c9ef11268a0129ae672c4fe09abc5dc15f9b2a5d530738ffa3ce2fba6117b2",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/es/original/DP-19429-073.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/825825",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-gft-eda174d4-01",
+        "sku": "SP-LOCAL-GFT-EDA174D4-01",
+        "title": "Classic",
+        "options": {
+          "Presentation": "Classic"
+        },
+        "price": 78,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-825825-hero"
+      },
+      {
+        "id": "sp-local-gft-eda174d4-02",
+        "sku": "SP-LOCAL-GFT-EDA174D4-02",
+        "title": "Deluxe",
+        "options": {
+          "Presentation": "Deluxe"
+        },
+        "price": 78,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-825825-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-gft-08e4f743",
+    "catalogStatus": "local-concept",
+    "handle": "butterfly-inkwell-gift-set",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-gft-08e4f743-01",
+    "title": "Butterfly Inkwell Gift Set",
+    "category": "Gift Sets",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/40781",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 76,
+    "currency": "USD",
+    "image": "/products/local-concepts/butterfly-inkwell-gift-set/met-40781-hero.jpg",
+    "imageAlt": "Butterfly Inkwell Gift Set local concept reference on a neutral background",
+    "description": "Butterfly Inkwell Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-40781-hero",
+        "src": "/products/local-concepts/butterfly-inkwell-gift-set/met-40781-hero.jpg",
+        "localPath": "public/products/local-concepts/butterfly-inkwell-gift-set/met-40781-hero.jpg",
+        "alt": "Butterfly Inkwell Gift Set local concept reference on a neutral background",
+        "width": 4000,
+        "height": 3002,
+        "mimeType": "image/jpeg",
+        "sha256": "d5d10c2643a7db25bb9fc7e0ba268d391e7bc3ddd37998d8f612a2ba9d4e4b76",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/as/original/DP-24629-001.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/40781",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-gft-08e4f743-01",
+        "sku": "SP-LOCAL-GFT-08E4F743-01",
+        "title": "Classic",
+        "options": {
+          "Presentation": "Classic"
+        },
+        "price": 76,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-40781-hero"
+      },
+      {
+        "id": "sp-local-gft-08e4f743-02",
+        "sku": "SP-LOCAL-GFT-08E4F743-02",
+        "title": "Deluxe",
+        "options": {
+          "Presentation": "Deluxe"
+        },
+        "price": 76,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-40781-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-gft-39573b01",
+    "catalogStatus": "local-concept",
+    "handle": "cameo-writing-gift-set",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-gft-39573b01-01",
+    "title": "Cameo Writing Gift Set",
+    "category": "Gift Sets",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/910068",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 90,
+    "currency": "USD",
+    "image": "/products/local-concepts/cameo-writing-gift-set/met-910068-hero.jpg",
+    "imageAlt": "Cameo Writing Gift Set local concept reference on a neutral background",
+    "description": "Cameo Writing Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-910068-hero",
+        "src": "/products/local-concepts/cameo-writing-gift-set/met-910068-hero.jpg",
+        "localPath": "public/products/local-concepts/cameo-writing-gift-set/met-910068-hero.jpg",
+        "alt": "Cameo Writing Gift Set local concept reference on a neutral background",
+        "width": 4000,
+        "height": 2998,
+        "mimeType": "image/jpeg",
+        "sha256": "9f3615bed47cf6796f90fbf6f1b6f888b53444982619a4e22ebaaaca4546bd76",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/as/original/DP-39989-001.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/910068",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-gft-39573b01-01",
+        "sku": "SP-LOCAL-GFT-39573B01-01",
+        "title": "Classic",
+        "options": {
+          "Presentation": "Classic"
+        },
+        "price": 90,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-910068-hero"
+      },
+      {
+        "id": "sp-local-gft-39573b01-02",
+        "sku": "SP-LOCAL-GFT-39573B01-02",
+        "title": "Deluxe",
+        "options": {
+          "Presentation": "Deluxe"
+        },
+        "price": 90,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-910068-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-gft-db561497",
+    "catalogStatus": "local-concept",
+    "handle": "charcoal-inkstand-gift-set",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-gft-db561497-01",
+    "title": "Charcoal Inkstand Gift Set",
+    "category": "Gift Sets",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/4430",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 72,
+    "currency": "USD",
+    "image": "/products/local-concepts/charcoal-inkstand-gift-set/met-4430-hero.jpg",
+    "imageAlt": "Charcoal Inkstand Gift Set local concept reference on a neutral background",
+    "description": "Charcoal Inkstand Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-4430-hero",
+        "src": "/products/local-concepts/charcoal-inkstand-gift-set/met-4430-hero.jpg",
+        "localPath": "public/products/local-concepts/charcoal-inkstand-gift-set/met-4430-hero.jpg",
+        "alt": "Charcoal Inkstand Gift Set local concept reference on a neutral background",
+        "width": 2302,
+        "height": 1431,
+        "mimeType": "image/jpeg",
+        "sha256": "57bc3e52de98bd68604da6be9504d9cd1642e8ba5064b7b011d485834c38e9c2",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/ad/original/153295.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/4430",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-gft-db561497-01",
+        "sku": "SP-LOCAL-GFT-DB561497-01",
+        "title": "Classic",
+        "options": {
+          "Presentation": "Classic"
+        },
+        "price": 72,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4430-hero"
+      },
+      {
+        "id": "sp-local-gft-db561497-02",
+        "sku": "SP-LOCAL-GFT-DB561497-02",
+        "title": "Deluxe",
+        "options": {
+          "Presentation": "Deluxe"
+        },
+        "price": 72,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-4430-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-gft-f4ab12ae",
+    "catalogStatus": "local-concept",
+    "handle": "crane-writing-gift-set",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-gft-f4ab12ae-01",
+    "title": "Crane Writing Gift Set",
+    "category": "Gift Sets",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/57925",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 76,
+    "currency": "USD",
+    "image": "/products/local-concepts/crane-writing-gift-set/met-57925-hero.jpg",
+    "imageAlt": "Crane Writing Gift Set local concept reference on a neutral background",
+    "description": "Crane Writing Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-57925-hero",
+        "src": "/products/local-concepts/crane-writing-gift-set/met-57925-hero.jpg",
+        "localPath": "public/products/local-concepts/crane-writing-gift-set/met-57925-hero.jpg",
+        "alt": "Crane Writing Gift Set local concept reference on a neutral background",
+        "width": 1500,
+        "height": 2000,
+        "mimeType": "image/jpeg",
+        "sha256": "67dcb152fc2cc45b50a05cfeb64da73975647d9e6931daec3772cfef851a1f22",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/as/original/DP260138.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/57925",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-gft-f4ab12ae-01",
+        "sku": "SP-LOCAL-GFT-F4AB12AE-01",
+        "title": "Classic",
+        "options": {
+          "Presentation": "Classic"
+        },
+        "price": 76,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-57925-hero"
+      },
+      {
+        "id": "sp-local-gft-f4ab12ae-02",
+        "sku": "SP-LOCAL-GFT-F4AB12AE-02",
+        "title": "Deluxe",
+        "options": {
+          "Presentation": "Deluxe"
+        },
+        "price": 76,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-57925-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-gft-0557d4b5",
+    "catalogStatus": "local-concept",
+    "handle": "epistle-writing-gift-set",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-gft-0557d4b5-01",
+    "title": "Epistle Writing Gift Set",
+    "category": "Gift Sets",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/44916",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 64,
+    "currency": "USD",
+    "image": "/products/local-concepts/epistle-writing-gift-set/met-44916-hero.jpg",
+    "imageAlt": "Epistle Writing Gift Set local concept reference on a neutral background",
+    "description": "Epistle Writing Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-44916-hero",
+        "src": "/products/local-concepts/epistle-writing-gift-set/met-44916-hero.jpg",
+        "localPath": "public/products/local-concepts/epistle-writing-gift-set/met-44916-hero.jpg",
+        "alt": "Epistle Writing Gift Set local concept reference on a neutral background",
+        "width": 4000,
+        "height": 2662,
+        "mimeType": "image/jpeg",
+        "sha256": "5721ebaab4f839046a934dbd7a44f48423818dffbd506af8c1586657ce156738",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/as/original/14_40_879a-n_O1_sf.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/44916",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-gft-0557d4b5-01",
+        "sku": "SP-LOCAL-GFT-0557D4B5-01",
+        "title": "Classic",
+        "options": {
+          "Presentation": "Classic"
+        },
+        "price": 64,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-44916-hero"
+      },
+      {
+        "id": "sp-local-gft-0557d4b5-02",
+        "sku": "SP-LOCAL-GFT-0557D4B5-02",
+        "title": "Deluxe",
+        "options": {
+          "Presentation": "Deluxe"
+        },
+        "price": 64,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-44916-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-gft-e501257f",
+    "catalogStatus": "local-concept",
+    "handle": "filigree-writing-gift-set",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-gft-e501257f-01",
+    "title": "Filigree Writing Gift Set",
+    "category": "Gift Sets",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/444541",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 86,
+    "currency": "USD",
+    "image": "/products/local-concepts/filigree-writing-gift-set/met-444541-hero.jpg",
+    "imageAlt": "Filigree Writing Gift Set local concept reference on a neutral background",
+    "description": "Filigree Writing Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-444541-hero",
+        "src": "/products/local-concepts/filigree-writing-gift-set/met-444541-hero.jpg",
+        "localPath": "public/products/local-concepts/filigree-writing-gift-set/met-444541-hero.jpg",
+        "alt": "Filigree Writing Gift Set local concept reference on a neutral background",
+        "width": 1650,
+        "height": 576,
+        "mimeType": "image/jpeg",
+        "sha256": "314524d2d92318c9e22663bff45b028c05e5d8991fa0a891bc5b4d5cbef65736",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/is/original/sf91-1-541b.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/444541",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-gft-e501257f-01",
+        "sku": "SP-LOCAL-GFT-E501257F-01",
+        "title": "Classic",
+        "options": {
+          "Presentation": "Classic"
+        },
+        "price": 86,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-444541-hero"
+      },
+      {
+        "id": "sp-local-gft-e501257f-02",
+        "sku": "SP-LOCAL-GFT-E501257F-02",
+        "title": "Deluxe",
+        "options": {
+          "Presentation": "Deluxe"
+        },
+        "price": 86,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-444541-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-gft-61671fce",
+    "catalogStatus": "local-concept",
+    "handle": "five-box-writing-gift-set",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-gft-61671fce-01",
+    "title": "Five Box Writing Gift Set",
+    "category": "Gift Sets",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/57587",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 96,
+    "currency": "USD",
+    "image": "/products/local-concepts/five-box-writing-gift-set/met-57587-hero.jpg",
+    "imageAlt": "Five Box Writing Gift Set local concept reference on a neutral background",
+    "description": "Five Box Writing Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-57587-hero",
+        "src": "/products/local-concepts/five-box-writing-gift-set/met-57587-hero.jpg",
+        "localPath": "public/products/local-concepts/five-box-writing-gift-set/met-57587-hero.jpg",
+        "alt": "Five Box Writing Gift Set local concept reference on a neutral background",
+        "width": 1848,
+        "height": 1299,
+        "mimeType": "image/jpeg",
+        "sha256": "48b76ec28c55cbb6e92afbf46d72f501623c0ef62e2a4972158e0f20334a85bc",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/as/original/81_1_136_O1_sf.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/57587",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-gft-61671fce-01",
+        "sku": "SP-LOCAL-GFT-61671FCE-01",
+        "title": "Classic",
+        "options": {
+          "Presentation": "Classic"
+        },
+        "price": 96,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-57587-hero"
+      },
+      {
+        "id": "sp-local-gft-61671fce-02",
+        "sku": "SP-LOCAL-GFT-61671FCE-02",
+        "title": "Deluxe",
+        "options": {
+          "Presentation": "Deluxe"
+        },
+        "price": 96,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-57587-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-gft-6dc67bfe",
+    "catalogStatus": "local-concept",
+    "handle": "gilded-studio-gift-set",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-gft-6dc67bfe-01",
+    "title": "Gilded Studio Gift Set",
+    "category": "Gift Sets",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/847083",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 88,
+    "currency": "USD",
+    "image": "/products/local-concepts/gilded-studio-gift-set/met-847083-hero.jpg",
+    "imageAlt": "Gilded Studio Gift Set local concept reference on a neutral background",
+    "description": "Gilded Studio Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-847083-hero",
+        "src": "/products/local-concepts/gilded-studio-gift-set/met-847083-hero.jpg",
+        "localPath": "public/products/local-concepts/gilded-studio-gift-set/met-847083-hero.jpg",
+        "alt": "Gilded Studio Gift Set local concept reference on a neutral background",
+        "width": 4000,
+        "height": 2998,
+        "mimeType": "image/jpeg",
+        "sha256": "fa6df18c7e1ead96518400f3b1fa41d4f590dd59ae3015d9732c59ffb3cd7b2e",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/as/original/DP-21875-001.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/847083",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-gft-6dc67bfe-01",
+        "sku": "SP-LOCAL-GFT-6DC67BFE-01",
+        "title": "Classic",
+        "options": {
+          "Presentation": "Classic"
+        },
+        "price": 88,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-847083-hero"
+      },
+      {
+        "id": "sp-local-gft-6dc67bfe-02",
+        "sku": "SP-LOCAL-GFT-6DC67BFE-02",
+        "title": "Deluxe",
+        "options": {
+          "Presentation": "Deluxe"
+        },
+        "price": 88,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-847083-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-gft-03083469",
+    "catalogStatus": "local-concept",
+    "handle": "illustrated-inkstone-gift-set",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-gft-03083469-01",
+    "title": "Illustrated Inkstone Gift Set",
+    "category": "Gift Sets",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/58120",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 68,
+    "currency": "USD",
+    "image": "/products/local-concepts/illustrated-inkstone-gift-set/met-58120-hero.jpg",
+    "imageAlt": "Illustrated Inkstone Gift Set local concept reference on a neutral background",
+    "description": "Illustrated Inkstone Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-58120-hero",
+        "src": "/products/local-concepts/illustrated-inkstone-gift-set/met-58120-hero.jpg",
+        "localPath": "public/products/local-concepts/illustrated-inkstone-gift-set/met-58120-hero.jpg",
+        "alt": "Illustrated Inkstone Gift Set local concept reference on a neutral background",
+        "width": 4000,
+        "height": 2662,
+        "mimeType": "image/jpeg",
+        "sha256": "3b48c9ce264ba0f231ee044ed83815e0fe0a29bd99d30e0e5b50dd11841b8b78",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/as/original/29_100_682_O1_sf.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/58120",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-gft-03083469-01",
+        "sku": "SP-LOCAL-GFT-03083469-01",
+        "title": "Classic",
+        "options": {
+          "Presentation": "Classic"
+        },
+        "price": 68,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-58120-hero"
+      },
+      {
+        "id": "sp-local-gft-03083469-02",
+        "sku": "SP-LOCAL-GFT-03083469-02",
+        "title": "Deluxe",
+        "options": {
+          "Presentation": "Deluxe"
+        },
+        "price": 68,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-58120-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-gft-5239fe9b",
+    "catalogStatus": "local-concept",
+    "handle": "lattice-writing-gift-set",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-gft-5239fe9b-01",
+    "title": "Lattice Writing Gift Set",
+    "category": "Gift Sets",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/453642",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 92,
+    "currency": "USD",
+    "image": "/products/local-concepts/lattice-writing-gift-set/met-453642-hero.jpg",
+    "imageAlt": "Lattice Writing Gift Set local concept reference on a neutral background",
+    "description": "Lattice Writing Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-453642-hero",
+        "src": "/products/local-concepts/lattice-writing-gift-set/met-453642-hero.jpg",
+        "localPath": "public/products/local-concepts/lattice-writing-gift-set/met-453642-hero.jpg",
+        "alt": "Lattice Writing Gift Set local concept reference on a neutral background",
+        "width": 4000,
+        "height": 3403,
+        "mimeType": "image/jpeg",
+        "sha256": "08b1767c60e06a00cce27ae1e0dfd979f81b35df95b67c73ef1c7fd3fe10cc6d",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/is/original/DP240984.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/453642",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-gft-5239fe9b-01",
+        "sku": "SP-LOCAL-GFT-5239FE9B-01",
+        "title": "Classic",
+        "options": {
+          "Presentation": "Classic"
+        },
+        "price": 92,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-453642-hero"
+      },
+      {
+        "id": "sp-local-gft-5239fe9b-02",
+        "sku": "SP-LOCAL-GFT-5239FE9B-02",
+        "title": "Deluxe",
+        "options": {
+          "Presentation": "Deluxe"
+        },
+        "price": 92,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-453642-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-gft-06f6a172",
+    "catalogStatus": "local-concept",
+    "handle": "matching-poem-card-gift-set",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-gft-06f6a172-01",
+    "title": "Matching Poem Card Gift Set",
+    "category": "Gift Sets",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/40497",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 82,
+    "currency": "USD",
+    "image": "/products/local-concepts/matching-poem-card-gift-set/met-40497-hero.jpg",
+    "imageAlt": "Matching Poem Card Gift Set local concept reference on a neutral background",
+    "description": "Matching Poem Card Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-40497-hero",
+        "src": "/products/local-concepts/matching-poem-card-gift-set/met-40497-hero.jpg",
+        "localPath": "public/products/local-concepts/matching-poem-card-gift-set/met-40497-hero.jpg",
+        "alt": "Matching Poem Card Gift Set local concept reference on a neutral background",
+        "width": 4000,
+        "height": 3000,
+        "mimeType": "image/jpeg",
+        "sha256": "eeb8019dce91e54fa7707f7c6f5419e573f2e3f1ba01865e3ee53596c8544361",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/as/original/DP-21881-001.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/40497",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-gft-06f6a172-01",
+        "sku": "SP-LOCAL-GFT-06F6A172-01",
+        "title": "Classic",
+        "options": {
+          "Presentation": "Classic"
+        },
+        "price": 82,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-40497-hero"
+      },
+      {
+        "id": "sp-local-gft-06f6a172-02",
+        "sku": "SP-LOCAL-GFT-06F6A172-02",
+        "title": "Deluxe",
+        "options": {
+          "Presentation": "Deluxe"
+        },
+        "price": 82,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-40497-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-gft-19880891",
+    "catalogStatus": "local-concept",
+    "handle": "mountain-inkstone-gift-set",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-gft-19880891-01",
+    "title": "Mountain Inkstone Gift Set",
+    "category": "Gift Sets",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/53695",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 74,
+    "currency": "USD",
+    "image": "/products/local-concepts/mountain-inkstone-gift-set/met-53695-hero.jpg",
+    "imageAlt": "Mountain Inkstone Gift Set local concept reference on a neutral background",
+    "description": "Mountain Inkstone Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-53695-hero",
+        "src": "/products/local-concepts/mountain-inkstone-gift-set/met-53695-hero.jpg",
+        "localPath": "public/products/local-concepts/mountain-inkstone-gift-set/met-53695-hero.jpg",
+        "alt": "Mountain Inkstone Gift Set local concept reference on a neutral background",
+        "width": 1500,
+        "height": 2000,
+        "mimeType": "image/jpeg",
+        "sha256": "4eba90b566d876de635bcd45dd9cfefa0a911843f2d29a72be6918756fcc08fa",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/as/original/DP282827.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/53695",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-gft-19880891-01",
+        "sku": "SP-LOCAL-GFT-19880891-01",
+        "title": "Classic",
+        "options": {
+          "Presentation": "Classic"
+        },
+        "price": 74,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-53695-hero"
+      },
+      {
+        "id": "sp-local-gft-19880891-02",
+        "sku": "SP-LOCAL-GFT-19880891-02",
+        "title": "Deluxe",
+        "options": {
+          "Presentation": "Deluxe"
+        },
+        "price": 74,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-53695-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-gft-f645484d",
+    "catalogStatus": "local-concept",
+    "handle": "mouse-and-fan-writing-gift-set",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-gft-f645484d-01",
+    "title": "Mouse and Fan Writing Gift Set",
+    "category": "Gift Sets",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/44867",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 70,
+    "currency": "USD",
+    "image": "/products/local-concepts/mouse-and-fan-writing-gift-set/met-44867-hero.jpg",
+    "imageAlt": "Mouse and Fan Writing Gift Set local concept reference on a neutral background",
+    "description": "Mouse and Fan Writing Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-44867-hero",
+        "src": "/products/local-concepts/mouse-and-fan-writing-gift-set/met-44867-hero.jpg",
+        "localPath": "public/products/local-concepts/mouse-and-fan-writing-gift-set/met-44867-hero.jpg",
+        "alt": "Mouse and Fan Writing Gift Set local concept reference on a neutral background",
+        "width": 4000,
+        "height": 3002,
+        "mimeType": "image/jpeg",
+        "sha256": "ec8920143b8b0a4410021e5984cc2e7cf070ac847517656be1a6e998fc6c2b4f",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/as/original/DP-17580-001.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/44867",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-gft-f645484d-01",
+        "sku": "SP-LOCAL-GFT-F645484D-01",
+        "title": "Classic",
+        "options": {
+          "Presentation": "Classic"
+        },
+        "price": 70,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-44867-hero"
+      },
+      {
+        "id": "sp-local-gft-f645484d-02",
+        "sku": "SP-LOCAL-GFT-F645484D-02",
+        "title": "Deluxe",
+        "options": {
+          "Presentation": "Deluxe"
+        },
+        "price": 70,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-44867-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-gft-7579f96a",
+    "catalogStatus": "local-concept",
+    "handle": "pastoral-writing-gift-set",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-gft-7579f96a-01",
+    "title": "Pastoral Writing Gift Set",
+    "category": "Gift Sets",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/861183",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 72,
+    "currency": "USD",
+    "image": "/products/local-concepts/pastoral-writing-gift-set/met-861183-hero.jpg",
+    "imageAlt": "Pastoral Writing Gift Set local concept reference on a neutral background",
+    "description": "Pastoral Writing Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-861183-hero",
+        "src": "/products/local-concepts/pastoral-writing-gift-set/met-861183-hero.jpg",
+        "localPath": "public/products/local-concepts/pastoral-writing-gift-set/met-861183-hero.jpg",
+        "alt": "Pastoral Writing Gift Set local concept reference on a neutral background",
+        "width": 4000,
+        "height": 2997,
+        "mimeType": "image/jpeg",
+        "sha256": "8cbbdb7c68c69c8b15768c36fe8b53c66725cffc5e4445ba77bedd3fc5716d4d",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/as/original/DP-25133-001.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/861183",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-gft-7579f96a-01",
+        "sku": "SP-LOCAL-GFT-7579F96A-01",
+        "title": "Classic",
+        "options": {
+          "Presentation": "Classic"
+        },
+        "price": 72,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-861183-hero"
+      },
+      {
+        "id": "sp-local-gft-7579f96a-02",
+        "sku": "SP-LOCAL-GFT-7579F96A-02",
+        "title": "Deluxe",
+        "options": {
+          "Presentation": "Deluxe"
+        },
+        "price": 72,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-861183-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-gft-3861ca75",
+    "catalogStatus": "local-concept",
+    "handle": "porcelain-desk-gift-set",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-gft-3861ca75-01",
+    "title": "Porcelain Desk Gift Set",
+    "category": "Gift Sets",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/893701",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 94,
+    "currency": "USD",
+    "image": "/products/local-concepts/porcelain-desk-gift-set/met-893701-hero.jpg",
+    "imageAlt": "Porcelain Desk Gift Set local concept reference on a neutral background",
+    "description": "Porcelain Desk Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-893701-hero",
+        "src": "/products/local-concepts/porcelain-desk-gift-set/met-893701-hero.jpg",
+        "localPath": "public/products/local-concepts/porcelain-desk-gift-set/met-893701-hero.jpg",
+        "alt": "Porcelain Desk Gift Set local concept reference on a neutral background",
+        "width": 4000,
+        "height": 2722,
+        "mimeType": "image/jpeg",
+        "sha256": "78e00b76b2ae7903ed792735ebf7e3120d56311de6121c9c2e1f68fd70b5f564",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/es/original/DP-32197-001.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/893701",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-gft-3861ca75-01",
+        "sku": "SP-LOCAL-GFT-3861CA75-01",
+        "title": "Classic",
+        "options": {
+          "Presentation": "Classic"
+        },
+        "price": 94,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-893701-hero"
+      },
+      {
+        "id": "sp-local-gft-3861ca75-02",
+        "sku": "SP-LOCAL-GFT-3861CA75-02",
+        "title": "Deluxe",
+        "options": {
+          "Presentation": "Deluxe"
+        },
+        "price": 94,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-893701-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-gft-d9366880",
+    "catalogStatus": "local-concept",
+    "handle": "relief-chest-gift-set",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-gft-d9366880-01",
+    "title": "Relief Chest Gift Set",
+    "category": "Gift Sets",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/461148",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 88,
+    "currency": "USD",
+    "image": "/products/local-concepts/relief-chest-gift-set/met-461148-hero.jpg",
+    "imageAlt": "Relief Chest Gift Set local concept reference on a neutral background",
+    "description": "Relief Chest Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-461148-hero",
+        "src": "/products/local-concepts/relief-chest-gift-set/met-461148-hero.jpg",
+        "localPath": "public/products/local-concepts/relief-chest-gift-set/met-461148-hero.jpg",
+        "alt": "Relief Chest Gift Set local concept reference on a neutral background",
+        "width": 4000,
+        "height": 3000,
+        "mimeType": "image/jpeg",
+        "sha256": "b8437af8842fff88ce822e8ea0acbd53c840f8192f0f73287eaba2b8cdb34158",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/rl/original/1398-2.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/461148",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-gft-d9366880-01",
+        "sku": "SP-LOCAL-GFT-D9366880-01",
+        "title": "Classic",
+        "options": {
+          "Presentation": "Classic"
+        },
+        "price": 88,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-461148-hero"
+      },
+      {
+        "id": "sp-local-gft-d9366880-02",
+        "sku": "SP-LOCAL-GFT-D9366880-02",
+        "title": "Deluxe",
+        "options": {
+          "Presentation": "Deluxe"
+        },
+        "price": 88,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-461148-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "sp-local-gft-c0086d9d",
+    "catalogStatus": "local-concept",
+    "handle": "silver-tone-drawer-gift-set",
+    "shopifyProductId": null,
+    "defaultVariantId": "sp-local-gft-c0086d9d-01",
+    "title": "Silver-Tone Drawer Gift Set",
+    "category": "Gift Sets",
+    "vendor": "SLOW PAPER",
+    "sourceProductUrl": "https://www.metmuseum.org/art/collection/search/192916",
+    "sourceRetrievedAt": "2026-07-13",
+    "rightsNote": "Commercial-reuse image licence recorded; local concept preview only.",
+    "price": 84,
+    "currency": "USD",
+    "image": "/products/local-concepts/silver-tone-drawer-gift-set/met-192916-hero.jpg",
+    "imageAlt": "Silver-Tone Drawer Gift Set local concept reference on a neutral background",
+    "description": "Silver-Tone Drawer Gift Set is a local gift-set concept shaped by an openly licensed writing-box or desk-set image. The photographed object provides visual direction only; final contents, materials, packaging, and availability are not specified.",
+    "materials": [],
+    "safetyNotes": [
+      "Local concept preview; contents, packaging, and availability are not finalized."
+    ],
+    "specifications": [
+      {
+        "label": "Concept status",
+        "value": "Local preview"
+      },
+      {
+        "label": "Image role",
+        "value": "Visual direction only"
+      }
+    ],
+    "tags": [
+      "gift set",
+      "writing set",
+      "local concept"
+    ],
+    "images": [
+      {
+        "id": "met-192916-hero",
+        "src": "/products/local-concepts/silver-tone-drawer-gift-set/met-192916-hero.jpg",
+        "localPath": "public/products/local-concepts/silver-tone-drawer-gift-set/met-192916-hero.jpg",
+        "alt": "Silver-Tone Drawer Gift Set local concept reference on a neutral background",
+        "width": 4000,
+        "height": 4000,
+        "mimeType": "image/jpeg",
+        "sha256": "8b70946aeac6998f0fb7d963d715a521096fb0de62598be81c3072e411c9dbb3",
+        "sourceUrl": "https://images.metmuseum.org/CRDImages/es/original/DP-13947-082.jpg",
+        "rightsBasis": "licensed-library",
+        "sourcePageUrl": "https://www.metmuseum.org/art/collection/search/192916",
+        "licenseId": "cc0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "creator": "The Metropolitan Museum of Art",
+        "retrievedAt": "2026-07-13"
+      }
+    ],
+    "variants": [
+      {
+        "id": "sp-local-gft-c0086d9d-01",
+        "sku": "SP-LOCAL-GFT-C0086D9D-01",
+        "title": "Classic",
+        "options": {
+          "Presentation": "Classic"
+        },
+        "price": 84,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-192916-hero"
+      },
+      {
+        "id": "sp-local-gft-c0086d9d-02",
+        "sku": "SP-LOCAL-GFT-C0086D9D-02",
+        "title": "Deluxe",
+        "options": {
+          "Presentation": "Deluxe"
+        },
+        "price": 84,
+        "currency": "USD",
+        "available": true,
+        "imageId": "met-192916-hero"
+      }
+    ],
+    "stockStatus": "in-stock"
   }
 ];
