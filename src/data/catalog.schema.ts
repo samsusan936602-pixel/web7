@@ -10,6 +10,11 @@ export type CatalogImage = {
   mimeType: "image/jpeg" | "image/png" | "image/webp";
   sha256: string;
   sourceUrl: string;
+  sourcePageUrl?: string;
+  licenseId?: string;
+  licenseUrl?: string;
+  creator?: string;
+  retrievedAt?: string;
   rightsBasis:
     | "supplier-authorized"
     | "manufacturer-authorized"
@@ -20,7 +25,7 @@ export type CatalogImage = {
 export type ProductVariant = {
   id: string;
   sku: string;
-  supplierSku: string;
+  supplierSku?: string;
   title: string;
   options: Record<string, string>;
   price: number;

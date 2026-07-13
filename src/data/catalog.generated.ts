@@ -15,6 +15,7 @@ export const categories: ProductCategory[] = [
 export const products: Product[] = [
   {
     "id": "sp-dw-0001",
+    "catalogStatus": "audited",
     "handle": "limited-edition-the-carousel-fountain-pen-malibu-blush",
     "shopifyProductId": null,
     "defaultVariantId": "sp-dw-0001-m",
