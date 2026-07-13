@@ -8,6 +8,7 @@ import path from "node:path";
 import { Readable } from "node:stream";
 
 import sharp from "sharp";
+import { resolveAllowedMediaUrl } from "./source-registry.mjs";
 
 const DEFAULT_MAX_BYTES = 25 * 1024 * 1024;
 const LONGEST_EDGE_MINIMUM = 1_600;
@@ -98,11 +99,29 @@ async function resolvePublic(url, resolver, signal) {
   return { address: selected.address, family: Number(selected.family) || isIP(selected.address) };
 }
 
-async function requestWithRedirects({ url, resolver, transport, signal, maxRedirects }) {
+function auditEvent(onAudit, phase, url, details = {}) {
+  if (!onAudit) return;
+  onAudit({ phase, host: url.hostname, path: url.pathname, ...details });
+}
+
+async function requestWithRedirects({ url, resolver, transport, signal, maxRedirects, mediaPolicy, onAudit }) {
   let current = url;
   for (let redirects = 0; ; redirects++) {
-    const pinned = await resolvePublic(current, resolver, signal);
-    const response = await abortable(Promise.resolve(transport({ url: current, ...pinned, signal })), signal);
+    try { current = resolveAllowedMediaUrl(current, mediaPolicy); }
+    catch (error) {
+      auditEvent(onAudit, "rejected", current, { reason: "media-policy" });
+      throw error;
+    }
+    auditEvent(onAudit, "attempt", current);
+    let response;
+    try {
+      const pinned = await resolvePublic(current, resolver, signal);
+      response = await abortable(Promise.resolve(transport({ url: current, ...pinned, signal })), signal);
+    } catch (error) {
+      auditEvent(onAudit, "rejected", current, { reason: "network-safety" });
+      throw error;
+    }
+    auditEvent(onAudit, "response", current, { status: response.status });
     if (![301, 302, 303, 307, 308].includes(response.status)) return response;
     const location = response.headers?.get("location");
     await response.body?.cancel("Following validated redirect");
@@ -203,7 +222,7 @@ async function validateWinner(file, root) {
 export async function downloadCandidateImage({
   url: rawUrl, productUrl: rawProductUrl, imageEvidence, candidateRoot, destination, resolver = defaultResolver, transport = defaultTransport,
   minWidth = 1, minHeight = 1, maxBytes = DEFAULT_MAX_BYTES, timeoutMs = 10_000, maxRedirects = 3,
-  writerFactory = (file) => open(file, "wx")
+  writerFactory = (file) => open(file, "wx"), mediaPolicy, onAudit
 }) {
   const url = parsePublicUrl(rawUrl);
   const productUrl = parsePublicUrl(rawProductUrl);
@@ -219,8 +238,9 @@ export async function downloadCandidateImage({
   positiveInteger(minWidth, "minWidth"); positiveInteger(minHeight, "minHeight"); positiveInteger(maxBytes, "maxBytes");
   positiveInteger(timeoutMs, "timeoutMs", 60_000);
   if (!Number.isInteger(maxRedirects) || maxRedirects < 0 || maxRedirects > 10) throw new RangeError("maxRedirects must be from 0 to 10");
-  if (typeof resolver !== "function" || typeof transport !== "function" || typeof writerFactory !== "function") {
-    throw new TypeError("resolver, transport, and writerFactory must be functions");
+  if (typeof resolver !== "function" || typeof transport !== "function" || typeof writerFactory !== "function" ||
+      (onAudit !== undefined && typeof onAudit !== "function")) {
+    throw new TypeError("resolver, transport, writerFactory, and optional onAudit must be functions");
   }
   const safe = await safeDestination(candidateRoot, destination);
   const temporaryPath = path.join(safe.directory, `.download-${randomUUID()}.tmp`);
@@ -229,7 +249,7 @@ export async function downloadCandidateImage({
   let handle;
   let reader;
   try {
-    const response = await requestWithRedirects({ url, resolver, transport, signal: controller.signal, maxRedirects });
+    const response = await requestWithRedirects({ url, resolver, transport, signal: controller.signal, maxRedirects, mediaPolicy, onAudit });
     if (!response?.ok) {
       await response?.body?.cancel("Image request was not successful");
       throw new Error(`Image request failed with HTTP ${response?.status ?? "unknown"}`);

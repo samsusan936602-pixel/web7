@@ -31,6 +31,15 @@ test("uses first approved image, lowest available price, and first available def
   assert.equal(result.defaultVariantId, "v2");
   assert.equal(result.shopifyProductId, null);
   assert.equal(result.stockStatus, "in-stock");
+  assert.equal(result.rightsNote, product.rightsNote);
+});
+
+test("emits the fixed truthful storefront note when any image rights are unverified", () => {
+  const input = structuredClone(product);
+  input.rightsNote = "Image reuse authorization is unverified.";
+  input.images[1].rightsBasis = "unverified";
+  const [result] = buildStorefrontProducts([input]);
+  assert.equal(result.rightsNote, "Image reuse authorization is unverified.");
 });
 
 test("reviewed storefront excludes rejected concepts and includes approved concepts", () => {

@@ -80,6 +80,14 @@ export async function orchestrateCrawl({ sourceName, deps }) {
   const checkpoint = await deps.loadCheckpoint(sourceName) ?? { completed: [], failures: [] };
   checkpoint.completed = [...new Set(checkpoint.completed ?? [])].sort();
   checkpoint.failures = Array.isArray(checkpoint.failures) ? checkpoint.failures : [];
+  checkpoint.mediaRequests = Array.isArray(checkpoint.mediaRequests) ? checkpoint.mediaRequests : [];
+  if (deps.mediaPolicy !== undefined) {
+    const mediaPolicy = structuredClone(deps.mediaPolicy);
+    if (checkpoint.mediaPolicy !== undefined && canonicalJson(checkpoint.mediaPolicy) !== canonicalJson(mediaPolicy)) {
+      throw new Error("crawl checkpoint media policy differs from the reviewed policy");
+    }
+    checkpoint.mediaPolicy = mediaPolicy;
+  }
   const urls = [...new Set(await deps.discover({ checkpoint }))].sort();
   const completed = new Set(checkpoint.completed);
   const records = [];
@@ -96,7 +104,8 @@ export async function orchestrateCrawl({ sourceName, deps }) {
           for (const image of parsed.images ?? []) {
             const sourceUrl = typeof image === "string" ? image : image?.url;
             media.push(await deps.downloadMedia(image, parsed.id, {
-              productUrl: url, imageEvidence: { productUrl: url, sourceUrl }
+              productUrl: url, imageEvidence: { productUrl: url, sourceUrl },
+              onAudit: (event) => checkpoint.mediaRequests.push(normalizeMediaAuditEvent(event))
             }));
           }
         }
@@ -128,6 +137,23 @@ export async function orchestrateCrawl({ sourceName, deps }) {
   }
   const summary = await deps.writeManifest(records);
   return { discovered: urls.length, written: records.length, blocked, failed: checkpoint.failures.length, summary };
+}
+
+function normalizeMediaAuditEvent(event) {
+  if (!event || typeof event !== "object" || Array.isArray(event) || Object.getPrototypeOf(event) !== Object.prototype ||
+      !["attempt", "response", "rejected"].includes(event.phase) || typeof event.host !== "string" || !event.host ||
+      typeof event.path !== "string" || !event.path.startsWith("/") || event.path.includes("?") || event.path.includes("#")) {
+    throw new TypeError("media audit event is malformed or may contain secrets");
+  }
+  const normalized = { phase: event.phase, host: event.host, path: event.path };
+  if (event.phase === "response") {
+    if (!Number.isInteger(event.status) || event.status < 100 || event.status > 599) throw new TypeError("media response audit status is malformed");
+    normalized.status = event.status;
+  } else if (event.phase === "rejected") {
+    if (!new Set(["media-policy", "network-safety"]).has(event.reason)) throw new TypeError("media rejection audit reason is malformed");
+    normalized.reason = event.reason;
+  }
+  return normalized;
 }
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(?:([A-Za-z]:))/, "$1")), "../../..");
@@ -179,15 +205,14 @@ export function buildCandidateArtifact({ parsed, media, url, sourceName, sourceP
   }
   const required = ["identity", "title", "options", "variants", "specifications"];
   const missing = required.filter((field) => !evidence.some((item) => item.field === field));
-  const reviewed = images.every((image) =>
-    image.status === "eligible" &&
+  const reviewed = images.every((image) => image.status === "eligible" && (image.rightsBasis !== "unverified" || (
     image.visualReview === "passed" &&
     image.semanticMatch === "exact-product" &&
     image.watermark === false &&
     typeof image.reviewer === "string" && image.reviewer.trim() &&
     Number.isFinite(Date.parse(image.reviewedAt)) &&
     typeof image.reviewReason === "string" && image.reviewReason.trim()
-  );
+  )));
   if (images.length === 0) missing.push("media");
   else if (!reviewed) missing.push("image-review");
   const supportedRights = new Set(["unverified", "supplier-authorized", "manufacturer-authorized", "licensed-library", "merchant-owned"]);
@@ -229,6 +254,7 @@ async function defaultCrawl({ source: sourceName }) {
     fetchPage: (url) => fetchPage(url, source), checkpoint: await readFile(checkpointPath, "utf8").then(JSON.parse).catch(() => ({})).then((v) => v.discovery) });
   if (!discovery.productUrls.length) throw new Error("collection structure yielded no product links");
   return orchestrateCrawl({ sourceName, deps: {
+    mediaPolicy: source.media,
     loadCheckpoint: () => readCheckpoint().catch(() => ({ completed: [], failures: [] })),
     saveCheckpoint: async (crawl) => { await mkdir(path.dirname(checkpointPath), { recursive: true });
       await writeFile(checkpointPath, canonicalJson({ discovery: discovery.checkpoint, crawl, requests })); },
@@ -249,7 +275,9 @@ async function defaultCrawl({ source: sourceName }) {
         productUrl: binding.productUrl,
         imageEvidence: binding.imageEvidence,
         candidateRoot: revisionRoot,
-        destination: "media"
+        destination: "media",
+        mediaPolicy: source.media,
+        onAudit: binding.onAudit
       });
       const { mime, ...normalized } = downloaded;
       return {

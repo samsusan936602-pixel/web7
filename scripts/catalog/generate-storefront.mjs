@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { buildConceptProducts } from "./concepts/generate.mjs";
+import { storefrontRightsNote } from "./image-rights-policy.mjs";
 
 export const CATEGORIES = ["Fountain Pens", "Inks", "Ballpoint & Rollerball Pens", "Paper", "Desk Accessories", "Leather Accessories", "Refills & Converters", "Gift Sets"];
 
@@ -25,7 +26,7 @@ export function buildStorefrontProducts(catalog) {
       supplierProductId: product.supplierProductId,
       sourceProductUrl: product.sourceProductUrl,
       sourceRetrievedAt: product.sourceRetrievedAt,
-      rightsNote: product.rightsNote,
+      rightsNote: storefrontRightsNote(product),
       price: lowest.price,
       currency: lowest.currency,
       ...(lowest.compareAtPrice == null ? {} : { compareAtPrice: lowest.compareAtPrice }),

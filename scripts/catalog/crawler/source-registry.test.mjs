@@ -23,6 +23,7 @@ test("loads the configured Ferris Wheel Press collection", async () => {
       delay: 750,
       concurrency: 1,
       genericFallback: true,
+      media: [{ host: "cdn.shopify.com", pathPrefix: "/s/files/" }],
     },
   ]);
 });
@@ -88,4 +89,17 @@ test("rejects a cross-host redirect target", async () => {
   const { sources: [source] } = await loadSourceRegistry(registryPath);
   const redirectLocation = new URL("https://example.com/products/blue-ink");
   assert.throws(() => resolveAllowedUrl(redirectLocation, source));
+});
+
+test("accepts only the reviewed Ferris CDN host and s/files path", async () => {
+  const { sources: [source] } = await loadSourceRegistry(registryPath);
+  assert.equal(typeof registryModule.resolveAllowedMediaUrl, "function");
+  assert.equal(registryModule.resolveAllowedMediaUrl("https://cdn.shopify.com/s/files/1/0001/product.jpg?v=1", source.media).href,
+    "https://cdn.shopify.com/s/files/1/0001/product.jpg?v=1");
+  for (const value of [
+    "https://cdn.shopify.com.evil.example/s/files/1/0001/product.jpg",
+    "https://shopify.com/s/files/1/0001/product.jpg",
+    "https://cdn.shopify.com/files/1/0001/product.jpg",
+    "https://cdn.shopify.com/s/files-archive/product.jpg"
+  ]) assert.throws(() => registryModule.resolveAllowedMediaUrl(value, source.media), /media|policy|allowlist|path|host/i);
 });

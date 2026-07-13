@@ -10,7 +10,8 @@
       "productPrefix": "/products/",
       "delay": 750,
       "concurrency": 1,
-      "genericFallback": true
+      "genericFallback": true,
+      "media": [{ "host": "cdn.shopify.com", "pathPrefix": "/s/files/" }]
     }
   ]
 }

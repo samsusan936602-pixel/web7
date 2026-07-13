@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { validateRightsNote } from "./image-rights-policy.mjs";
 
 const CATEGORIES = ["Fountain Pens", "Inks", "Ballpoint & Rollerball Pens", "Paper", "Desk Accessories", "Leather Accessories", "Refills & Converters", "Gift Sets"];
 const CURRENCIES = new Set(["USD", "CAD", "EUR", "GBP", "AUD", "JPY"]);
@@ -48,6 +49,7 @@ export function validateCatalog(catalog, { allowEmpty = false } = {}) {
     }
 
     requireArray(product.images, `${at}.images`, errors);
+    errors.push(...validateRightsNote(product, at));
     const imageIds = new Set();
     for (const [imageIndex, image] of (product.images ?? []).entries()) {
       const imageAt = `${at}.images[${imageIndex}]`;

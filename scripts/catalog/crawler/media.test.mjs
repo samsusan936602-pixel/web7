@@ -29,7 +29,8 @@ async function sandbox(t) {
 function options(paths, bytes = clearBytes) {
   return { ...paths, url: "https://cdn.example/product.bin", productUrl: "https://shop.example/products/product",
     imageEvidence: { productUrl: "https://shop.example/products/product", sourceUrl: "https://cdn.example/product.bin" }, resolver: publicResolution,
-    transport: async () => response(bytes), minWidth: 1_600, minHeight: 1, timeoutMs: 5_000 };
+    transport: async () => response(bytes), mediaPolicy: [{ host: "cdn.example", pathPrefix: "/" }],
+    minWidth: 1_600, minHeight: 1, timeoutMs: 5_000 };
 }
 
 test("rejects product-page and exact-image evidence mismatches before network contact", async (t) => {
@@ -107,14 +108,59 @@ test("validates every manual redirect before contacting its target", async (t) =
   const paths = await sandbox(t);
   let contacts = 0;
   await assert.rejects(downloadCandidateImage({ ...options(paths),
+    mediaPolicy: [...options(paths).mediaPolicy, { host: "private.example", pathPrefix: "/" }],
     resolver: async (hostname) => hostname === "private.example"
       ? [{ address: "127.0.0.1", family: 4 }] : publicResolution(),
     transport: async () => {
       contacts++;
-      return new Response(null, { status: 302, headers: { location: "http://private.example/image.jpg" } });
+      return new Response(null, { status: 302, headers: { location: "https://private.example/image.jpg" } });
     }
   }), /public.*address/i);
   assert.equal(contacts, 1);
+});
+
+test("rejects unknown, lookalike, and out-of-policy media URLs before contact", async (t) => {
+  const paths = await sandbox(t);
+  let contacts = 0;
+  for (const url of [
+    "https://cdn.example.evil.test/product.bin",
+    "https://unknown.example/product.bin",
+    "https://cdn.example-outside.test/product.bin"
+  ]) {
+    await assert.rejects(downloadCandidateImage({ ...options(paths), url,
+      imageEvidence: { productUrl: "https://shop.example/products/product", sourceUrl: url },
+      transport: async () => { contacts++; return response(clearBytes); }
+    }), /media|policy|allowlist|host|path/i);
+  }
+  await assert.rejects(downloadCandidateImage({ ...options(paths), url: "https://cdn.example/outside/product.bin",
+    mediaPolicy: [{ host: "cdn.example", pathPrefix: "/s/files/" }],
+    imageEvidence: { productUrl: "https://shop.example/products/product", sourceUrl: "https://cdn.example/outside/product.bin" },
+    transport: async () => { contacts++; return response(clearBytes); }
+  }), /media|policy|allowlist|path/i);
+  assert.equal(contacts, 0);
+});
+
+test("audits a redirect policy rejection without contacting or recording secrets for the forbidden target", async (t) => {
+  const paths = await sandbox(t);
+  let contacts = 0;
+  const audit = [];
+  await assert.rejects(downloadCandidateImage({ ...options(paths),
+    url: "https://cdn.example/s/files/product.bin?token=initial-secret",
+    imageEvidence: { productUrl: "https://shop.example/products/product", sourceUrl: "https://cdn.example/s/files/product.bin?token=initial-secret" },
+    mediaPolicy: [{ host: "cdn.example", pathPrefix: "/s/files/" }],
+    onAudit: (event) => audit.push(event),
+    transport: async () => {
+      contacts++;
+      return new Response(null, { status: 302, headers: { location: "https://forbidden.example/image.jpg?key=redirect-secret" } });
+    }
+  }), /media|policy|allowlist|host/i);
+  assert.equal(contacts, 1);
+  assert.deepEqual(audit, [
+    { phase: "attempt", host: "cdn.example", path: "/s/files/product.bin" },
+    { phase: "response", host: "cdn.example", path: "/s/files/product.bin", status: 302 },
+    { phase: "rejected", host: "forbidden.example", path: "/image.jpg", reason: "media-policy" }
+  ]);
+  assert.equal(JSON.stringify(audit).includes("secret"), false);
 });
 
 test("bounds redirect hops", async (t) => {
@@ -197,7 +243,7 @@ test("publishes concurrent identical downloads without replacement", async (t) =
   const paths = await sandbox(t);
   const run = (url) => downloadCandidateImage({ ...options(paths), url,
     imageEvidence: { productUrl: "https://shop.example/products/product", sourceUrl: url } });
-  const [first, second] = await Promise.all([run("https://one.example/a"), run("https://two.example/b")]);
+  const [first, second] = await Promise.all([run("https://cdn.example/a"), run("https://cdn.example/b")]);
   assert.equal(first.candidatePath, second.candidatePath);
   assert.deepEqual(await readFile(first.candidatePath), clearBytes);
   assert.deepEqual((await readdir(path.dirname(first.candidatePath))).filter((name) => !name.startsWith(".")), [path.basename(first.candidatePath)]);

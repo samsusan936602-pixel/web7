@@ -57,9 +57,16 @@ test("accepts a complete normalized catalog", () => {
 });
 
 test("accepts truthful unverified image rights while rejecting unsupported public-web rights", () => {
-  assert.deepEqual(validateCatalog([product({ images: [{ ...image(), rightsBasis: "unverified" }] })]), []);
+  assert.deepEqual(validateCatalog([product({ rightsNote: "Image reuse authorization is unverified.",
+    images: [{ ...image(), rightsBasis: "unverified" }] })]), []);
   const errors = validateCatalog([product({ images: [{ ...image(), rightsBasis: "public-web" }] })]);
   assert(errors.some((error) => error.includes("rightsBasis")));
+});
+
+test("rejects an authorization claim that contradicts an unverified image", () => {
+  const errors = validateCatalog([product({ rightsNote: "Supplier-authorized and rights-cleared for reuse.",
+    images: [{ ...image(), rightsBasis: "unverified" }] })]);
+  assert(errors.some((error) => /rightsNote|unverified|authorization/i.test(error)));
 });
 
 test("rejects an empty catalog unless explicitly allowed", () => {

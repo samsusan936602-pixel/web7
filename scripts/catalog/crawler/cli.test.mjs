@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promis
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import sharp from "sharp";
 
 import { buildReviewManifest } from "./review.mjs";
 import { canonicalJson, readCurrentCandidate, writeCandidateRevision } from "./candidate-store.mjs";
@@ -76,6 +77,7 @@ test("offline crawl runs discovery, parse, eligible media, revisions, checkpoint
   const calls = [];
   const state = { completed: [], failures: [] };
   const result = await orchestrateCrawl({ sourceName: "ferris-wheel-press", deps: {
+    mediaPolicy: [{ host: "cdn.shopify.com", pathPrefix: "/s/files/" }],
     loadCheckpoint: async () => state,
     saveCheckpoint: async (value) => { Object.assign(state, structuredClone(value)); calls.push("checkpoint"); },
     discover: async () => ["https://example/products/own", "https://example/products/licensed"],
@@ -84,7 +86,11 @@ test("offline crawl runs discovery, parse, eligible media, revisions, checkpoint
       mediaEligible: true, reasons: [], images: [`https://img/${url.split("/").at(-1)}.jpg`] }),
     downloadMedia: async (image, id, binding) => {
       const productUrl = `https://example/products/${id}`;
-      assert.deepEqual(binding, { productUrl, imageEvidence: { productUrl, sourceUrl: image } });
+      assert.equal(binding.productUrl, productUrl);
+      assert.deepEqual(binding.imageEvidence, { productUrl, sourceUrl: image });
+      assert.equal(typeof binding.onAudit, "function");
+      binding.onAudit({ phase: "attempt", host: "cdn.shopify.com", path: `/s/files/${id}.jpg` });
+      binding.onAudit({ phase: "response", host: "cdn.shopify.com", path: `/s/files/${id}.jpg`, status: 200 });
       calls.push(`media:${id}`); return { candidatePath: "media/a.jpg", sha256: "a".repeat(64) };
     },
     buildCandidate: ({ parsed, media }) => ({ source: "ferris-wheel-press", id: parsed.id, status: parsed.status,
@@ -97,6 +103,13 @@ test("offline crawl runs discovery, parse, eligible media, revisions, checkpoint
     summary: { reviewable: 1, "needs-input": 1, blocked: 0 } });
   assert.deepEqual(calls.filter((x) => x.startsWith("media")), ["media:licensed", "media:own"]);
   assert.equal(state.completed.length, 2);
+  assert.deepEqual(state.mediaRequests, [
+    { phase: "attempt", host: "cdn.shopify.com", path: "/s/files/licensed.jpg" },
+    { phase: "response", host: "cdn.shopify.com", path: "/s/files/licensed.jpg", status: 200 },
+    { phase: "attempt", host: "cdn.shopify.com", path: "/s/files/own.jpg" },
+    { phase: "response", host: "cdn.shopify.com", path: "/s/files/own.jpg", status: 200 }
+  ]);
+  assert.deepEqual(state.mediaPolicy, [{ host: "cdn.shopify.com", pathPrefix: "/s/files/" }]);
 });
 
 test("real candidate builder retains source facts and fails absent specifications and media closed", () => {
@@ -178,6 +191,34 @@ test("candidate builder retains reviewed unverified image provenance without fab
   ]);
   assert.equal(candidate.evidence.some(({ field }) => field === "rights"), false);
   assert.equal(candidate.reasons.some((reason) => reason.includes("rights")), false);
+});
+
+test("candidate builder preserves the existing authorized image shape without unverified-only review fields", () => {
+  const url = "https://ferriswheelpress.com/products/source-backed";
+  const authorizedImage = {
+    candidatePath: "media/authorized.jpg", sourceUrl: "https://cdn.shopify.com/s/files/1/0001/authorized.jpg",
+    mimeType: "image/jpeg", width: 2400, height: 1800, sha256: "b".repeat(64), status: "eligible",
+    rightsBasis: "supplier-authorized",
+    rightsReferenceUrl: "https://ferriswheelpress.com/policies/media-authorization"
+  };
+  const candidate = cliModule.buildCandidateArtifact({ parsed: completeParsedProduct(), media: [authorizedImage], url,
+    sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
+  assert.equal(candidate.status, "reviewable");
+  assert.deepEqual(candidate.product.images, [authorizedImage]);
+  assert.deepEqual(candidate.evidence.filter(({ field }) => field === "rights"), [{
+    field: "rights", url: authorizedImage.sourceUrl, basis: authorizedImage.rightsBasis,
+    referenceUrl: authorizedImage.rightsReferenceUrl
+  }]);
+
+  for (const image of [
+    { ...authorizedImage, rightsBasis: "public-web" },
+    { ...authorizedImage, rightsReferenceUrl: undefined }
+  ]) {
+    const rejected = cliModule.buildCandidateArtifact({ parsed: completeParsedProduct(), media: [image], url,
+      sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
+    assert.equal(rejected.status, "needs-input");
+    assert.equal(rejected.reasons.includes("missing-source-rights-evidence"), true);
+  }
 });
 
 test("candidate builder keeps pending or low-resolution media out of review", () => {
@@ -361,7 +402,8 @@ test("default import wiring dry-runs a valid approval with actual validators and
   const publicRoot = path.join(root, "public");
   await mkdir(path.dirname(catalogPath), { recursive: true }); await mkdir(path.dirname(generatedPath), { recursive: true }); await mkdir(publicRoot);
   await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [{
-    id: "ferris-wheel-press", host: "ferriswheelpress.com", sourceType: "retail", adapter: "ferris-wheel-press"
+    id: "ferris-wheel-press", host: "ferriswheelpress.com", sourceType: "retail", adapter: "ferris-wheel-press",
+    media: [{ host: "cdn.shopify.com", pathPrefix: "/s/files/" }]
   }] }));
   await writeFile(catalogPath, "[]\n"); await writeFile(generatedPath, "// unchanged\n");
   const [template] = JSON.parse(await readFile(new URL("../../../data/catalog/normalized/products.json", import.meta.url), "utf8"));
@@ -416,4 +458,70 @@ test("default import wiring dry-runs a valid approval with actual validators and
   assert.equal(await treeDigest(root), before);
   const omitted = await runCli(["import"], createDefaultDependencies(root));
   assert.equal(omitted.exitCode, 2); assert.equal(await treeDigest(root), before);
+});
+
+test("local dry-run accepts three distinct decoded unverified images through catalog, image, and storefront validators", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-cli-unverified-import-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const catalogPath = path.join(root, "data/catalog/normalized/products.json");
+  const generatedPath = path.join(root, "src/data/catalog.generated.ts");
+  const publicRoot = path.join(root, "public");
+  await mkdir(path.dirname(catalogPath), { recursive: true }); await mkdir(path.dirname(generatedPath), { recursive: true }); await mkdir(publicRoot);
+  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [{
+    id: "ferris-wheel-press", host: "ferriswheelpress.com", sourceType: "retail", adapter: "ferris-wheel-press",
+    media: [{ host: "cdn.shopify.com", pathPrefix: "/s/files/" }]
+  }] }));
+  await writeFile(catalogPath, "[]\n"); await writeFile(generatedPath, "// unchanged\n");
+
+  const [template] = JSON.parse(await readFile(new URL("../../../data/catalog/normalized/products.json", import.meta.url), "utf8"));
+  const product = structuredClone(template);
+  delete product.id; delete product.shopifyProductId;
+  product.rightsNote = "Image reuse authorization is unverified.";
+  product.images = [];
+  const candidateMedia = [];
+  for (let index = 0; index < 3; index++) {
+    const bytes = await sharp({ create: { width: 1_600, height: 1_200, channels: 3,
+      background: { r: 40 + index * 60, g: 20 + index * 30, b: 150 - index * 40 } } }).jpeg().toBuffer();
+    const sourceUrl = `https://cdn.shopify.com/s/files/1/0001/reviewed-${index + 1}.jpg`;
+    const image = {
+      candidatePath: `media/reviewed-${index + 1}.jpg`, sourceUrl, sourceProductUrl: product.sourceProductUrl,
+      alt: `Exact reviewed product view ${index + 1}`, width: 1_600, height: 1_200, mimeType: "image/jpeg",
+      sha256: createHash("sha256").update(bytes).digest("hex"), rightsBasis: "unverified",
+      rightsScope: "Image reuse authorization has not been verified.", retrievedAt: "2026-07-14",
+      visualReview: "passed", semanticMatch: "exact-product", watermark: false,
+      reviewer: "offline-integration-reviewer", reviewedAt: "2026-07-14T00:00:00.000Z",
+      reviewReason: "Exact product view, fully decoded at 1600 by 1200 pixels, with no visible watermark."
+    };
+    product.images.push(image); candidateMedia.push({ path: image.candidatePath, bytes });
+  }
+  product.variants = template.variants.map((variant) => { const value = structuredClone(variant);
+    delete value.id; delete value.sku; delete value.imageId; delete value.shopifyVariantId;
+    value.supplierVariantId = variant.id; value.supplierSku = variant.sku; return value; });
+  const evidence = [
+    { field: "identity", url: template.sourceProductUrl, productId: product.supplierProductId },
+    { field: "title", url: template.sourceProductUrl, value: product.title },
+    { field: "options", url: template.sourceProductUrl, value: product.variants.map(({ options }) => options) },
+    { field: "variants", url: template.sourceProductUrl, value: product.variants },
+    { field: "specifications", url: template.sourceProductUrl, value: product.specifications },
+    ...product.images.map((image) => ({ field: "image", productUrl: template.sourceProductUrl, url: image.sourceUrl }))
+  ];
+  const candidate = { source: "ferris-wheel-press", id: "dry-run-unverified", status: "reviewable", reasons: [],
+    sourceAdapter: "ferris-wheel-press", sourceType: "retail", retrievedAt: "2026-07-14T00:00:00.000Z", evidence, product };
+  const candidateRoot = path.join(root, "data/catalog/candidates");
+  const revision = await writeCandidateRevision(candidate, candidateRoot);
+  for (const item of candidateMedia) {
+    const target = path.join(path.dirname(revision.path), item.path); await mkdir(path.dirname(target), { recursive: true }); await writeFile(target, item.bytes);
+  }
+  const sourcePolicy = { schemaVersion: 1, sources: [{ id: "ferris-wheel-press", adapter: "ferris-wheel-press",
+    sourceType: "retail", host: "ferriswheelpress.com" }] };
+  const manifest = buildReviewManifest([{ source: candidate.source, id: candidate.id, revision: revision.revision,
+    status: candidate.status, reasons: candidate.reasons, evidence: candidate.evidence, candidate }], sourcePolicy);
+  const approvalPath = path.join(root, "approval.json");
+  await writeFile(approvalPath, canonicalJson({ manifest, approval: { approvedBy: "offline-test", candidateRevisions: [revision.revision],
+    manifestRevision: manifest.revision, signature: "offline-test-signature", source: candidate.source } }));
+  const before = await treeDigest(root);
+  const result = await runCli(["import", "--approval", approvalPath, "--dry-run"], createDefaultDependencies(root));
+  assert.equal(result.exitCode, 0, result.summary);
+  assert.match(result.summary, /^import dry-run ok added=1 updated=0 unchanged=0$/);
+  assert.equal(await treeDigest(root), before);
 });
