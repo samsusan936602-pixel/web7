@@ -6,14 +6,16 @@ import { classifyFerrisProduct, parseFerrisWheelPressProduct } from './ferris-wh
 const fixture = (name) => readFile(new URL(`../fixtures/${name}`, import.meta.url), 'utf8');
 const shopify = (product) => `<script type="application/json">${JSON.stringify({ product })}</script>`;
 
-test('parses the sanitized current public HTML shape and visibly blocks licensed IP', async () => {
+test('parses the sanitized current public HTML shape and records licensed IP observations', async () => {
   const html = await fixture('fwp-current-public-html.html');
   const result = parseFerrisWheelPressProduct({ html, pageUrl: 'https://ferriswheelpress.com/products/the-complete-dabbler',
     retrievedAt: '2026-07-13T00:00:00.000Z' });
   assert.equal(result.product.title, 'The Harry Potter Complete Dabbler');
   assert.equal(result.supplier.productId, 7679989284958);
-  assert.equal(result.status, 'blocked');
-  assert.equal(result.decision.reason, 'licensed-or-third-party-ip');
+  assert.equal(result.status, 'needs-input');
+  assert.equal(result.category, null);
+  assert.equal(result.decision.reason, 'unresolved-generic-evidence');
+  assert.equal(result.decision.observations.some(({ field }) => field === 'title'), true);
 });
 
 const TYPES = new Map([
@@ -30,12 +32,12 @@ const TYPES = new Map([
 test('maps only the eight reviewed Ferris Wheel Press source types', () => {
   for (const [productType, category] of TYPES) {
     assert.deepEqual(classifyFerrisProduct({ productType }), {
-      status: 'reviewable', category, sourceType: productType, reason: null
+      status: 'reviewable', category, sourceType: productType, reason: null, observations: []
     });
   }
   assert.deepEqual(classifyFerrisProduct({ productType: 'Creative Tools' }), {
     status: 'needs-input', category: null, sourceType: 'Creative Tools',
-    reason: 'unmapped-source-type'
+    reason: 'unmapped-source-type', observations: []
   });
   assert.equal(classifyFerrisProduct({ productType: ' fountain pen ' }).status, 'needs-input');
 });
@@ -82,55 +84,65 @@ test('fails closed when generic evidence is conflicting or truncated', () => {
   assert.equal(parsed.genericEvidence.warnings[0].code, 'conflicting-evidence');
 });
 
-test('blocks named IP and collaboration signals with auditable evidence', async () => {
+test('records named IP and collaboration signals as non-blocking observations', () => {
   const named = ['Harry Potter', 'Batman', 'The Lord of the Rings'];
   for (const title of named) {
     const result = classifyFerrisProduct({ productType: 'Pen and Ink Gift Set', title });
-    assert.equal(result.status, 'blocked');
-    assert.equal(result.reason, 'licensed-or-third-party-ip');
-    assert.equal(result.exclusions[0].field, 'title');
-    assert.equal(result.exclusions[0].value, title);
+    assert.equal(result.status, 'reviewable');
+    assert.equal(result.reason, null);
+    assert.equal(result.observations[0].field, 'title');
+    assert.equal(result.observations[0].value, title);
   }
   for (const evidence of [
     { productType: 'Fountain Pen', vendor: 'Warner Bros. x Ferris Wheel Press' },
     { productType: 'Fountain Pen', tags: ['collaboration'] },
     { productType: 'Fountain Pen', url: 'https://ferriswheelpress.com/products/batman-gotham' }
-  ]) assert.equal(classifyFerrisProduct(evidence).status, 'blocked');
+  ]) {
+    const result = classifyFerrisProduct(evidence);
+    assert.equal(result.status, 'reviewable');
+    assert.equal(result.observations.length > 0, true);
+  }
 
-  const licensed = parseFerrisWheelPressProduct({
-    html: await fixture('fwp-licensed-product.html'),
-    pageUrl: 'https://ferriswheelpress.com/products/warner-bros-harry-potter-set', retrievedAt: '2026-07-13'
-  });
-  assert.equal(licensed.status, 'blocked');
-  assert.equal(licensed.decision.exclusions.some(({ field }) => field === 'title'), true);
-  assert.notEqual(licensed.genericEvidence.fields.title, null);
   assert.equal(classifyFerrisProduct({ productType: 'Fountain Pen', title: 'The Carousel Fountain Pen - Malibu Blush', vendor: 'Ferris Wheel Press' }).status, 'reviewable');
 });
 
-test('does not downgrade an observed IP exclusion when other evidence conflicts', () => {
+test('keeps licensed IP crawlable and records non-blocking observations', async () => {
+  const result = parseFerrisWheelPressProduct({
+    html: await fixture('fwp-licensed-product.html'),
+    pageUrl: 'https://ferriswheelpress.com/products/warner-bros-harry-potter-set',
+    retrievedAt: '2026-07-13T00:00:00.000Z'
+  });
+  assert.equal(result.status, 'reviewable');
+  assert.equal(result.category, 'Gift Sets');
+  assert.equal(result.decision.reason, null);
+  assert.equal(result.decision.observations.some(({ field }) => field === 'title'), true);
+  assert.equal(result.decision.observations.some(({ signal }) => signal === 'collaboration'), true);
+});
+
+test('keeps conflicting evidence fail-closed when the title also has an IP signal', () => {
   const html = `<script type="application/ld+json">{"@type":"Product","name":"Batman Fountain Pen","description":"A gloss pen."}</script>
     <script type="application/ld+json">{"@type":"Product","name":"Batman Pen","description":"A gloss pen."}</script>`;
   const parsed = parseFerrisWheelPressProduct({ html, pageUrl: 'https://ferriswheelpress.com/products/batman', retrievedAt: '2026-07-13' });
-  assert.equal(parsed.status, 'blocked');
-  assert.equal(parsed.decision.reason, 'licensed-or-third-party-ip');
+  assert.equal(parsed.status, 'needs-input');
+  assert.equal(parsed.decision.reason, 'unresolved-generic-evidence');
   assert.equal(parsed.genericEvidence.warnings.some(({ code }) => code === 'conflicting-evidence'), true);
 });
 
-test('blocks vendor-only and tag-only collaboration evidence end to end', () => {
+test('records vendor-only and tag-only collaboration evidence end to end', () => {
   const base = { id: 7, title: 'Quiet Fountain Pen', product_type: 'Fountain Pen', variants: [{ id: 1, title: 'Default Title' }] };
   const vendorOnly = parseFerrisWheelPressProduct({
     html: shopify({ ...base, vendor: 'Warner Bros.', tags: [] }),
     pageUrl: 'https://ferriswheelpress.com/products/quiet-pen', retrievedAt: '2026-07-13'
   });
-  assert.equal(vendorOnly.status, 'blocked');
-  assert.equal(vendorOnly.decision.exclusions.some(({ field }) => field === 'vendor'), true);
+  assert.equal(vendorOnly.status, 'reviewable');
+  assert.equal(vendorOnly.decision.observations.some(({ field }) => field === 'vendor'), true);
 
   const tagOnly = parseFerrisWheelPressProduct({
     html: shopify({ ...base, vendor: 'Ferris Wheel Press', tags: ['licensed collaboration'] }),
     pageUrl: 'https://ferriswheelpress.com/products/quiet-pen', retrievedAt: '2026-07-13'
   });
-  assert.equal(tagOnly.status, 'blocked');
-  assert.equal(tagOnly.decision.exclusions.some(({ field }) => field === 'tags'), true);
+  assert.equal(tagOnly.status, 'reviewable');
+  assert.equal(tagOnly.decision.observations.some(({ field }) => field === 'tags'), true);
 
   const control = parseFerrisWheelPressProduct({
     html: shopify({ ...base, vendor: 'Ferris Wheel Press', tags: ['own-brand'] }),
@@ -149,8 +161,8 @@ test('matches IP only in the canonical product pathname, never query or fragment
     productType: 'Fountain Pen', title: 'Quiet Pen', vendor: 'Ferris Wheel Press', tags: [],
     url: 'https://ferriswheelpress.com/products/warner-bros-batman-pen?variant=1'
   });
-  assert.equal(licensed.status, 'blocked');
-  assert.equal(licensed.exclusions[0].value, '/products/warner-bros-batman-pen');
+  assert.equal(licensed.status, 'reviewable');
+  assert.equal(licensed.observations[0].value, '/products/warner-bros-batman-pen');
 });
 
 test('keeps an invalid or partial source option matrix in needs-input', () => {

@@ -22,8 +22,8 @@ function values(value) {
   return Array.isArray(value) ? value : value == null ? [] : [value];
 }
 
-function exclusionsFor(evidence) {
-  const exclusions = [];
+function observationsFor(evidence) {
+  const observations = [];
   for (const field of ['title', 'vendor', 'tags', 'url']) {
     for (const value of values(evidence?.[field])) {
       if (typeof value !== 'string') continue;
@@ -32,22 +32,21 @@ function exclusionsFor(evidence) {
         try { inspected = new URL(value).pathname; } catch { continue; }
       }
       for (const rule of IP_RULES) {
-        if (rule.pattern.test(inspected)) exclusions.push({ field, value: inspected, signal: rule.signal });
+        if (rule.pattern.test(inspected)) observations.push({ field, value: inspected, signal: rule.signal });
       }
     }
   }
-  return exclusions;
+  return observations;
 }
 
 export function classifyFerrisProduct(evidence = {}) {
   const sourceType = typeof evidence.productType === 'string' ? evidence.productType : null;
-  const exclusions = exclusionsFor(evidence);
-  if (exclusions.length) {
-    return { status: 'blocked', category: null, sourceType, reason: 'licensed-or-third-party-ip', exclusions };
-  }
+  const observations = observationsFor(evidence);
   const category = TYPE_MAP.get(sourceType) ?? null;
-  if (!category) return { status: 'needs-input', category: null, sourceType, reason: 'unmapped-source-type' };
-  return { status: 'reviewable', category, sourceType, reason: null };
+  if (!category) {
+    return { status: 'needs-input', category: null, sourceType, reason: 'unmapped-source-type', observations };
+  }
+  return { status: 'reviewable', category, sourceType, reason: null, observations };
 }
 
 function unresolved(generic) {
@@ -66,10 +65,10 @@ export function parseFerrisWheelPressProduct({ html, pageUrl, retrievedAt }) {
     tags: genericEvidence.fields.tags,
     url: pageUrl
   });
-  if (decision.status !== 'blocked' && (unresolved(genericEvidence) || !genericEvidence.fields.title || !productId)) {
+  if (unresolved(genericEvidence) || !genericEvidence.fields.title || !productId) {
     decision = {
       status: 'needs-input', category: null, sourceType: productType,
-      reason: 'unresolved-generic-evidence'
+      reason: 'unresolved-generic-evidence', observations: decision.observations
     };
   }
   const variants = genericEvidence.variants.map((variant) => ({
