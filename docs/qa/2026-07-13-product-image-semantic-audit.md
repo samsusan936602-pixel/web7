@@ -58,3 +58,11 @@ A product may return to the storefront only when all conditions are true:
 6. A reviewer records an explicit semantic approval after viewing the product page and image together.
 
 Category resemblance, visual inspiration, and an open archive licence are not sufficient.
+
+## Archive inspiration separation
+
+The 160 rejected product-image pairings and their 160 manifest records are preserved under `data/catalog/inspiration/` as non-commerce audit and visual-research evidence. Each copied record declares `sourceKind: "archive-inspiration"` and `nonCommerce: true`; the concept generator rejects explicitly classified raw records and referenced manifest images before semantic approval is considered.
+
+The copied records retain the original fields so the failed pairings, provenance, and audit history remain mechanically traceable. Preserved product-like titles, prices, descriptions, specifications, options, and image labels are evidence of the rejected dataset, not verified commerce facts. They must not be used for storefront generation, product feeds, inventory, variants, SKUs, advertising, checkout, merchant imports, or publication. Technical review status and archive licensing do not override this prohibition.
+
+The original concept files remain in place for this task. Their eventual removal requires a separate reviewed migration after record-count and deterministic content comparisons confirm no evidence was lost.

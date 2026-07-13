@@ -152,6 +152,62 @@ test("storefront excludes concepts without semantic approval", () => {
   assert.deepEqual(approved.map(({ handle }) => handle), ["midnight-fountain-pen"]);
 });
 
+test("storefront excludes archive inspiration even when every review passes", () => {
+  const products = buildConceptProducts(
+    [rawProduct({ sourceKind: "archive-inspiration", nonCommerce: true })],
+    [image()],
+    [semanticReview()],
+  );
+
+  assert.deepEqual(products, []);
+});
+
+test("storefront fails closed for every explicit raw-product classification", () => {
+  const classifications = [
+    { nonCommerce: true },
+    { sourceKind: "archive-inspiration", nonCommerce: false },
+    { sourceKind: "future-unreviewed-source" },
+  ];
+
+  for (const classification of classifications) {
+    const products = buildConceptProducts(
+      [rawProduct(classification)],
+      [image()],
+      [semanticReview()],
+    );
+
+    assert.deepEqual(products, [], JSON.stringify(classification));
+  }
+});
+
+test("storefront excludes an archive inspiration image referenced by an otherwise eligible product", () => {
+  const products = buildConceptProducts(
+    [rawProduct()],
+    [image({ sourceKind: "archive-inspiration", nonCommerce: true })],
+    [semanticReview()],
+  );
+
+  assert.deepEqual(products, []);
+});
+
+test("storefront fails closed for every explicit referenced-image classification", () => {
+  const classifications = [
+    { nonCommerce: true },
+    { sourceKind: "archive-inspiration", nonCommerce: false },
+    { sourceKind: "future-unreviewed-source" },
+  ];
+
+  for (const classification of classifications) {
+    const products = buildConceptProducts(
+      [rawProduct()],
+      [image(classification)],
+      [semanticReview()],
+    );
+
+    assert.deepEqual(products, [], JSON.stringify(classification));
+  }
+});
+
 test("merged storefront output preserves audited input and marks both statuses", () => {
   const audited = [{
     id: "audited-1",

@@ -85,6 +85,20 @@ function storefrontImage(record) {
   };
 }
 
+function isCommerceEligibleSourceRecord(record) {
+  return record != null
+    && !Object.hasOwn(record, "sourceKind")
+    && !Object.hasOwn(record, "nonCommerce");
+}
+
+function hasOnlyCommerceEligibleImages(raw, imagesById) {
+  if (!Array.isArray(raw?.imageIds)) return true;
+  return raw.imageIds.every((imageId) => {
+    const image = imagesById.get(imageId);
+    return image === undefined || isCommerceEligibleSourceRecord(image);
+  });
+}
+
 export function buildConceptProducts(rawProducts, imageManifest, semanticReviews) {
   if (!Array.isArray(rawProducts)) throw new TypeError("rawProducts must be an array");
   if (!Array.isArray(imageManifest)) throw new TypeError("imageManifest must be an array");
@@ -95,30 +109,34 @@ export function buildConceptProducts(rawProducts, imageManifest, semanticReviews
       .map((review) => review.productHandle),
   );
   const imagesById = new Map(imageManifest.map((record) => [record.id, record]));
-  const draft = rawProducts.filter((raw) => approvedHandles.has(raw.handle)).map((raw) => {
-    const code = CATEGORY_CODES.get(raw.category) ?? "UNK";
-    const identity = token(String(raw.handle ?? ""));
-    const id = "sp-local-" + code.toLowerCase() + "-" + identity;
-    const firstImage = imagesById.get(raw.imageIds?.[0]);
-    return {
-      catalogStatus: "local-concept",
-      id,
-      handle: raw.handle,
-      title: raw.title,
-      category: raw.category,
-      vendor: "SLOW PAPER",
-      sourceProductUrl: firstImage?.sourcePageUrl ?? "",
-      sourceRetrievedAt: firstImage?.retrievedAt ?? "",
-      rightsNote: "Commercial-reuse image licence recorded; local concept preview only.",
-      description: raw.description,
-      materials: structuredClone(raw.materials ?? []),
-      safetyNotes: structuredClone(raw.safetyNotes ?? []),
-      specifications: structuredClone(raw.specifications ?? []),
-      tags: structuredClone(raw.tags ?? []),
-      images: structuredClone(raw.imageIds ?? []),
-      variants: buildVariants(raw, id, code, identity),
-    };
-  });
+  const draft = rawProducts
+    .filter((raw) => isCommerceEligibleSourceRecord(raw))
+    .filter((raw) => hasOnlyCommerceEligibleImages(raw, imagesById))
+    .filter((raw) => approvedHandles.has(raw.handle))
+    .map((raw) => {
+      const code = CATEGORY_CODES.get(raw.category) ?? "UNK";
+      const identity = token(String(raw.handle ?? ""));
+      const id = "sp-local-" + code.toLowerCase() + "-" + identity;
+      const firstImage = imagesById.get(raw.imageIds?.[0]);
+      return {
+        catalogStatus: "local-concept",
+        id,
+        handle: raw.handle,
+        title: raw.title,
+        category: raw.category,
+        vendor: "SLOW PAPER",
+        sourceProductUrl: firstImage?.sourcePageUrl ?? "",
+        sourceRetrievedAt: firstImage?.retrievedAt ?? "",
+        rightsNote: "Commercial-reuse image licence recorded; local concept preview only.",
+        description: raw.description,
+        materials: structuredClone(raw.materials ?? []),
+        safetyNotes: structuredClone(raw.safetyNotes ?? []),
+        specifications: structuredClone(raw.specifications ?? []),
+        tags: structuredClone(raw.tags ?? []),
+        images: structuredClone(raw.imageIds ?? []),
+        variants: buildVariants(raw, id, code, identity),
+      };
+    });
 
   const validation = validateConceptCatalog(draft, imageManifest, { minimumPerCategory: 0 });
   if (validation.errors.length) {
