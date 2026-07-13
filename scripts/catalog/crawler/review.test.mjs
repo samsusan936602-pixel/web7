@@ -3,24 +3,165 @@ import test from "node:test";
 
 import { createHash } from "node:crypto";
 import { canonicalJson } from "./candidate-store.mjs";
-import { buildReviewManifest, validateApproval } from "./review.mjs";
+import { assertSourceBackedCandidate, buildReviewManifest as buildWithPolicy, validateApproval as validateWithPolicy } from "./review.mjs";
+
+const POLICY = { schemaVersion: 1, sources: [{ id: "fwp", adapter: "fwp", sourceType: "retail", host: "example.test" }] };
+const buildReviewManifest = (records, policy = POLICY) => buildWithPolicy(records, policy);
+const validateApproval = (manifest, approval, policy = POLICY) => validateWithPolicy(manifest, approval, policy);
 
 const revision = (candidate) => createHash("sha256").update(canonicalJson(candidate)).digest("hex");
 const make = (record) => {
-  const candidate = { ...record.candidate, status: record.status, reasons: record.reasons, evidence: record.evidence };
-  return { ...record, candidate, revision: revision(candidate) };
+  const evidence = record.evidence.map((item) => structuredClone(item)).sort((a, b) => canonicalJson(a).localeCompare(canonicalJson(b), "en"));
+  const candidate = { ...record.candidate, status: record.status, reasons: record.reasons, evidence };
+  return { ...record, evidence, candidate, revision: revision(candidate) };
 };
 const prior = (candidate) => ({ revision: revision(candidate), candidate });
+const backedProduct = () => ({
+  sourceAdapter: "fwp", sourceType: "retail", retrievedAt: "2026-07-13T00:00:00.000Z",
+  product: {
+    supplierProductId: "SUP-READY", sourceProductUrl: "https://example.test/products/ready", title: "Ready",
+    images: [{ sourceUrl: "https://example.test/media/ready.jpg", rightsBasis: "supplier-authorized" }],
+    variants: [{ supplierVariantId: "VAR-A5", title: "A5", supplierSku: "SKU-A5", options: { Size: "A5" },
+      price: "20.00", currency: "USD", available: true }],
+    specifications: [{ name: "Pages", value: "192" }]
+  }
+});
+const backedEvidence = () => [
+  { field: "identity", url: "https://example.test/products/ready", productId: "SUP-READY" },
+  { field: "title", url: "https://example.test/products/ready", value: "Ready" },
+  { field: "options", url: "https://example.test/products/ready", value: [{ Size: "A5" }] },
+  { field: "variants", url: "https://example.test/products/ready", value: [{ supplierVariantId: "VAR-A5", title: "A5",
+    supplierSku: "SKU-A5", options: { Size: "A5" }, price: "20.00", currency: "USD", available: true }] },
+  { field: "specifications", url: "https://example.test/products/ready", value: [{ name: "Pages", value: "192" }] },
+  { field: "image", productUrl: "https://example.test/products/ready", url: "https://example.test/media/ready.jpg" },
+  { field: "rights", url: "https://example.test/media/ready.jpg", basis: "supplier-authorized",
+    referenceUrl: "https://example.test/rights/supplier-authorization" }
+];
+const baseUrl = (id) => `https://example.test/products/${encodeURIComponent(id)}`;
+const baseCandidate = (id, title) => ({
+  sourceAdapter: "fwp", sourceType: "retail", retrievedAt: "2026-07-13T00:00:00.000Z",
+  product: { supplierProductId: `SUP-${id}`, sourceProductUrl: baseUrl(id), title }
+});
+const baseEvidence = (id, title) => [
+  { field: "identity", url: baseUrl(id), productId: `SUP-${id}` },
+  { field: "title", url: baseUrl(id), value: title }
+];
+
+test("binds reviewable candidate source type and adapter to the reviewed policy snapshot", () => {
+  const mismatchedAdapter = records()[0];
+  mismatchedAdapter.candidate.sourceAdapter = "archive-adapter";
+  mismatchedAdapter.revision = revision(mismatchedAdapter.candidate);
+  assert.throws(() => buildReviewManifest([mismatchedAdapter]), /adapter|policy|source/i);
+
+  const archivePolicy = { schemaVersion: 1, sources: [{ id: "fwp", adapter: "fwp", sourceType: "archive", host: "example.test" }] };
+  assert.throws(() => buildReviewManifest([records()[0]], archivePolicy), /archive|retail|policy|source type/i);
+});
+
+test("rejects policy accessors without invoking them", () => {
+  let reads = 0;
+  const source = { id: "fwp", sourceType: "retail", host: "example.test" };
+  Object.defineProperty(source, "adapter", { enumerable: true, get() { reads++; return "fwp"; } });
+  assert.throws(() => buildReviewManifest(records(), { schemaVersion: 1, sources: [source] }), /policy|data propert|accessor|plain/i);
+  assert.equal(reads, 0);
+});
+
+test("recursively preflights review records before reading candidate accessors or hooks", () => {
+  const cases = [
+    (value, touched) => Object.defineProperty(value.candidate, "source", { enumerable: true, get() { touched.count++; return "fwp"; } }),
+    (value, touched) => Object.defineProperty(value.candidate.product.specifications[0], "value", { enumerable: true, get() { touched.count++; return "192"; } }),
+    (value, touched) => { value.candidate.evidence[0].provenance = {}; Object.defineProperty(value.candidate.evidence[0].provenance, "url",
+      { enumerable: true, get() { touched.count++; return "https://example.test/products/ready"; } }); },
+    (value, touched) => { value.candidate.product.specifications[0].toJSON = () => { touched.count++; return {}; }; }
+  ];
+  for (const mutate of cases) {
+    const value = records()[0]; const touched = { count: 0 }; mutate(value, touched);
+    assert.throws(() => buildReviewManifest([value]), /plain|data|accessor|function|JSON|preflight/i);
+    assert.equal(touched.count, 0);
+  }
+});
+
+test("approval validation rejects a different source-policy snapshot", () => {
+  const manifest = buildReviewManifest(records());
+  const ready = manifest.records.find(({ id }) => id === "ready").revision;
+  const changedPolicy = { schemaVersion: 1, sources: [{ id: "fwp", adapter: "other", sourceType: "retail", host: "example.test" }] };
+  assert.throws(() => validateApproval(manifest, approval(manifest, [ready]), changedPolicy), /policy|adapter|manifest/i);
+});
+
+test("requires nonempty exact complete variant and specification evidence", () => {
+  for (const mutate of [
+    (candidate) => { candidate.product.variants = []; candidate.evidence.find(({ field }) => field === "options").value = []; candidate.evidence.find(({ field }) => field === "variants").value = []; },
+    (candidate) => { candidate.product.specifications = []; candidate.evidence.find(({ field }) => field === "specifications").value = []; },
+    (candidate) => { candidate.product.variants[0].price = "21.00"; }
+  ]) {
+    const value = records()[0]; mutate(value.candidate); value.evidence = value.candidate.evidence; value.revision = revision(value.candidate);
+    assert.throws(() => buildReviewManifest([value]), /variant|specification|evidence|nonempty|complete/i);
+  }
+});
+
+test("requires persisted product image and evidence URLs to already be canonical hrefs", () => {
+  for (const mutate of [
+    (candidate) => { candidate.product.sourceProductUrl = "https://example.test:443/products/ready"; },
+    (candidate) => { candidate.product.images[0].sourceUrl = "https://example.test:443/media/ready.jpg"; },
+    (candidate) => { candidate.evidence.find(({ field }) => field === "title").url = "https://example.test:443/products/ready"; }
+  ]) {
+    const value = records()[0]; mutate(value.candidate); value.evidence = value.candidate.evidence; value.revision = revision(value.candidate);
+    assert.throws(() => buildReviewManifest([value]), /canonical|URL|href/i);
+  }
+});
+
+test("requires independent canonical rights references bound to every image", () => {
+  const value = records()[0];
+  delete value.candidate.evidence.find(({ field }) => field === "rights").referenceUrl;
+  value.evidence = value.candidate.evidence; value.revision = revision(value.candidate);
+  assert.throws(() => buildReviewManifest([value]), /rights|reference|authorization/i);
+});
+
+test("rejects inherited candidate fields and duplicate or extra image evidence", () => {
+  const inherited = Object.create({ status: "needs-input", sourceAdapter: "fwp", sourceType: "retail",
+    retrievedAt: "2026-07-13T00:00:00.000Z" });
+  assert.throws(() => assertSourceBackedCandidate(inherited, POLICY.sources[0]), /plain|own|record|property/i);
+
+  for (const mutate of [
+    (candidate) => { candidate.product.images.push(structuredClone(candidate.product.images[0])); },
+    (candidate) => { candidate.evidence.push({ field: "image", productUrl: candidate.product.sourceProductUrl,
+      url: "https://example.test/media/extra.jpg" }); },
+    (candidate) => { candidate.evidence.push(structuredClone(candidate.evidence.find(({ field }) => field === "rights"))); },
+    (candidate) => { candidate.evidence.push({ field: "rights", url: "https://example.test/media/extra.jpg",
+      basis: "supplier-authorized", referenceUrl: "https://example.test/rights/supplier-authorization" }); }
+  ]) {
+    const value = records()[0]; mutate(value.candidate); value.evidence = value.candidate.evidence; value.revision = revision(value.candidate);
+    assert.throws(() => buildReviewManifest([value]), /duplicate|extra|image.*set|evidence/i);
+  }
+});
 const records = () => [
   make({ source: "fwp", id: "ready", status: "reviewable", reasons: [],
-    evidence: [{ field: "title", url: "https://example.test/ready" }], candidate: { source: "fwp", id: "ready", title: "Ready", price: "20.00" },
+    evidence: backedEvidence(), candidate: { source: "fwp", id: "ready", title: "Ready", ...backedProduct(), price: "20.00" },
     previous: prior({ source: "fwp", id: "ready", status: "reviewable", reasons: [],
       evidence: [{ field: "title", url: "https://example.test/old" }], title: "Old", price: "20.00" }) }),
   make({ source: "fwp", id: "input", status: "needs-input", reasons: ["missing currency"],
-    evidence: [{ field: "price", url: "https://example.test/input" }], candidate: { source: "fwp", id: "input", title: "Input" } }),
+    evidence: [...baseEvidence("input", "Input"), { field: "price", url: "https://example.test/input" }],
+    candidate: { source: "fwp", id: "input", title: "Input", ...baseCandidate("input", "Input") } }),
   make({ source: "fwp", id: "blocked", status: "blocked", reasons: ["licensed character"],
-    evidence: [{ field: "rights", url: "https://example.test/blocked" }], candidate: { source: "fwp", id: "blocked", title: "Blocked" } })
+    evidence: [...baseEvidence("blocked", "Blocked"), { field: "rights", url: "https://example.test/blocked" }],
+    candidate: { source: "fwp", id: "blocked", title: "Blocked", ...baseCandidate("blocked", "Blocked") } })
 ];
+
+test("fails incomplete, mismatched, unsupported, rights-free, and archive reviewable evidence closed", () => {
+  const mutations = [
+    ["image-only", (candidate) => { candidate.product.supplierProductId = null; candidate.evidence = candidate.evidence.filter(({ field }) => field === "image"); }],
+    ["page-image mismatch", (candidate) => { candidate.evidence.find(({ field }) => field === "image").productUrl = "https://example.test/products/other"; }],
+    ["unsupported option", (candidate) => { candidate.product.variants[0].options.Size = "A4"; }],
+    ["missing rights", (candidate) => { delete candidate.product.images[0].rightsBasis; candidate.evidence = candidate.evidence.filter(({ field }) => field !== "rights"); }],
+    ["archive as retail", (candidate) => { candidate.sourceType = "archive"; }]
+  ];
+  for (const [label, mutate] of mutations) {
+    const value = records()[0];
+    mutate(value.candidate);
+    value.evidence = value.candidate.evidence;
+    value.revision = revision(value.candidate);
+    assert.throws(() => buildReviewManifest([value]), /source|product|evidence|identity|page|image|option|rights|archive|retail/i, label);
+  }
+});
 
 test("builds a deterministic JSON-compatible manifest with evidence, reasons, and changes", () => {
   const first = buildReviewManifest(records());
@@ -107,11 +248,12 @@ test("rejects candidate content or evidence presented under another artifact rev
 
 test("change summaries distinguish absent, null, addition, removal, and replacement", () => {
   const value = records()[0];
-  value.candidate = { source: "fwp", id: "ready", status: value.status, reasons: value.reasons, evidence: value.evidence,
+  value.candidate = { ...value.candidate,
     stayedNull: null, becameNull: null, added: null };
   value.revision = revision(value.candidate);
-  value.previous = prior({ source: "fwp", id: "ready", status: "reviewable", reasons: [], evidence: value.evidence,
-    stayedNull: null, becameNull: "value", removed: null });
+  const previousCandidate = { ...value.candidate, becameNull: "value", removed: null };
+  delete previousCandidate.added;
+  value.previous = prior(previousCandidate);
   const changes = buildReviewManifest([value]).records[0].changes;
   assert.deepEqual(changes, [
     { path: "/added", operation: "add", before: { present: false }, after: { present: true, value: null } },
@@ -152,8 +294,10 @@ test("approval rejects self-consistent manifests with malformed or duplicate nor
 });
 
 test("uses locale-independent Unicode code-unit ordering in hashed collections", () => {
-  const a = make({ source: "fwp", id: "\u00e9", status: "reviewable", reasons: [], evidence: [{}], candidate: { source: "fwp", id: "\u00e9" } });
-  const b = make({ source: "fwp", id: "z", status: "reviewable", reasons: [], evidence: [{}], candidate: { source: "fwp", id: "z" } });
+  const a = make({ source: "fwp", id: "\u00e9", status: "blocked", reasons: ["test-only"], evidence: baseEvidence("\u00e9", "E"),
+    candidate: { source: "fwp", id: "\u00e9", ...baseCandidate("\u00e9", "E") } });
+  const b = make({ source: "fwp", id: "z", status: "blocked", reasons: ["test-only"], evidence: baseEvidence("z", "Z"),
+    candidate: { source: "fwp", id: "z", ...baseCandidate("z", "Z") } });
   assert.deepEqual(buildReviewManifest([a, b]).records.map(({ id }) => id), ["z", "\u00e9"]);
 });
 

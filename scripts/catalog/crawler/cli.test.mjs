@@ -8,6 +8,7 @@ import { test } from "node:test";
 import { buildReviewManifest } from "./review.mjs";
 import { canonicalJson, writeCandidateRevision } from "./candidate-store.mjs";
 import { createDefaultDependencies, orchestrateCrawl, runCli } from "./cli.mjs";
+import * as cliModule from "./cli.mjs";
 
 function harness(overrides = {}) {
   const calls = [];
@@ -81,7 +82,11 @@ test("offline crawl runs discovery, parse, eligible media, revisions, checkpoint
     fetchProduct: async (url) => `<html>${url}</html>`,
     parseProduct: (_html, url) => ({ id: url.split("/").at(-1), status: url.endsWith("licensed") ? "blocked" : "reviewable",
       reasons: url.endsWith("licensed") ? ["licensed-or-third-party-ip"] : [], images: url.endsWith("own") ? ["https://img/own.jpg"] : [] }),
-    downloadMedia: async (_image, id) => { calls.push(`media:${id}`); return { candidatePath: "media/a.jpg", sha256: "a".repeat(64) }; },
+    downloadMedia: async (image, id, binding) => {
+      assert.deepEqual(binding, { productUrl: "https://example/products/own",
+        imageEvidence: { productUrl: "https://example/products/own", sourceUrl: image } });
+      calls.push(`media:${id}`); return { candidatePath: "media/a.jpg", sha256: "a".repeat(64) };
+    },
     buildCandidate: ({ parsed, media }) => ({ source: "ferris-wheel-press", id: parsed.id, status: parsed.status,
       reasons: parsed.reasons, evidence: [{ field: "product" }], product: { images: media } }),
     writeRevision: async (candidate) => { calls.push(`revision:${candidate.id}`); return { revision: candidate.id }; },
@@ -92,6 +97,39 @@ test("offline crawl runs discovery, parse, eligible media, revisions, checkpoint
     summary: { reviewable: 1, "needs-input": 0, blocked: 1 } });
   assert.deepEqual(calls.filter((x) => x.startsWith("media")), ["media:own"]);
   assert.equal(state.completed.length, 2);
+});
+
+test("real candidate builder retains source facts and fails absent specifications media rights closed", () => {
+  assert.equal(typeof cliModule.buildCandidateArtifact, "function");
+  const url = "https://ferriswheelpress.com/products/source-backed";
+  const variant = { id: 101, title: "Fine", sku: "PEN-F", options: { Nib: "Fine" },
+    price: 2200, priceScale: "minor", currency: "USD", available: true };
+  const parsed = {
+    id: "SUP-1", status: "reviewable", reasons: [], category: "Fountain Pens",
+    supplier: { productId: "SUP-1" }, source: { retrievedAt: "2026-07-13T00:00:00.000Z" },
+    product: { title: "Source Backed Pen", description: null, variants: [variant], specifications: [], images: [] },
+    genericEvidence: { evidence: {
+      supplierProductId: [{ source: "embedded-json", path: "scripts[0].$.product.id", value: "SUP-1" }],
+      title: [{ source: "embedded-json", path: "scripts[0].$.product.title", value: "Source Backed Pen" }],
+      variants: [{ source: "embedded-json", path: "scripts[0].$.product.variants[0]", value: variant }],
+      options: [{ source: "embedded-json", path: "scripts[0].$.product.options[0]", value: { name: "Nib", values: ["Fine"] } }]
+    } }
+  };
+  const policy = { id: "ferris-wheel-press", adapter: "ferris-wheel-press", sourceType: "retail", host: "ferriswheelpress.com" };
+  const candidate = cliModule.buildCandidateArtifact({ parsed, media: [], url, sourceName: policy.id, sourcePolicy: policy });
+  assert.equal(candidate.status, "needs-input");
+  assert.deepEqual({ sourceAdapter: candidate.sourceAdapter, sourceType: candidate.sourceType, retrievedAt: candidate.retrievedAt },
+    { sourceAdapter: policy.adapter, sourceType: policy.sourceType, retrievedAt: parsed.source.retrievedAt });
+  assert.equal(candidate.product.supplierProductId, "SUP-1");
+  assert.equal(candidate.product.sourceProductUrl, url);
+  assert.deepEqual(candidate.product.specifications, []);
+  assert.deepEqual(candidate.product.images, []);
+  assert.equal(candidate.product.variants[0].supplierVariantId, 101);
+  assert.equal(candidate.evidence.some(({ field }) => field === "title"), true);
+  assert.equal(candidate.evidence.some(({ field }) => field === "variants"), true);
+  assert.equal(candidate.evidence.some(({ field }) => field === "rights"), false);
+  assert.match(candidate.reasons.join(" "), /specification|media|rights/i);
+  assert.equal(candidate.reasons.some((reason) => reason.includes("rights")), true);
 });
 
 test("offline crawl resumes idempotently and records a per-product failure", async () => {
@@ -133,6 +171,9 @@ test("default import wiring dry-runs a valid approval with actual validators and
   const generatedPath = path.join(root, "src/data/catalog.generated.ts");
   const publicRoot = path.join(root, "public");
   await mkdir(path.dirname(catalogPath), { recursive: true }); await mkdir(path.dirname(generatedPath), { recursive: true }); await mkdir(publicRoot);
+  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [{
+    id: "ferris-wheel-press", host: "ferriswheelpress.com", sourceType: "retail", adapter: "ferris-wheel-press"
+  }] }));
   await writeFile(catalogPath, "[]\n"); await writeFile(generatedPath, "// unchanged\n");
   const [template] = JSON.parse(await readFile(new URL("../../../data/catalog/normalized/products.json", import.meta.url), "utf8"));
   const product = structuredClone(template); delete product.id; delete product.shopifyProductId;
@@ -149,9 +190,23 @@ test("default import wiring dry-runs a valid approval with actual validators and
     candidateMedia.push({ path: image.candidatePath, bytes: media });
   }
   product.variants = template.variants.map((variant) => { const value = structuredClone(variant);
-    delete value.id; delete value.sku; delete value.imageId; delete value.shopifyVariantId; value.supplierSku = variant.sku; return value; });
+    delete value.id; delete value.sku; delete value.imageId; delete value.shopifyVariantId;
+    value.supplierVariantId = variant.id; value.supplierSku = variant.sku; return value; });
+  const evidence = [
+    { field: "identity", url: template.sourceProductUrl, productId: product.supplierProductId },
+    { field: "title", url: template.sourceProductUrl, value: product.title },
+    { field: "options", url: template.sourceProductUrl, value: product.variants.map(({ options }) => options) },
+    { field: "variants", url: template.sourceProductUrl, value: product.variants },
+    { field: "specifications", url: template.sourceProductUrl, value: product.specifications },
+    ...product.images.flatMap((image) => [
+      { field: "image", productUrl: template.sourceProductUrl, url: image.sourceUrl },
+      { field: "rights", url: image.sourceUrl, basis: image.rightsBasis,
+        referenceUrl: "https://ferriswheelpress.com/policies/media-authorization" }
+    ])
+  ];
   const candidate = { source: "ferris-wheel-press", id: "dry-run-valid", status: "reviewable", reasons: [],
-    evidence: [{ field: "product", url: template.sourceProductUrl }], product };
+    sourceAdapter: "ferris-wheel-press", sourceType: "retail", retrievedAt: "2026-07-13T00:00:00.000Z",
+    evidence, product };
   const candidateRoot = path.join(root, "data/catalog/candidates");
   const revision = await writeCandidateRevision(candidate, candidateRoot);
   for (const item of candidateMedia) {
@@ -159,8 +214,10 @@ test("default import wiring dry-runs a valid approval with actual validators and
     await mkdir(path.dirname(target), { recursive: true });
     await writeFile(target, item.bytes);
   }
+  const sourcePolicy = { schemaVersion: 1, sources: [{ id: "ferris-wheel-press", adapter: "ferris-wheel-press",
+    sourceType: "retail", host: "ferriswheelpress.com" }] };
   const manifest = buildReviewManifest([{ source: candidate.source, id: candidate.id, revision: revision.revision,
-    status: candidate.status, reasons: candidate.reasons, evidence: candidate.evidence, candidate }]);
+    status: candidate.status, reasons: candidate.reasons, evidence: candidate.evidence, candidate }], sourcePolicy);
   const approvalPath = path.join(root, "approval.json");
   await writeFile(approvalPath, canonicalJson({ manifest, approval: { approvedBy: "offline-test", candidateRevisions: [revision.revision],
     manifestRevision: manifest.revision, signature: "offline-test-signature", source: candidate.source } }));

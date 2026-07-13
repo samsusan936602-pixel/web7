@@ -11,6 +11,7 @@ import { importApprovedCandidates } from "./import-local.mjs";
 
 const fixture = JSON.parse(await readFile(new URL("./fixtures/approved-candidate.json", import.meta.url), "utf8"));
 const hash = (value) => createHash("sha256").update(canonicalJson(value)).digest("hex");
+const SOURCE_POLICY = { schemaVersion: 1, sources: [{ id: "paper-supplier", adapter: "paper-supplier", sourceType: "retail", host: "supplier.example" }] };
 
 async function setup(t) {
   const root = await mkdtemp(path.join(tmpdir(), "local-import-"));
@@ -33,11 +34,12 @@ async function setup(t) {
   await writeFile(path.join(path.dirname(revisionPath), "media", "blue.jpg"), Buffer.from([0xff, 0xd8, 1, 2, 0xff, 0xd9]));
   await writeFile(revisionPath, canonicalJson(candidate));
   const manifest = buildReviewManifest([{ source: candidate.source, id: candidate.id, revision, status: candidate.status,
-    reasons: candidate.reasons, evidence: candidate.evidence, candidate }]);
+    reasons: candidate.reasons, evidence: candidate.evidence, candidate }], SOURCE_POLICY);
   const approval = { approvedBy: "reviewer", candidateRevisions: [revision], manifestRevision: manifest.revision,
     signature: "explicit local import approval", source: candidate.source };
   await writeFile(approvalPath, JSON.stringify({ manifest, approval }));
-  return { root, candidateRoot, catalogPath, publicRoot, generatedPath, approvalPath, candidate, revision, revisionPath };
+  return { root, candidateRoot, catalogPath, publicRoot, generatedPath, approvalPath, sourcePolicy: SOURCE_POLICY,
+    candidate, revision, revisionPath };
 }
 
 const validate = async ({ catalog, catalogPath, publicRoot, generatedPath }) => {
@@ -54,6 +56,54 @@ test("requires Task 6 approval and imports only its exact immutable candidate re
   await rm(paths.approvalPath);
   await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /approval/i);
   assert.equal(JSON.parse(await readFile(paths.catalogPath)).length, 1);
+});
+
+test("keeps a candidate blocked for missing reuse rights out of downstream import", async (t) => {
+  const paths = await setup(t);
+  const before = await snapshot(paths);
+  const candidate = structuredClone(paths.candidate);
+  candidate.status = "blocked";
+  candidate.reasons = ["missing-reuse-rights"];
+  candidate.evidence = candidate.evidence.filter(({ field }) => field !== "rights");
+  delete candidate.product.images[0].rightsBasis;
+  await replaceCandidate(paths, candidate);
+  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /blocked.*cannot be approved/i);
+  assert.deepEqual(await snapshot(paths), before);
+});
+
+test("import rejects approval under a different reviewed source policy", async (t) => {
+  const paths = await setup(t); const before = await snapshot(paths);
+  const sourcePolicy = { schemaVersion: 1, sources: [{ ...SOURCE_POLICY.sources[0], adapter: "archive-adapter" }] };
+  await assert.rejects(importApprovedCandidates({ ...paths, sourcePolicy, runValidation: validate }), /policy|adapter|manifest/i);
+  assert.deepEqual(await snapshot(paths), before);
+});
+
+test("invalid approval and policy never trigger journal recovery or cleanup mutations", async (t) => {
+  for (const mode of ["missing", "malformed", "stale-policy", "rights-invalid"]) await t.test(mode, async (t) => {
+    const paths = await setup(t);
+    await installRecoverableCatalogJournal(paths, `invalid-${mode}`);
+    let sourcePolicy = paths.sourcePolicy;
+    if (mode === "missing") await rm(paths.approvalPath);
+    else if (mode === "malformed") await writeFile(paths.approvalPath, "{not-json");
+    else if (mode === "stale-policy") sourcePolicy = { schemaVersion: 1,
+      sources: [{ ...paths.sourcePolicy.sources[0], adapter: "stale-adapter" }] };
+    else {
+      const bundle = JSON.parse(await readFile(paths.approvalPath, "utf8"));
+      const record = bundle.manifest.records.find(({ status }) => status === "reviewable");
+      delete record.candidate.evidence.find(({ field }) => field === "rights").referenceUrl;
+      record.evidence = structuredClone(record.candidate.evidence);
+      record.revision = hash(record.candidate);
+      const payload = structuredClone(bundle.manifest); delete payload.revision;
+      bundle.manifest.revision = hash(payload);
+      bundle.approval.candidateRevisions = [record.revision];
+      bundle.approval.manifestRevision = bundle.manifest.revision;
+      await writeFile(paths.approvalPath, JSON.stringify(bundle));
+    }
+    const before = await snapshot(paths);
+    await assert.rejects(importApprovedCandidates({ ...paths, sourcePolicy, runValidation: validate }),
+      /approval|policy|manifest|rights|reference|JSON/i);
+    assert.deepEqual(await snapshot(paths), before, `${mode} mutated recovery state`);
+  });
 });
 
 test("imports deterministic local identities without masquerading as supplier identities and preserves unrelated files", async (t) => {
@@ -179,12 +229,24 @@ async function writeTestJournal(file, payload) {
   await writeFile(file, canonicalJson({ ...payload, checksum: hashBytes(canonicalJson(payload)) }));
 }
 
+async function installRecoverableCatalogJournal(paths, transactionId) {
+  const original = await readFile(paths.catalogPath);
+  const backup = `${paths.catalogPath}.import-backup-${transactionId}`;
+  await rename(paths.catalogPath, backup);
+  const partial = Buffer.from("partial-catalog");
+  await writeFile(paths.catalogPath, partial);
+  await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "applying", transactionId,
+    actions: [{ type: "replace", destination: paths.catalogPath, backup, hash: hashBytes(partial), previousHash: hashBytes(original),
+      temp: path.join(path.dirname(paths.catalogPath), `.products.json.replace-${transactionId}`), status: "applied" }] });
+}
+
 test("candidate fields cannot override deterministic local IDs, SKUs, or null Shopify identities", async (t) => {
   const paths = await setup(t);
   const candidate = structuredClone(paths.candidate);
   candidate.product.id = "SUP-100"; candidate.product.shopifyProductId = "gid://shopify/Product/1";
   candidate.product.images[0].id = "../../image"; candidate.product.variants[0].id = "supplier-variant";
   candidate.product.variants[0].sku = "EVIL"; candidate.product.variants[0].shopifyVariantId = "gid://shopify/ProductVariant/1";
+  candidate.evidence.find(({ field }) => field === "variants").value = structuredClone(candidate.product.variants);
   await replaceCandidate(paths, candidate);
   await importApprovedCandidates({ ...paths, runValidation: validate });
   const product = JSON.parse(await readFile(paths.catalogPath)).at(-1);
@@ -479,7 +541,7 @@ async function replaceCandidate(paths, candidate) {
   await writeFile(path.join(path.dirname(revisionPath), "media", "blue.jpg"), Buffer.from([0xff, 0xd8, 1, 2, 0xff, 0xd9]));
   await writeFile(revisionPath, canonicalJson(candidate));
   const manifest = buildReviewManifest([{ source: candidate.source, id: candidate.id, revision, status: candidate.status,
-    reasons: candidate.reasons, evidence: candidate.evidence, candidate }]);
+    reasons: candidate.reasons, evidence: candidate.evidence, candidate }], paths.sourcePolicy);
   await writeFile(paths.approvalPath, JSON.stringify({ manifest, approval: { approvedBy: "reviewer", candidateRevisions: [revision],
     manifestRevision: manifest.revision, signature: "explicit local import approval", source: candidate.source } }));
 }

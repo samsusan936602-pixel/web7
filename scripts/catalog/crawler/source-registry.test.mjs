@@ -3,6 +3,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { loadSourceRegistry, resolveAllowedUrl } from "./source-registry.mjs";
+import * as registryModule from "./source-registry.mjs";
 
 const registryPath = fileURLToPath(
   new URL("../../../data/catalog/crawler-sources.json", import.meta.url),
@@ -12,7 +13,10 @@ test("loads the configured Ferris Wheel Press collection", async () => {
   const registry = await loadSourceRegistry(registryPath);
   assert.deepEqual(registry.sources, [
     {
+      id: "ferris-wheel-press",
       host: "ferriswheelpress.com",
+      sourceType: "retail",
+      adapter: "ferris-wheel-press",
       robots: "/robots.txt",
       collection: "/collections/all",
       productPrefix: "/products/",
@@ -21,6 +25,34 @@ test("loads the configured Ferris Wheel Press collection", async () => {
       genericFallback: true,
     },
   ]);
+});
+
+test("labels the reviewed source as retail and binds its source adapter", async () => {
+  const { sources: [source] } = await loadSourceRegistry(registryPath);
+  assert.equal(source.sourceType, "retail");
+  assert.equal(source.adapter, "ferris-wheel-press");
+});
+
+test("creates a minimal deterministic reviewed source-policy snapshot", async () => {
+  assert.equal(typeof registryModule.createSourcePolicySnapshot, "function");
+  const registry = await loadSourceRegistry(registryPath);
+  assert.deepEqual(registryModule.createSourcePolicySnapshot(registry), {
+    schemaVersion: 1,
+    sources: [{ id: "ferris-wheel-press", adapter: "ferris-wheel-press", sourceType: "retail", host: "ferriswheelpress.com" }]
+  });
+});
+
+test("source-policy snapshots reject inherited registry metadata", () => {
+  const inherited = Object.create({ id: "archive", adapter: "archive", sourceType: "retail", host: "archive.example" });
+  assert.throws(() => registryModule.createSourcePolicySnapshot({ sources: [inherited] }), /plain|own|metadata|record/i);
+});
+
+test("source-policy snapshots reject a top-level accessor without invoking it", () => {
+  let reads = 0;
+  const registry = {};
+  Object.defineProperty(registry, "sources", { enumerable: true, get() { reads++; return []; } });
+  assert.throws(() => registryModule.createSourcePolicySnapshot(registry), /plain|own|data|accessor|record/i);
+  assert.equal(reads, 0);
 });
 
 test("accepts the configured collection and same-host product paths", async () => {

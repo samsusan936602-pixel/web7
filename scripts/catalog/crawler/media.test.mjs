@@ -27,9 +27,33 @@ async function sandbox(t) {
 }
 
 function options(paths, bytes = clearBytes) {
-  return { ...paths, url: "https://cdn.example/product.bin", resolver: publicResolution,
+  return { ...paths, url: "https://cdn.example/product.bin", productUrl: "https://shop.example/products/product",
+    imageEvidence: { productUrl: "https://shop.example/products/product", sourceUrl: "https://cdn.example/product.bin" }, resolver: publicResolution,
     transport: async () => response(bytes), minWidth: 1_600, minHeight: 1, timeoutMs: 5_000 };
 }
+
+test("rejects product-page and exact-image evidence mismatches before network contact", async (t) => {
+  const paths = await sandbox(t);
+  let contacts = 0;
+  for (const update of [
+    { imageEvidence: { productUrl: "https://shop.example/products/other", sourceUrl: "https://cdn.example/product.bin" } },
+    { imageEvidence: { productUrl: "https://shop.example/products/product", sourceUrl: "https://cdn.example/other.bin" } }
+  ]) {
+    await assert.rejects(downloadCandidateImage({ ...options(paths), ...update,
+      transport: async () => { contacts++; return response(clearBytes); }
+    }), /evidence|product.*page|image.*url|match/i);
+  }
+  assert.equal(contacts, 0);
+});
+
+test("rejects inherited image evidence before network contact", async (t) => {
+  const paths = await sandbox(t); let contacts = 0;
+  const imageEvidence = Object.create({ productUrl: "https://shop.example/products/product", sourceUrl: "https://cdn.example/product.bin" });
+  await assert.rejects(downloadCandidateImage({ ...options(paths), imageEvidence,
+    transport: async () => { contacts++; return response(clearBytes); }
+  }), /plain|own|evidence|record/i);
+  assert.equal(contacts, 0);
+});
 
 test("preserves decoded original bytes and records sniffed quality evidence", async (t) => {
   const paths = await sandbox(t);
@@ -171,7 +195,8 @@ test("fully decodes corrupt image bytes and cleans them up", async (t) => {
 
 test("publishes concurrent identical downloads without replacement", async (t) => {
   const paths = await sandbox(t);
-  const run = (url) => downloadCandidateImage({ ...options(paths), url });
+  const run = (url) => downloadCandidateImage({ ...options(paths), url,
+    imageEvidence: { productUrl: "https://shop.example/products/product", sourceUrl: url } });
   const [first, second] = await Promise.all([run("https://one.example/a"), run("https://two.example/b")]);
   assert.equal(first.candidatePath, second.candidatePath);
   assert.deepEqual(await readFile(first.candidatePath), clearBytes);

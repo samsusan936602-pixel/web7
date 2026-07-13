@@ -4,7 +4,7 @@ import { access, copyFile, link, lstat, mkdir, open, readFile, readdir, realpath
 import path from "node:path";
 
 import { canonicalJson } from "./candidate-store.mjs";
-import { validateApproval } from "./review.mjs";
+import { assertSourceBackedCandidate, validateApproval } from "./review.mjs";
 
 const HASH = /^[a-f0-9]{64}$/;
 const HANDLE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -312,17 +312,18 @@ function validationBytes(result) {
 }
 
 export async function importApprovedCandidates({ approvalPath, candidateRoot, catalogPath, publicRoot, generatedPath, runValidation, dryRun = false,
-  fault = async () => {}, replaceFile = atomicReplace }) {
+  sourcePolicy, fault = async () => {}, replaceFile = atomicReplace }) {
   if (typeof runValidation !== "function" || typeof generatedPath !== "string") throw new TypeError("generatedPath and runValidation are required");
   for (const [value, label] of [[catalogPath, "catalog"], [generatedPath, "generated storefront"], [publicRoot, "public root"], [candidateRoot, "candidate root"]])
     await assertNoReparse(value, label);
   await assertNoReparse(approvalPath, "approval artifact");
   const recoveryScope = { catalogPath, generatedPath, publicRoot };
-  const journalPath = `${path.resolve(catalogPath)}.import-journal.json`; await recover(journalPath, recoveryScope); await cleanupJournalTemps(journalPath, recoveryScope);
+  const journalPath = `${path.resolve(catalogPath)}.import-journal.json`;
   let bundle; try { bundle = JSON.parse(await readFile(approvalPath, "utf8")); } catch (error) { throw new Error(`approval is required: ${error.message}`); }
   if (!bundle || Object.keys(bundle).sort().join(",") !== "approval,manifest") throw new TypeError("approval artifact shape is invalid");
-  const approved = validateApproval(bundle.manifest, bundle.approval); const mediaByRevision = new Map();
+  const approved = validateApproval(bundle.manifest, bundle.approval, sourcePolicy); const mediaByRevision = new Map();
   for (const record of approved) {
+    assertSourceBackedCandidate(record.candidate, sourcePolicy.sources.find(({ id }) => id === record.source));
     safeSegment(record.source, "candidate source"); safeSegment(record.id, "candidate ID");
     const revisionPath = path.join(path.resolve(candidateRoot), record.source, record.id, "revisions", `${record.revision}.json`);
     const revisionBytes = await readVerified(revisionPath, candidateRoot, "candidate revision");
@@ -335,6 +336,7 @@ export async function importApprovedCandidates({ approvalPath, candidateRoot, ca
     }
     mediaByRevision.set(record.revision, media);
   }
+  await recover(journalPath, recoveryScope); await cleanupJournalTemps(journalPath, recoveryScope);
   const oldCatalogBytes = await readFile(catalogPath); const oldGeneratedBytes = await readFile(generatedPath); const current = JSON.parse(oldCatalogBytes);
   const imported = approved.map((record) => makeProduct(record, mediaByRevision.get(record.revision))); const prospective = structuredClone(current);
   let added = 0; let updated = 0; let unchanged = 0;

@@ -201,11 +201,21 @@ async function validateWinner(file, root) {
 }
 
 export async function downloadCandidateImage({
-  url: rawUrl, candidateRoot, destination, resolver = defaultResolver, transport = defaultTransport,
+  url: rawUrl, productUrl: rawProductUrl, imageEvidence, candidateRoot, destination, resolver = defaultResolver, transport = defaultTransport,
   minWidth = 1, minHeight = 1, maxBytes = DEFAULT_MAX_BYTES, timeoutMs = 10_000, maxRedirects = 3,
   writerFactory = (file) => open(file, "wx")
 }) {
   const url = parsePublicUrl(rawUrl);
+  const productUrl = parsePublicUrl(rawProductUrl);
+  const plainEvidence = imageEvidence && typeof imageEvidence === "object" && !Array.isArray(imageEvidence) &&
+    Object.getPrototypeOf(imageEvidence) === Object.prototype && Object.keys(imageEvidence).sort().join(",") === "productUrl,sourceUrl" &&
+    ["productUrl", "sourceUrl"].every((key) => {
+      const descriptor = Object.getOwnPropertyDescriptor(imageEvidence, key);
+      return descriptor?.enumerable && "value" in descriptor;
+    });
+  if (!plainEvidence || imageEvidence.productUrl !== productUrl.href || imageEvidence.sourceUrl !== url.href) {
+    throw new Error("Image evidence must match the canonical product page and exact source image URL");
+  }
   positiveInteger(minWidth, "minWidth"); positiveInteger(minHeight, "minHeight"); positiveInteger(maxBytes, "maxBytes");
   positiveInteger(timeoutMs, "timeoutMs", 60_000);
   if (!Number.isInteger(maxRedirects) || maxRedirects < 0 || maxRedirects > 10) throw new RangeError("maxRedirects must be from 0 to 10");

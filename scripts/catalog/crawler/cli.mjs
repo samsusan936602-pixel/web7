@@ -2,7 +2,7 @@
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
-import { loadSourceRegistry } from "./source-registry.mjs";
+import { createSourcePolicySnapshot, loadSourceRegistry } from "./source-registry.mjs";
 import { isRobotsAllowed } from "./robots.mjs";
 import { createFetcher } from "./fetcher.mjs";
 import { discoverProductUrls } from "./discover.mjs";
@@ -90,7 +90,12 @@ export async function orchestrateCrawl({ sourceName, deps }) {
       const parsed = await deps.parseProduct(html, url);
       const media = [];
       if (parsed.status === "reviewable") {
-        for (const image of parsed.images ?? []) media.push(await deps.downloadMedia(image, parsed.id));
+        for (const image of parsed.images ?? []) {
+          const sourceUrl = typeof image === "string" ? image : image?.url;
+          media.push(await deps.downloadMedia(image, parsed.id, {
+            productUrl: url, imageEvidence: { productUrl: url, sourceUrl }
+          }));
+        }
       }
       const candidate = await deps.buildCandidate({ parsed, media, url, sourceName });
       const revision = await deps.writeRevision(candidate);
@@ -113,9 +118,59 @@ export async function orchestrateCrawl({ sourceName, deps }) {
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(?:([A-Za-z]:))/, "$1")), "../../..");
 const USER_AGENT = "SlowPaperCatalogCrawler/1.0";
 
+export function buildCandidateArtifact({ parsed, media, url, sourceName, sourcePolicy }) {
+  const generic = parsed.genericEvidence?.evidence ?? {};
+  const variants = (parsed.product?.variants ?? []).map((variant) => ({
+    supplierVariantId: variant.id, title: variant.title, supplierSku: variant.sku,
+    options: structuredClone(variant.options), price: variant.price, priceScale: variant.priceScale,
+    currency: variant.currency, available: variant.available
+  }));
+  const specifications = structuredClone(parsed.product?.specifications ?? []);
+  const images = (media ?? []).map((image) => structuredClone(image));
+  const evidence = [];
+  const productId = parsed.supplier?.productId;
+  const title = parsed.product?.title;
+  if ((generic.supplierProductId ?? []).some(({ value }) => value === productId)) {
+    evidence.push({ field: "identity", url, productId, provenance: structuredClone(generic.supplierProductId) });
+  }
+  if ((generic.title ?? []).some(({ value }) => value === title)) {
+    evidence.push({ field: "title", url, value: title, provenance: structuredClone(generic.title) });
+  }
+  if (variants.length > 0 && (generic.options ?? []).length > 0 && (generic.variants ?? []).length >= variants.length) {
+    evidence.push({ field: "options", url, value: variants.map(({ options }) => structuredClone(options)), provenance: structuredClone(generic.options) });
+    evidence.push({ field: "variants", url, value: structuredClone(variants), provenance: structuredClone(generic.variants) });
+  }
+  if (specifications.length > 0 && Array.isArray(parsed.specificationEvidence) && parsed.specificationEvidence.length > 0) {
+    evidence.push({ field: "specifications", url, value: structuredClone(specifications), provenance: structuredClone(parsed.specificationEvidence) });
+  }
+  for (const image of images) {
+    if (typeof image.sourceUrl === "string") evidence.push({ field: "image", productUrl: url, url: image.sourceUrl });
+    if (typeof image.rightsBasis === "string" && typeof image.rightsReferenceUrl === "string") {
+      evidence.push({ field: "rights", url: image.sourceUrl, basis: image.rightsBasis, referenceUrl: image.rightsReferenceUrl });
+    }
+  }
+  const required = ["identity", "title", "options", "variants", "specifications"];
+  const missing = required.filter((field) => !evidence.some((item) => item.field === field));
+  if (images.length === 0) missing.push("media", "rights");
+  else if (images.some((image) => !image.rightsBasis || !image.rightsReferenceUrl)) missing.push("rights");
+  const status = parsed.status === "blocked" ? "blocked" : parsed.status === "reviewable" && missing.length === 0 ? "reviewable" : "needs-input";
+  const reasons = status === "blocked" ? [...new Set(parsed.reasons ?? [parsed.decision?.reason].filter(Boolean))]
+    : status === "needs-input" ? [...new Set([...(parsed.reasons ?? []), ...missing.map((field) => `missing-source-${field}-evidence`)])]
+    : [];
+  return {
+    source: sourceName, id: parsed.id, status, reasons,
+    sourceAdapter: sourcePolicy.adapter, sourceType: sourcePolicy.sourceType, retrievedAt: parsed.source?.retrievedAt,
+    evidence,
+    product: { ...structuredClone(parsed.product), category: parsed.category, vendor: "Ferris Wheel Press",
+      supplierProductId: productId, sourceProductUrl: url, variants, specifications, images }
+  };
+}
+
 async function defaultCrawl({ source: sourceName }) {
   const registry = await loadSourceRegistry(path.join(ROOT, "data/catalog/crawler-sources.json"));
-  const source = registry.sources.find(({ host }) => sourceName === "ferris-wheel-press" && host === "ferriswheelpress.com");
+  const policy = createSourcePolicySnapshot(registry);
+  const source = registry.sources.find(({ id }) => id === sourceName);
+  const sourcePolicy = policy.sources.find(({ id }) => id === sourceName);
   if (!source || source.concurrency !== 1 || source.delay < 750) throw new Error("source policy is missing or unsafe");
   const requests = [];
   const fetchPage = createFetcher({ fetchImpl: fetch, delayMs: source.delay, maxAttempts: 2, maxBytes: 3 * 1024 * 1024,
@@ -143,14 +198,7 @@ async function defaultCrawl({ source: sourceName }) {
         decision: { ...parsed.decision, reason: "missing-verified-candidate-media" } };
       return { ...parsed, id: String(parsed.supplier.productId), images: parsed.product.images }; },
     downloadMedia: async () => { throw new Error("verified shared-scheduler media transport is unavailable"); },
-    buildCandidate: ({ parsed, media, url }) => {
-      const status = parsed.status === "reviewable" && media.length === 0 ? "needs-input" : parsed.status;
-      const reasons = status === "needs-input" ? [parsed.decision.reason ?? "missing-verified-candidate-media"]
-        : parsed.status === "blocked" ? [parsed.decision.reason] : [];
-      return { source: sourceName, id: parsed.id, status, reasons, evidence: [{ field: "product", url }],
-        product: { ...parsed.product, category: parsed.category, vendor: "Ferris Wheel Press", supplierProductId: parsed.supplier.productId,
-          sourceProductUrl: url, images: media } };
-    },
+    buildCandidate: (context) => buildCandidateArtifact({ ...context, sourceName, sourcePolicy }),
     writeRevision: (candidate) => writeCandidateRevision(candidate, candidateRoot),
     writeManifest: async () => defaultManifest(),
   } });
@@ -170,10 +218,14 @@ async function candidateRecords(candidateRoot) {
   return records;
 }
 
-async function defaultManifest() {
-  const manifest = buildReviewManifest(await candidateRecords(path.join(ROOT, "data/catalog/candidates")));
-  const jsonPath = path.join(ROOT, "data/catalog/review-manifest.json");
-  const markdownPath = path.join(ROOT, "data/catalog/review-manifest.md");
+async function sourcePolicyFor(root) {
+  return createSourcePolicySnapshot(await loadSourceRegistry(path.join(root, "data/catalog/crawler-sources.json")));
+}
+
+async function defaultManifest(root = ROOT) {
+  const manifest = buildReviewManifest(await candidateRecords(path.join(root, "data/catalog/candidates")), await sourcePolicyFor(root));
+  const jsonPath = path.join(root, "data/catalog/review-manifest.json");
+  const markdownPath = path.join(root, "data/catalog/review-manifest.md");
   await mkdir(path.dirname(jsonPath), { recursive: true });
   await writeFile(jsonPath, canonicalJson(manifest));
   const rows = manifest.records.map((r) => `| ${r.source} | ${r.id} | ${r.status} | ${r.reasons.join("; ")} |`).join("\n");
@@ -182,10 +234,10 @@ async function defaultManifest() {
 }
 
 export function createDefaultDependencies(root = ROOT) {
-  return { crawl: defaultCrawl, manifest: defaultManifest, importApproved: ({ approvalPath, dryRun }) =>
+  return { crawl: defaultCrawl, manifest: () => defaultManifest(root), importApproved: async ({ approvalPath, dryRun }) =>
     importApprovedCandidates({ approvalPath: path.resolve(approvalPath), candidateRoot: path.join(root, "data/catalog/candidates"),
     catalogPath: path.join(root, "data/catalog/normalized/products.json"), publicRoot: path.join(root, "public"),
-    generatedPath: path.join(root, "src/data/catalog.generated.ts"), dryRun,
+    generatedPath: path.join(root, "src/data/catalog.generated.ts"), dryRun, sourcePolicy: await sourcePolicyFor(root),
     runValidation: async ({ catalog, publicRoot, generatedPath }) => {
       const catalogErrors = validateCatalog(catalog);
       const audited = JSON.parse(await readFile(path.join(ROOT, "data/catalog/raw/fwp-image-inspection-manifest-2026-07-11.json"), "utf8"));

@@ -1,7 +1,10 @@
 {
   "sources": [
     {
+      "id": "ferris-wheel-press",
       "host": "ferriswheelpress.com",
+      "sourceType": "retail",
+      "adapter": "ferris-wheel-press",
       "robots": "/robots.txt",
       "collection": "/collections/all",
       "productPrefix": "/products/",

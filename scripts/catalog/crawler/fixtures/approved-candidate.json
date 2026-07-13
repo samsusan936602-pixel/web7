@@ -2,8 +2,19 @@
   "source": "paper-supplier",
   "id": "blue-ink",
   "status": "reviewable",
+  "sourceAdapter": "paper-supplier",
+  "sourceType": "retail",
+  "retrievedAt": "2026-07-13T00:00:00.000Z",
   "reasons": [],
-  "evidence": [{ "field": "product", "url": "https://supplier.example/products/blue-ink" }],
+  "evidence": [
+    { "field": "identity", "url": "https://supplier.example/products/blue-ink", "productId": "SUP-100" },
+    { "field": "image", "productUrl": "https://supplier.example/products/blue-ink", "url": "https://supplier.example/media/blue.jpg" },
+    { "field": "options", "url": "https://supplier.example/products/blue-ink", "value": [{ "Size": "30 ml" }] },
+    { "field": "rights", "url": "https://supplier.example/media/blue.jpg", "basis": "supplier-authorized", "referenceUrl": "https://supplier.example/rights/catalog-media-authorization" },
+    { "field": "specifications", "url": "https://supplier.example/products/blue-ink", "value": [{ "name": "Volume", "value": "30 ml" }] },
+    { "field": "title", "url": "https://supplier.example/products/blue-ink", "value": "Blue Ink" }
+    ,{ "field": "variants", "url": "https://supplier.example/products/blue-ink", "value": [{ "supplierVariantId": "SUP-100-30", "supplierSku": "BLUE-30", "title": "30 ml", "options": { "Size": "30 ml" }, "price": 18, "currency": "USD", "available": true }] }
+  ],
   "product": {
     "handle": "blue-ink",
     "title": "Blue Ink",
@@ -12,6 +23,7 @@
     "supplierProductId": "SUP-100",
     "sourceProductUrl": "https://supplier.example/products/blue-ink",
     "description": "A quiet blue fountain pen ink.",
+    "specifications": [{ "name": "Volume", "value": "30 ml" }],
     "images": [{
       "candidatePath": "media/blue.jpg",
       "alt": "Blue ink bottle on a white background",
@@ -23,6 +35,7 @@
       "rightsBasis": "supplier-authorized"
     }],
     "variants": [{
+      "supplierVariantId": "SUP-100-30",
       "supplierSku": "BLUE-30",
       "title": "30 ml",
       "options": { "Size": "30 ml" },

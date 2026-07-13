@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { assertPlainData } from "./plain-data.mjs";
 
 export async function loadSourceRegistry(path) {
   const registry = JSON.parse(await readFile(path, "utf8"));
@@ -6,6 +7,26 @@ export async function loadSourceRegistry(path) {
     throw new TypeError("Source registry must contain a sources array");
   }
   return registry;
+}
+
+export function createSourcePolicySnapshot(registry) {
+  assertPlainData(registry, "source registry");
+  if (!registry || typeof registry !== "object" || !Array.isArray(registry.sources)) {
+    throw new TypeError("Source registry must contain a sources array");
+  }
+  const sources = registry.sources.map((source) => {
+    if (!source || typeof source !== "object" || Array.isArray(source) || Object.getPrototypeOf(source) !== Object.prototype ||
+        ["id", "adapter", "sourceType", "host"].some((key) => {
+          const descriptor = Object.getOwnPropertyDescriptor(source, key);
+          return !descriptor?.enumerable || !("value" in descriptor);
+        })) throw new TypeError("Source policy metadata must use plain own-property records");
+    const { id, adapter, sourceType, host } = source;
+    if (![id, adapter, sourceType, host].every((value) => typeof value === "string" && value.trim()) ||
+        !["retail", "archive"].includes(sourceType)) throw new TypeError("Source policy metadata is malformed");
+    return { id, adapter, sourceType, host };
+  }).sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
+  if (new Set(sources.map(({ id }) => id)).size !== sources.length) throw new Error("Source policy IDs must be unique");
+  return { schemaVersion: 1, sources };
 }
 
 export function resolveAllowedUrl(rawUrl, source) {

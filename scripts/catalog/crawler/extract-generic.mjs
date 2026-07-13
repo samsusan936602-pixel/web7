@@ -28,7 +28,7 @@ function safeUrl(value, pageUrl) {
   if (!isText(value)) return null;
   try {
     const url = new URL(value.trim(), pageUrl);
-    return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
+    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password && !url.hash ? url.href : null;
   } catch { return null; }
 }
 
@@ -127,6 +127,9 @@ function readJsonLdProduct(product, basePath, source, pageUrl, result) {
   for (const [field, key] of [['title', 'name'], ['description', 'description'], ['sku', 'sku']]) {
     if (isText(product[key])) addCandidate(result, field, source, `${basePath}.${key}`, product[key]);
   }
+  const productUrl = safeUrl(product.url, pageUrl);
+  if (product.url !== undefined && !productUrl) warnOnce(result.warnings, 'invalid-product-page-url');
+  if (productUrl) addCandidate(result, 'url', source, `${basePath}.url`, productUrl, { canonicalProductUrl: true });
   const offers = Array.isArray(product.offers) ? product.offers : product.offers === undefined ? [] : [product.offers];
   if (offers.length > LIMITS.offers) {
     warnOnce(result.warnings, 'offer-limit');
@@ -140,7 +143,8 @@ function readJsonLdProduct(product, basePath, source, pageUrl, result) {
     }
     if (isText(offer.priceCurrency)) addCandidate(result, 'currency', source, `${offerPath}.priceCurrency`, offer.priceCurrency);
     const url = safeUrl(offer.url, pageUrl);
-    if (url) addCandidate(result, 'url', source, `${offerPath}.url`, url);
+    if (offer.url !== undefined && !url) warnOnce(result.warnings, 'invalid-product-page-url');
+    if (url) addCandidate(result, 'url', source, `${offerPath}.url`, url, { canonicalProductUrl: true });
   });
   const imageValues = Array.isArray(product.image) ? product.image : product.image === undefined ? [] : [product.image];
   imageValues.forEach((image, index) => addImage(image, pageUrl, source, `${basePath}.image[${index}]`, result));
@@ -151,7 +155,8 @@ function readEmbeddedProduct(product, basePath, source, pageUrl, result) {
     if (isText(product[key])) addCandidate(result, field, source, `${basePath}.${key}`, product[key]);
   }
   const productUrl = safeUrl(product.url, pageUrl);
-  if (productUrl) addCandidate(result, 'url', source, `${basePath}.url`, productUrl);
+  if (product.url !== undefined && !productUrl) warnOnce(result.warnings, 'invalid-product-page-url');
+  if (productUrl) addCandidate(result, 'url', source, `${basePath}.url`, productUrl, { canonicalProductUrl: true });
   if (isText(product.id) || Number.isFinite(product.id)) addCandidate(result, 'supplierProductId', source, `${basePath}.id`, product.id);
   const productTypeKey = isText(product.product_type) ? 'product_type'
     : isText(product.type) && product.type !== 'product' ? 'type' : null;
@@ -326,6 +331,17 @@ export function extractGenericProduct(html, pageUrl) {
     }
   });
   resolveScalars(result);
+  if (result.warnings.some(({ code }) => code === 'invalid-product-page-url')) {
+    return emptyResult([{ code: 'invalid-product-page-url' }]);
+  }
+  const canonicalUrls = (result.evidence.url ?? []).filter(({ canonicalProductUrl }) => canonicalProductUrl);
+  const requested = new URL(pageUrl);
+  for (const { value: canonicalUrl } of canonicalUrls) {
+    const observed = new URL(canonicalUrl);
+    if (observed.href !== requested.href) {
+      return emptyResult([{ code: 'product-page-mismatch' }]);
+    }
+  }
   result.images.sort((a, b) => (b.width ?? -1) - (a.width ?? -1));
   return result;
 }

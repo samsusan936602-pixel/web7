@@ -7,7 +7,7 @@ const fixture = (name) => readFile(new URL(`./fixtures/${name}`, import.meta.url
 const script = (type, value) => `<script type="${type}">${JSON.stringify(value)}</script>`;
 
 test('extracts typed JSON-LD facts with indexed provenance and major-unit price metadata', async () => {
-  const result = extractGenericProduct(await fixture('product-jsonld.html'), 'https://shop.example/products/notebook');
+  const result = extractGenericProduct(await fixture('product-jsonld.html'), 'https://shop.example/products/archive-notebook');
   assert.deepEqual(result.fields, {
     title: 'Archive Notebook', description: 'Thread-bound notebook', sku: 'NB-01',
     price: '18.00', priceScale: 'major', currency: 'USD',
@@ -21,12 +21,110 @@ test('extracts typed JSON-LD facts with indexed provenance and major-unit price 
 });
 
 test('normalizes image URLs, keeps indexed provenance, and selects highest explicit width first', async () => {
-  const result = extractGenericProduct(await fixture('product-jsonld.html'), 'https://shop.example/products/notebook');
+  const result = extractGenericProduct(await fixture('product-jsonld.html'), 'https://shop.example/products/archive-notebook');
   assert.equal(result.images[0].url, 'https://shop.example/notebook-1200.jpg');
   assert.equal(result.images[1].url, 'https://cdn.example.com/notebook-600.jpg');
   assert.deepEqual(result.evidence.images.map(({ path }) => path), [
     'scripts[0].$.image[0]', 'scripts[0].$.image[1]'
   ]);
+});
+
+test('does not create product evidence from an image result alone', () => {
+  const html = script('application/ld+json', {
+    '@context': 'https://schema.org', '@type': 'ImageObject',
+    contentUrl: 'https://cdn.example.com/orphan-product.jpg', name: 'Orphan product image'
+  });
+  const result = extractGenericProduct(html, 'https://images.example.com/search?q=notebook');
+  assert.equal(result.fields.title, null);
+  assert.equal(result.fields.supplierProductId, null);
+  assert.deepEqual(result.images, []);
+  assert.deepEqual(result.evidence, {});
+});
+
+test('fails product facts and images closed when embedded canonical URL names another page', () => {
+  const html = script('application/json', { product: {
+    id: 42, title: 'Different Product', url: '/products/different-product',
+    images: [{ src: '/media/different-product.jpg', width: 1800 }]
+  } });
+  const result = extractGenericProduct(html, 'https://shop.example/products/requested-product');
+  assert.equal(result.fields.title, null);
+  assert.equal(result.fields.supplierProductId, null);
+  assert.deepEqual(result.images, []);
+  assert.equal(result.warnings.some(({ code }) => code === 'product-page-mismatch'), true);
+});
+
+test('fails all facts closed when any JSON-LD Product names a different canonical page', () => {
+  const html = script('application/ld+json', { '@graph': [
+    { '@type': 'Product', name: 'Requested', url: 'https://shop.example/products/requested-product', image: '/media/requested.jpg' },
+    { '@type': 'Product', name: 'Other', url: 'https://shop.example/products/other-product', image: '/media/other.jpg' }
+  ] });
+  const result = extractGenericProduct(html, 'https://shop.example/products/requested-product');
+  assert.equal(result.fields.title, null);
+  assert.deepEqual(result.images, []);
+  assert.deepEqual(result.warnings, [{ code: 'product-page-mismatch' }]);
+});
+
+test('fails all facts closed when any JSON-LD Offer URL names a different product page', () => {
+  const html = script('application/ld+json', {
+    '@type': 'Product', name: 'Requested', url: 'https://shop.example/products/requested-product',
+    image: '/media/requested.jpg', offers: [
+      { price: '10.00', url: 'https://shop.example/products/requested-product' },
+      { price: '10.00', url: 'https://shop.example/products/other-product' }
+    ]
+  });
+  const result = extractGenericProduct(html, 'https://shop.example/products/requested-product');
+  assert.equal(result.fields.title, null);
+  assert.deepEqual(result.images, []);
+  assert.deepEqual(result.warnings, [{ code: 'product-page-mismatch' }]);
+});
+
+test('fails all facts closed when a Product or Offer declares a non-canonical URL', () => {
+  for (const product of [
+    { '@type': 'Product', name: 'Requested', url: 'javascript:alert(1)', image: '/media/requested.jpg' },
+    { '@type': 'Product', name: 'Requested', offers: { price: '10.00', url: 'file:///other-product' }, image: '/media/requested.jpg' }
+  ]) {
+    const result = extractGenericProduct(script('application/ld+json', product), 'https://shop.example/products/requested-product');
+    assert.equal(result.fields.title, null);
+    assert.deepEqual(result.images, []);
+    assert.deepEqual(result.warnings, [{ code: 'invalid-product-page-url' }]);
+  }
+});
+
+test('accepts only an exact canonical Product and Offer href including its query', () => {
+  const pageUrl = 'https://shop.example/products/requested-product?variant=blue';
+  const matching = extractGenericProduct(script('application/ld+json', {
+    '@type': 'Product', name: 'Requested', url: pageUrl, image: '/media/requested.jpg',
+    offers: { price: '10.00', url: pageUrl }
+  }), pageUrl);
+  assert.equal(matching.fields.title, 'Requested');
+  assert.deepEqual(matching.warnings, []);
+
+  for (const product of [
+    { '@type': 'Product', name: 'Wrong query', url: 'https://shop.example/products/requested-product?variant=red' },
+    { '@type': 'Product', name: 'Wrong offer query', url: pageUrl,
+      offers: { price: '10.00', url: 'https://shop.example/products/requested-product?variant=red' } }
+  ]) {
+    const result = extractGenericProduct(script('application/ld+json', product), pageUrl);
+    assert.equal(result.fields.title, null);
+    assert.deepEqual(result.images, []);
+    assert.deepEqual(result.warnings, [{ code: 'product-page-mismatch' }]);
+  }
+});
+
+test('rejects credential-bearing and fragment-bearing Product and Offer canonical URLs', () => {
+  for (const product of [
+    { '@type': 'Product', name: 'Credentials', url: 'https://user:pass@shop.example/products/requested-product' },
+    { '@type': 'Product', name: 'Fragment', url: 'https://shop.example/products/requested-product#details' },
+    { '@type': 'Product', name: 'Offer credentials', url: 'https://shop.example/products/requested-product',
+      offers: { price: '10.00', url: 'https://user:pass@shop.example/products/requested-product' } },
+    { '@type': 'Product', name: 'Offer fragment', url: 'https://shop.example/products/requested-product',
+      offers: { price: '10.00', url: 'https://shop.example/products/requested-product#buy' } }
+  ]) {
+    const result = extractGenericProduct(script('application/ld+json', product), 'https://shop.example/products/requested-product');
+    assert.equal(result.fields.title, null);
+    assert.deepEqual(result.images, []);
+    assert.deepEqual(result.warnings, [{ code: 'invalid-product-page-url' }]);
+  }
 });
 
 test('extracts identified Shopify product variants with minor-unit price metadata', async () => {
@@ -187,13 +285,14 @@ test('rejects declared options when variants are empty, absent, or malformed', (
   }
 });
 
-test('applies conflict policy to every scalar fact across scripts and graph nodes', () => {
-  const first = { '@graph': [{ '@type': 'Product', name: 'A', description: 'one', sku: 'S1', offers: { price: '20', priceCurrency: 'USD', url: '/a' } }] };
-  const second = { '@type': 'Product', name: 'B', description: 'two', sku: 'S2', offers: { price: '21', priceCurrency: 'CAD', url: '/b' } };
+test('applies conflict policy to non-identity scalar facts across scripts and graph nodes', () => {
+  const first = { '@graph': [{ '@type': 'Product', name: 'A', description: 'one', sku: 'S1', offers: { price: '20', priceCurrency: 'USD', url: '/item' } }] };
+  const second = { '@type': 'Product', name: 'B', description: 'two', sku: 'S2', offers: { price: '21', priceCurrency: 'CAD', url: '/item' } };
   const result = extractGenericProduct(script('application/ld+json', first) + script('application/ld+json', second), 'https://shop.example/item');
-  for (const field of ['title', 'description', 'sku', 'price', 'currency', 'url']) assert.equal(result.fields[field], null);
+  for (const field of ['title', 'description', 'sku', 'price', 'currency']) assert.equal(result.fields[field], null);
+  assert.equal(result.fields.url, 'https://shop.example/item');
   assert.deepEqual(result.warnings.filter(({ code }) => code === 'conflicting-evidence').map(({ field }) => field).sort(),
-    ['currency', 'description', 'price', 'sku', 'title', 'url']);
+    ['currency', 'description', 'price', 'sku', 'title']);
   assert.equal(result.evidence.title[0].path, 'scripts[0].$.@graph[0].name');
   assert.equal(result.evidence.title[1].path, 'scripts[1].$.name');
 });
