@@ -146,6 +146,61 @@ const records = () => [
     candidate: { source: "fwp", id: "blocked", title: "Blocked", ...baseCandidate("blocked", "Blocked") } })
 ];
 
+const reviewedUnverifiedRecord = () => {
+  const value = records()[0];
+  Object.assign(value.candidate.product.images[0], {
+    rightsBasis: "unverified",
+    visualReview: "passed",
+    semanticMatch: "exact-product",
+    watermark: false,
+    reviewer: "codex-image-review-2026-07-14",
+    reviewedAt: "2026-07-14T00:00:00.000Z",
+    reviewReason: "Exact product image, high resolution, and no visible watermark."
+  });
+  value.candidate.evidence = value.candidate.evidence.filter(({ field }) => field !== "rights");
+  value.evidence = value.candidate.evidence;
+  value.revision = revision(value.candidate);
+  return value;
+};
+
+test("accepts reviewed unverified images without authorization evidence", () => {
+  const manifest = buildReviewManifest([reviewedUnverifiedRecord()]);
+  assert.equal(manifest.summary.reviewable, 1);
+  assert.equal(manifest.records[0].candidate.product.images[0].rightsBasis, "unverified");
+});
+
+test("requires complete passed review metadata for unverified images", () => {
+  for (const [label, mutate, pattern] of [
+    ["missing semantic match", (image) => delete image.semanticMatch, /semantic|visual review/i],
+    ["wrong semantic match", (image) => { image.semanticMatch = "similar-product"; }, /semantic|visual review/i],
+    ["watermark not reviewed", (image) => delete image.watermark, /watermark|visual review/i],
+    ["watermark present", (image) => { image.watermark = true; }, /watermark|visual review/i],
+    ["failed visual review", (image) => { image.visualReview = "failed"; }, /visual review/i],
+    ["missing reviewer", (image) => delete image.reviewer, /reviewer/i],
+    ["missing reviewed date", (image) => delete image.reviewedAt, /date|reviewed/i],
+    ["missing reason", (image) => delete image.reviewReason, /reason/i],
+    ["fake verified rights", (image) => { image.rightsBasis = "supplier-authorized"; }, /rights|reference/i]
+  ]) {
+    const value = reviewedUnverifiedRecord();
+    mutate(value.candidate.product.images[0]);
+    value.revision = revision(value.candidate);
+    assert.throws(() => buildReviewManifest([value]), pattern, label);
+  }
+});
+
+test("rejects contradictory authorization evidence on unverified images", () => {
+  const value = reviewedUnverifiedRecord();
+  value.candidate.evidence.push({
+    field: "rights",
+    url: value.candidate.product.images[0].sourceUrl,
+    basis: "supplier-authorized",
+    referenceUrl: "https://example.test/rights/supplier-authorization"
+  });
+  value.evidence = value.candidate.evidence;
+  value.revision = revision(value.candidate);
+  assert.throws(() => buildReviewManifest([value]), /contradictory|authorization|unverified/i);
+});
+
 test("fails incomplete, mismatched, unsupported, rights-free, and archive reviewable evidence closed", () => {
   const mutations = [
     ["image-only", (candidate) => { candidate.product.supplierProductId = null; candidate.evidence = candidate.evidence.filter(({ field }) => field === "image"); }],

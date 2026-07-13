@@ -4,6 +4,12 @@ import { canonicalJson, compareCodeUnits } from "./candidate-store.mjs";
 import { assertPlainData } from "./plain-data.mjs";
 
 const STATUSES = new Set(["reviewable", "needs-input", "blocked"]);
+const AUTHORIZED_IMAGE_RIGHTS = new Set([
+  "supplier-authorized",
+  "manufacturer-authorized",
+  "licensed-library",
+  "merchant-owned"
+]);
 const HASH = /^[a-f0-9]{64}$/;
 const SAFE_ID = /^(?!\.\.?$)[^<>:"/\\|?*\u0000-\u001f]{1,128}$/u;
 
@@ -150,10 +156,10 @@ export function assertSourceBackedCandidate(candidate, sourcePolicy) {
   const rightsImageUrls = rightsEvidence.map((item) => item.url);
   if (new Set(imageUrls).size !== imageUrls.length || new Set(evidenceImageUrls).size !== evidenceImageUrls.length ||
       new Set(rightsImageUrls).size !== rightsImageUrls.length ||
-      canonicalJson([...imageUrls].sort(compareCodeUnits)) !== canonicalJson([...evidenceImageUrls].sort(compareCodeUnits)) ||
-      canonicalJson([...imageUrls].sort(compareCodeUnits)) !== canonicalJson([...rightsImageUrls].sort(compareCodeUnits))) {
+      canonicalJson([...imageUrls].sort(compareCodeUnits)) !== canonicalJson([...evidenceImageUrls].sort(compareCodeUnits))) {
     throw new Error("candidate image URL and evidence sets contain duplicates or extras");
   }
+  const authorizedImageUrls = [];
   for (const image of product.images) {
     assertPlainRecord(image, "candidate image");
     const sourceUrl = validSourceUrl(image?.sourceUrl, "source image URL");
@@ -161,10 +167,29 @@ export function assertSourceBackedCandidate(candidate, sourcePolicy) {
     if (!exactEvidence(evidence, "image", (item) => item.productUrl === productUrl && item.url === sourceUrl)) {
       throw new Error("product-page and exact source image evidence do not match");
     }
-    if (!exactEvidence(evidence, "rights", (item) => item.url === sourceUrl && item.basis === image.rightsBasis &&
+    if (image.rightsBasis === "unverified") {
+      if (rightsEvidence.some((item) => item.url === sourceUrl)) {
+        throw new Error("unverified image must not carry contradictory authorization evidence");
+      }
+      if (image.visualReview !== "passed" || image.semanticMatch !== "exact-product" || image.watermark !== false) {
+        throw new Error("unverified image requires passed exact-product visual review and watermark review");
+      }
+      if (typeof image.reviewer !== "string" || !image.reviewer.trim() ||
+          !Number.isFinite(Date.parse(image.reviewedAt)) ||
+          typeof image.reviewReason !== "string" || !image.reviewReason.trim()) {
+        throw new Error("unverified image review requires reviewer, reviewed date, and reason");
+      }
+      continue;
+    }
+    authorizedImageUrls.push(sourceUrl);
+    if (!AUTHORIZED_IMAGE_RIGHTS.has(image.rightsBasis) ||
+        !exactEvidence(evidence, "rights", (item) => item.url === sourceUrl && item.basis === image.rightsBasis &&
         typeof item.referenceUrl === "string" && item.referenceUrl !== sourceUrl && item.referenceUrl !== productUrl)) {
       throw new Error("image reuse rights basis lacks explicit evidence");
     }
+  }
+  if (canonicalJson([...authorizedImageUrls].sort(compareCodeUnits)) !== canonicalJson([...rightsImageUrls].sort(compareCodeUnits))) {
+    throw new Error("candidate rights evidence contains missing or extra authorized image URLs");
   }
 }
 
