@@ -31,18 +31,19 @@ import { policies } from "@/data/policies";
 import type { Product, ProductCategory } from "@/commerce/domain/types";
 import { formatPrice } from "@/lib/format";
 import { useCart } from "@/commerce/cart/cart-provider";
+import { getProductAddLabel, getProductStatusDataValue, getProductStatusLabel } from "@/commerce/catalog/presentation";
 
 const categoryCopy: Record<ProductCategory, { heading: string; description: string }> = {
-  "Fountain Pens": { heading: "Fountain Pens", description: "Approved fountain pens for the work at hand." },
-  Inks: { heading: "Inks", description: "Approved inks, gathered by category." },
-  "Ballpoint & Rollerball Pens": { heading: "Ballpoint & Rollerball Pens", description: "Approved everyday pens, gathered by category." },
-  Paper: { heading: "Paper", description: "Approved paper goods for correspondence and notes." },
-  "Desk Accessories": { heading: "Desk Accessories", description: "Approved tools for a considered workspace." },
-  "Leather Accessories": { heading: "Leather Accessories", description: "Approved leather goods, gathered by category." },
-  "Refills & Converters": { heading: "Refills & Converters", description: "Approved refills and converters, gathered by category." },
+  "Fountain Pens": { heading: "Fountain Pens", description: "Fountain pens and local concepts for the work at hand." },
+  Inks: { heading: "Inks", description: "Ink selections and local concepts, gathered by category." },
+  "Ballpoint & Rollerball Pens": { heading: "Ballpoint & Rollerball Pens", description: "Everyday writing concepts, gathered by category." },
+  Paper: { heading: "Paper", description: "Paper concepts for correspondence and notes." },
+  "Desk Accessories": { heading: "Desk Accessories", description: "Tools and concepts for a considered workspace." },
+  "Leather Accessories": { heading: "Leather Accessories", description: "Leather accessory concepts, gathered by category." },
+  "Refills & Converters": { heading: "Refills & Converters", description: "Refill and converter concepts, gathered by category." },
   "Gift Sets": {
     heading: "Gift Sets",
-    description: "Approved sets selected for giving.",
+    description: "Gift concepts selected for giving.",
   },
 };
 
@@ -64,33 +65,17 @@ function categoryIcon(category: ProductCategory) {
   }
 }
 
-function stockLabel(product: Product) {
-  if (product.stockStatus === "low-stock") {
-    return "Few left";
-  }
-
-  if (product.stockStatus === "preorder") {
-    return "Preorder";
-  }
-
-  if (product.stockStatus === "sold-out") {
-    return "Sold out";
-  }
-
-  return "In stock";
-}
-
 export function ProductCard({ product, onAdd }: { product: Product; onAdd: (product: Product) => void }) {
   const selectedVariant = product.variants?.find((variant) => variant.id === product.defaultVariantId);
   const optionLabels = selectedVariant ? Object.entries(selectedVariant.options) : [];
-  const soldOut = product.stockStatus === "sold-out";
+  const soldOut = product.catalogStatus !== "local-concept" && product.stockStatus === "sold-out";
   const productHref = `/products/${product.handle}`;
 
   return (
-    <motion.article className="product-card" data-stock-status={product.stockStatus}>
+    <motion.article className="product-card" data-stock-status={getProductStatusDataValue(product)} data-catalog-status={product.catalogStatus ?? "audited"}>
       <Link className="product-media" href={productHref} aria-label={`View ${product.title}`}>
         <Image src={product.image} alt={product.imageAlt} fill sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 25vw" />
-        <span className="stock-chip">{stockLabel(product)}</span>
+        <span className="stock-chip">{getProductStatusLabel(product)}</span>
       </Link>
       <div className="product-title-row">
         <p>{product.category}</p>
@@ -115,7 +100,7 @@ export function ProductCard({ product, onAdd }: { product: Product; onAdd: (prod
       </dl>
       <button className="add-button" disabled={soldOut} onClick={() => onAdd(product)}>
         <Plus size={17} weight="bold" />
-        {soldOut ? "Sold out" : "Add to bag"}
+        {getProductAddLabel(product)}
       </button>
     </motion.article>
   );
@@ -256,7 +241,7 @@ export function HomePage() {
           </div>
         ) : (
           <div className="catalog-empty-state">
-            <p>No approved products are listed in this category yet.</p>
+            <p>No preview products are listed in this category yet.</p>
             <button className="secondary-cta" type="button" onClick={browseFountainPens}>Browse Fountain Pens</button>
           </div>
         )}

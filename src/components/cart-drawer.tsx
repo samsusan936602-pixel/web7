@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { useCart } from "@/commerce/cart/cart-provider";
 import { formatPrice } from "@/lib/format";
+import { CHECKOUT_PREVIEW_LABEL, CHECKOUT_PREVIEW_MESSAGE } from "@/commerce/catalog/presentation";
 
 const focusableSelector = "button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
 
@@ -109,8 +110,8 @@ export function CartDrawer() {
 
       <div className="cart-footer">
         <div><span>Subtotal</span><strong data-currency={currency ?? "USD"}>{formatPrice(subtotal, currency ?? "USD")}</strong></div>
-        <button className="cart-checkout wide" disabled>Checkout unavailable</button>
-        <p>Checkout is not enabled in this local preview.</p>
+        <button className="cart-checkout wide" disabled>{CHECKOUT_PREVIEW_LABEL}</button>
+        <p>{CHECKOUT_PREVIEW_MESSAGE}</p>
       </div>
       <p className="sr-only" aria-live="polite" data-cart-announcement data-announcement-sequence={announcementSequence}>
         <span key={announcementSequence}>{announcement}</span>

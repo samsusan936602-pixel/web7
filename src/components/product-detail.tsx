@@ -9,6 +9,7 @@ import { useCart } from "@/commerce/cart/cart-provider";
 import { formatPrice } from "@/lib/format";
 import { resolveProductDetailVariant } from "@/components/product-json-ld";
 import { getOptionValues, getSelectableOptionNames, isOptionValueAvailable, selectVariantForOption } from "@/commerce/catalog/variant-selection";
+import { getProductAddAriaLabel, getProductAddLabel, getProductStatusAriaLabel, getSkuLabel, getVariantStatusLabel } from "@/commerce/catalog/presentation";
 
 export function ProductDetail({
   product,
@@ -21,7 +22,6 @@ export function ProductDetail({
   const requestedVariantId = searchParams.get("variant") ?? "";
   const variant = resolveProductDetailVariant(product, requestedVariantId)!;
   const selectableOptionNames = getSelectableOptionNames(variants);
-  const ctaVariantLabel = (variant.options["Nib Size"] ?? variant.title).split(" ")[0];
   const initialImage = Math.max(0, images.findIndex(({ id }) => id === variant.imageId));
   const [imageIndex, setImageIndex] = useState(initialImage);
   const [zoomed, setZoomed] = useState(false);
@@ -171,14 +171,14 @@ export function ProductDetail({
           {variants.filter(({ available }) => !available).map((option) => (
             <p className="variant-unavailable" key={option.id}>{option.options["Nib Size"] ?? Object.values(option.options).join(" / ")} is unavailable.</p>
           ))}
-          <div className="product-status" aria-label="Product availability and local SKU">
+          <div className="product-status" aria-label={getProductStatusAriaLabel(product)}>
             <p className={variant.available ? "variant-available" : "variant-unavailable"}>
-              {variant.available ? "Available" : "Unavailable"}
+              {getVariantStatusLabel(product, variant)}
             </p>
-            <p className="product-sku">Local catalog SKU: <strong>{variant.sku}</strong></p>
+            <p className="product-sku">{getSkuLabel(product)}: <strong>{variant.sku}</strong></p>
           </div>
-          <button className="primary-cta product-add" type="button" aria-label={`Add ${ctaVariantLabel} to bag`} onClick={(event) => addVariant(variant.id, event.currentTarget)}>
-            Add to bag
+          <button className="primary-cta product-add" type="button" aria-label={getProductAddAriaLabel(product, variant)} onClick={(event) => addVariant(variant.id, event.currentTarget)}>
+            {getProductAddLabel(product)}
           </button>
 
           <section className="product-source-facts">
@@ -187,7 +187,9 @@ export function ProductDetail({
             <h2>Specifications</h2>
             <dl>{product.specifications?.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
             <h2>Source notes</h2>
-            <p>{product.safetyNotes.length ? product.safetyNotes.join(" ") : "No additional source warnings were recorded for this product."}</p>
+            <p>{product.catalogStatus === "local-concept"
+              ? "This local concept preview does not represent stocked inventory."
+              : product.safetyNotes.length ? product.safetyNotes.join(" ") : "No additional source warnings were recorded for this product."}</p>
           </section>
         </article>
       </div>

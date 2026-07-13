@@ -850,6 +850,11 @@ a:focus-visible {
   gap: 14px 24px;
 }
 
+.product-card[data-catalog-status="local-concept"] .stock-chip {
+  border-color: rgba(197, 157, 95, 0.52);
+  color: #f5dfb9;
+}
+
 .footer-status { display: grid; align-content: start; gap: 10px; }
 .site-footer .footer-heading { color: var(--paper); font-size: 13px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 

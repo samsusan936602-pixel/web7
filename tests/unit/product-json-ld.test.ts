@@ -16,7 +16,7 @@ type JsonLdProjection = {
   description: string;
   image: string[];
   brand: { name: string };
-  offers: Array<Record<string, string>>;
+  offers?: Array<Record<string, string>>;
 };
 const { buildProductJsonLd, resolveProductDetailVariant } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`) as {
   buildProductJsonLd: (product: NonNullable<ReturnType<typeof findProductByHandle>>, origin: string) => JsonLdProjection;
@@ -63,6 +63,16 @@ test("omits unsupported commerce and social proof claims", () => {
     "gtin", "inventoryLevel", "compareAtPrice", "priceSpecification",
   ]) assert.equal(json.includes(unsupported), false, unsupported);
   assert.deepEqual(buildProductJsonLd(product, "").image, product.images!.map(({ src }) => src));
+});
+
+test("local concept previews do not emit Offer or inventory availability", () => {
+  const concept = structuredClone(findProductByHandle("limited-edition-the-carousel-fountain-pen-malibu-blush")!);
+  concept.catalogStatus = "local-concept";
+
+  const json = buildProductJsonLd(concept, "https://slowpaper.example");
+
+  assert.equal("offers" in json, false);
+  assert.doesNotMatch(JSON.stringify(json), /InStock|OutOfStock/);
 });
 
 test("rejects non-HTTP origins rather than emitting unsafe image URLs", () => {

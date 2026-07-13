@@ -29,7 +29,7 @@ test("catalog categories report truthful counts and empty states", async ({ page
       );
     } else {
       await expect(shop.locator(".product-card")).toHaveCount(0);
-      await expect(shop.getByText("No approved products are listed in this category yet.", { exact: true })).toBeVisible();
+      await expect(shop.getByText("No preview products are listed in this category yet.", { exact: true })).toBeVisible();
       await expect(shop.getByRole("button", { name: "Browse Fountain Pens", exact: true })).toBeVisible();
     }
   }
@@ -104,10 +104,10 @@ test("the shopping bag is an accessible persistent variant-aware local preview",
   await expect(dialog.getByText("SP-DW-0001-MALIBU-M", { exact: true })).toBeVisible();
   await expect(dialog.locator(".cart-footer strong")).toHaveText("$22.00");
   const checkout = dialog.getByRole("button", {
-    name: "Checkout unavailable",
+    name: "Preview checkout unavailable",
   });
   await expect(checkout).toBeDisabled();
-  await expect(dialog.getByText("Checkout is not enabled in this local preview.", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("Preview only — checkout is not active.", { exact: true })).toBeVisible();
 
   await dialog.getByRole("button", { name: "Increase quantity" }).click();
   await expect(dialog.getByText("2", { exact: true })).toBeVisible();

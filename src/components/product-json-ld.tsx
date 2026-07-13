@@ -8,7 +8,7 @@ type ProductJsonLd = {
   description: string;
   image: string[];
   brand: { "@type": "Brand"; name: string };
-  offers: Array<{
+  offers?: Array<{
     "@type": "Offer";
     sku: string;
     price: string;
@@ -40,13 +40,17 @@ export function resolveProductDetailVariant(
 }
 
 export function buildProductJsonLd(product: Product, origin: string): ProductJsonLd {
-  return {
+  const base: ProductJsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.title,
     description: product.description,
     image: (product.images ?? []).map(({ src }) => joinOrigin(origin, src)),
     brand: { "@type": "Brand", name: product.vendor ?? "" },
+  };
+  if (product.catalogStatus === "local-concept") return base;
+  return {
+    ...base,
     offers: (product.variants ?? []).map((variant) => ({
       "@type": "Offer",
       sku: variant.sku,
