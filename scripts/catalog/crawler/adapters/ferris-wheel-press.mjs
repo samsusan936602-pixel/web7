@@ -58,6 +58,7 @@ export function parseFerrisWheelPressProduct({ html, pageUrl, retrievedAt }) {
   const genericEvidence = extractGenericProduct(html, pageUrl);
   const productType = genericEvidence.fields.productType;
   const productId = genericEvidence.fields.supplierProductId;
+  const hasUnresolvedEvidence = unresolved(genericEvidence);
   let decision = classifyFerrisProduct({
     productType,
     title: genericEvidence.fields.title,
@@ -65,7 +66,7 @@ export function parseFerrisWheelPressProduct({ html, pageUrl, retrievedAt }) {
     tags: genericEvidence.fields.tags,
     url: pageUrl
   });
-  if (unresolved(genericEvidence) || !genericEvidence.fields.title || !productId) {
+  if (hasUnresolvedEvidence || !genericEvidence.fields.title || !productId) {
     decision = {
       status: 'needs-input', category: null, sourceType: productType,
       reason: 'unresolved-generic-evidence', observations: decision.observations
@@ -84,6 +85,7 @@ export function parseFerrisWheelPressProduct({ html, pageUrl, retrievedAt }) {
   return {
     status: decision.status,
     category: decision.category,
+    mediaEligible: Boolean(decision.category && !hasUnresolvedEvidence && genericEvidence.fields.title && productId && genericEvidence.images.length > 0),
     decision,
     supplier: { name: 'Ferris Wheel Press', productId },
     source: { url: pageUrl, retrievedAt },

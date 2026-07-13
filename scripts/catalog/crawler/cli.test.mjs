@@ -80,26 +80,26 @@ test("offline crawl runs discovery, parse, eligible media, revisions, checkpoint
     saveCheckpoint: async (value) => { Object.assign(state, structuredClone(value)); calls.push("checkpoint"); },
     discover: async () => ["https://example/products/own", "https://example/products/licensed"],
     fetchProduct: async (url) => `<html>${url}</html>`,
-    parseProduct: (_html, url) => ({ id: url.split("/").at(-1), status: url.endsWith("licensed") ? "blocked" : "reviewable",
-      reasons: url.endsWith("licensed") ? ["licensed-or-third-party-ip"] : [], images: url.endsWith("own") ? ["https://img/own.jpg"] : [] }),
+    parseProduct: (_html, url) => ({ id: url.split("/").at(-1), status: url.endsWith("licensed") ? "needs-input" : "reviewable",
+      mediaEligible: true, reasons: [], images: [`https://img/${url.split("/").at(-1)}.jpg`] }),
     downloadMedia: async (image, id, binding) => {
-      assert.deepEqual(binding, { productUrl: "https://example/products/own",
-        imageEvidence: { productUrl: "https://example/products/own", sourceUrl: image } });
+      const productUrl = `https://example/products/${id}`;
+      assert.deepEqual(binding, { productUrl, imageEvidence: { productUrl, sourceUrl: image } });
       calls.push(`media:${id}`); return { candidatePath: "media/a.jpg", sha256: "a".repeat(64) };
     },
     buildCandidate: ({ parsed, media }) => ({ source: "ferris-wheel-press", id: parsed.id, status: parsed.status,
       reasons: parsed.reasons, evidence: [{ field: "product" }], product: { images: media } }),
     writeRevision: async (candidate) => { calls.push(`revision:${candidate.id}`); return { revision: candidate.id }; },
-    writeManifest: async (records) => { calls.push(`manifest:${records.length}`); return { reviewable: 1, "needs-input": 0, blocked: 1 }; },
+    writeManifest: async (records) => { calls.push(`manifest:${records.length}`); return { reviewable: 1, "needs-input": 1, blocked: 0 }; },
     importApproved: async () => { throw new Error("crawl imported"); },
   } });
-  assert.deepEqual(result, { discovered: 2, written: 2, blocked: 1, failed: 0,
-    summary: { reviewable: 1, "needs-input": 0, blocked: 1 } });
-  assert.deepEqual(calls.filter((x) => x.startsWith("media")), ["media:own"]);
+  assert.deepEqual(result, { discovered: 2, written: 2, blocked: 0, failed: 0,
+    summary: { reviewable: 1, "needs-input": 1, blocked: 0 } });
+  assert.deepEqual(calls.filter((x) => x.startsWith("media")), ["media:licensed", "media:own"]);
   assert.equal(state.completed.length, 2);
 });
 
-test("real candidate builder retains source facts and fails absent specifications media rights closed", () => {
+test("real candidate builder retains source facts and fails absent specifications and media closed", () => {
   assert.equal(typeof cliModule.buildCandidateArtifact, "function");
   const url = "https://ferriswheelpress.com/products/source-backed";
   const variant = { id: 101, title: "Fine", sku: "PEN-F", options: { Nib: "Fine" },
@@ -128,8 +128,70 @@ test("real candidate builder retains source facts and fails absent specification
   assert.equal(candidate.evidence.some(({ field }) => field === "title"), true);
   assert.equal(candidate.evidence.some(({ field }) => field === "variants"), true);
   assert.equal(candidate.evidence.some(({ field }) => field === "rights"), false);
-  assert.match(candidate.reasons.join(" "), /specification|media|rights/i);
-  assert.equal(candidate.reasons.some((reason) => reason.includes("rights")), true);
+  assert.match(candidate.reasons.join(" "), /specification|media/i);
+  assert.equal(candidate.reasons.some((reason) => reason.includes("rights")), false);
+});
+
+function completeParsedProduct() {
+  const variant = { id: 101, title: "Fine", sku: "PEN-F", options: { Nib: "Fine" },
+    price: 2200, priceScale: "minor", currency: "USD", available: true };
+  return {
+    id: "SUP-1", status: "reviewable", reasons: [], category: "Fountain Pens",
+    supplier: { productId: "SUP-1" }, source: { retrievedAt: "2026-07-14T00:00:00.000Z" },
+    product: { title: "Source Backed Pen", description: null, variants: [variant],
+      specifications: [{ name: "Material", value: "Resin" }], images: [] },
+    specificationEvidence: [{ source: "product-page", value: "Resin" }],
+    genericEvidence: { evidence: {
+      supplierProductId: [{ source: "embedded-json", value: "SUP-1" }],
+      title: [{ source: "embedded-json", value: "Source Backed Pen" }],
+      variants: [{ source: "embedded-json", value: variant }],
+      options: [{ source: "embedded-json", value: { name: "Nib", values: ["Fine"] } }]
+    } }
+  };
+}
+
+const reviewedUnverifiedImage = {
+  candidatePath: "media/unverified.jpg",
+  sourceUrl: "https://cdn.shopify.com/s/files/1/0001/unverified.jpg",
+  mimeType: "image/jpeg",
+  width: 2400,
+  height: 1800,
+  sha256: "a".repeat(64),
+  status: "eligible",
+  rightsBasis: "unverified",
+  visualReview: "passed",
+  semanticMatch: "exact-product",
+  watermark: false,
+  reviewer: "codex-image-review-2026-07-14",
+  reviewedAt: "2026-07-14T00:00:00.000Z",
+  reviewReason: "Exact product hero image; sharp 2400 x 1800 original with no visible watermark."
+};
+
+test("candidate builder retains reviewed unverified image provenance without fabricating rights evidence", () => {
+  const url = "https://ferriswheelpress.com/products/source-backed";
+  const candidate = cliModule.buildCandidateArtifact({ parsed: completeParsedProduct(), media: [reviewedUnverifiedImage], url,
+    sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
+  assert.equal(candidate.status, "reviewable");
+  assert.equal(candidate.product.images[0].rightsBasis, "unverified");
+  assert.deepEqual(candidate.evidence.filter(({ field }) => field === "image"), [
+    { field: "image", productUrl: url, url: reviewedUnverifiedImage.sourceUrl }
+  ]);
+  assert.equal(candidate.evidence.some(({ field }) => field === "rights"), false);
+  assert.equal(candidate.reasons.some((reason) => reason.includes("rights")), false);
+});
+
+test("candidate builder keeps pending or low-resolution media out of review", () => {
+  for (const image of [
+    { ...reviewedUnverifiedImage, visualReview: "pending", semanticMatch: "pending", watermark: null,
+      reviewer: undefined, reviewedAt: undefined, reviewReason: undefined },
+    { ...reviewedUnverifiedImage, status: "blocked" }
+  ]) {
+    const candidate = cliModule.buildCandidateArtifact({ parsed: completeParsedProduct(), media: [image],
+      url: "https://ferriswheelpress.com/products/source-backed", sourceName: "ferris-wheel-press",
+      sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
+    assert.equal(candidate.status, "needs-input");
+    assert.equal(candidate.reasons.includes("missing-source-image-review-evidence"), true);
+  }
 });
 
 test("offline crawl resumes idempotently and records a per-product failure", async () => {

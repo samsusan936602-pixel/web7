@@ -7,6 +7,7 @@ import { isRobotsAllowed } from "./robots.mjs";
 import { createFetcher } from "./fetcher.mjs";
 import { discoverProductUrls } from "./discover.mjs";
 import { parseFerrisWheelPressProduct } from "./adapters/ferris-wheel-press.mjs";
+import { downloadCandidateImage } from "./media.mjs";
 import { readCurrentCandidate, writeCandidateRevision, canonicalJson } from "./candidate-store.mjs";
 import { buildReviewManifest } from "./review.mjs";
 import { importApprovedCandidates } from "./import-local.mjs";
@@ -89,7 +90,7 @@ export async function orchestrateCrawl({ sourceName, deps }) {
       const html = await deps.fetchProduct(url);
       const parsed = await deps.parseProduct(html, url);
       const media = [];
-      if (parsed.status === "reviewable") {
+      if (parsed.mediaEligible === true) {
         for (const image of parsed.images ?? []) {
           const sourceUrl = typeof image === "string" ? image : image?.url;
           media.push(await deps.downloadMedia(image, parsed.id, {
@@ -143,16 +144,39 @@ export function buildCandidateArtifact({ parsed, media, url, sourceName, sourceP
   if (specifications.length > 0 && Array.isArray(parsed.specificationEvidence) && parsed.specificationEvidence.length > 0) {
     evidence.push({ field: "specifications", url, value: structuredClone(specifications), provenance: structuredClone(parsed.specificationEvidence) });
   }
+  const canonicalRightsReference = (image) => {
+    if (typeof image.rightsReferenceUrl !== "string") return null;
+    try {
+      const canonical = new URL(image.rightsReferenceUrl).href;
+      return canonical === image.rightsReferenceUrl && canonical !== image.sourceUrl && canonical !== url ? canonical : null;
+    } catch { return null; }
+  };
   for (const image of images) {
     if (typeof image.sourceUrl === "string") evidence.push({ field: "image", productUrl: url, url: image.sourceUrl });
-    if (typeof image.rightsBasis === "string" && typeof image.rightsReferenceUrl === "string") {
-      evidence.push({ field: "rights", url: image.sourceUrl, basis: image.rightsBasis, referenceUrl: image.rightsReferenceUrl });
+    const rightsReferenceUrl = canonicalRightsReference(image);
+    if (image.rightsBasis !== "unverified" && rightsReferenceUrl) {
+      evidence.push({ field: "rights", url: image.sourceUrl, basis: image.rightsBasis, referenceUrl: rightsReferenceUrl });
     }
   }
   const required = ["identity", "title", "options", "variants", "specifications"];
   const missing = required.filter((field) => !evidence.some((item) => item.field === field));
-  if (images.length === 0) missing.push("media", "rights");
-  else if (images.some((image) => !image.rightsBasis || !image.rightsReferenceUrl)) missing.push("rights");
+  const reviewed = images.every((image) =>
+    image.status === "eligible" &&
+    image.visualReview === "passed" &&
+    image.semanticMatch === "exact-product" &&
+    image.watermark === false &&
+    typeof image.reviewer === "string" && image.reviewer.trim() &&
+    Number.isFinite(Date.parse(image.reviewedAt)) &&
+    typeof image.reviewReason === "string" && image.reviewReason.trim()
+  );
+  if (images.length === 0) missing.push("media");
+  else if (!reviewed) missing.push("image-review");
+  const supportedRights = new Set(["unverified", "supplier-authorized", "manufacturer-authorized", "licensed-library", "merchant-owned"]);
+  const invalidRights = images.some((image) =>
+    !supportedRights.has(image.rightsBasis) ||
+    (image.rightsBasis !== "unverified" && !canonicalRightsReference(image))
+  );
+  if (invalidRights) missing.push("rights");
   const status = parsed.status === "blocked" ? "blocked" : parsed.status === "reviewable" && missing.length === 0 ? "reviewable" : "needs-input";
   const reasons = status === "blocked" ? [...new Set(parsed.reasons ?? [parsed.decision?.reason].filter(Boolean))]
     : status === "needs-input" ? [...new Set([...(parsed.reasons ?? []), ...missing.map((field) => `missing-source-${field}-evidence`)])]
@@ -194,10 +218,32 @@ async function defaultCrawl({ source: sourceName }) {
       return fetchPage(url, source); },
     parseProduct: (html, url) => { const parsed = parseFerrisWheelPressProduct({ html, pageUrl: url, retrievedAt: new Date().toISOString() });
       if (!parsed.product.title || !parsed.supplier.productId) throw new Error("unexpected product structure");
-      if (parsed.status === "reviewable") parsed = { ...parsed, status: "needs-input",
-        decision: { ...parsed.decision, reason: "missing-verified-candidate-media" } };
       return { ...parsed, id: String(parsed.supplier.productId), images: parsed.product.images }; },
-    downloadMedia: async () => { throw new Error("verified shared-scheduler media transport is unavailable"); },
+    downloadMedia: async (image, id, binding) => {
+      await new Promise((resolve) => setTimeout(resolve, source.delay));
+      const sourceUrl = typeof image === "string" ? image : image.url;
+      const revisionRoot = path.join(candidateRoot, sourceName, String(id), "revisions");
+      await mkdir(revisionRoot, { recursive: true });
+      const downloaded = await downloadCandidateImage({
+        url: sourceUrl,
+        productUrl: binding.productUrl,
+        imageEvidence: binding.imageEvidence,
+        candidateRoot: revisionRoot,
+        destination: "media"
+      });
+      const { mime, ...normalized } = downloaded;
+      return {
+        ...normalized,
+        mimeType: mime,
+        candidatePath: path.relative(revisionRoot, downloaded.candidatePath).replaceAll("\\", "/"),
+        sourceUrl,
+        sourceProductUrl: binding.productUrl,
+        rightsBasis: "unverified",
+        visualReview: "pending",
+        semanticMatch: "pending",
+        watermark: null
+      };
+    },
     buildCandidate: (context) => buildCandidateArtifact({ ...context, sourceName, sourcePolicy }),
     writeRevision: (candidate) => writeCandidateRevision(candidate, candidateRoot),
     writeManifest: async () => defaultManifest(),
