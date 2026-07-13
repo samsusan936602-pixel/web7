@@ -61,9 +61,88 @@ function abortable(promise, signal) {
   });
 }
 
-async function defaultResolver(hostname) {
-  return dnsLookup(hostname, { all: true, verbatim: true });
+function isBenchmarkFakeAddress(address) {
+  if (isIP(address) !== 4) return false;
+  const [first, second] = address.split(".").map(Number);
+  return first === 198 && (second === 18 || second === 19);
 }
+
+async function cancelResponseBody(response, reason) {
+  try { await response?.body?.cancel(reason); } catch {}
+}
+
+async function readBoundedResponseText(response, maximumBytes, signal) {
+  if (!response.body) throw new Error("Trusted DNS-over-HTTPS response has no body");
+  const reader = response.body.getReader();
+  const chunks = [];
+  let total = 0;
+  let cancelled = false;
+  try {
+    for (;;) {
+      const read = reader.read();
+      const { done, value } = signal ? await abortable(read, signal) : await read;
+      if (done) break;
+      if (!(value instanceof Uint8Array)) throw new Error("Trusted DNS-over-HTTPS response body is invalid");
+      total += value.byteLength;
+      if (total > maximumBytes) {
+        cancelled = true;
+        await reader.cancel("Trusted DNS-over-HTTPS response is too large");
+        throw new Error("Trusted DNS-over-HTTPS response is too large");
+      }
+      chunks.push(Buffer.from(value));
+    }
+  } catch (error) {
+    if (!cancelled) {
+      try { await reader.cancel(error); } catch {}
+    }
+    throw error;
+  } finally {
+    reader.releaseLock();
+  }
+  return Buffer.concat(chunks, total).toString("utf8");
+}
+
+async function queryCloudflareDoh(hostname, type, fetchImpl, signal) {
+  const url = new URL("https://cloudflare-dns.com/dns-query");
+  url.searchParams.set("name", hostname);
+  url.searchParams.set("type", type);
+  const response = await fetchImpl(url, { headers: { accept: "application/dns-json" }, signal });
+  if (!response?.ok || !String(response.headers?.get("content-type") ?? "").toLowerCase().startsWith("application/dns-json")) {
+    await cancelResponseBody(response, "Trusted DNS-over-HTTPS request failed");
+    throw new Error("Trusted DNS-over-HTTPS request failed");
+  }
+  const declaredLength = Number(response.headers.get("content-length"));
+  if (Number.isFinite(declaredLength) && declaredLength > 64 * 1024) {
+    await cancelResponseBody(response, "Trusted DNS-over-HTTPS response is too large");
+    throw new Error("Trusted DNS-over-HTTPS response is too large");
+  }
+  const text = await readBoundedResponseText(response, 64 * 1024, signal);
+  const payload = JSON.parse(text);
+  if (!payload || typeof payload !== "object" || Array.isArray(payload) || payload.Status !== 0 || payload.TC === true) {
+    throw new Error("Trusted DNS-over-HTTPS response is invalid");
+  }
+  const answers = Array.isArray(payload.Answer) ? payload.Answer : [];
+  const expectedType = type === "A" ? 1 : 28;
+  const expectedFamily = type === "A" ? 4 : 6;
+  return answers.flatMap((answer) => answer && typeof answer === "object" && !Array.isArray(answer) &&
+    answer.type === expectedType && isIP(answer.data) === expectedFamily
+    ? [{ address: answer.data, family: expectedFamily }] : []);
+}
+
+export function createDefaultResolver({ lookup = dnsLookup, fetchImpl = fetch } = {}) {
+  if (typeof lookup !== "function" || typeof fetchImpl !== "function") throw new TypeError("DNS resolver dependencies must be functions");
+  return async (hostname, { signal } = {}) => {
+    const systemAnswers = await lookup(hostname, { all: true, verbatim: true });
+    if (!Array.isArray(systemAnswers) || systemAnswers.length === 0 ||
+        !systemAnswers.every(({ address }) => isBenchmarkFakeAddress(address))) return systemAnswers;
+    const answers = [];
+    for (const type of ["A", "AAAA"]) answers.push(...await queryCloudflareDoh(hostname, type, fetchImpl, signal));
+    if (answers.length === 0) throw new Error("Trusted DNS-over-HTTPS returned no addresses");
+    return answers;
+  };
+}
+
+const defaultResolver = createDefaultResolver();
 
 async function defaultTransport({ url, address, family, signal }) {
   const client = url.protocol === "https:" ? https : http;

@@ -26,6 +26,7 @@ test("loads the configured Ferris Wheel Press collection", async () => {
       media: [
         { host: "cdn.shopify.com", pathPrefix: "/s/files/" },
         { host: "ferriswheelpress.com", pathPrefix: "/cdn/shop/files/" },
+        { host: "ferriswheelpress.com", pathPrefix: "/cdn/shop/products/" },
       ],
     },
   ]);
@@ -101,6 +102,8 @@ test("accepts only the reviewed Ferris media hosts and exact paths", async () =>
     "https://cdn.shopify.com/s/files/1/0001/product.jpg?v=1");
   assert.equal(registryModule.resolveAllowedMediaUrl("https://ferriswheelpress.com/cdn/shop/files/product.jpg?v=1", source.media).href,
     "https://ferriswheelpress.com/cdn/shop/files/product.jpg?v=1");
+  assert.equal(registryModule.resolveAllowedMediaUrl("https://ferriswheelpress.com/cdn/shop/products/product.jpg?v=1", source.media).href,
+    "https://ferriswheelpress.com/cdn/shop/products/product.jpg?v=1");
   for (const value of [
     "https://cdn.shopify.com.evil.example/s/files/1/0001/product.jpg",
     "https://shopify.com/s/files/1/0001/product.jpg",
@@ -109,6 +112,7 @@ test("accepts only the reviewed Ferris media hosts and exact paths", async () =>
     "https://ferriswheelpress.com.evil.example/cdn/shop/files/product.jpg",
     "https://ferriswheelpress.com:444/cdn/shop/files/product.jpg",
     "https://ferriswheelpress.com/cdn/shop/files-archive/product.jpg",
+    "https://ferriswheelpress.com/cdn/shop/products-archive/product.jpg",
     "https://ferriswheelpress.com/cdn/files/product.jpg"
   ]) assert.throws(() => registryModule.resolveAllowedMediaUrl(value, source.media), /media|policy|allowlist|path|host/i);
 });

@@ -8,6 +8,7 @@ import test from "node:test";
 import sharp from "sharp";
 
 import { downloadCandidateImage } from "./media.mjs";
+const mediaModule = await import("./media.mjs");
 
 const fixtures = path.join(import.meta.dirname, "fixtures", "media");
 const clearBytes = await readFile(path.join(fixtures, "clear-product.jpg"));
@@ -90,6 +91,80 @@ test("validates DNS before contact and pins the validated address", async (t) =>
   } });
   assert.equal(seen[0].address, "93.184.216.34");
   assert.equal(seen[0].family, 4);
+});
+
+test("falls back to trusted DoH only for system benchmark fake-IP answers", async () => {
+  assert.equal(typeof mediaModule.createDefaultResolver, "function");
+  const queries = [];
+  const resolver = mediaModule.createDefaultResolver({
+    lookup: async () => [{ address: "198.18.0.81", family: 4 }],
+    fetchImpl: async (url, options) => {
+      queries.push({ url: url.href, accept: options.headers.accept });
+      const type = url.searchParams.get("type");
+      const payload = type === "A"
+        ? { Status: 0, TC: false, Answer: [{ name: "shop.example.", type: 1, TTL: 60, data: "93.184.216.34" }] }
+        : { Status: 0, TC: false, Authority: [] };
+      return new Response(JSON.stringify(payload), { status: 200, headers: { "content-type": "application/dns-json" } });
+    }
+  });
+  assert.deepEqual(await resolver("shop.example", {}), [{ address: "93.184.216.34", family: 4 }]);
+  assert.deepEqual(queries, [
+    { url: "https://cloudflare-dns.com/dns-query?name=shop.example&type=A", accept: "application/dns-json" },
+    { url: "https://cloudflare-dns.com/dns-query?name=shop.example&type=AAAA", accept: "application/dns-json" }
+  ]);
+
+  let fallbackCalls = 0;
+  const privateResolver = mediaModule.createDefaultResolver({
+    lookup: async () => [{ address: "10.0.0.7", family: 4 }],
+    fetchImpl: async () => { fallbackCalls++; throw new Error("must not call DoH"); }
+  });
+  assert.deepEqual(await privateResolver("internal.example", {}), [{ address: "10.0.0.7", family: 4 }]);
+  assert.equal(fallbackCalls, 0);
+});
+
+test("bounds and cancels a chunked trusted DoH response before buffering it", async () => {
+  let cancelled = false;
+  const queryTypes = [];
+  const resolver = mediaModule.createDefaultResolver({
+    lookup: async () => [{ address: "198.18.0.81", family: 4 }],
+    fetchImpl: async (url) => {
+      queryTypes.push(url.searchParams.get("type"));
+      if (url.searchParams.get("type") === "AAAA") {
+        return new Response(JSON.stringify({ Status: 0, TC: false, Authority: [] }), {
+          status: 200, headers: { "content-type": "application/dns-json" }
+        });
+      }
+      return new Response(new ReadableStream({
+        start(controller) {
+          controller.enqueue(new Uint8Array(40 * 1024));
+          controller.enqueue(new Uint8Array(40 * 1024));
+          controller.enqueue(new Uint8Array(40 * 1024));
+        },
+        cancel() { cancelled = true; }
+      }), { status: 200, headers: { "content-type": "application/dns-json" } });
+    }
+  });
+
+  await assert.rejects(resolver("shop.example", {}), /too large/i);
+  assert.equal(cancelled, true);
+  assert.deepEqual(queryTypes, ["A"]);
+});
+
+test("rejects private trusted DoH answers before media transport", async (t) => {
+  const paths = await sandbox(t);
+  let contacts = 0;
+  const resolver = mediaModule.createDefaultResolver({
+    lookup: async () => [{ address: "198.18.0.81", family: 4 }],
+    fetchImpl: async (url) => new Response(JSON.stringify(url.searchParams.get("type") === "A"
+      ? { Status: 0, TC: false, Answer: [{ name: "cdn.example.", type: 1, TTL: 60, data: "10.0.0.7" }] }
+      : { Status: 0, TC: false, Authority: [] }), {
+      status: 200, headers: { "content-type": "application/dns-json" }
+    })
+  });
+  await assert.rejects(downloadCandidateImage({ ...options(paths), resolver,
+    transport: async () => { contacts++; return response(clearBytes); }
+  }), /public.*address/i);
+  assert.equal(contacts, 0);
 });
 
 test("rejects reserved IPv4 and IPv6 DNS answers before contact", async (t) => {
