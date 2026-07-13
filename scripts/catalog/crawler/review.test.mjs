@@ -188,6 +188,21 @@ test("requires complete passed review metadata for unverified images", () => {
   }
 });
 
+for (const [label, reviewedAt] of [
+  ["date-only reviewed timestamp", "2026-07-14"],
+  ["offset reviewed timestamp", "2026-07-14T08:00:00+08:00"],
+  ["locale reviewed timestamp", "July 14, 2026 00:00:00 UTC"],
+  ["numeric zero reviewed timestamp", 0],
+  ["numeric year reviewed timestamp", 2026]
+]) {
+  test(`rejects ${label}`, () => {
+    const value = reviewedUnverifiedRecord();
+    value.candidate.product.images[0].reviewedAt = reviewedAt;
+    value.revision = revision(value.candidate);
+    assert.throws(() => buildReviewManifest([value]), /canonical|date|timestamp|reviewed/i);
+  });
+}
+
 test("rejects contradictory authorization evidence on unverified images", () => {
   const value = reviewedUnverifiedRecord();
   value.candidate.evidence.push({

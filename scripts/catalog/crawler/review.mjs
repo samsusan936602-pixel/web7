@@ -174,10 +174,13 @@ export function assertSourceBackedCandidate(candidate, sourcePolicy) {
       if (image.visualReview !== "passed" || image.semanticMatch !== "exact-product" || image.watermark !== false) {
         throw new Error("unverified image requires passed exact-product visual review and watermark review");
       }
+      const reviewedAt = image.reviewedAt;
+      const reviewedAtTime = typeof reviewedAt === "string" ? Date.parse(reviewedAt) : Number.NaN;
       if (typeof image.reviewer !== "string" || !image.reviewer.trim() ||
-          !Number.isFinite(Date.parse(image.reviewedAt)) ||
+          !Object.hasOwn(image, "reviewedAt") || !Number.isFinite(reviewedAtTime) ||
+          new Date(reviewedAtTime).toISOString() !== reviewedAt ||
           typeof image.reviewReason !== "string" || !image.reviewReason.trim()) {
-        throw new Error("unverified image review requires reviewer, reviewed date, and reason");
+        throw new Error("unverified image review requires reviewer, canonical reviewed timestamp, and reason");
       }
       continue;
     }
