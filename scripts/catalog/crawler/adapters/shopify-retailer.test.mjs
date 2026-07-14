@@ -111,6 +111,28 @@ test('fails closed on inconsistent variant collections across repeated product r
   assert.equal(result.mediaEligible, false);
 });
 
+test('fails closed when a repeated matching product root has an empty variant collection', () => {
+  const complete = product({ options: [], variants: [
+    { id: 950002, title: 'Complete', sku: 'TEST-ROOT-COMPLETE' }
+  ] });
+  const empty = product({ options: [], variants: [] });
+  const result = parseShopifyRetailProduct({ html: shopify(complete) + shopify(empty), pageUrl, retrievedAt });
+  assert.equal(result.status, 'needs-input');
+  assert.equal(result.decision.reason, 'unresolved-generic-evidence');
+  assert.equal(result.mediaEligible, false);
+});
+
+test('fails closed when a repeated matching product root has a malformed variant collection', () => {
+  const complete = product({ options: [], variants: [
+    { id: 950002, title: 'Complete', sku: 'TEST-ROOT-COMPLETE' }
+  ] });
+  const malformed = product({ options: [], variants: 'malformed' });
+  const result = parseShopifyRetailProduct({ html: shopify(complete) + shopify(malformed), pageUrl, retrievedAt });
+  assert.equal(result.status, 'needs-input');
+  assert.equal(result.decision.reason, 'unresolved-generic-evidence');
+  assert.equal(result.mediaEligible, false);
+});
+
 test('keeps only images individually bound to the requested product', () => {
   const unrelated = `<script type="application/ld+json">${JSON.stringify({ '@type': 'Product', name: 'Other Product',
     image: 'https://retailer.example/cdn/shop/files/other-product.jpg' })}</script>`;

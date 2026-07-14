@@ -37,16 +37,25 @@ function variantFingerprint(value) {
   ]);
 }
 
-function hasInconsistentVariantCollections(generic) {
-  const collections = new Map();
-  for (const item of generic.evidence?.variants ?? []) {
-    const root = typeof item.path === 'string' ? item.path.replace(/\.variants\[\d+\]$/, '.variants') : null;
-    const fingerprint = variantFingerprint(item.value);
-    if (root === null || fingerprint === null) return true;
-    const collection = collections.get(root) ?? [];
-    collection.push(fingerprint);
-    collections.set(root, collection);
+function hasInvalidVariantCollections(generic, productId) {
+  if (productId === null) return true;
+  const roots = new Set();
+  for (const item of generic.evidence?.supplierProductId ?? []) {
+    const root = typeof item.path === 'string' && canonicalSupplierProductId(item.value) === productId
+      ? item.path.replace(/\.id$/, '') : null;
+    if (root !== null) roots.add(root);
   }
+  if (roots.size === 0) return true;
+  const collections = new Map();
+  for (const root of roots) collections.set(root, []);
+  for (const item of generic.evidence?.variants ?? []) {
+    const root = typeof item.path === 'string' ? item.path.replace(/\.variants\[\d+\]$/, '') : null;
+    const fingerprint = variantFingerprint(item.value);
+    if (root === null || fingerprint === null || !collections.has(root)) return true;
+    const collection = collections.get(root);
+    collection.push(fingerprint);
+  }
+  if ([...collections.values()].some((collection) => collection.length === 0)) return true;
   const identities = new Set([...collections.values()].map((collection) => JSON.stringify([...collection].sort())));
   return identities.size > 1;
 }
@@ -64,7 +73,7 @@ export function parseShopifyRetailProduct({ html, pageUrl, retrievedAt }) {
     if (id === null || variantIds.has(id) || typeof variant.title !== 'string' || !variant.title.trim()) return true;
     variantIds.add(id);
     return false;
-  }) || hasInconsistentVariantCollections(genericEvidence);
+  }) || hasInvalidVariantCollections(genericEvidence, canonicalProductId);
   const canonicalPageUrl = new URL(pageUrl).href;
   const boundImages = genericEvidence.images.filter((image) => image.productUrl === canonicalPageUrl ||
     (canonicalProductId !== null && canonicalSupplierProductId(image.supplierProductId) === canonicalProductId));
