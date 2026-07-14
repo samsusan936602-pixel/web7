@@ -2,7 +2,7 @@
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
-import { createSourcePolicySnapshot, loadSourceRegistry } from "./source-registry.mjs";
+import { createSourcePolicySnapshot, loadSourceRegistry, resolveAllowedUrl } from "./source-registry.mjs";
 import { isRobotsAllowed } from "./robots.mjs";
 import { createFetcher } from "./fetcher.mjs";
 import { discoverProductUrls } from "./discover.mjs";
@@ -175,6 +175,16 @@ export function crawlerCheckpointValue({ passthrough = {}, discovery, discoveryV
   };
 }
 
+function resumedProductCount(checkpoint, source) {
+  const products = [...(checkpoint?.productUrls ?? []), ...(checkpoint?.products ?? [])].map((rawUrl) => {
+    const url = resolveAllowedUrl(rawUrl, source);
+    if (!url.pathname.startsWith(source.productPrefix)) throw new Error("Checkpoint product is not an allowlisted product URL");
+    url.search = "";
+    return url.href;
+  });
+  return new Set(products).size;
+}
+
 function normalizeMediaAuditEvent(event) {
   if (!event || typeof event !== "object" || Array.isArray(event) || Object.getPrototypeOf(event) !== Object.prototype ||
       !["attempt", "response", "rejected"].includes(event.phase) || typeof event.host !== "string" || !event.host ||
@@ -293,9 +303,12 @@ async function defaultCrawl({ source: sourceName }, root = ROOT, runtime = {}) {
   const robotsText = await fetchPage(`https://${source.host}${source.robots}`, source);
   if (!isRobotsAllowed(robotsText, USER_AGENT, source.collection)) throw new Error("robots denied collection path");
   const candidateRoot = path.join(root, "data/catalog/candidates");
-  const productLimit = source.completionPolicy === "target-bounded"
+  const remainingTarget = source.completionPolicy === "target-bounded"
     ? Math.max(0, 200 - await verifiedCandidateCount(candidateRoot))
     : undefined;
+  const productLimit = remainingTarget === undefined
+    ? undefined
+    : resumedProductCount(loaded.discovery, source) + remainingTarget;
   const discoverySource = source.pagination?.mode === "page"
     ? { ...source, pagination: { ...source.pagination, mode: "shopify-cursor" } }
     : source;

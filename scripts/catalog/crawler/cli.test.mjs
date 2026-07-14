@@ -55,16 +55,18 @@ async function seedVerifiedCandidates(root, count) {
   }, candidateRoot)));
 }
 
-async function runBoundedAtlasCrawl(t, { verifiedCount, products }) {
+async function runBoundedAtlasCrawl(t, { verifiedCount, products, checkpointProducts = [], secondPageProducts = [] }) {
   const root = await mkdtemp(path.join(os.tmpdir(), "crawler-atlas-budget-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(path.join(root, "data/catalog"), { recursive: true });
   await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [atlasSource] }));
   await seedVerifiedCandidates(root, verifiedCount);
-  const productUrls = products.map((id) => `https://www.atlasstationers.com/products/${id}`);
+  const productUrls = [...checkpointProducts, ...products, ...secondPageProducts]
+    .map((id) => `https://www.atlasstationers.com/products/${id}`);
   const checkpointPath = path.join(root, "data/catalog/crawler-checkpoints/atlas-stationers.json");
   await saveCrawlerCheckpoint({ path: checkpointPath, value: {
-    discovery: { version: 1, visitedPages: [], productUrls: [] },
+    discovery: { version: 1, visitedPages: [], productUrls: checkpointProducts
+      .map((id) => `https://www.atlasstationers.com/products/${id}`) },
     crawl: { completed: productUrls, failures: [], mediaRequests: [] }, requests: [],
   } });
   const requested = [];
@@ -74,6 +76,10 @@ async function runBoundedAtlasCrawl(t, { verifiedCount, products }) {
     if (url.endsWith("/collections/all")) return new Response([
       ...products.map((id) => `<a href="/products/${id}">${id}</a>`),
       '<a href="/collections/all?page=2">2</a>',
+    ].join("\n"), { status: 200 });
+    if (url.endsWith("/collections/all?page=2")) return new Response([
+      ...secondPageProducts.map((id) => `<a href="/products/${id}">${id}</a>`),
+      '<a href="/collections/all?page=3">3</a>',
     ].join("\n"), { status: 200 });
     assert.fail(`unexpected request: ${url}`);
   };
@@ -114,6 +120,25 @@ test("target-bounded Atlas stops after the completed page that reaches 200 aggre
   assert.equal(requested.includes("https://www.atlasstationers.com/collections/all?page=2"), false);
   assert.equal(checkpoint.discovery.productUrls.length, 50);
   assert.equal(checkpoint.discovery.nextPage, "https://www.atlasstationers.com/collections/all?page=2");
+});
+
+test("resumed discovered-only URLs do not consume the verified-candidate discovery budget", async (t) => {
+  const checkpointProducts = Array.from({ length: 49 }, (_, index) => `resumed-${String(index).padStart(2, "0")}`);
+  const secondPageProducts = ["page-one-new", ...Array.from({ length: 49 }, (_, index) => `page-two-${String(index).padStart(2, "0")}`)];
+  const { result, requested, checkpoint } = await runBoundedAtlasCrawl(t, {
+    verifiedCount: 150,
+    checkpointProducts,
+    products: ["page-one-new", "resumed-00"],
+    secondPageProducts,
+  });
+  assert.equal(result.exitCode, 0, result.summary);
+  assert.deepEqual(requested, [
+    "https://www.atlasstationers.com/robots.txt",
+    "https://www.atlasstationers.com/collections/all",
+    "https://www.atlasstationers.com/collections/all?page=2",
+  ]);
+  assert.equal(checkpoint.discovery.productUrls.length, 99);
+  assert.equal(checkpoint.discovery.nextPage, "https://www.atlasstationers.com/collections/all?page=3");
 });
 
 test("candidate budgets count only revisions verified by readCurrentCandidate", async (t) => {
