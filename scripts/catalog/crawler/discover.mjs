@@ -1,5 +1,6 @@
 import { resolveAllowedUrl } from "./source-registry.mjs";
 import { isRobotsAllowed } from "./robots.mjs";
+import { decodeSafeProductHandle } from "./shopify-product-url.mjs";
 
 function anchors(html) {
   const found = [];
@@ -32,9 +33,7 @@ function canonicalProduct(href, base, source) {
     const collectionProductPrefix = `${source.collection}${source.productPrefix}`;
     if (url.pathname.startsWith(collectionProductPrefix)) {
       const handle = url.pathname.slice(collectionProductPrefix.length);
-      const decodedHandle = decodeURIComponent(handle);
-      if (!handle || handle.includes("/") || decodedHandle.includes("/") || decodedHandle.includes("\\") ||
-          decodedHandle === "." || decodedHandle === ".." || url.username || url.password || url.hash || url.search) return null;
+      if (decodeSafeProductHandle(handle) === null || url.username || url.password || url.hash || url.search) return null;
       url = new URL(`${source.productPrefix}${handle}`, url.origin);
     }
     url.search = "";

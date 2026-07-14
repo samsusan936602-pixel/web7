@@ -33,6 +33,12 @@ test("canonicalizes only exact collection-scoped product aliases and deduplicate
     '<a href="https://user@example.com/collections/all/products/credentialed">credentials</a>',
     '<a href="/collections/all/products/fragmented#details">fragment</a>',
     '<a href="/collections/all/products/queried?private=1">query</a>',
+    '<a href="/collections/all/products/single%2Fslash">single encoded slash</a>',
+    '<a href="/collections/all/products/double%252Fslash">double encoded slash</a>',
+    '<a href="/collections/all/products/single%5Cbackslash">single encoded backslash</a>',
+    '<a href="/collections/all/products/double%255Cbackslash">double encoded backslash</a>',
+    '<a href="/collections/all/products/mixed%25255Cseparator">mixed encoded separator</a>',
+    '<a href="/collections/all/products/encoded%2520space">recursively encoded whitespace</a>',
   ].join("");
   const result = await discover({ source, fetchPage: async () => html });
   assert.deepEqual(result.productUrls, [

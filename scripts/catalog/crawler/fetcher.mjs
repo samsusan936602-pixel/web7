@@ -48,7 +48,7 @@ export function createFetcher({ fetchImpl, delayMs, maxAttempts = 3, maxBytes, s
     return new TextDecoder().decode(bytes);
   }
 
-  async function request(rawUrl, source) {
+  async function request(rawUrl, source, includeMetadata = false) {
     const url = resolveAllowedUrl(rawUrl, source);
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       const wait = attempt === 1
@@ -76,7 +76,8 @@ export function createFetcher({ fetchImpl, delayMs, maxAttempts = 3, maxBytes, s
           continue;
         }
         if (!response.ok) throw new Error(`Request failed with HTTP ${response.status}`);
-        return await readLimited(response);
+        const text = await readLimited(response);
+        return includeMetadata ? { text, contentType: response.headers.get("content-type") } : text;
       } finally {
         clearTimeout(timer);
         hasCompletedRequest = true;
@@ -85,9 +86,13 @@ export function createFetcher({ fetchImpl, delayMs, maxAttempts = 3, maxBytes, s
     throw new Error(`Request failed after ${maxAttempts} attempts`);
   }
 
-  return function fetchQueued(rawUrl, source) {
-    const result = queue.then(() => request(rawUrl, source));
+  function enqueue(rawUrl, source, includeMetadata) {
+    const result = queue.then(() => request(rawUrl, source, includeMetadata));
     queue = result.catch(() => {});
     return result;
-  };
+  }
+
+  const fetchQueued = (rawUrl, source) => enqueue(rawUrl, source, false);
+  fetchQueued.withMetadata = (rawUrl, source) => enqueue(rawUrl, source, true);
+  return fetchQueued;
 }
