@@ -8,6 +8,12 @@ import { assertPlainData } from "./plain-data.mjs";
 const SAFE_ID = /^(?!\.\.?$)[^<>:"/\\|?*\u0000-\u001f]{1,128}$/u;
 const RESERVED_ID = /^(?:con|prn|aux|nul|clock\$|com[1-9]|lpt[1-9])(?:\.|$)/iu;
 const CHECKPOINT_FIELDS = new Set(["discovery", "crawl", "requests"]);
+const MAX_CHECKPOINT_BYTES = 4 * 1024 * 1024;
+const MAX_CHECKPOINT_NODES = 100_000;
+
+function assertCheckpointBytes(bytes) {
+  if (Buffer.byteLength(bytes) > MAX_CHECKPOINT_BYTES) throw new Error("crawler checkpoint is too large");
+}
 
 function assertSafeSource(sourceId) {
   if (typeof sourceId !== "string" || !SAFE_ID.test(sourceId) || /[. ]$/u.test(sourceId) || RESERVED_ID.test(sourceId)) {
@@ -52,6 +58,7 @@ async function verifiedCheckpoint(file) {
   if (!before.isFile() || before.isSymbolicLink()) {
     throw new Error(`checkpoint must be a regular non-symbolic file: ${file}`);
   }
+  if (before.size > MAX_CHECKPOINT_BYTES) throw new Error("crawler checkpoint is too large");
   const resolvedParent = await realpath(path.dirname(file));
   const resolvedFile = await realpath(file);
   assertContained(resolvedParent, resolvedFile, "checkpoint");
@@ -59,12 +66,17 @@ async function verifiedCheckpoint(file) {
   try {
     const opened = await handle.stat();
     const after = await lstat(file);
+    if (opened.size > MAX_CHECKPOINT_BYTES || after.size > MAX_CHECKPOINT_BYTES) {
+      throw new Error("crawler checkpoint is too large");
+    }
     if (!opened.isFile() || !after.isFile() || after.isSymbolicLink() ||
         before.dev !== opened.dev || before.ino !== opened.ino || before.dev !== after.dev || before.ino !== after.ino) {
       throw new Error(`checkpoint changed or became a symbolic link/reparse entry: ${file}`);
     }
     assertContained(resolvedParent, await realpath(file), "checkpoint");
-    return { bytes: await handle.readFile(), stat: after };
+    const bytes = await handle.readFile();
+    assertCheckpointBytes(bytes);
+    return { bytes, stat: after };
   } finally { await handle.close(); }
 }
 
@@ -81,6 +93,7 @@ async function assertUnchanged(file, expected, phase) {
 }
 
 async function atomicWrite(file, bytes, expected = null) {
+  assertCheckpointBytes(bytes);
   const parent = path.dirname(file);
   await rejectLinks(parent, "checkpoint path");
   await mkdir(parent, { recursive: true });
@@ -129,7 +142,7 @@ export async function loadCrawlerCheckpoint({ path: file, source, backupRoot, no
   try { value = JSON.parse(verified.bytes.toString("utf8")); }
   catch (error) { throw new SyntaxError(`crawler checkpoint JSON is malformed: ${error.message}`, { cause: error }); }
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new TypeError("crawler checkpoint must contain a JSON object");
-  assertPlainData(value, "crawler checkpoint");
+  assertPlainData(value, "crawler checkpoint", { maxNodes: MAX_CHECKPOINT_NODES });
   canonicalJson(value);
   const passthrough = Object.fromEntries(Object.entries(value)
     .filter(([key]) => !CHECKPOINT_FIELDS.has(key))

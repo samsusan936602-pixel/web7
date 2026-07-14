@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { checkpointPathFor, loadCrawlerCheckpoint } from "./checkpoint.mjs";
+import { checkpointPathFor, loadCrawlerCheckpoint, saveCrawlerCheckpoint } from "./checkpoint.mjs";
 
 const source = { id: "ferris-wheel-press", discoveryVersion: 2 };
 const timestamp = "2026-07-14T04:00:00.000Z";
@@ -82,6 +82,85 @@ test("an already-versioned checkpoint is loaded idempotently without backup or r
   assert.deepEqual(loaded, { ...value, passthrough: {}, migrated: false, backupPath: null });
   assert.equal(await readFile(file, "utf8"), original);
   await assert.rejects(readFile(path.join(root, "backups")), /ENOENT|EISDIR/);
+});
+
+test("a current checkpoint retains a complete-catalog media audit larger than the generic node budget", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-complete-catalog-audit-");
+  const file = path.join(root, `${source.id}.json`);
+  const value = {
+    discovery: { version: 2, visitedPages: ["page"], productUrls: ["product"] },
+    crawl: {
+      completed: ["product"],
+      failures: [],
+      mediaRequests: Array.from({ length: 5_100 }, (_, index) => ({
+        phase: "response", status: 200, path: `/cdn/image-${index}.jpg`, timestamp: index,
+      })),
+    },
+    requests: [{ phase: "response", status: 200 }],
+  };
+  const original = JSON.stringify(value);
+  await writeFile(file, original);
+
+  const loaded = await loadCrawlerCheckpoint({ path: file, source, backupRoot: path.join(root, "backups") });
+
+  assert.equal(loaded.crawl.mediaRequests.length, 5_100);
+  assert.deepEqual(loaded.crawl.mediaRequests[5_099], value.crawl.mediaRequests[5_099]);
+  assert.equal(await readFile(file, "utf8"), original);
+  await assert.rejects(readFile(path.join(root, "backups")), /ENOENT|EISDIR/);
+});
+
+test("a checkpoint above its explicit node budget is rejected without changing bytes", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-node-bound-");
+  const file = path.join(root, `${source.id}.json`);
+  const value = {
+    discovery: { version: 2, visitedPages: [], productUrls: [] },
+    crawl: {
+      completed: [], failures: [],
+      mediaRequests: Array.from({ length: 20_001 }, (_, index) => ({
+        phase: "response", status: 200, path: `/cdn/image-${index}.jpg`, timestamp: index,
+      })),
+    },
+    requests: [],
+  };
+  const original = JSON.stringify(value);
+  await writeFile(file, original);
+
+  await assert.rejects(loadCrawlerCheckpoint({
+    path: file, source, backupRoot: path.join(root, "backups"),
+  }), /checkpoint.*node limit/i);
+  assert.equal(await readFile(file, "utf8"), original);
+  await assert.rejects(readFile(path.join(root, "backups")), /ENOENT|EISDIR/);
+});
+
+test("an oversized checkpoint file is rejected before load without changing bytes", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-byte-bound-load-");
+  const file = path.join(root, `${source.id}.json`);
+  const original = JSON.stringify({
+    discovery: { version: 2, visitedPages: [], productUrls: [] },
+    crawl: { completed: [], failures: [], mediaRequests: [] },
+    requests: [],
+    note: "x".repeat(4 * 1024 * 1024),
+  });
+  await writeFile(file, original);
+
+  await assert.rejects(loadCrawlerCheckpoint({
+    path: file, source, backupRoot: path.join(root, "backups"),
+  }), /checkpoint.*too large/i);
+  assert.equal(await readFile(file, "utf8"), original);
+});
+
+test("an oversized checkpoint value is rejected before atomic save creates a file", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-byte-bound-save-");
+  const file = path.join(root, `${source.id}.json`);
+  const value = {
+    discovery: { version: 2, visitedPages: [], productUrls: [] },
+    crawl: { completed: [], failures: [], mediaRequests: [] },
+    requests: [],
+    note: "x".repeat(4 * 1024 * 1024),
+  };
+
+  await assert.rejects(saveCrawlerCheckpoint({ path: file, value }), /checkpoint.*too large/i);
+  await assert.rejects(readFile(file), /ENOENT/);
 });
 
 test("a missing checkpoint returns empty versioned state without creating a backup", async (t) => {
