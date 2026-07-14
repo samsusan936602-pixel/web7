@@ -401,6 +401,46 @@ test("default retail endpoint rejects a non-JSON content type and records the pr
   ]);
 });
 
+test("default retail wiring accepts exact Shopify text/javascript JSON and completes the candidate", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-retail-shopify-javascript-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(path.join(root, "data/catalog"), { recursive: true });
+  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [truphaeSource] }));
+  const fixture = await readFile(new URL("./fixtures/truphae-product.html", import.meta.url), "utf8");
+  const product = JSON.parse(fixture.match(/<script type="application\/json">\s*([\s\S]*?)\s*<\/script>/)[1]).product;
+  product.handle = "test-fountain-pen";
+  product.images = [];
+  const requested = [];
+  const fetchImpl = async (url) => {
+    requested.push(url);
+    if (url.endsWith("/robots.txt")) return new Response("User-agent: *\nAllow: /", { status: 200 });
+    if (url.endsWith("/collections/all")) return new Response('<a href="/products/test-fountain-pen">Test</a>', { status: 200 });
+    if (url.endsWith("/products/test-fountain-pen")) return new Response("<html>canonical page</html>", { status: 200 });
+    if (url.endsWith("/products/test-fountain-pen.js")) return new Response(JSON.stringify(product), { status: 200,
+      headers: { "content-type": "text/javascript; charset=utf-8" } });
+    assert.fail(`unexpected request: ${url}`);
+  };
+
+  const result = await runCli(["crawl", "--source", "truphae"],
+    createDefaultDependencies(root, { fetchImpl, sleep: async () => {} }));
+
+  assert.equal(result.exitCode, 0, result.summary);
+  assert.match(result.summary, /source=truphae discovered=1 written=1 blocked=0/);
+  const checkpoint = await loadCrawlerCheckpoint({ path: checkpointPathFor(root, "truphae"),
+    source: { id: "truphae", discoveryVersion: 1 },
+    backupRoot: path.join(root, "data/catalog/crawler-checkpoints/backups") });
+  assert.deepEqual(checkpoint.crawl.completed, ["https://www.truphaeinc.com/products/test-fountain-pen"]);
+  assert.deepEqual(checkpoint.crawl.failures, []);
+  const current = await readCurrentCandidate("truphae", String(product.id), path.join(root, "data/catalog/candidates"));
+  assert.equal(String(current.candidate.product.supplierProductId), String(product.id));
+  assert.deepEqual(requested, [
+    "https://www.truphaeinc.com/robots.txt",
+    "https://www.truphaeinc.com/collections/all",
+    "https://www.truphaeinc.com/products/test-fountain-pen",
+    "https://www.truphaeinc.com/products/test-fountain-pen.js",
+  ]);
+});
+
 test("default retail endpoint rejects malformed UTF-8 JSON bytes before candidate write", async (t) => {
   const root = await mkdtemp(path.join(os.tmpdir(), "crawler-retail-invalid-utf8-"));
   t.after(() => rm(root, { recursive: true, force: true }));
@@ -874,6 +914,8 @@ test("Shopify product endpoint evidence is bounded and exactly bound to the requ
   assert.equal(parsed.supplier.productId, 930001);
   assert.equal(parsed.supplier.name, "LAMY");
   assert.equal(parsed.product.variants.length, 1);
+  assert.doesNotThrow(() => cliModule.shopifyProductEndpointHtml({
+    text: JSON.stringify(product), pageUrl, contentType: "text/javascript; charset=utf-8" }));
   const matchingOwnership = structuredClone(product);
   matchingOwnership.variants = matchingOwnership.variants.map((variant) => ({ ...variant, product_id: product.id }));
   assert.doesNotThrow(() => cliModule.shopifyProductEndpointHtml({
@@ -906,7 +948,7 @@ test("Shopify product endpoint evidence is bounded and exactly bound to the requ
     assert.throws(() => cliModule.shopifyProductEndpointHtml({ text, pageUrl: requested, contentType }),
       /json|record|identity|match|plain|large|canonical|prototype|malformed|handle/i, name);
   }
-  for (const rejectedContentType of [undefined, "", "text/html", "application/javascript", "application/jsonp"]) {
+  for (const rejectedContentType of [undefined, "", "text/html", "text/plain", "application/javascript", "application/jsonp"]) {
     assert.throws(() => cliModule.shopifyProductEndpointHtml({ text: JSON.stringify(product), pageUrl,
       contentType: rejectedContentType }), /content.?type.*json/i);
   }
