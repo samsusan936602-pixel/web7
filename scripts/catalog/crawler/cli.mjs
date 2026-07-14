@@ -362,7 +362,7 @@ async function defaultCrawl({ source: sourceName }, root = ROOT, runtime = {}) {
     },
     buildCandidate: (context) => buildCandidateArtifact({ ...context, sourceName, sourcePolicy }),
     writeRevision: (candidate) => writeCandidateRevision(candidate, candidateRoot),
-    writeManifest: async () => defaultManifest(),
+    writeManifest: async () => defaultManifest(root),
   } });
 }
 

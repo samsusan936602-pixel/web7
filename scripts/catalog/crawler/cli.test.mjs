@@ -8,7 +8,7 @@ import sharp from "sharp";
 
 import { buildReviewManifest } from "./review.mjs";
 import { canonicalJson, readCurrentCandidate, writeCandidateRevision } from "./candidate-store.mjs";
-import { loadCrawlerCheckpoint, saveCrawlerCheckpoint } from "./checkpoint.mjs";
+import { checkpointPathFor, loadCrawlerCheckpoint, saveCrawlerCheckpoint } from "./checkpoint.mjs";
 import { createDefaultDependencies, orchestrateCrawl, runCli } from "./cli.mjs";
 import * as cliModule from "./cli.mjs";
 
@@ -61,10 +61,20 @@ const ferrisSource = {
 
 async function seedVerifiedCandidates(root, count) {
   const candidateRoot = path.join(root, "data/catalog/candidates");
-  await Promise.all(Array.from({ length: count }, (_, index) => writeCandidateRevision({
-    source: "atlas-stationers", id: `existing-${String(index).padStart(3, "0")}`,
-    status: "needs-input", reasons: [], evidence: [], product: {},
-  }, candidateRoot)));
+  await Promise.all(Array.from({ length: count }, (_, index) => {
+    const id = `existing-${String(index).padStart(3, "0")}`;
+    const title = `Existing Atlas candidate ${id}`;
+    const productUrl = `https://www.atlasstationers.com/products/${id}`;
+    return writeCandidateRevision({
+      source: "atlas-stationers", id, status: "needs-input", reasons: ["offline-seed"],
+      sourceAdapter: "shopify-retailer", sourceType: "retail", retrievedAt: "2026-07-14T04:00:00.000Z",
+      evidence: [
+        { field: "identity", url: productUrl, productId: id },
+        { field: "title", url: productUrl, value: title },
+      ],
+      product: { supplierProductId: id, sourceProductUrl: productUrl, title },
+    }, candidateRoot);
+  }));
 }
 
 async function runBoundedAtlasCrawl(t, { verifiedCount, products, checkpointProducts = [], secondPageProducts = [] }) {
@@ -198,6 +208,94 @@ test("offline Atlas and Truphae crawls isolate equal Shopify IDs and checkpoints
   assert.deepEqual(truphaeCheckpoint.crawl.failures,
     [{ url: "https://www.truphaeinc.com/products/z-failure", error: "offline fixture failure" }]);
   assert.deepEqual(await readFile(atlasCheckpointPath), atlasCheckpointBytes);
+});
+
+test("default Truphae wiring stays target-bounded and source-scoped offline", async (t) => {
+  const cliSource = await readFile(new URL("./cli.mjs", import.meta.url), "utf8");
+  assert.match(cliSource, /writeManifest:\s*async \(\) => defaultManifest\(root\)/,
+    "default crawl must keep manifest writes inside its injected root before this integration may run");
+  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-truphae-default-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(path.join(root, "data/catalog"), { recursive: true });
+  await writeFile(path.join(root, "data/catalog/crawler-sources.json"),
+    JSON.stringify({ sources: [atlasSource, truphaeSource] }));
+  const candidateRoot = path.join(root, "data/catalog/candidates");
+  const atlasCandidate = (id) => {
+    const productUrl = `https://www.atlasstationers.com/products/seed-${id}`;
+    return {
+      source: "atlas-stationers", id, status: "needs-input", reasons: ["offline-seed"],
+      sourceAdapter: "shopify-retailer", sourceType: "retail", retrievedAt: "2026-07-14T04:00:00.000Z",
+      evidence: [
+        { field: "identity", url: productUrl, productId: id },
+        { field: "title", url: productUrl, value: `Offline seed ${id}` },
+      ],
+      product: { supplierProductId: id, sourceProductUrl: productUrl, title: `Offline seed ${id}` },
+    };
+  };
+  const atlasIds = ["930001", ...Array.from({ length: 198 }, (_, index) => `seed-${String(index).padStart(3, "0")}`)];
+  await Promise.all(atlasIds.map((id) => writeCandidateRevision(atlasCandidate(id), candidateRoot)));
+  const atlasBefore = await readCurrentCandidate("atlas-stationers", "930001", candidateRoot);
+  const atlasCheckpointPath = checkpointPathFor(root, "atlas-stationers");
+  await saveCrawlerCheckpoint({ path: atlasCheckpointPath, value: {
+    discovery: { version: 1, visitedPages: [], productUrls: [] },
+    crawl: { completed: [], failures: [], mediaRequests: [] }, requests: [{ source: "atlas-sentinel" }],
+  } });
+  const atlasCheckpointBytes = await readFile(atlasCheckpointPath);
+  const fixture = await readFile(new URL("./fixtures/truphae-product.html", import.meta.url), "utf8");
+  const match = fixture.match(/<script type="application\/json">\s*([\s\S]*?)\s*<\/script>/);
+  assert.ok(match, "Truphae fixture has product JSON");
+  const value = JSON.parse(match[1]);
+  value.product.images = [];
+  const noise = '<aside>Rated 4.9 by 812 reviewers. Free shipping in two days.</aside>';
+  const productHtml = `<html><body>${noise}<script type="application/json">${JSON.stringify(value)}</script></body></html>`;
+  const requested = [];
+  const fetchImpl = async (url) => {
+    requested.push(url);
+    if (url === "https://www.truphaeinc.com/robots.txt") {
+      return new Response("User-agent: *\nAllow: /", { status: 200 });
+    }
+    if (url === "https://www.truphaeinc.com/collections/all") {
+      return new Response([
+        '<a href="/products/test-fountain-pen">Test Fountain Pen</a>',
+        '<a href="/collections/all?page=2">2</a>',
+      ].join("\n"), { status: 200 });
+    }
+    if (url === "https://www.truphaeinc.com/products/test-fountain-pen") {
+      return new Response(productHtml, { status: 200 });
+    }
+    assert.fail(`unexpected offline request: ${url}`);
+  };
+  const result = await runCli(["crawl", "--source", "truphae"],
+    createDefaultDependencies(root, { fetchImpl, sleep: async () => {} }));
+  assert.equal(result.exitCode, 0, result.summary);
+  assert.match(result.summary, /source=truphae discovered=1 written=1/);
+  assert.deepEqual(requested, [
+    "https://www.truphaeinc.com/robots.txt",
+    "https://www.truphaeinc.com/collections/all",
+    "https://www.truphaeinc.com/products/test-fountain-pen",
+  ]);
+  const truphae = await readCurrentCandidate("truphae", "930001", candidateRoot);
+  assert.equal(truphae.candidate.sourceAdapter, "shopify-retailer");
+  assert.equal(truphae.candidate.product.sourceProductUrl,
+    "https://www.truphaeinc.com/products/test-fountain-pen");
+  assert.equal(JSON.stringify(truphae.candidate).includes("Rated 4.9"), false);
+  assert.equal(JSON.stringify(truphae.candidate).includes("Free shipping"), false);
+  assert.equal((await readCurrentCandidate("atlas-stationers", "930001", candidateRoot)).revision,
+    atlasBefore.revision);
+  assert.deepEqual(await readFile(atlasCheckpointPath), atlasCheckpointBytes);
+  const truphaeCheckpointPath = checkpointPathFor(root, "truphae");
+  assert.equal(truphaeCheckpointPath, path.join(root, "data/catalog/crawler-checkpoints/truphae.json"));
+  const truphaeCheckpoint = await loadCrawlerCheckpoint({ path: truphaeCheckpointPath,
+    source: { id: "truphae", discoveryVersion: 1 },
+    backupRoot: path.join(root, "data/catalog/crawler-checkpoints/backups") });
+  assert.deepEqual(truphaeCheckpoint.discovery.productUrls,
+    ["https://www.truphaeinc.com/products/test-fountain-pen"]);
+  assert.equal(truphaeCheckpoint.discovery.nextPage,
+    "https://www.truphaeinc.com/collections/all?page=2");
+  assert.deepEqual(truphaeCheckpoint.crawl.completed,
+    ["https://www.truphaeinc.com/products/test-fountain-pen"]);
+  const manifest = JSON.parse(await readFile(path.join(root, "data/catalog/review-manifest.json"), "utf8"));
+  assert.equal(manifest.records.some(({ source, id }) => source === "truphae" && id === "930001"), true);
 });
 
 test("target-bounded Atlas fetches one complete page even when 205 candidates are already verified", async (t) => {
