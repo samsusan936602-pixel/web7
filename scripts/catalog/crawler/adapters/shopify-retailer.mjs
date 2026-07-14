@@ -27,6 +27,30 @@ function unresolvedMediaIdentity(generic) {
   );
 }
 
+function variantFingerprint(value) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return null;
+  const optionValues = Object.entries(value).filter(([key]) => /^option\d+$/.test(key))
+    .sort(([left], [right]) => Number(left.slice(6)) - Number(right.slice(6)));
+  return JSON.stringify([
+    canonicalSupplierProductId(value.id), value.title ?? null, value.sku ?? null,
+    [typeof value.price, value.price ?? null], value.currency ?? null, value.available ?? null, optionValues
+  ]);
+}
+
+function hasInconsistentVariantCollections(generic) {
+  const collections = new Map();
+  for (const item of generic.evidence?.variants ?? []) {
+    const root = typeof item.path === 'string' ? item.path.replace(/\.variants\[\d+\]$/, '.variants') : null;
+    const fingerprint = variantFingerprint(item.value);
+    if (root === null || fingerprint === null) return true;
+    const collection = collections.get(root) ?? [];
+    collection.push(fingerprint);
+    collections.set(root, collection);
+  }
+  const identities = new Set([...collections.values()].map((collection) => JSON.stringify([...collection].sort())));
+  return identities.size > 1;
+}
+
 export function parseShopifyRetailProduct({ html, pageUrl, retrievedAt }) {
   const genericEvidence = extractGenericProduct(html, pageUrl);
   const productType = genericEvidence.fields.productType;
@@ -34,8 +58,13 @@ export function parseShopifyRetailProduct({ html, pageUrl, retrievedAt }) {
   const canonicalProductId = canonicalSupplierProductId(productId);
   const supplierName = typeof genericEvidence.fields.vendor === 'string' && genericEvidence.fields.vendor.trim()
     ? genericEvidence.fields.vendor : null;
-  const variantsMalformed = genericEvidence.variants.length === 0 || genericEvidence.variants.some((variant) =>
-    canonicalSupplierProductId(variant.id) === null || typeof variant.title !== 'string' || !variant.title.trim());
+  const variantIds = new Set();
+  const variantsMalformed = genericEvidence.variants.length === 0 || genericEvidence.variants.some((variant) => {
+    const id = canonicalSupplierProductId(variant.id);
+    if (id === null || variantIds.has(id) || typeof variant.title !== 'string' || !variant.title.trim()) return true;
+    variantIds.add(id);
+    return false;
+  }) || hasInconsistentVariantCollections(genericEvidence);
   const canonicalPageUrl = new URL(pageUrl).href;
   const boundImages = genericEvidence.images.filter((image) => image.productUrl === canonicalPageUrl ||
     (canonicalProductId !== null && canonicalSupplierProductId(image.supplierProductId) === canonicalProductId));

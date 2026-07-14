@@ -88,6 +88,29 @@ test('fails closed when the variants collection is structurally malformed', () =
   assert.equal(result.mediaEligible, false);
 });
 
+test('fails closed on duplicate canonical variant IDs with conflicting facts', () => {
+  const result = parseShopifyRetailProduct({ html: shopify(product({ options: [], variants: [
+    { id: 950002, title: 'Default', sku: 'TEST-DUPLICATE-A' },
+    { id: 950002, title: 'Conflicting', sku: 'TEST-DUPLICATE-B' }
+  ] })), pageUrl, retrievedAt });
+  assert.equal(result.status, 'needs-input');
+  assert.equal(result.decision.reason, 'unresolved-generic-evidence');
+  assert.equal(result.mediaEligible, false);
+});
+
+test('fails closed on inconsistent variant collections across repeated product roots', () => {
+  const first = product({ options: [], variants: [
+    { id: 950002, title: 'First', sku: 'TEST-ROOT-FIRST' }
+  ] });
+  const second = product({ options: [], variants: [
+    { id: 950003, title: 'Second', sku: 'TEST-ROOT-SECOND' }
+  ] });
+  const result = parseShopifyRetailProduct({ html: shopify(first) + shopify(second), pageUrl, retrievedAt });
+  assert.equal(result.status, 'needs-input');
+  assert.equal(result.decision.reason, 'unresolved-generic-evidence');
+  assert.equal(result.mediaEligible, false);
+});
+
 test('keeps only images individually bound to the requested product', () => {
   const unrelated = `<script type="application/ld+json">${JSON.stringify({ '@type': 'Product', name: 'Other Product',
     image: 'https://retailer.example/cdn/shop/files/other-product.jpg' })}</script>`;
