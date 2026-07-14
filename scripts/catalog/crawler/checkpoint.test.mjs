@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, open, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { checkpointPathFor, loadCrawlerCheckpoint, saveCrawlerCheckpoint } from "./checkpoint.mjs";
@@ -161,6 +161,84 @@ test("an oversized checkpoint value is rejected before atomic save creates a fil
 
   await assert.rejects(saveCrawlerCheckpoint({ path: file, value }), /checkpoint.*too large/i);
   await assert.rejects(readFile(file), /ENOENT/);
+});
+
+test("save rejects an excessive checkpoint node count before creating path or temporary bytes", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-save-node-bound-");
+  const parent = path.join(root, "missing-parent");
+  const file = path.join(parent, `${source.id}.json`);
+  const value = {
+    discovery: { version: 2, visitedPages: [], productUrls: [] },
+    crawl: { completed: [], failures: [], mediaRequests: Array.from({ length: 100_001 }, () => null) },
+    requests: [],
+  };
+
+  await assert.rejects(saveCrawlerCheckpoint({ path: file, value }), /checkpoint.*node limit/i);
+  await assert.rejects(readFile(file), /ENOENT/);
+  await assert.rejects(readdir(parent), /ENOENT/);
+  assert.deepEqual(await readdir(root), []);
+});
+
+test("save rejects unsafe in-memory values without invoking accessors or creating path bytes", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-save-plain-data-");
+  let getterCalls = 0;
+  const accessor = {};
+  Object.defineProperty(accessor, "secret", {
+    enumerable: true,
+    get() { getterCalls++; return "must not run"; },
+  });
+  const inherited = Object.create({ inherited: true });
+  inherited.value = "unsafe";
+  const cyclic = {};
+  cyclic.self = cyclic;
+
+  for (const [name, value] of [["accessor", accessor], ["prototype", inherited], ["cycle", cyclic]]) {
+    const parent = path.join(root, name);
+    await assert.rejects(saveCrawlerCheckpoint({ path: path.join(parent, `${source.id}.json`), value }),
+      /plain|accessor|data property|record|cycle|prototype/i);
+    await assert.rejects(readdir(parent), /ENOENT/);
+  }
+  assert.equal(getterCalls, 0);
+  assert.deepEqual(await readdir(root), []);
+});
+
+test("load uses bounded positioned reads when an opened checkpoint grows past the byte cap", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-read-growth-bound-");
+  const file = path.join(root, `${source.id}.json`);
+  const original = JSON.stringify({
+    discovery: { version: 2, visitedPages: [], productUrls: [] },
+    crawl: { completed: [], failures: [], mediaRequests: [] },
+    requests: [],
+  });
+  await writeFile(file, original);
+
+  const probe = await open(file, "r");
+  const fileHandlePrototype = Object.getPrototypeOf(probe);
+  await probe.close();
+  const sentinelBytes = 4 * 1024 * 1024 + 1;
+  let supplied = 0;
+  let unboundedReads = 0;
+  let largestRead = 0;
+  t.mock.method(fileHandlePrototype, "readFile", async () => {
+    unboundedReads++;
+    throw new Error("unbounded checkpoint readFile invoked");
+  });
+  t.mock.method(fileHandlePrototype, "read", async (buffer, offset, length, position) => {
+    assert.equal(position, supplied);
+    largestRead = Math.max(largestRead, length);
+    const bytesRead = Math.min(length, sentinelBytes - supplied);
+    buffer.fill(0x78, offset, offset + bytesRead);
+    supplied += bytesRead;
+    return { bytesRead, buffer };
+  });
+
+  await assert.rejects(loadCrawlerCheckpoint({
+    path: file, source, backupRoot: path.join(root, "backups"),
+  }), /checkpoint.*too large/i);
+  assert.equal(unboundedReads, 0);
+  assert.equal(supplied, sentinelBytes);
+  assert.ok(largestRead <= 64 * 1024, `largest read was ${largestRead} bytes`);
+  assert.equal(await readFile(file, "utf8"), original);
 });
 
 test("a missing checkpoint returns empty versioned state without creating a backup", async (t) => {
