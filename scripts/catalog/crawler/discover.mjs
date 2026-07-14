@@ -68,6 +68,9 @@ function allowedCollectionPage(href, base, source, expectedPage) {
 export async function discoverProductUrls({ source, fetchPage, checkpoint, robotsText, userAgent, productLimit }) {
   if (typeof robotsText !== "string") throw new TypeError("robotsText is required before discovery");
   if (typeof userAgent !== "string" || !userAgent.trim()) throw new TypeError("A user agent is required before discovery");
+  if (source.pagination && source.pagination.mode !== "shopify-cursor") {
+    throw new Error(`Unsupported pagination mode: ${source.pagination.mode}`);
+  }
 
   const initial = resolveAllowedUrl(`https://${source.host}${source.collection}`, source).href;
   const validatePage = (rawUrl, label) => {

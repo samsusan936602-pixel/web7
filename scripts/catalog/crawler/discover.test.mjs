@@ -130,6 +130,16 @@ test("follows only the next numbered Shopify cursor supplied by the page", async
   assert.deepEqual(fetched, [...pages.keys()]);
 });
 
+test("fails closed before fetching when the pagination mode is unsupported", async () => {
+  const unsupportedSource = { ...source, pagination: { mode: "offset",
+    queryKeys: ["page", "phcursor"], maxPages: 14, requireCursorAfterPageOne: true } };
+  let calls = 0;
+  await assert.rejects(discover({ source: unsupportedSource,
+    fetchPage: async () => { calls++; return fixture("ferris-cursor-page-1.html"); } }),
+  /unsupported pagination mode: offset/i);
+  assert.equal(calls, 0);
+});
+
 test("rejects malformed, excessive, and non-sequential Shopify cursor targets", async (t) => {
   const cursorSource = { ...source, pagination: { mode: "shopify-cursor",
     queryKeys: ["page", "phcursor"], maxPages: 14, requireCursorAfterPageOne: true } };
