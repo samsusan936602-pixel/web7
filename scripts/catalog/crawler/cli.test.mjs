@@ -221,7 +221,7 @@ test("real candidate builder retains source facts and fails absent specification
     price: 2200, priceScale: "minor", currency: "USD", available: true };
   const parsed = {
     id: "SUP-1", status: "reviewable", reasons: [], category: "Fountain Pens",
-    supplier: { productId: "SUP-1" }, source: { retrievedAt: "2026-07-13T00:00:00.000Z" },
+    supplier: { name: "Ferris Wheel Press", productId: "SUP-1" }, source: { retrievedAt: "2026-07-13T00:00:00.000Z" },
     product: { title: "Source Backed Pen", description: null, variants: [variant], specifications: [], images: [] },
     genericEvidence: { evidence: {
       supplierProductId: [{ source: "embedded-json", path: "scripts[0].$.product.id", value: "SUP-1" }],
@@ -247,12 +247,40 @@ test("real candidate builder retains source facts and fails absent specification
   assert.equal(candidate.reasons.some((reason) => reason.includes("rights")), false);
 });
 
+test("candidate vendor comes from the parsed supplier brand", () => {
+  const parsed = completeParsedProduct();
+  parsed.supplier.name = "LAMY";
+  const candidate = cliModule.buildCandidateArtifact({ parsed, media: [reviewedUnverifiedImage],
+    url: "https://retailer.example/products/test-pen", sourceName: "test-retailer",
+    sourcePolicy: { adapter: "shopify-retailer", sourceType: "retail" } });
+  assert.equal(candidate.product.vendor, "LAMY");
+});
+
+test("candidate builder rejects a missing or non-string supplier brand", () => {
+  for (const name of [undefined, null, "", "   ", 42]) {
+    const parsed = completeParsedProduct();
+    parsed.supplier.name = name;
+    assert.throws(() => cliModule.buildCandidateArtifact({ parsed, media: [],
+      url: "https://retailer.example/products/test-pen", sourceName: "test-retailer",
+      sourcePolicy: { adapter: "shopify-retailer", sourceType: "retail" } }), /supplier.*name/i);
+  }
+});
+
+test("CLI adapter lookup selects the source-neutral Shopify parser", async () => {
+  const parsed = cliModule.parseAdapterProduct({ adapter: "shopify-retailer",
+    html: await readFile(new URL("./fixtures/truphae-product.html", import.meta.url), "utf8"),
+    pageUrl: "https://www.truphaeinc.com/products/test-fountain-pen", retrievedAt: "2026-07-14T04:00:00.000Z" });
+  assert.equal(parsed.supplier.name, "LAMY");
+  assert.throws(() => cliModule.parseAdapterProduct({ adapter: "unknown", html: "", pageUrl: "https://example.test/products/x",
+    retrievedAt: "2026-07-14T04:00:00.000Z" }), /unknown.*adapter/i);
+});
+
 function completeParsedProduct() {
   const variant = { id: 101, title: "Fine", sku: "PEN-F", options: { Nib: "Fine" },
     price: 2200, priceScale: "minor", currency: "USD", available: true };
   return {
     id: "SUP-1", status: "reviewable", reasons: [], category: "Fountain Pens",
-    supplier: { productId: "SUP-1" }, source: { retrievedAt: "2026-07-14T00:00:00.000Z" },
+    supplier: { name: "Ferris Wheel Press", productId: "SUP-1" }, source: { retrievedAt: "2026-07-14T00:00:00.000Z" },
     product: { title: "Source Backed Pen", description: null, variants: [variant],
       specifications: [{ name: "Material", value: "Resin" }], images: [] },
     specificationEvidence: [{ source: "product-page", value: "Resin" }],

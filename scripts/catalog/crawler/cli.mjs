@@ -7,6 +7,7 @@ import { isRobotsAllowed } from "./robots.mjs";
 import { createFetcher } from "./fetcher.mjs";
 import { discoverProductUrls } from "./discover.mjs";
 import { parseFerrisWheelPressProduct } from "./adapters/ferris-wheel-press.mjs";
+import { parseShopifyRetailProduct } from "./adapters/shopify-retailer.mjs";
 import { downloadCandidateImage } from "./media.mjs";
 import { assertSafeCandidateIdentity, readCurrentCandidate, writeCandidateRevision, canonicalJson } from "./candidate-store.mjs";
 import { buildReviewManifest } from "./review.mjs";
@@ -18,6 +19,16 @@ import { checkpointPathFor, loadCrawlerCheckpoint, saveCrawlerCheckpoint } from 
 import { assertPlainData } from "./plain-data.mjs";
 
 const SOURCE_NAMES = new Set(["ferris-wheel-press"]);
+const ADAPTERS = new Map([
+  ["ferris-wheel-press", parseFerrisWheelPressProduct],
+  ["shopify-retailer", parseShopifyRetailProduct]
+]);
+
+export function parseAdapterProduct({ adapter, html, pageUrl, retrievedAt }) {
+  const parser = ADAPTERS.get(adapter);
+  if (!parser) throw new Error(`unknown source adapter: ${adapter}`);
+  return parser({ html, pageUrl, retrievedAt });
+}
 
 function clean(message) {
   return String(message).replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim();
@@ -190,6 +201,10 @@ export function buildCandidateArtifact({ parsed, media, url, sourceName, sourceP
   if (!Number.isFinite(sourceMilliseconds) || new Date(sourceMilliseconds).toISOString() !== sourceRevisionTimestamp) {
     throw new TypeError("candidate source retrieval time must be a canonical ISO timestamp");
   }
+  const supplierName = parsed.supplier?.name;
+  if (typeof supplierName !== "string" || !supplierName.trim()) {
+    throw new TypeError("candidate supplier name must be a non-empty string");
+  }
   const generic = parsed.genericEvidence?.evidence ?? {};
   const variants = (parsed.product?.variants ?? []).map((variant) => ({
     supplierVariantId: variant.id, title: variant.title, supplierSku: variant.sku,
@@ -255,7 +270,7 @@ export function buildCandidateArtifact({ parsed, media, url, sourceName, sourceP
     sourceRevisionTimestamp,
     sourceAdapter: sourcePolicy.adapter, sourceType: sourcePolicy.sourceType, retrievedAt: parsed.source?.retrievedAt,
     evidence,
-    product: { ...structuredClone(parsed.product), category: parsed.category, vendor: "Ferris Wheel Press",
+    product: { ...structuredClone(parsed.product), category: parsed.category, vendor: supplierName,
       supplierProductId: productId, sourceProductUrl: url, variants, specifications, images }
   };
 }
@@ -295,7 +310,8 @@ async function defaultCrawl({ source: sourceName }, root = ROOT) {
     fetchProduct: async (url) => { const pathname = new URL(url).pathname;
       if (!isRobotsAllowed(robotsText, USER_AGENT, pathname)) throw new Error(`robots denied product path: ${pathname}`);
       return fetchPage(url, source); },
-    parseProduct: (html, url) => { const parsed = parseFerrisWheelPressProduct({ html, pageUrl: url, retrievedAt: new Date().toISOString() });
+    parseProduct: (html, url) => { const parsed = parseAdapterProduct({ adapter: source.adapter, html, pageUrl: url,
+      retrievedAt: new Date().toISOString() });
       if (!parsed.product.title || !parsed.supplier.productId) throw new Error("unexpected product structure");
       return { ...parsed, id: String(parsed.supplier.productId), images: parsed.product.images }; },
     downloadMedia: async (image, id, binding) => {
