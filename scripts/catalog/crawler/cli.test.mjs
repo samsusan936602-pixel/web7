@@ -348,12 +348,60 @@ test("candidate budgets count only revisions verified by readCurrentCandidate", 
   assert.equal(await cliModule.verifiedCandidateCount(path.join(root, "data/catalog/candidates")), 2);
 });
 
-test("manifest cannot crawl, approve, or import", async () => {
-  const { deps, calls } = harness();
+test("manifest cannot crawl, approve, import, generate storefront data, or call Shopify", async () => {
+  const { deps, calls } = harness({
+    approve: async () => assert.fail("manifest must not approve"),
+    buildStorefront: async () => assert.fail("manifest must not generate storefront data"),
+    shopify: async () => assert.fail("manifest must not call Shopify"),
+  });
   const result = await runCli(["manifest"], deps);
   assert.equal(result.exitCode, 0);
   assert.equal(result.summary, "manifest ok reviewable=1 needs-input=0 blocked=1");
   assert.deepEqual(calls, [["manifest"]]);
+});
+
+test("default manifest writes canonical root-scoped duplicate suggestions from its verified records", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-duplicate-manifest-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(path.join(root, "data/catalog"), { recursive: true });
+  await writeFile(path.join(root, "data/catalog/crawler-sources.json"),
+    JSON.stringify({ sources: [atlasSource, truphaeSource] }));
+  const candidateRoot = path.join(root, "data/catalog/candidates");
+  const candidate = (source, id, vendor, sku) => {
+    const host = source === "atlas-stationers" ? "www.atlasstationers.com" : "www.truphaeinc.com";
+    const productUrl = `https://${host}/products/${id}`;
+    return {
+      source, id, status: "needs-input", reasons: ["offline-test"],
+      sourceAdapter: "shopify-retailer", sourceType: "retail", retrievedAt: "2026-07-14T04:00:00.000Z",
+      evidence: [
+        { field: "identity", url: productUrl, productId: id },
+        { field: "title", url: productUrl, value: `Original ${id}` },
+      ],
+      product: { supplierProductId: id, sourceProductUrl: productUrl, title: `Original ${id}`,
+        vendor, sku, variants: [] },
+    };
+  };
+  const atlas = await writeCandidateRevision(candidate("atlas-stationers", "a", "LAMY", "L17EF"), candidateRoot);
+  const truphae = await writeCandidateRevision(candidate("truphae", "b", " lamy ", "l17ef"), candidateRoot);
+
+  const result = await runCli(["manifest"], createDefaultDependencies(root));
+  assert.equal(result.exitCode, 0, result.summary);
+  const reviewPath = path.join(root, "data/catalog/review-manifest.json");
+  const duplicatePath = path.join(root, "data/catalog/duplicate-groups.json");
+  const review = JSON.parse(await readFile(reviewPath, "utf8"));
+  const duplicateBytes = await readFile(duplicatePath, "utf8");
+  const duplicates = JSON.parse(duplicateBytes);
+  assert.equal(Object.hasOwn(review, "groups"), false, "review-manifest schema must remain unchanged");
+  assert.deepEqual(duplicates, { schemaVersion: 1, groups: [{
+    key: "lamy\u0000L17EF",
+    members: [
+      { source: "atlas-stationers", id: "a", revision: atlas.revision },
+      { source: "truphae", id: "b", revision: truphae.revision },
+    ],
+  }] });
+  assert.equal(duplicateBytes, canonicalJson(duplicates));
+  assert.deepEqual(duplicates.groups[0].members,
+    review.records.map(({ source, id, revision }) => ({ source, id, revision })));
 });
 
 test("default manifest skips only empty media-created candidate directories", async (t) => {

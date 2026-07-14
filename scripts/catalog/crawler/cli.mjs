@@ -11,6 +11,7 @@ import { parseShopifyRetailProduct } from "./adapters/shopify-retailer.mjs";
 import { downloadCandidateImage } from "./media.mjs";
 import { assertSafeCandidateIdentity, readCurrentCandidate, writeCandidateRevision, canonicalJson } from "./candidate-store.mjs";
 import { buildReviewManifest } from "./review.mjs";
+import { buildDuplicateGroups } from "./duplicate-groups.mjs";
 import { importApprovedCandidates } from "./import-local.mjs";
 import { validateCatalog } from "../validate-catalog.mjs";
 import { validateImageManifest } from "../validate-images.mjs";
@@ -394,11 +395,15 @@ async function sourcePolicyFor(root) {
 }
 
 async function defaultManifest(root = ROOT) {
-  const manifest = buildReviewManifest(await candidateRecords(path.join(root, "data/catalog/candidates")), await sourcePolicyFor(root));
+  const records = await candidateRecords(path.join(root, "data/catalog/candidates"));
+  const manifest = buildReviewManifest(records, await sourcePolicyFor(root));
+  const duplicateGroups = buildDuplicateGroups(records);
   const jsonPath = path.join(root, "data/catalog/review-manifest.json");
   const markdownPath = path.join(root, "data/catalog/review-manifest.md");
+  const duplicatePath = path.join(root, "data/catalog/duplicate-groups.json");
   await mkdir(path.dirname(jsonPath), { recursive: true });
   await writeFile(jsonPath, canonicalJson(manifest));
+  await writeFile(duplicatePath, canonicalJson(duplicateGroups));
   const rows = manifest.records.map((r) => `| ${r.source} | ${r.id} | ${r.status} | ${r.reasons.join("; ")} |`).join("\n");
   await writeFile(markdownPath, `# Candidate review manifest\n\nRevision: \`${manifest.revision}\`\n\n| Source | ID | Status | Reasons |\n|---|---|---|---|\n${rows}\n`);
   return manifest.summary;
