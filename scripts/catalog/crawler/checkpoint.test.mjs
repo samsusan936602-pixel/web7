@@ -1,0 +1,159 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { checkpointPathFor, loadCrawlerCheckpoint } from "./checkpoint.mjs";
+
+const source = { id: "ferris-wheel-press", discoveryVersion: 2 };
+const timestamp = "2026-07-14T04:00:00.000Z";
+
+async function temporaryRoot(t, prefix = "checkpoint-") {
+  const root = await mkdtemp(path.join(os.tmpdir(), prefix));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  return root;
+}
+
+test("checkpoint paths are source-scoped and reject unsafe source IDs", () => {
+  const root = path.resolve("temporary-root");
+  assert.equal(checkpointPathFor(root, source.id),
+    path.join(root, "data", "catalog", "crawler-checkpoints", `${source.id}.json`));
+  for (const id of ["../outside", "nested/child", "nested\\child", "C:\\outside", "CON", "unsafe.", ""]) {
+    assert.throws(() => checkpointPathFor(root, id), /safe.*source|source.*identifier/i, id);
+  }
+});
+
+test("upgrading discovery resets traversal and preserves crawl state", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-upgrade-");
+  const file = path.join(root, `${source.id}.json`);
+  const old = {
+    discovery: {
+      visitedPages: ["https://ferriswheelpress.com/collections/all"],
+      productUrls: ["https://ferriswheelpress.com/products/existing"],
+      nextPage: "https://ferriswheelpress.com/collections/all?page=2",
+    },
+    crawl: {
+      completed: ["https://ferriswheelpress.com/products/existing"],
+      failures: [],
+      mediaRequests: [{ phase: "response", status: 200 }],
+      candidates: ["immutable-revision"],
+    },
+    requests: [{ phase: "response", status: 200 }],
+    media: { hashes: ["abc"] },
+  };
+  await writeFile(file, JSON.stringify(old));
+
+  const loaded = await loadCrawlerCheckpoint({
+    path: file,
+    source,
+    backupRoot: path.join(root, "backups"),
+    now: () => new Date(timestamp),
+  });
+
+  assert.equal(loaded.migrated, true);
+  assert.deepEqual(loaded.discovery, {
+    version: 2,
+    visitedPages: [],
+    productUrls: old.discovery.productUrls,
+  });
+  assert.deepEqual(loaded.crawl, old.crawl);
+  assert.deepEqual(loaded.requests, old.requests);
+  assert.deepEqual(JSON.parse(await readFile(loaded.backupPath, "utf8")), old);
+  const persisted = JSON.parse(await readFile(file, "utf8"));
+  assert.deepEqual(persisted.discovery, loaded.discovery);
+  assert.deepEqual(persisted.crawl, old.crawl);
+  assert.deepEqual(persisted.requests, old.requests);
+  assert.deepEqual(persisted.media, old.media);
+});
+
+test("an already-versioned checkpoint is loaded idempotently without backup or rewrite", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-current-");
+  const file = path.join(root, `${source.id}.json`);
+  const value = {
+    discovery: { version: 2, visitedPages: ["page"], productUrls: ["product"], nextPage: "next" },
+    crawl: { completed: ["product"], failures: [], mediaRequests: [] },
+    requests: [{ phase: "attempt" }],
+  };
+  const original = `${JSON.stringify(value, null, 2)}\n`;
+  await writeFile(file, original);
+
+  const loaded = await loadCrawlerCheckpoint({ path: file, source, backupRoot: path.join(root, "backups") });
+
+  assert.deepEqual(loaded, { ...value, migrated: false, backupPath: null });
+  assert.equal(await readFile(file, "utf8"), original);
+  await assert.rejects(readFile(path.join(root, "backups")), /ENOENT|EISDIR/);
+});
+
+test("a missing checkpoint returns empty versioned state without creating a backup", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-missing-");
+  const loaded = await loadCrawlerCheckpoint({
+    path: path.join(root, `${source.id}.json`), source, backupRoot: path.join(root, "backups"),
+  });
+  assert.deepEqual(loaded, {
+    discovery: { version: 2, visitedPages: [], productUrls: [] },
+    crawl: { completed: [], failures: [], mediaRequests: [] },
+    requests: [], migrated: false, backupPath: null,
+  });
+  await assert.rejects(readFile(path.join(root, "backups")), /ENOENT|EISDIR/);
+});
+
+test("malformed JSON is rejected without changing its bytes or creating a backup", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-malformed-");
+  const file = path.join(root, `${source.id}.json`);
+  const original = Buffer.from("{malformed checkpoint");
+  await writeFile(file, original);
+  await assert.rejects(loadCrawlerCheckpoint({
+    path: file, source, backupRoot: path.join(root, "backups"), now: () => new Date(timestamp),
+  }), /JSON|checkpoint/i);
+  assert.deepEqual(await readFile(file), original);
+  await assert.rejects(readFile(path.join(root, "backups")), /ENOENT|EISDIR/);
+});
+
+test("a checkpoint path symlink or junction is rejected without changing target bytes", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-link-");
+  const outside = await temporaryRoot(t, "checkpoint-link-outside-");
+  const target = path.join(outside, `${source.id}.json`);
+  const linkedDirectory = path.join(root, "linked");
+  const linked = path.join(linkedDirectory, `${source.id}.json`);
+  const original = JSON.stringify({ discovery: {}, crawl: { completed: ["keep"] }, requests: [] });
+  await writeFile(target, original);
+  try { await symlink(outside, linkedDirectory, process.platform === "win32" ? "junction" : "dir"); }
+  catch (error) { if (["EPERM", "EACCES", "ENOTSUP"].includes(error.code)) return t.skip(error.message); throw error; }
+  await assert.rejects(loadCrawlerCheckpoint({
+    path: linked, source, backupRoot: path.join(root, "backups"), now: () => new Date(timestamp),
+  }), /symbolic|link|reparse/i);
+  assert.equal(await readFile(target, "utf8"), original);
+});
+
+test("a backup directory symlink or junction is rejected without changing checkpoint bytes", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-backup-link-");
+  const outside = await temporaryRoot(t, "checkpoint-backup-outside-");
+  const backupRoot = path.join(root, "backups");
+  const file = path.join(root, `${source.id}.json`);
+  const original = JSON.stringify({ discovery: {}, crawl: { completed: ["keep"] }, requests: [] });
+  await writeFile(file, original);
+  try { await symlink(outside, backupRoot, process.platform === "win32" ? "junction" : "dir"); }
+  catch (error) { if (["EPERM", "EACCES", "ENOTSUP"].includes(error.code)) return t.skip(error.message); throw error; }
+  await assert.rejects(loadCrawlerCheckpoint({
+    path: file, source, backupRoot, now: () => new Date(timestamp),
+  }), /symbolic|link|reparse/i);
+  assert.equal(await readFile(file, "utf8"), original);
+});
+
+test("an existing backup collision fails closed without changing either file", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-collision-");
+  const backupRoot = path.join(root, "backups");
+  const file = path.join(root, `${source.id}.json`);
+  const original = JSON.stringify({ discovery: {}, crawl: { completed: ["keep"] }, requests: [] });
+  const collision = Buffer.from("existing backup must survive");
+  const backupName = `${source.id}-discovery-v0-to-v2-${timestamp.replaceAll(":", "")}.json`;
+  await mkdir(backupRoot);
+  await writeFile(file, original);
+  await writeFile(path.join(backupRoot, backupName), collision, { flag: "wx" });
+
+  await assert.rejects(loadCrawlerCheckpoint({
+    path: file, source, backupRoot, now: () => new Date(timestamp),
+  }), /EEXIST|backup|collision/i);
+  assert.equal(await readFile(file, "utf8"), original);
+  assert.deepEqual(await readFile(path.join(backupRoot, backupName)), collision);
+});

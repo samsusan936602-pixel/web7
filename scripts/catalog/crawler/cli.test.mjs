@@ -140,6 +140,32 @@ test("offline crawl runs discovery, parse, eligible media, revisions, checkpoint
   assert.deepEqual(state.mediaPolicy, [{ host: "cdn.shopify.com", pathPrefix: "/s/files/" }]);
 });
 
+test("discovery-only results are checkpointed before product processing", async () => {
+  const calls = [];
+  const checkpoint = { completed: [], failures: [] };
+  const result = await orchestrateCrawl({ sourceName: "ferris-wheel-press", deps: {
+    loadCheckpoint: async () => checkpoint,
+    discover: async () => { calls.push("discover"); return []; },
+    saveCheckpoint: async (value) => { calls.push("checkpoint"); Object.assign(checkpoint, structuredClone(value)); },
+    fetchProduct: async () => assert.fail("no products should be fetched"),
+    parseProduct: async () => assert.fail("no products should be parsed"),
+    downloadMedia: async () => assert.fail("no media should be downloaded"),
+    buildCandidate: async () => assert.fail("no candidate should be built"),
+    writeRevision: async () => assert.fail("no revision should be written"),
+    writeManifest: async () => { calls.push("manifest"); return { reviewable: 0, "needs-input": 0, blocked: 0 }; },
+  } });
+  assert.deepEqual(calls, ["discover", "checkpoint", "manifest"]);
+  assert.equal(result.discovered, 0);
+});
+
+test("saved discovery checkpoints retain their strategy version", () => {
+  assert.deepEqual(cliModule.versionDiscoveryCheckpoint({
+    visitedPages: ["page"], productUrls: ["product"], nextPage: "next",
+  }, 2), {
+    version: 2, visitedPages: ["page"], productUrls: ["product"], nextPage: "next",
+  });
+});
+
 test("real candidate builder retains source facts and fails absent specifications and media closed", () => {
   assert.equal(typeof cliModule.buildCandidateArtifact, "function");
   const url = "https://ferriswheelpress.com/products/source-backed";

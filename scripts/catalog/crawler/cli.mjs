@@ -14,6 +14,7 @@ import { importApprovedCandidates } from "./import-local.mjs";
 import { validateCatalog } from "../validate-catalog.mjs";
 import { validateImageManifest } from "../validate-images.mjs";
 import { buildStorefrontProducts, renderStorefrontModule } from "../generate-storefront.mjs";
+import { checkpointPathFor, loadCrawlerCheckpoint, saveCrawlerCheckpoint } from "./checkpoint.mjs";
 
 const SOURCE_NAMES = new Set(["ferris-wheel-press"]);
 
@@ -89,6 +90,7 @@ export async function orchestrateCrawl({ sourceName, deps }) {
     checkpoint.mediaPolicy = mediaPolicy;
   }
   const urls = [...new Set(await deps.discover({ checkpoint }))].sort();
+  await deps.saveCheckpoint(checkpoint, sourceName);
   const completed = new Set(checkpoint.completed);
   const records = [];
   let blocked = 0;
@@ -137,6 +139,11 @@ export async function orchestrateCrawl({ sourceName, deps }) {
   }
   const summary = await deps.writeManifest(records);
   return { discovered: urls.length, written: records.length, blocked, failed: checkpoint.failures.length, summary };
+}
+
+export function versionDiscoveryCheckpoint(checkpoint, version) {
+  if (!Number.isSafeInteger(version) || version < 1) throw new TypeError("discovery checkpoint version must be a positive safe integer");
+  return { ...structuredClone(checkpoint), version };
 }
 
 function normalizeMediaAuditEvent(event) {
@@ -235,29 +242,36 @@ export function buildCandidateArtifact({ parsed, media, url, sourceName, sourceP
   };
 }
 
-async function defaultCrawl({ source: sourceName }) {
-  const registry = await loadSourceRegistry(path.join(ROOT, "data/catalog/crawler-sources.json"));
+async function defaultCrawl({ source: sourceName }, root = ROOT) {
+  const registry = await loadSourceRegistry(path.join(root, "data/catalog/crawler-sources.json"));
   const policy = createSourcePolicySnapshot(registry);
   const source = registry.sources.find(({ id }) => id === sourceName);
   const sourcePolicy = policy.sources.find(({ id }) => id === sourceName);
   if (!source || source.concurrency !== 1 || source.delay < 750) throw new Error("source policy is missing or unsafe");
-  const requests = [];
+  const discoveryVersion = source.discoveryVersion ?? (source.id === "ferris-wheel-press" ? 2 : null);
+  if (!Number.isSafeInteger(discoveryVersion) || discoveryVersion < 1) throw new Error("source discovery version is missing or unsafe");
+  const checkpointPath = checkpointPathFor(root, sourceName);
+  const loaded = await loadCrawlerCheckpoint({ path: checkpointPath, source: { id: source.id, discoveryVersion },
+    backupRoot: path.join(path.dirname(checkpointPath), "backups") });
+  const requests = [...loaded.requests];
   const fetchPage = createFetcher({ fetchImpl: fetch, delayMs: source.delay, maxAttempts: 2, maxBytes: 3 * 1024 * 1024,
     sleep: (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)), timeoutMs: 20_000,
     userAgent: USER_AGENT, onRequest: (event) => requests.push(event) });
   const robotsText = await fetchPage(`https://${source.host}${source.robots}`, source);
   if (!isRobotsAllowed(robotsText, USER_AGENT, source.collection)) throw new Error("robots denied collection path");
-  const candidateRoot = path.join(ROOT, "data/catalog/candidates");
-  const checkpointPath = path.join(ROOT, "data/catalog/crawler-checkpoints/ferris-wheel-press.json");
-  const readCheckpoint = async () => JSON.parse(await readFile(checkpointPath, "utf8")).crawl ?? { completed: [], failures: [] };
+  const candidateRoot = path.join(root, "data/catalog/candidates");
   const discovery = await discoverProductUrls({ source, robotsText, userAgent: USER_AGENT,
-    fetchPage: (url) => fetchPage(url, source), checkpoint: await readFile(checkpointPath, "utf8").then(JSON.parse).catch(() => ({})).then((v) => v.discovery) });
-  if (!discovery.productUrls.length) throw new Error("collection structure yielded no product links");
+    fetchPage: (url) => fetchPage(url, source), checkpoint: loaded.discovery });
+  const persist = (crawl) => saveCrawlerCheckpoint({ path: checkpointPath,
+    value: { discovery: versionDiscoveryCheckpoint(discovery.checkpoint, discoveryVersion), crawl, requests } });
+  if (!discovery.productUrls.length) {
+    await persist(loaded.crawl);
+    throw new Error("collection structure yielded no product links");
+  }
   return orchestrateCrawl({ sourceName, deps: {
     mediaPolicy: source.media,
-    loadCheckpoint: () => readCheckpoint().catch(() => ({ completed: [], failures: [] })),
-    saveCheckpoint: async (crawl) => { await mkdir(path.dirname(checkpointPath), { recursive: true });
-      await writeFile(checkpointPath, canonicalJson({ discovery: discovery.checkpoint, crawl, requests })); },
+    loadCheckpoint: async () => loaded.crawl,
+    saveCheckpoint: persist,
     discover: async () => discovery.productUrls,
     fetchProduct: async (url) => { const pathname = new URL(url).pathname;
       if (!isRobotsAllowed(robotsText, USER_AGENT, pathname)) throw new Error(`robots denied product path: ${pathname}`);
@@ -333,7 +347,7 @@ async function defaultManifest(root = ROOT) {
 }
 
 export function createDefaultDependencies(root = ROOT) {
-  return { crawl: defaultCrawl, manifest: () => defaultManifest(root), importApproved: async ({ approvalPath, dryRun }) =>
+  return { crawl: (options) => defaultCrawl(options, root), manifest: () => defaultManifest(root), importApproved: async ({ approvalPath, dryRun }) =>
     importApprovedCandidates({ approvalPath: path.resolve(approvalPath), candidateRoot: path.join(root, "data/catalog/candidates"),
     catalogPath: path.join(root, "data/catalog/normalized/products.json"), publicRoot: path.join(root, "public"),
     generatedPath: path.join(root, "src/data/catalog.generated.ts"), dryRun, sourcePolicy: await sourcePolicyFor(root),
