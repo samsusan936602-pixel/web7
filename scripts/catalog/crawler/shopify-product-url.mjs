@@ -8,6 +8,6 @@ export function decodeSafeProductHandle(encoded) {
     if (decoded === value) break;
     value = decoded;
   }
-  if (!value || value === "." || value === ".." || /[/\\%?#\s\u0000-\u001f\u007f]/u.test(value)) return null;
+  if (!value || value === "." || value === ".." || /[/\\%?#\s\p{Cc}\p{Cf}]/u.test(value)) return null;
   return value;
 }

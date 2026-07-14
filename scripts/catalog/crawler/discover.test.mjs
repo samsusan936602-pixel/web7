@@ -39,11 +39,33 @@ test("canonicalizes only exact collection-scoped product aliases and deduplicate
     '<a href="/collections/all/products/double%255Cbackslash">double encoded backslash</a>',
     '<a href="/collections/all/products/mixed%25255Cseparator">mixed encoded separator</a>',
     '<a href="/collections/all/products/encoded%2520space">recursively encoded whitespace</a>',
+    '<a href="/collections/all/products/c1%C2%85control">decoded C1 control</a>',
+    '<a href="/collections/all/products/zero%E2%80%8Bwidth">decoded formatting character</a>',
   ].join("");
   const result = await discover({ source, fetchPage: async () => html });
   assert.deepEqual(result.productUrls, [
     "https://example.com/products/alpha",
     "https://example.com/products/bravo",
+  ]);
+});
+
+test("rejects unsafe direct product handles while preserving exact safe direct URLs", async () => {
+  const html = [
+    '<a href="/products/safe-unicode-%E4%B8%87%E5%B9%B4%E7%AC%94">safe Unicode</a>',
+    '<a href="/products/single%2Fslash">single encoded slash</a>',
+    '<a href="/products/double%252Fslash">double encoded slash</a>',
+    '<a href="/products/single%5Cbackslash">single encoded backslash</a>',
+    '<a href="/products/double%255Cbackslash">double encoded backslash</a>',
+    '<a href="/products/mixed%25255Cseparator">mixed encoded separator</a>',
+    '<a href="/products/encoded%2520space">recursively encoded whitespace</a>',
+    '<a href="/products/c1%C2%85control">decoded C1 control</a>',
+    '<a href="/products/zero%E2%80%8Bwidth">decoded formatting character</a>',
+    '<a href="/products/dot">ordinary handle</a>',
+  ].join("");
+  const result = await discover({ source, fetchPage: async () => html });
+  assert.deepEqual(result.productUrls, [
+    "https://example.com/products/dot",
+    "https://example.com/products/safe-unicode-%E4%B8%87%E5%B9%B4%E7%AC%94",
   ]);
 });
 

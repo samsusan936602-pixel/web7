@@ -401,6 +401,52 @@ test("default retail endpoint rejects a non-JSON content type and records the pr
   ]);
 });
 
+test("default retail endpoint rejects malformed UTF-8 JSON bytes before candidate write", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-retail-invalid-utf8-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(path.join(root, "data/catalog"), { recursive: true });
+  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [truphaeSource] }));
+  const fixture = await readFile(new URL("./fixtures/truphae-product.html", import.meta.url), "utf8");
+  const product = JSON.parse(fixture.match(/<script type="application\/json">\s*([\s\S]*?)\s*<\/script>/)[1]).product;
+  product.handle = "test-fountain-pen";
+  product.title = "INVALID_UTF8_SENTINEL";
+  product.images = [];
+  const json = JSON.stringify(product);
+  const [prefix, suffix] = json.split("INVALID_UTF8_SENTINEL");
+  const before = new TextEncoder().encode(prefix);
+  const after = new TextEncoder().encode(suffix);
+  const malformed = new Uint8Array(before.length + 2 + after.length);
+  malformed.set(before);
+  malformed.set([0xc3, 0x28], before.length);
+  malformed.set(after, before.length + 2);
+  const requested = [];
+  const fetchImpl = async (url) => {
+    requested.push(url);
+    if (url.endsWith("/robots.txt")) return new Response("User-agent: *\nAllow: /", { status: 200 });
+    if (url.endsWith("/collections/all")) return new Response('<a href="/products/test-fountain-pen">Test</a>', { status: 200 });
+    if (url.endsWith("/products/test-fountain-pen")) return new Response("<html>canonical page</html>", { status: 200 });
+    if (url.endsWith("/products/test-fountain-pen.js")) return new Response(malformed, { status: 200,
+      headers: { "content-type": "application/json; charset=utf-8" } });
+    assert.fail(`unexpected request: ${url}`);
+  };
+  const result = await runCli(["crawl", "--source", "truphae"],
+    createDefaultDependencies(root, { fetchImpl, sleep: async () => {} }));
+  assert.equal(result.exitCode, 0, result.summary);
+  assert.match(result.summary, /written=0/);
+  const checkpoint = await loadCrawlerCheckpoint({ path: checkpointPathFor(root, "truphae"),
+    source: { id: "truphae", discoveryVersion: 1 },
+    backupRoot: path.join(root, "data/catalog/crawler-checkpoints/backups") });
+  assert.match(checkpoint.crawl.failures[0].error, /utf-8/i);
+  await assert.rejects(readCurrentCandidate("truphae", String(product.id),
+    path.join(root, "data/catalog/candidates")), /no candidate revisions/i);
+  assert.deepEqual(requested, [
+    "https://www.truphaeinc.com/robots.txt",
+    "https://www.truphaeinc.com/collections/all",
+    "https://www.truphaeinc.com/products/test-fountain-pen",
+    "https://www.truphaeinc.com/products/test-fountain-pen.js",
+  ]);
+});
+
 test("default discovery passes the reviewed registry pagination mode unchanged", async (t) => {
   const root = await mkdtemp(path.join(os.tmpdir(), "crawler-pagination-mode-"));
   t.after(() => rm(root, { recursive: true, force: true }));
@@ -436,16 +482,45 @@ test("default retail crawl rejects an encoded product separator before product o
   };
   const result = await runCli(["crawl", "--source", "truphae"],
     createDefaultDependencies(root, { fetchImpl, sleep: async () => {} }));
-  assert.equal(result.exitCode, 0, result.summary);
-  assert.match(result.summary, /written=0/);
+  assert.equal(result.exitCode, 1, result.summary);
+  assert.match(result.summary, /no product links/i);
   assert.deepEqual(requested, [
     "https://www.truphaeinc.com/robots.txt",
     "https://www.truphaeinc.com/collections/all",
   ]);
-  const checkpoint = await loadCrawlerCheckpoint({ path: checkpointPathFor(root, "truphae"),
-    source: { id: "truphae", discoveryVersion: 1 },
-    backupRoot: path.join(root, "data/catalog/crawler-checkpoints/backups") });
-  assert.match(checkpoint.crawl.failures[0].error, /handle.*malformed/i);
+});
+
+test("every default source rejects unsafe direct product handles before product contact", async (t) => {
+  for (const source of [ferrisSource, atlasSource, truphaeSource]) {
+    const root = await mkdtemp(path.join(os.tmpdir(), `crawler-direct-handle-${source.id}-`));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    await mkdir(path.join(root, "data/catalog"), { recursive: true });
+    await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [source] }));
+    const requested = [];
+    const fetchImpl = async (url) => {
+      requested.push(url);
+      if (url.endsWith("/robots.txt")) return new Response("User-agent: *\nAllow: /", { status: 200 });
+      if (url.endsWith("/collections/all")) return new Response([
+        '<a href="/products/single%2Fslash">single slash</a>',
+        '<a href="/products/double%252Fslash">double slash</a>',
+        '<a href="/products/single%5Cbackslash">single backslash</a>',
+        '<a href="/products/double%255Cbackslash">double backslash</a>',
+        '<a href="/products/mixed%25255Cseparator">mixed separator</a>',
+        '<a href="/products/encoded%2520space">unsafe whitespace</a>',
+        '<a href="/products/c1%C2%85control">C1 control</a>',
+        '<a href="/products/zero%E2%80%8Bwidth">formatting character</a>',
+      ].join(""), { status: 200 });
+      assert.fail(`unsafe direct handle must fail before product contact: ${url}`);
+    };
+    const result = await runCli(["crawl", "--source", source.id],
+      createDefaultDependencies(root, { fetchImpl, sleep: async () => {} }));
+    assert.equal(result.exitCode, 1, `${source.id}: ${result.summary}`);
+    assert.match(result.summary, /no product links/i);
+    assert.deepEqual(requested, [
+      `https://${source.host}/robots.txt`,
+      `https://${source.host}/collections/all`,
+    ], source.id);
+  }
 });
 
 test("target-bounded Atlas fetches one complete page even when 205 candidates are already verified", async (t) => {

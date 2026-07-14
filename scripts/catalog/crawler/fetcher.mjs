@@ -17,7 +17,7 @@ export function createFetcher({ fetchImpl, delayMs, maxAttempts = 3, maxBytes, s
   let queue = Promise.resolve();
   let hasCompletedRequest = false;
 
-  async function readLimited(response) {
+  async function readLimited(response, fatalUtf8 = false) {
     const declared = Number(response.headers.get("content-length"));
     if (Number.isFinite(declared) && declared > maxBytes) {
       await response.body?.cancel("Response is too large");
@@ -45,7 +45,11 @@ export function createFetcher({ fetchImpl, delayMs, maxAttempts = 3, maxBytes, s
     const bytes = new Uint8Array(size);
     let offset = 0;
     for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
-    return new TextDecoder().decode(bytes);
+    try {
+      return new TextDecoder("utf-8", { fatal: fatalUtf8 }).decode(bytes);
+    } catch {
+      throw new Error("Response body is not valid UTF-8");
+    }
   }
 
   async function request(rawUrl, source, includeMetadata = false) {
@@ -76,7 +80,7 @@ export function createFetcher({ fetchImpl, delayMs, maxAttempts = 3, maxBytes, s
           continue;
         }
         if (!response.ok) throw new Error(`Request failed with HTTP ${response.status}`);
-        const text = await readLimited(response);
+        const text = await readLimited(response, includeMetadata);
         return includeMetadata ? { text, contentType: response.headers.get("content-type") } : text;
       } finally {
         clearTimeout(timer);

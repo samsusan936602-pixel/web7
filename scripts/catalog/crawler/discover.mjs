@@ -39,6 +39,8 @@ function canonicalProduct(href, base, source) {
     url.search = "";
     url.hash = "";
     if (!url.pathname.startsWith(source.productPrefix)) return null;
+    const handle = url.pathname.slice(source.productPrefix.length);
+    if (decodeSafeProductHandle(handle) === null) return null;
     return resolveAllowedUrl(url.href, source).href;
   } catch {
     return null;
@@ -90,6 +92,8 @@ export async function discoverProductUrls({ source, fetchPage, checkpoint, robot
   const validateProduct = (rawUrl) => {
     const url = resolveAllowedUrl(rawUrl, source);
     if (!url.pathname.startsWith(source.productPrefix)) throw new Error("Checkpoint product is not an allowlisted product URL");
+    const handle = url.pathname.slice(source.productPrefix.length);
+    if (decodeSafeProductHandle(handle) === null) throw new Error("Checkpoint product handle is malformed");
     url.search = "";
     return url.href;
   };
@@ -98,10 +102,11 @@ export async function discoverProductUrls({ source, fetchPage, checkpoint, robot
   const products = new Set(checkpointProducts.map((rawUrl) => {
     const allowed = resolveAllowedUrl(rawUrl, source);
     if (!allowed.pathname.startsWith(source.productPrefix)) throw new Error("Checkpoint product is not an allowlisted product URL");
+    const validated = validateProduct(allowed.href);
     if (!isRobotsAllowed(robotsText, userAgent, `${allowed.pathname}${allowed.search}`)) {
       throw new Error(`Robots denied checkpoint product: ${allowed.href}`);
     }
-    return validateProduct(allowed.href);
+    return validated;
   }));
   let page = checkpoint?.nextPage ? validatePage(checkpoint.nextPage, "next page") : initial;
 
