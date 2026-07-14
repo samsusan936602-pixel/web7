@@ -18,7 +18,7 @@ import { buildStorefrontProducts, renderStorefrontModule } from "../generate-sto
 import { checkpointPathFor, loadCrawlerCheckpoint, saveCrawlerCheckpoint } from "./checkpoint.mjs";
 import { assertPlainData } from "./plain-data.mjs";
 
-const SOURCE_NAMES = new Set(["ferris-wheel-press", "atlas-stationers"]);
+const SOURCE_NAMES = new Set(["ferris-wheel-press", "atlas-stationers", "truphae"]);
 const ADAPTERS = new Map([
   ["ferris-wheel-press", parseFerrisWheelPressProduct],
   ["shopify-retailer", parseShopifyRetailProduct]

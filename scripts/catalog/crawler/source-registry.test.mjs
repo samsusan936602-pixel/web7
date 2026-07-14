@@ -65,6 +65,31 @@ test("loads the configured Ferris Wheel Press collection", async () => {
         { host: "www.atlasstationers.com", pathPrefix: "/cdn/shop/products/" },
       ],
     },
+    {
+      id: "truphae",
+      host: "www.truphaeinc.com",
+      sourceType: "retail",
+      adapter: "shopify-retailer",
+      robots: "/robots.txt",
+      collection: "/collections/all",
+      productPrefix: "/products/",
+      delay: 1000,
+      concurrency: 1,
+      genericFallback: true,
+      discoveryVersion: 1,
+      completionPolicy: "target-bounded",
+      pagination: {
+        mode: "page",
+        queryKeys: ["page"],
+        maxPages: 108,
+        requireCursorAfterPageOne: false,
+      },
+      media: [
+        { host: "cdn.shopify.com", pathPrefix: "/s/files/" },
+        { host: "www.truphaeinc.com", pathPrefix: "/cdn/shop/files/" },
+        { host: "www.truphaeinc.com", pathPrefix: "/cdn/shop/products/" },
+      ],
+    },
   ]);
 });
 
@@ -114,6 +139,7 @@ test("creates a minimal deterministic reviewed source-policy snapshot", async ()
     sources: [
       { id: "atlas-stationers", adapter: "shopify-retailer", sourceType: "retail", host: "www.atlasstationers.com" },
       { id: "ferris-wheel-press", adapter: "ferris-wheel-press", sourceType: "retail", host: "ferriswheelpress.com" },
+      { id: "truphae", adapter: "shopify-retailer", sourceType: "retail", host: "www.truphaeinc.com" },
     ]
   });
 });
