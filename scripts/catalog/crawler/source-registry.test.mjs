@@ -26,13 +26,13 @@ test("loads the configured Ferris Wheel Press collection", async () => {
       delay: 750,
       concurrency: 1,
       genericFallback: true,
-      discoveryVersion: 2,
+      discoveryVersion: 3,
       completionPolicy: "complete-catalog",
       pagination: {
-        mode: "shopify-cursor",
-        queryKeys: ["page", "phcursor"],
-        maxPages: 14,
-        requireCursorAfterPageOne: true,
+        mode: "page",
+        queryKeys: ["page"],
+        maxPages: 17,
+        requireCursorAfterPageOne: false,
       },
       media: [
         { host: "cdn.shopify.com", pathPrefix: "/s/files/" },
@@ -51,7 +51,7 @@ test("loads the configured Ferris Wheel Press collection", async () => {
       delay: 1000,
       concurrency: 1,
       genericFallback: true,
-      discoveryVersion: 1,
+      discoveryVersion: 2,
       completionPolicy: "target-bounded",
       pagination: {
         mode: "page",
@@ -76,7 +76,7 @@ test("loads the configured Ferris Wheel Press collection", async () => {
       delay: 1000,
       concurrency: 1,
       genericFallback: true,
-      discoveryVersion: 1,
+      discoveryVersion: 2,
       completionPolicy: "target-bounded",
       pagination: {
         mode: "page",

@@ -23,6 +23,24 @@ test("canonicalizes and deduplicates products while filtering other hosts", asyn
   assert.deepEqual(fetched, ["https://example.com/collections/all", "https://example.com/collections/all?page=2"]);
 });
 
+test("canonicalizes only exact collection-scoped product aliases and deduplicates direct links", async () => {
+  const html = [
+    '<a href="/products/alpha">direct</a>',
+    '<a href="/collections/all/products/alpha">duplicate alias</a>',
+    '<a href="/collections/all/products/bravo">valid alias</a>',
+    '<a href="/collections/other/products/wrong">other collection</a>',
+    '<a href="/collections/all/products/nested/extra">extra segment</a>',
+    '<a href="https://user@example.com/collections/all/products/credentialed">credentials</a>',
+    '<a href="/collections/all/products/fragmented#details">fragment</a>',
+    '<a href="/collections/all/products/queried?private=1">query</a>',
+  ].join("");
+  const result = await discover({ source, fetchPage: async () => html });
+  assert.deepEqual(result.productUrls, [
+    "https://example.com/products/alpha",
+    "https://example.com/products/bravo",
+  ]);
+});
+
 test("discovers bounded public JSON-LD ItemList product URLs from the current collection shape", async () => {
   const html = `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList',
     itemListElement: [{ '@type': 'ListItem', position: 1, url: 'https://example.com/products/a' },
@@ -127,6 +145,20 @@ test("follows only the next numbered Shopify cursor supplied by the page", async
     fetchPage: async (url) => { fetched.push(url); return pages.get(url); } });
   assert.deepEqual(result.productUrls, ["https://example.com/products/alpha",
     "https://example.com/products/bravo", "https://example.com/products/charlie"]);
+  assert.deepEqual(fetched, [...pages.keys()]);
+});
+
+test("follows the current bounded Ferris numbered pagination without a cursor", async () => {
+  const numberedSource = { ...source, pagination: { mode: "page",
+    queryKeys: ["page"], maxPages: 17, requireCursorAfterPageOne: false } };
+  const pages = new Map([
+    ["https://example.com/collections/all", await fixture("ferris-numbered-page-1.html")],
+    ["https://example.com/collections/all?page=2", await fixture("ferris-numbered-page-2.html")],
+  ]);
+  const fetched = [];
+  const result = await discover({ source: numberedSource,
+    fetchPage: async (url) => { fetched.push(url); return pages.get(url); } });
+  assert.deepEqual(result.productUrls, ["https://example.com/products/alpha", "https://example.com/products/bravo"]);
   assert.deepEqual(fetched, [...pages.keys()]);
 });
 

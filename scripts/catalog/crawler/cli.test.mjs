@@ -246,13 +246,21 @@ test("default Truphae wiring stays target-bounded and source-scoped offline", as
   assert.ok(match, "Truphae fixture has product JSON");
   const value = JSON.parse(match[1]);
   value.product.images = [];
+  value.product.handle = "test-fountain-pen";
   const noise = '<aside>Rated 4.9 by 812 reviewers. Free shipping in two days.</aside>';
-  const productHtml = `<html><body>${noise}<script type="application/json">${JSON.stringify(value)}</script></body></html>`;
+  const productHtml = `<html><body>${noise}<script type="application/ld+json">${JSON.stringify({
+    '@type': 'Product', name: value.product.title, url: value.product.url,
+    offers: value.product.variants.map((variant) => ({ '@type': 'Offer',
+      url: `${value.product.url}?variant=${variant.id}`, sku: variant.sku, price: '32.00', priceCurrency: 'USD' })),
+  })}</script></body></html>`;
   const requested = [];
+  let endpointMode = "wrong-handle";
   const fetchImpl = async (url) => {
     requested.push(url);
     if (url === "https://www.truphaeinc.com/robots.txt") {
-      return new Response("User-agent: *\nAllow: /", { status: 200 });
+      return new Response(endpointMode === "robots-denied"
+        ? "User-agent: *\nAllow: /products/\nDisallow: /products/test-fountain-pen.js"
+        : "User-agent: *\nAllow: /", { status: 200 });
     }
     if (url === "https://www.truphaeinc.com/collections/all") {
       return new Response([
@@ -260,19 +268,67 @@ test("default Truphae wiring stays target-bounded and source-scoped offline", as
         '<a href="/collections/all?page=2">2</a>',
       ].join("\n"), { status: 200 });
     }
+    if (url === "https://www.truphaeinc.com/collections/all?page=2") {
+      return new Response("<p>No additional offline products</p>", { status: 200 });
+    }
     if (url === "https://www.truphaeinc.com/products/test-fountain-pen") {
       return new Response(productHtml, { status: 200 });
     }
+    if (url === "https://www.truphaeinc.com/products/test-fountain-pen.js") {
+      if (endpointMode === "non-json") return new Response("not json", { status: 200 });
+      if (endpointMode === "redirect") return new Response(null, { status: 302,
+        headers: { location: "https://evil.example/products/stolen.js" } });
+      if (endpointMode === "request-failure") return new Response("unavailable", { status: 503 });
+      const endpointProduct = endpointMode === "wrong-handle"
+        ? { ...value.product, handle: "wrong-product" } : value.product;
+      return new Response(JSON.stringify(endpointProduct), { status: 200,
+        headers: { "content-type": "application/json" } });
+    }
     assert.fail(`unexpected offline request: ${url}`);
   };
+  const rejected = await runCli(["crawl", "--source", "truphae"],
+    createDefaultDependencies(root, { fetchImpl, sleep: async () => {} }));
+  assert.equal(rejected.exitCode, 0, rejected.summary);
+  assert.match(rejected.summary, /source=truphae discovered=1 written=0/);
+  const firstAttemptEnd = requested.length;
+  let truphaeCheckpoint = await loadCrawlerCheckpoint({ path: checkpointPathFor(root, "truphae"),
+    source: { id: "truphae", discoveryVersion: 1 },
+    backupRoot: path.join(root, "data/catalog/crawler-checkpoints/backups") });
+  assert.match(truphaeCheckpoint.crawl.failures[0].error, /identity.*match/i);
+
+  for (const [mode, expected] of [
+    ["non-json", /malformed json/i],
+    ["redirect", /host.*allowlisted|redirect/i],
+    ["request-failure", /http 503|attempt/i],
+    ["robots-denied", /robots denied.*json/i],
+  ]) {
+    endpointMode = mode;
+    const failed = await runCli(["crawl", "--source", "truphae"],
+      createDefaultDependencies(root, { fetchImpl, sleep: async () => {} }));
+    assert.equal(failed.exitCode, 0, `${mode}: ${failed.summary}`);
+    assert.match(failed.summary, /source=truphae discovered=1 written=0/);
+    truphaeCheckpoint = await loadCrawlerCheckpoint({ path: checkpointPathFor(root, "truphae"),
+      source: { id: "truphae", discoveryVersion: 1 },
+      backupRoot: path.join(root, "data/catalog/crawler-checkpoints/backups") });
+    assert.match(truphaeCheckpoint.crawl.failures[0].error, expected, mode);
+  }
+
+  endpointMode = "valid";
+  const retryStart = requested.length;
   const result = await runCli(["crawl", "--source", "truphae"],
     createDefaultDependencies(root, { fetchImpl, sleep: async () => {} }));
   assert.equal(result.exitCode, 0, result.summary);
   assert.match(result.summary, /source=truphae discovered=1 written=1/);
-  assert.deepEqual(requested, [
+  assert.deepEqual(requested.slice(0, firstAttemptEnd), [
     "https://www.truphaeinc.com/robots.txt",
     "https://www.truphaeinc.com/collections/all",
     "https://www.truphaeinc.com/products/test-fountain-pen",
+    "https://www.truphaeinc.com/products/test-fountain-pen.js",
+  ]);
+  assert.deepEqual(requested.slice(retryStart), [
+    "https://www.truphaeinc.com/robots.txt",
+    "https://www.truphaeinc.com/products/test-fountain-pen",
+    "https://www.truphaeinc.com/products/test-fountain-pen.js",
   ]);
   const truphae = await readCurrentCandidate("truphae", "930001", candidateRoot);
   assert.equal(truphae.candidate.sourceAdapter, "shopify-retailer");
@@ -285,15 +341,26 @@ test("default Truphae wiring stays target-bounded and source-scoped offline", as
   assert.deepEqual(await readFile(atlasCheckpointPath), atlasCheckpointBytes);
   const truphaeCheckpointPath = checkpointPathFor(root, "truphae");
   assert.equal(truphaeCheckpointPath, path.join(root, "data/catalog/crawler-checkpoints/truphae.json"));
-  const truphaeCheckpoint = await loadCrawlerCheckpoint({ path: truphaeCheckpointPath,
+  truphaeCheckpoint = await loadCrawlerCheckpoint({ path: truphaeCheckpointPath,
     source: { id: "truphae", discoveryVersion: 1 },
     backupRoot: path.join(root, "data/catalog/crawler-checkpoints/backups") });
   assert.deepEqual(truphaeCheckpoint.discovery.productUrls,
     ["https://www.truphaeinc.com/products/test-fountain-pen"]);
-  assert.equal(truphaeCheckpoint.discovery.nextPage,
-    "https://www.truphaeinc.com/collections/all?page=2");
+  assert.equal(truphaeCheckpoint.discovery.nextPage, undefined);
   assert.deepEqual(truphaeCheckpoint.crawl.completed,
     ["https://www.truphaeinc.com/products/test-fountain-pen"]);
+  assert.deepEqual(truphaeCheckpoint.crawl.failures, []);
+  assert.equal(truphaeCheckpoint.requests.filter(({ path: requestPath }) =>
+    requestPath === "/products/test-fountain-pen").length, 6);
+  assert.equal(truphaeCheckpoint.requests.filter(({ path: requestPath }) =>
+    requestPath === "/products/test-fountain-pen.js").length, 6);
+
+  const resumeStart = requested.length;
+  const resumed = await runCli(["crawl", "--source", "truphae"],
+    createDefaultDependencies(root, { fetchImpl, sleep: async () => {} }));
+  assert.equal(resumed.exitCode, 0, resumed.summary);
+  assert.match(resumed.summary, /source=truphae discovered=1 written=0/);
+  assert.deepEqual(requested.slice(resumeStart), ["https://www.truphaeinc.com/robots.txt"]);
   const manifest = JSON.parse(await readFile(path.join(root, "data/catalog/review-manifest.json"), "utf8"));
   assert.equal(manifest.records.some(({ source, id }) => source === "truphae" && id === "930001"), true);
 });
@@ -635,6 +702,33 @@ test("CLI adapter lookup selects the source-neutral Shopify parser", async () =>
   assert.equal(parsed.supplier.name, "LAMY");
   assert.throws(() => cliModule.parseAdapterProduct({ adapter: "unknown", html: "", pageUrl: "https://example.test/products/x",
     retrievedAt: "2026-07-14T04:00:00.000Z" }), /unknown.*adapter/i);
+});
+
+test("Shopify product endpoint evidence is bounded and exactly bound to the requested product", async () => {
+  const fixture = await readFile(new URL("./fixtures/truphae-product.html", import.meta.url), "utf8");
+  const product = JSON.parse(fixture.match(/<script type="application\/json">\s*([\s\S]*?)\s*<\/script>/)[1]).product;
+  product.handle = "test-fountain-pen";
+  const pageUrl = "https://www.truphaeinc.com/products/test-fountain-pen";
+  const html = cliModule.shopifyProductEndpointHtml({ text: JSON.stringify(product), pageUrl });
+  const parsed = cliModule.parseAdapterProduct({ adapter: "shopify-retailer", html, pageUrl,
+    retrievedAt: "2026-07-14T04:00:00.000Z" });
+  assert.equal(parsed.supplier.productId, 930001);
+  assert.equal(parsed.supplier.name, "LAMY");
+  assert.equal(parsed.product.variants.length, 1);
+
+  for (const [name, text, requested = pageUrl] of [
+    ["malformed JSON", "{"],
+    ["non-record JSON", "[]"],
+    ["non-positive identity", JSON.stringify({ ...product, id: 0 })],
+    ["wrong handle", JSON.stringify({ ...product, handle: "other" })],
+    ["wrong page URL", JSON.stringify({ ...product, url: "/products/other" })],
+    ["prototype key", `{"__proto__":{},"id":930001,"handle":"test-fountain-pen","url":"${pageUrl}"}`],
+    ["oversized JSON", JSON.stringify({ ...product, description: "x".repeat(1024 * 1024) })],
+    ["noncanonical requested URL", JSON.stringify(product), `${pageUrl}?variant=940001`],
+  ]) {
+    assert.throws(() => cliModule.shopifyProductEndpointHtml({ text, pageUrl: requested }),
+      /json|record|identity|match|plain|large|canonical|prototype/i, name);
+  }
 });
 
 function completeParsedProduct() {

@@ -24,6 +24,44 @@ const ADAPTERS = new Map([
   ["ferris-wheel-press", parseFerrisWheelPressProduct],
   ["shopify-retailer", parseShopifyRetailProduct]
 ]);
+const MAX_SHOPIFY_PRODUCT_JSON_BYTES = 1024 * 1024;
+
+function canonicalPositiveId(value) {
+  if (typeof value === "number") return Number.isSafeInteger(value) && value > 0 ? String(value) : null;
+  return typeof value === "string" && /^[1-9]\d*$/.test(value) ? value : null;
+}
+
+export function shopifyProductEndpointHtml({ text, pageUrl }) {
+  if (typeof text !== "string" || Buffer.byteLength(text, "utf8") > MAX_SHOPIFY_PRODUCT_JSON_BYTES) {
+    throw new Error("Shopify product JSON is missing or too large");
+  }
+  let product;
+  try { product = JSON.parse(text); }
+  catch { throw new Error("Shopify product endpoint returned malformed JSON"); }
+  assertPlainData(product, "Shopify product endpoint");
+  canonicalJson(product);
+  if (!product || typeof product !== "object" || Array.isArray(product)) {
+    throw new Error("Shopify product endpoint must return a product record");
+  }
+  const requested = new URL(pageUrl);
+  const prefix = "/products/";
+  const encodedHandle = requested.pathname.startsWith(prefix) ? requested.pathname.slice(prefix.length) : "";
+  if (!encodedHandle || encodedHandle.includes("/") || requested.search || requested.hash || requested.username || requested.password) {
+    throw new Error("Shopify product page URL is not canonical");
+  }
+  let handle;
+  try { handle = decodeURIComponent(encodedHandle); }
+  catch { throw new Error("Shopify product page handle is malformed"); }
+  let declared;
+  try { declared = new URL(product.url, requested); }
+  catch { throw new Error("Shopify product endpoint URL is malformed"); }
+  if (product.handle !== handle || declared.origin !== requested.origin || declared.pathname !== requested.pathname ||
+      declared.search || declared.hash || declared.username || declared.password || canonicalPositiveId(product.id) === null) {
+    throw new Error("Shopify product endpoint identity does not match the product page");
+  }
+  const json = JSON.stringify({ product }).replaceAll("<", "\\u003c");
+  return `<script type="application/json">${json}</script>`;
+}
 
 export function parseAdapterProduct({ adapter, html, pageUrl, retrievedAt }) {
   const parser = ADAPTERS.get(adapter);
@@ -327,9 +365,17 @@ async function defaultCrawl({ source: sourceName }, root = ROOT, runtime = {}) {
     loadCheckpoint: async () => loaded.crawl,
     saveCheckpoint: persist,
     discover: async () => discovery.productUrls,
-    fetchProduct: async (url) => { const pathname = new URL(url).pathname;
+    fetchProduct: async (url) => { const productUrl = new URL(url); const pathname = productUrl.pathname;
       if (!isRobotsAllowed(robotsText, USER_AGENT, pathname)) throw new Error(`robots denied product path: ${pathname}`);
-      return fetchPage(url, source); },
+      const html = await fetchPage(url, source);
+      if (source.adapter !== "shopify-retailer") return html;
+      productUrl.pathname = `${productUrl.pathname}.js`;
+      const endpointPath = `${productUrl.pathname}${productUrl.search}`;
+      if (!isRobotsAllowed(robotsText, USER_AGENT, endpointPath)) {
+        throw new Error(`robots denied product JSON path: ${endpointPath}`);
+      }
+      const text = await fetchPage(productUrl.href, source);
+      return shopifyProductEndpointHtml({ text, pageUrl: url }); },
     parseProduct: (html, url) => { const parsed = parseAdapterProduct({ adapter: source.adapter, html, pageUrl: url,
       retrievedAt: new Date().toISOString() });
       if (!parsed.product.title || !parsed.supplier.productId) throw new Error("unexpected product structure");

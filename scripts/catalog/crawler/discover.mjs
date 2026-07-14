@@ -28,7 +28,15 @@ function itemListUrls(html) {
 
 function canonicalProduct(href, base, source) {
   try {
-    const url = new URL(href, base);
+    let url = new URL(href, base);
+    const collectionProductPrefix = `${source.collection}${source.productPrefix}`;
+    if (url.pathname.startsWith(collectionProductPrefix)) {
+      const handle = url.pathname.slice(collectionProductPrefix.length);
+      const decodedHandle = decodeURIComponent(handle);
+      if (!handle || handle.includes("/") || decodedHandle.includes("/") || decodedHandle.includes("\\") ||
+          decodedHandle === "." || decodedHandle === ".." || url.username || url.password || url.hash || url.search) return null;
+      url = new URL(`${source.productPrefix}${handle}`, url.origin);
+    }
     url.search = "";
     url.hash = "";
     if (!url.pathname.startsWith(source.productPrefix)) return null;
@@ -68,7 +76,7 @@ function allowedCollectionPage(href, base, source, expectedPage) {
 export async function discoverProductUrls({ source, fetchPage, checkpoint, robotsText, userAgent, productLimit }) {
   if (typeof robotsText !== "string") throw new TypeError("robotsText is required before discovery");
   if (typeof userAgent !== "string" || !userAgent.trim()) throw new TypeError("A user agent is required before discovery");
-  if (source.pagination && source.pagination.mode !== "shopify-cursor") {
+  if (source.pagination && !new Set(["page", "shopify-cursor"]).has(source.pagination.mode)) {
     throw new Error(`Unsupported pagination mode: ${source.pagination.mode}`);
   }
 
