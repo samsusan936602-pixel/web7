@@ -18,7 +18,7 @@ import { buildStorefrontProducts, renderStorefrontModule } from "../generate-sto
 import { checkpointPathFor, loadCrawlerCheckpoint, saveCrawlerCheckpoint } from "./checkpoint.mjs";
 import { assertPlainData } from "./plain-data.mjs";
 
-const SOURCE_NAMES = new Set(["ferris-wheel-press"]);
+const SOURCE_NAMES = new Set(["ferris-wheel-press", "atlas-stationers"]);
 const ADAPTERS = new Map([
   ["ferris-wheel-press", parseFerrisWheelPressProduct],
   ["shopify-retailer", parseShopifyRetailProduct]
@@ -275,7 +275,7 @@ export function buildCandidateArtifact({ parsed, media, url, sourceName, sourceP
   };
 }
 
-async function defaultCrawl({ source: sourceName }, root = ROOT) {
+async function defaultCrawl({ source: sourceName }, root = ROOT, runtime = {}) {
   const registry = await loadSourceRegistry(path.join(root, "data/catalog/crawler-sources.json"));
   const policy = createSourcePolicySnapshot(registry);
   const source = registry.sources.find(({ id }) => id === sourceName);
@@ -287,14 +287,20 @@ async function defaultCrawl({ source: sourceName }, root = ROOT) {
   const loaded = await loadCrawlerCheckpoint({ path: checkpointPath, source: { id: source.id, discoveryVersion },
     backupRoot: path.join(path.dirname(checkpointPath), "backups") });
   const requests = [...loaded.requests];
-  const fetchPage = createFetcher({ fetchImpl: fetch, delayMs: source.delay, maxAttempts: 2, maxBytes: 3 * 1024 * 1024,
-    sleep: (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)), timeoutMs: 20_000,
+  const fetchPage = createFetcher({ fetchImpl: runtime.fetchImpl ?? fetch, delayMs: source.delay, maxAttempts: 2, maxBytes: 3 * 1024 * 1024,
+    sleep: runtime.sleep ?? ((milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds))), timeoutMs: 20_000,
     userAgent: USER_AGENT, onRequest: (event) => requests.push(event) });
   const robotsText = await fetchPage(`https://${source.host}${source.robots}`, source);
   if (!isRobotsAllowed(robotsText, USER_AGENT, source.collection)) throw new Error("robots denied collection path");
   const candidateRoot = path.join(root, "data/catalog/candidates");
-  const discovery = await discoverProductUrls({ source, robotsText, userAgent: USER_AGENT,
-    fetchPage: (url) => fetchPage(url, source), checkpoint: loaded.discovery });
+  const productLimit = source.completionPolicy === "target-bounded"
+    ? Math.max(0, 200 - await verifiedCandidateCount(candidateRoot))
+    : undefined;
+  const discoverySource = source.pagination?.mode === "page"
+    ? { ...source, pagination: { ...source.pagination, mode: "shopify-cursor" } }
+    : source;
+  const discovery = await discoverProductUrls({ source: discoverySource, robotsText, userAgent: USER_AGENT,
+    fetchPage: (url) => fetchPage(url, source), checkpoint: loaded.discovery, productLimit });
   const persist = (crawl) => saveCrawlerCheckpoint({ path: checkpointPath,
     value: crawlerCheckpointValue({ passthrough: loaded.passthrough, discovery: discovery.checkpoint,
       discoveryVersion, crawl, requests }) });
@@ -347,7 +353,7 @@ async function defaultCrawl({ source: sourceName }, root = ROOT) {
   } });
 }
 
-async function candidateRecords(candidateRoot) {
+export async function candidateRecords(candidateRoot) {
   const records = [];
   for (const source of await readdir(candidateRoot, { withFileTypes: true }).catch((error) => error.code === "ENOENT" ? [] : Promise.reject(error))) {
     if (!source.isDirectory()) continue;
@@ -366,6 +372,10 @@ async function candidateRecords(candidateRoot) {
   return records;
 }
 
+export async function verifiedCandidateCount(candidateRoot) {
+  return (await candidateRecords(candidateRoot)).length;
+}
+
 async function sourcePolicyFor(root) {
   return createSourcePolicySnapshot(await loadSourceRegistry(path.join(root, "data/catalog/crawler-sources.json")));
 }
@@ -381,8 +391,8 @@ async function defaultManifest(root = ROOT) {
   return manifest.summary;
 }
 
-export function createDefaultDependencies(root = ROOT) {
-  return { crawl: (options) => defaultCrawl(options, root), manifest: () => defaultManifest(root), importApproved: async ({ approvalPath, dryRun }) =>
+export function createDefaultDependencies(root = ROOT, runtime = {}) {
+  return { crawl: (options) => defaultCrawl(options, root, runtime), manifest: () => defaultManifest(root), importApproved: async ({ approvalPath, dryRun }) =>
     importApprovedCandidates({ approvalPath: path.resolve(approvalPath), candidateRoot: path.join(root, "data/catalog/candidates"),
     catalogPath: path.join(root, "data/catalog/normalized/products.json"), publicRoot: path.join(root, "public"),
     generatedPath: path.join(root, "src/data/catalog.generated.ts"), dryRun, sourcePolicy: await sourcePolicyFor(root),

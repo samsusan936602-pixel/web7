@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -23,13 +26,78 @@ test("loads the configured Ferris Wheel Press collection", async () => {
       delay: 750,
       concurrency: 1,
       genericFallback: true,
+      discoveryVersion: 2,
+      completionPolicy: "complete-catalog",
+      pagination: {
+        mode: "shopify-cursor",
+        queryKeys: ["page", "phcursor"],
+        maxPages: 14,
+        requireCursorAfterPageOne: true,
+      },
       media: [
         { host: "cdn.shopify.com", pathPrefix: "/s/files/" },
         { host: "ferriswheelpress.com", pathPrefix: "/cdn/shop/files/" },
         { host: "ferriswheelpress.com", pathPrefix: "/cdn/shop/products/" },
       ],
     },
+    {
+      id: "atlas-stationers",
+      host: "www.atlasstationers.com",
+      sourceType: "retail",
+      adapter: "shopify-retailer",
+      robots: "/robots.txt",
+      collection: "/collections/all",
+      productPrefix: "/products/",
+      delay: 1000,
+      concurrency: 1,
+      genericFallback: true,
+      discoveryVersion: 1,
+      completionPolicy: "target-bounded",
+      pagination: {
+        mode: "page",
+        queryKeys: ["page"],
+        maxPages: 276,
+        requireCursorAfterPageOne: false,
+      },
+      media: [
+        { host: "cdn.shopify.com", pathPrefix: "/s/files/" },
+        { host: "www.atlasstationers.com", pathPrefix: "/cdn/shop/files/" },
+        { host: "www.atlasstationers.com", pathPrefix: "/cdn/shop/products/" },
+      ],
+    },
   ]);
+});
+
+test("rejects unsafe discovery policies and accepts all reviewed source types", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-source-policy-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const file = path.join(root, "sources.json");
+  const source = {
+    id: "example", host: "example.com", sourceType: "official", adapter: "example",
+    robots: "/robots.txt", collection: "/collections/all", productPrefix: "/products/",
+    delay: 750, concurrency: 1, genericFallback: true, discoveryVersion: 1,
+    completionPolicy: "complete-catalog",
+    pagination: { mode: "page", queryKeys: ["page"], maxPages: 1, requireCursorAfterPageOne: false },
+    media: [{ host: "cdn.example.com", pathPrefix: "/files/" }],
+  };
+  for (const sourceType of ["official", "retail", "aggregator", "archive"]) {
+    await writeFile(file, JSON.stringify({ sources: [{ ...source, sourceType }] }));
+    assert.equal((await loadSourceRegistry(file)).sources[0].sourceType, sourceType);
+  }
+  for (const mutate of [
+    (value) => { value.extra = true; },
+    (value) => { value.pagination.extra = true; },
+    (value) => { value.pagination.queryKeys = ["page", "page"]; },
+    (value) => { value.pagination.maxPages = 0; },
+    (value) => { value.pagination.maxPages = 1001; },
+    (value) => { value.delay = 749; },
+    (value) => { value.sourceType = "marketplace"; },
+  ]) {
+    const invalid = structuredClone(source);
+    mutate(invalid);
+    await writeFile(file, JSON.stringify({ sources: [invalid] }));
+    await assert.rejects(loadSourceRegistry(file), /source|policy|record|query|maxPages|delay|type/i);
+  }
 });
 
 test("labels the reviewed source as retail and binds its source adapter", async () => {
@@ -43,7 +111,10 @@ test("creates a minimal deterministic reviewed source-policy snapshot", async ()
   const registry = await loadSourceRegistry(registryPath);
   assert.deepEqual(registryModule.createSourcePolicySnapshot(registry), {
     schemaVersion: 1,
-    sources: [{ id: "ferris-wheel-press", adapter: "ferris-wheel-press", sourceType: "retail", host: "ferriswheelpress.com" }]
+    sources: [
+      { id: "atlas-stationers", adapter: "shopify-retailer", sourceType: "retail", host: "www.atlasstationers.com" },
+      { id: "ferris-wheel-press", adapter: "ferris-wheel-press", sourceType: "retail", host: "ferriswheelpress.com" },
+    ]
   });
 });
 

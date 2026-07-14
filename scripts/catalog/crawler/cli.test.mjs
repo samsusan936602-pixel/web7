@@ -23,12 +23,105 @@ function harness(overrides = {}) {
   return { deps, calls };
 }
 
+const atlasSource = {
+  id: "atlas-stationers", host: "www.atlasstationers.com", sourceType: "retail", adapter: "shopify-retailer",
+  robots: "/robots.txt", collection: "/collections/all", productPrefix: "/products/", delay: 1000, concurrency: 1,
+  genericFallback: true, discoveryVersion: 1, completionPolicy: "target-bounded",
+  pagination: { mode: "page", queryKeys: ["page"], maxPages: 276, requireCursorAfterPageOne: false },
+  media: [
+    { host: "cdn.shopify.com", pathPrefix: "/s/files/" },
+    { host: "www.atlasstationers.com", pathPrefix: "/cdn/shop/files/" },
+    { host: "www.atlasstationers.com", pathPrefix: "/cdn/shop/products/" },
+  ],
+};
+
+const ferrisSource = {
+  id: "ferris-wheel-press", host: "ferriswheelpress.com", sourceType: "retail", adapter: "ferris-wheel-press",
+  robots: "/robots.txt", collection: "/collections/all", productPrefix: "/products/", delay: 750, concurrency: 1,
+  genericFallback: true, discoveryVersion: 2, completionPolicy: "complete-catalog",
+  pagination: { mode: "shopify-cursor", queryKeys: ["page", "phcursor"], maxPages: 14, requireCursorAfterPageOne: true },
+  media: [
+    { host: "cdn.shopify.com", pathPrefix: "/s/files/" },
+    { host: "ferriswheelpress.com", pathPrefix: "/cdn/shop/files/" },
+    { host: "ferriswheelpress.com", pathPrefix: "/cdn/shop/products/" },
+  ],
+};
+
+async function seedVerifiedCandidates(root, count) {
+  const candidateRoot = path.join(root, "data/catalog/candidates");
+  await Promise.all(Array.from({ length: count }, (_, index) => writeCandidateRevision({
+    source: "atlas-stationers", id: `existing-${String(index).padStart(3, "0")}`,
+    status: "needs-input", reasons: [], evidence: [], product: {},
+  }, candidateRoot)));
+}
+
+async function runBoundedAtlasCrawl(t, { verifiedCount, products }) {
+  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-atlas-budget-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(path.join(root, "data/catalog"), { recursive: true });
+  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [atlasSource] }));
+  await seedVerifiedCandidates(root, verifiedCount);
+  const productUrls = products.map((id) => `https://www.atlasstationers.com/products/${id}`);
+  const checkpointPath = path.join(root, "data/catalog/crawler-checkpoints/atlas-stationers.json");
+  await saveCrawlerCheckpoint({ path: checkpointPath, value: {
+    discovery: { version: 1, visitedPages: [], productUrls: [] },
+    crawl: { completed: productUrls, failures: [], mediaRequests: [] }, requests: [],
+  } });
+  const requested = [];
+  const fetchImpl = async (url) => {
+    requested.push(url);
+    if (url.endsWith("/robots.txt")) return new Response("User-agent: *\nAllow: /", { status: 200 });
+    if (url.endsWith("/collections/all")) return new Response([
+      ...products.map((id) => `<a href="/products/${id}">${id}</a>`),
+      '<a href="/collections/all?page=2">2</a>',
+    ].join("\n"), { status: 200 });
+    assert.fail(`unexpected request: ${url}`);
+  };
+  const result = await runCli(["crawl", "--source", "atlas-stationers"],
+    createDefaultDependencies(root, { fetchImpl, sleep: async () => {} }));
+  return { root, result, requested, checkpoint: await loadCrawlerCheckpoint({
+    path: checkpointPath, source: { id: "atlas-stationers", discoveryVersion: 1 },
+    backupRoot: path.join(root, "data/catalog/crawler-checkpoints/backups"),
+  }) };
+}
+
 test("crawl invokes only the crawl pipeline and prints a deterministic summary", async () => {
   const { deps, calls } = harness();
   const result = await runCli(["crawl", "--source", "ferris-wheel-press"], deps);
   assert.equal(result.exitCode, 0);
   assert.equal(result.summary, "crawl ok source=ferris-wheel-press discovered=2 written=2 blocked=1");
   assert.deepEqual(calls, [["crawl", { source: "ferris-wheel-press" }]]);
+});
+
+test("target-bounded Atlas fetches one complete page even when 205 candidates are already verified", async (t) => {
+  const products = ["page-one-a", "page-one-b"];
+  const { result, requested, checkpoint } = await runBoundedAtlasCrawl(t, { verifiedCount: 205, products });
+  assert.equal(result.exitCode, 0, result.summary);
+  assert.match(result.summary, /discovered=2/);
+  assert.deepEqual(requested, [
+    "https://www.atlasstationers.com/robots.txt",
+    "https://www.atlasstationers.com/collections/all",
+  ]);
+  assert.deepEqual(checkpoint.discovery.productUrls, products.map((id) => `https://www.atlasstationers.com/products/${id}`));
+  assert.equal(checkpoint.discovery.nextPage, "https://www.atlasstationers.com/collections/all?page=2");
+});
+
+test("target-bounded Atlas stops after the completed page that reaches 200 aggregate candidates", async (t) => {
+  const products = Array.from({ length: 50 }, (_, index) => `page-one-${String(index).padStart(2, "0")}`);
+  const { result, requested, checkpoint } = await runBoundedAtlasCrawl(t, { verifiedCount: 150, products });
+  assert.equal(result.exitCode, 0, result.summary);
+  assert.match(result.summary, /discovered=50/);
+  assert.equal(requested.includes("https://www.atlasstationers.com/collections/all?page=2"), false);
+  assert.equal(checkpoint.discovery.productUrls.length, 50);
+  assert.equal(checkpoint.discovery.nextPage, "https://www.atlasstationers.com/collections/all?page=2");
+});
+
+test("candidate budgets count only revisions verified by readCurrentCandidate", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-verified-budget-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await seedVerifiedCandidates(root, 2);
+  await mkdir(path.join(root, "data/catalog/candidates/atlas-stationers/discovered-only/revisions/media"), { recursive: true });
+  assert.equal(await cliModule.verifiedCandidateCount(path.join(root, "data/catalog/candidates")), 2);
 });
 
 test("manifest cannot crawl, approve, or import", async () => {
@@ -45,10 +138,7 @@ test("default manifest skips only empty media-created candidate directories", as
   const revisions = path.join(root, "data/catalog/candidates/ferris-wheel-press/42/revisions");
   await mkdir(path.join(revisions, "media"), { recursive: true });
   await mkdir(path.join(root, "data/catalog"), { recursive: true });
-  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [{
-    id: "ferris-wheel-press", host: "ferriswheelpress.com", sourceType: "retail", adapter: "ferris-wheel-press",
-    media: [{ host: "cdn.shopify.com", pathPrefix: "/s/files/" }]
-  }] }));
+  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [ferrisSource] }));
 
   const empty = await runCli(["manifest"], createDefaultDependencies(root));
   assert.equal(empty.exitCode, 0, empty.summary);
@@ -531,10 +621,7 @@ test("default import wiring dry-runs a valid approval with actual validators and
   const generatedPath = path.join(root, "src/data/catalog.generated.ts");
   const publicRoot = path.join(root, "public");
   await mkdir(path.dirname(catalogPath), { recursive: true }); await mkdir(path.dirname(generatedPath), { recursive: true }); await mkdir(publicRoot);
-  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [{
-    id: "ferris-wheel-press", host: "ferriswheelpress.com", sourceType: "retail", adapter: "ferris-wheel-press",
-    media: [{ host: "cdn.shopify.com", pathPrefix: "/s/files/" }]
-  }] }));
+  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [ferrisSource] }));
   await writeFile(catalogPath, "[]\n"); await writeFile(generatedPath, "// unchanged\n");
   const [template] = JSON.parse(await readFile(new URL("../../../data/catalog/normalized/products.json", import.meta.url), "utf8"));
   const product = structuredClone(template); delete product.id; delete product.shopifyProductId;
@@ -597,10 +684,7 @@ test("local dry-run accepts three distinct decoded unverified images through cat
   const generatedPath = path.join(root, "src/data/catalog.generated.ts");
   const publicRoot = path.join(root, "public");
   await mkdir(path.dirname(catalogPath), { recursive: true }); await mkdir(path.dirname(generatedPath), { recursive: true }); await mkdir(publicRoot);
-  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [{
-    id: "ferris-wheel-press", host: "ferriswheelpress.com", sourceType: "retail", adapter: "ferris-wheel-press",
-    media: [{ host: "cdn.shopify.com", pathPrefix: "/s/files/" }]
-  }] }));
+  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [ferrisSource] }));
   await writeFile(catalogPath, "[]\n"); await writeFile(generatedPath, "// unchanged\n");
 
   const [template] = JSON.parse(await readFile(new URL("../../../data/catalog/normalized/products.json", import.meta.url), "utf8"));

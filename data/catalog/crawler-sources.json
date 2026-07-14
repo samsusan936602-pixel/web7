@@ -11,10 +11,43 @@
       "delay": 750,
       "concurrency": 1,
       "genericFallback": true,
+      "discoveryVersion": 2,
+      "completionPolicy": "complete-catalog",
+      "pagination": {
+        "mode": "shopify-cursor",
+        "queryKeys": ["page", "phcursor"],
+        "maxPages": 14,
+        "requireCursorAfterPageOne": true
+      },
       "media": [
         { "host": "cdn.shopify.com", "pathPrefix": "/s/files/" },
         { "host": "ferriswheelpress.com", "pathPrefix": "/cdn/shop/files/" },
         { "host": "ferriswheelpress.com", "pathPrefix": "/cdn/shop/products/" }
+      ]
+    },
+    {
+      "id": "atlas-stationers",
+      "host": "www.atlasstationers.com",
+      "sourceType": "retail",
+      "adapter": "shopify-retailer",
+      "robots": "/robots.txt",
+      "collection": "/collections/all",
+      "productPrefix": "/products/",
+      "delay": 1000,
+      "concurrency": 1,
+      "genericFallback": true,
+      "discoveryVersion": 1,
+      "completionPolicy": "target-bounded",
+      "pagination": {
+        "mode": "page",
+        "queryKeys": ["page"],
+        "maxPages": 276,
+        "requireCursorAfterPageOne": false
+      },
+      "media": [
+        { "host": "cdn.shopify.com", "pathPrefix": "/s/files/" },
+        { "host": "www.atlasstationers.com", "pathPrefix": "/cdn/shop/files/" },
+        { "host": "www.atlasstationers.com", "pathPrefix": "/cdn/shop/products/" }
       ]
     }
   ]
