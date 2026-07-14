@@ -3,9 +3,11 @@ import { constants } from "node:fs";
 import { copyFile, lstat, mkdir, open, realpath, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { canonicalJson } from "./candidate-store.mjs";
+import { assertPlainData } from "./plain-data.mjs";
 
 const SAFE_ID = /^(?!\.\.?$)[^<>:"/\\|?*\u0000-\u001f]{1,128}$/u;
 const RESERVED_ID = /^(?:con|prn|aux|nul|clock\$|com[1-9]|lpt[1-9])(?:\.|$)/iu;
+const CHECKPOINT_FIELDS = new Set(["discovery", "crawl", "requests"]);
 
 function assertSafeSource(sourceId) {
   if (typeof sourceId !== "string" || !SAFE_ID.test(sourceId) || /[. ]$/u.test(sourceId) || RESERVED_ID.test(sourceId)) {
@@ -119,7 +121,7 @@ export async function loadCrawlerCheckpoint({ path: file, source, backupRoot, no
     return {
       discovery: { version: source.discoveryVersion, visitedPages: [], productUrls: [] },
       crawl: { completed: [], failures: [], mediaRequests: [] },
-      requests: [], migrated: false, backupPath: null,
+      requests: [], passthrough: {}, migrated: false, backupPath: null,
     };
   }
 
@@ -127,12 +129,18 @@ export async function loadCrawlerCheckpoint({ path: file, source, backupRoot, no
   try { value = JSON.parse(verified.bytes.toString("utf8")); }
   catch (error) { throw new SyntaxError(`crawler checkpoint JSON is malformed: ${error.message}`, { cause: error }); }
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new TypeError("crawler checkpoint must contain a JSON object");
+  assertPlainData(value, "crawler checkpoint");
+  canonicalJson(value);
+  const passthrough = Object.fromEntries(Object.entries(value)
+    .filter(([key]) => !CHECKPOINT_FIELDS.has(key))
+    .map(([key, item]) => [key, structuredClone(item)]));
   const oldVersion = Number.isSafeInteger(value.discovery?.version) ? value.discovery.version : 0;
   if (oldVersion === source.discoveryVersion) {
     return {
       discovery: value.discovery,
       crawl: value.crawl ?? { completed: [], failures: [], mediaRequests: [] },
       requests: value.requests ?? [],
+      passthrough,
       migrated: false,
       backupPath: null,
     };
@@ -174,5 +182,5 @@ export async function loadCrawlerCheckpoint({ path: file, source, backupRoot, no
     requests: value.requests ?? [],
   };
   await atomicWrite(checkpointPath, canonicalJson(migrated), verified);
-  return { discovery, crawl: migrated.crawl, requests: migrated.requests, migrated: true, backupPath };
+  return { discovery, crawl: migrated.crawl, requests: migrated.requests, passthrough, migrated: true, backupPath };
 }

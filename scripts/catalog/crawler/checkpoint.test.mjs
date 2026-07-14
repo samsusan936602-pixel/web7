@@ -79,7 +79,7 @@ test("an already-versioned checkpoint is loaded idempotently without backup or r
 
   const loaded = await loadCrawlerCheckpoint({ path: file, source, backupRoot: path.join(root, "backups") });
 
-  assert.deepEqual(loaded, { ...value, migrated: false, backupPath: null });
+  assert.deepEqual(loaded, { ...value, passthrough: {}, migrated: false, backupPath: null });
   assert.equal(await readFile(file, "utf8"), original);
   await assert.rejects(readFile(path.join(root, "backups")), /ENOENT|EISDIR/);
 });
@@ -92,7 +92,7 @@ test("a missing checkpoint returns empty versioned state without creating a back
   assert.deepEqual(loaded, {
     discovery: { version: 2, visitedPages: [], productUrls: [] },
     crawl: { completed: [], failures: [], mediaRequests: [] },
-    requests: [], migrated: false, backupPath: null,
+    requests: [], passthrough: {}, migrated: false, backupPath: null,
   });
   await assert.rejects(readFile(path.join(root, "backups")), /ENOENT|EISDIR/);
 });
@@ -107,6 +107,17 @@ test("malformed JSON is rejected without changing its bytes or creating a backup
   }), /JSON|checkpoint/i);
   assert.deepEqual(await readFile(file), original);
   await assert.rejects(readFile(path.join(root, "backups")), /ENOENT|EISDIR/);
+});
+
+test("unsafe prototype keys are rejected without changing current-version checkpoint bytes", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-prototype-");
+  const file = path.join(root, `${source.id}.json`);
+  const original = "{\"discovery\":{\"version\":2},\"crawl\":{},\"requests\":[],\"__proto__\":{\"polluted\":true}}";
+  await writeFile(file, original);
+  await assert.rejects(loadCrawlerCheckpoint({
+    path: file, source, backupRoot: path.join(root, "backups"),
+  }), /unsafe prototype|plain|prototype/i);
+  assert.equal(await readFile(file, "utf8"), original);
 });
 
 test("a checkpoint path symlink or junction is rejected without changing target bytes", async (t) => {

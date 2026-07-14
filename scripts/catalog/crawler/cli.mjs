@@ -15,6 +15,7 @@ import { validateCatalog } from "../validate-catalog.mjs";
 import { validateImageManifest } from "../validate-images.mjs";
 import { buildStorefrontProducts, renderStorefrontModule } from "../generate-storefront.mjs";
 import { checkpointPathFor, loadCrawlerCheckpoint, saveCrawlerCheckpoint } from "./checkpoint.mjs";
+import { assertPlainData } from "./plain-data.mjs";
 
 const SOURCE_NAMES = new Set(["ferris-wheel-press"]);
 
@@ -146,6 +147,23 @@ export function versionDiscoveryCheckpoint(checkpoint, version) {
   return { ...structuredClone(checkpoint), version };
 }
 
+export function crawlerCheckpointValue({ passthrough = {}, discovery, discoveryVersion, crawl, requests }) {
+  assertPlainData(passthrough, "checkpoint passthrough");
+  if (!passthrough || typeof passthrough !== "object" || Array.isArray(passthrough)) {
+    throw new TypeError("checkpoint passthrough must be a plain record");
+  }
+  for (const field of ["discovery", "crawl", "requests"]) {
+    if (Object.hasOwn(passthrough, field)) throw new TypeError(`checkpoint passthrough contains reserved field: ${field}`);
+  }
+  canonicalJson(passthrough);
+  return {
+    ...structuredClone(passthrough),
+    discovery: versionDiscoveryCheckpoint(discovery, discoveryVersion),
+    crawl,
+    requests,
+  };
+}
+
 function normalizeMediaAuditEvent(event) {
   if (!event || typeof event !== "object" || Array.isArray(event) || Object.getPrototypeOf(event) !== Object.prototype ||
       !["attempt", "response", "rejected"].includes(event.phase) || typeof event.host !== "string" || !event.host ||
@@ -263,7 +281,8 @@ async function defaultCrawl({ source: sourceName }, root = ROOT) {
   const discovery = await discoverProductUrls({ source, robotsText, userAgent: USER_AGENT,
     fetchPage: (url) => fetchPage(url, source), checkpoint: loaded.discovery });
   const persist = (crawl) => saveCrawlerCheckpoint({ path: checkpointPath,
-    value: { discovery: versionDiscoveryCheckpoint(discovery.checkpoint, discoveryVersion), crawl, requests } });
+    value: crawlerCheckpointValue({ passthrough: loaded.passthrough, discovery: discovery.checkpoint,
+      discoveryVersion, crawl, requests }) });
   if (!discovery.productUrls.length) {
     await persist(loaded.crawl);
     throw new Error("collection structure yielded no product links");

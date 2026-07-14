@@ -8,6 +8,7 @@ import sharp from "sharp";
 
 import { buildReviewManifest } from "./review.mjs";
 import { canonicalJson, readCurrentCandidate, writeCandidateRevision } from "./candidate-store.mjs";
+import { loadCrawlerCheckpoint, saveCrawlerCheckpoint } from "./checkpoint.mjs";
 import { createDefaultDependencies, orchestrateCrawl, runCli } from "./cli.mjs";
 import * as cliModule from "./cli.mjs";
 
@@ -164,6 +165,53 @@ test("saved discovery checkpoints retain their strategy version", () => {
   }, 2), {
     version: 2, visitedPages: ["page"], productUrls: ["product"], nextPage: "next",
   });
+});
+
+test("migration followed by discovery persistence preserves unknown top-level checkpoint state", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-checkpoint-passthrough-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const checkpointPath = path.join(root, "ferris-wheel-press.json");
+  const old = {
+    discovery: { visitedPages: ["old-page"], productUrls: ["existing-product"] },
+    crawl: { completed: ["existing-product"], failures: [], mediaRequests: [] },
+    requests: [{ phase: "attempt", host: "example.com", path: "/old" }],
+    media: { hashes: ["abc"], candidates: [{ id: "immutable", revision: "def" }] },
+  };
+  await writeFile(checkpointPath, JSON.stringify(old));
+  const loaded = await loadCrawlerCheckpoint({
+    path: checkpointPath,
+    source: { id: "ferris-wheel-press", discoveryVersion: 2 },
+    backupRoot: path.join(root, "backups"),
+    now: () => new Date("2026-07-14T05:00:00.000Z"),
+  });
+
+  await saveCrawlerCheckpoint({ path: checkpointPath, value: cliModule.crawlerCheckpointValue({
+    passthrough: loaded.passthrough,
+    discovery: { visitedPages: ["new-page"], productUrls: loaded.discovery.productUrls },
+    discoveryVersion: 2,
+    crawl: loaded.crawl,
+    requests: loaded.requests,
+  }) });
+
+  const persisted = JSON.parse(await readFile(checkpointPath, "utf8"));
+  assert.equal(canonicalJson(persisted.media), canonicalJson(old.media));
+  assert.deepEqual(persisted.discovery, {
+    version: 2, visitedPages: ["new-page"], productUrls: ["existing-product"],
+  });
+});
+
+test("checkpoint passthrough cannot override reserved state and rejects non-plain data without invoking accessors", () => {
+  const context = { discovery: {}, discoveryVersion: 2, crawl: {}, requests: [] };
+  assert.throws(() => cliModule.crawlerCheckpointValue({ ...context,
+    passthrough: { discovery: { version: 999 } },
+  }), /passthrough.*discovery|reserved/i);
+
+  let invoked = false;
+  const accessor = {};
+  Object.defineProperty(accessor, "media", { enumerable: true, get() { invoked = true; return {}; } });
+  assert.throws(() => cliModule.crawlerCheckpointValue({ ...context, passthrough: accessor }), /plain|data property/i);
+  assert.equal(invoked, false);
+  assert.throws(() => cliModule.crawlerCheckpointValue({ ...context, passthrough: Object.create({ inherited: true }) }), /plain/i);
 });
 
 test("real candidate builder retains source facts and fails absent specifications and media closed", () => {
