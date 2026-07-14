@@ -113,3 +113,72 @@ test("revalidates a checkpoint product query before canonicalizing it", async ()
     fetchPage: async () => { calls++; } }), /robots.*checkpoint product/i);
   assert.equal(calls, 0);
 });
+
+test("follows only the next numbered Shopify cursor supplied by the page", async () => {
+  const cursorSource = { ...source, pagination: { mode: "shopify-cursor",
+    queryKeys: ["page", "phcursor"], maxPages: 14, requireCursorAfterPageOne: true } };
+  const pages = new Map([
+    ["https://example.com/collections/all", await fixture("ferris-cursor-page-1.html")],
+    ["https://example.com/collections/all?page=2&phcursor=eyJhbGciOiJIUzI1NiJ9.page2.signature", await fixture("ferris-cursor-page-2.html")],
+    ["https://example.com/collections/all?page=3&phcursor=eyJhbGciOiJIUzI1NiJ9.page3.signature", '<a href="/products/charlie">C</a>']
+  ]);
+  const fetched = [];
+  const result = await discover({ source: cursorSource,
+    fetchPage: async (url) => { fetched.push(url); return pages.get(url); } });
+  assert.deepEqual(result.productUrls, ["https://example.com/products/alpha",
+    "https://example.com/products/bravo", "https://example.com/products/charlie"]);
+  assert.deepEqual(fetched, [...pages.keys()]);
+});
+
+test("rejects malformed, excessive, and non-sequential Shopify cursor targets", async (t) => {
+  const cursorSource = { ...source, pagination: { mode: "shopify-cursor",
+    queryKeys: ["page", "phcursor"], maxPages: 14, requireCursorAfterPageOne: true } };
+  const cursor = "a".repeat(2049);
+  const cases = [
+    ["an extra query key", "/collections/all?page=2&phcursor=valid&sort_by=title"],
+    ["a duplicate page key", "/collections/all?page=2&page=2&phcursor=valid"],
+    ["an oversized cursor", `/collections/all?page=2&phcursor=${cursor}`],
+    ["page zero", "/collections/all?page=0&phcursor=valid"],
+    ["a page above maxPages", "/collections/all?page=15&phcursor=valid"],
+    ["a direct page jump", "/collections/all?page=3&phcursor=valid"]
+  ];
+  for (const [name, target] of cases) await t.test(name, async () => {
+    const fetched = [];
+    await discover({ source: cursorSource, fetchPage: async (url) => {
+      fetched.push(url);
+      return `<a href="${target.replaceAll("&", "&amp;")}">candidate</a>`;
+    } });
+    assert.deepEqual(fetched, ["https://example.com/collections/all"]);
+  });
+});
+
+test("checks robots before fetching a validated Shopify cursor target", async () => {
+  const cursorSource = { ...source, pagination: { mode: "shopify-cursor",
+    queryKeys: ["page", "phcursor"], maxPages: 14, requireCursorAfterPageOne: true } };
+  let calls = 0;
+  const deniedCursor = "User-agent: TestBot\nAllow: /collections/all$\nDisallow: /collections/all?";
+  await assert.rejects(discoverProductUrls({ source: cursorSource, robotsText: deniedCursor, userAgent: "TestBot",
+    fetchPage: async () => { calls++; return fixture("ferris-cursor-page-1.html"); } }), /robots.*pagination/i);
+  assert.equal(calls, 1);
+});
+
+test("stores the validated next cursor only when a product limit stops traversal early", async () => {
+  const cursorSource = { ...source, pagination: { mode: "shopify-cursor",
+    queryKeys: ["page", "phcursor"], maxPages: 14, requireCursorAfterPageOne: true } };
+  let calls = 0;
+  const result = await discover({ source: cursorSource, productLimit: 1,
+    fetchPage: async () => { calls++; return fixture("ferris-cursor-page-1.html"); } });
+  assert.equal(calls, 1);
+  assert.equal(result.checkpoint.nextPage,
+    "https://example.com/collections/all?page=2&phcursor=eyJhbGciOiJIUzI1NiJ9.page2.signature");
+});
+
+test("does not checkpoint a next cursor that loop protection has already visited", async () => {
+  const cursorSource = { ...source, pagination: { mode: "shopify-cursor",
+    queryKeys: ["page", "phcursor"], maxPages: 14, requireCursorAfterPageOne: true } };
+  const nextPage = "https://example.com/collections/all?page=2&phcursor=eyJhbGciOiJIUzI1NiJ9.page2.signature";
+  const result = await discover({ source: cursorSource, productLimit: 1,
+    checkpoint: { visitedPages: [nextPage], productUrls: [] },
+    fetchPage: async () => fixture("ferris-cursor-page-1.html") });
+  assert.equal(result.checkpoint.nextPage, undefined);
+});

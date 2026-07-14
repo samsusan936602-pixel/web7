@@ -38,26 +38,44 @@ function canonicalProduct(href, base, source) {
   }
 }
 
-function allowedCollectionPage(href, base, source) {
+function pageNumber(url) {
+  if (!url.searchParams.has("page")) return 1;
+  const values = url.searchParams.getAll("page");
+  if (values.length !== 1 || !/^[1-9]\d{0,3}$/.test(values[0])) return null;
+  return Number(values[0]);
+}
+
+function allowedCollectionPage(href, base, source, expectedPage) {
   try {
-    const url = new URL(href, base);
-    const allowed = resolveAllowedUrl(url.href, source);
-    if (allowed.pathname !== source.collection) return null;
+    const decodedHref = href.replace(/&(?:amp|#0*38|#x0*26);/gi, "&");
+    const allowed = resolveAllowedUrl(new URL(decodedHref, base).href, source);
+    if (allowed.pathname !== source.collection || allowed.username || allowed.password || allowed.hash) return null;
+    const policy = source.pagination;
+    if (!policy) return allowed.href;
+    const keys = [...allowed.searchParams.keys()];
+    if (new Set(keys).size !== keys.length || keys.some((key) => !policy.queryKeys.includes(key))) return null;
+    const page = pageNumber(allowed);
+    if (page !== expectedPage || page > policy.maxPages) return null;
+    const cursors = allowed.searchParams.getAll("phcursor");
+    if (policy.requireCursorAfterPageOne && page > 1 && cursors.length !== 1) return null;
+    if (cursors.length && !/^[A-Za-z0-9._~-]{1,2048}$/.test(cursors[0])) return null;
     return allowed.href;
   } catch {
     return null;
   }
 }
 
-export async function discoverProductUrls({ source, fetchPage, checkpoint, robotsText, userAgent }) {
+export async function discoverProductUrls({ source, fetchPage, checkpoint, robotsText, userAgent, productLimit }) {
   if (typeof robotsText !== "string") throw new TypeError("robotsText is required before discovery");
   if (typeof userAgent !== "string" || !userAgent.trim()) throw new TypeError("A user agent is required before discovery");
 
   const initial = resolveAllowedUrl(`https://${source.host}${source.collection}`, source).href;
   const validatePage = (rawUrl, label) => {
     const url = resolveAllowedUrl(rawUrl, source);
-    if (url.pathname !== source.collection) throw new Error(`Checkpoint ${label} is not an allowlisted collection page`);
-    return url.href;
+    const expectedPage = pageNumber(url);
+    const allowed = expectedPage === null ? null : allowedCollectionPage(url.href, initial, source, expectedPage);
+    if (!allowed) throw new Error(`Checkpoint ${label} is not an allowlisted collection page`);
+    return allowed;
   };
   const validateProduct = (rawUrl) => {
     const url = resolveAllowedUrl(rawUrl, source);
@@ -101,9 +119,18 @@ export async function discoverProductUrls({ source, fetchPage, checkpoint, robot
     for (const anchor of anchors(html)) {
       const product = canonicalProduct(anchor.href, pageUrl, source);
       if (product) products.add(product);
-      if (!nextPage && (anchor.rel ?? "").toLowerCase().split(/\s+/).includes("next")) {
+      if (!nextPage && source.pagination) {
+        nextPage = allowedCollectionPage(anchor.href, pageUrl, source, pageNumber(pageUrl) + 1);
+      } else if (!nextPage && (anchor.rel ?? "").toLowerCase().split(/\s+/).includes("next")) {
         nextPage = allowedCollectionPage(anchor.href, pageUrl, source);
       }
+    }
+    if (productLimit !== undefined && products.size >= productLimit) {
+      const productUrls = [...products].sort();
+      return {
+        productUrls,
+        checkpoint: { visitedPages: [...visited].sort(), productUrls, ...(nextPage && !visited.has(nextPage) ? { nextPage } : {}) }
+      };
     }
     page = nextPage;
   }
