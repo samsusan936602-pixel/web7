@@ -2,10 +2,10 @@
 
 import { EnvelopeSimple, X } from "@phosphor-icons/react";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { useCart } from "@/commerce/cart/cart-provider";
 import { formatPrice } from "@/lib/format";
-import { CHECKOUT_PREVIEW_LABEL, CHECKOUT_PREVIEW_MESSAGE } from "@/commerce/catalog/presentation";
 
 const focusableSelector = "button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
 
@@ -104,15 +104,14 @@ export function CartDrawer() {
         <div className="empty-cart">
           <EnvelopeSimple size={34} weight="regular" />
           <h3>Your bag is waiting for paper.</h3>
-          <p>Add a desk favorite to preview your local bag.</p>
+          <p>Add a desk favorite to your bag.</p>
         </div>
       )}
 
-      <div className="cart-footer">
+      {items.length ? <div className="cart-footer">
         <div><span>Subtotal</span><strong data-currency={currency ?? "USD"}>{formatPrice(subtotal, currency ?? "USD")}</strong></div>
-        <button className="cart-checkout wide" disabled>{CHECKOUT_PREVIEW_LABEL}</button>
-        <p>{CHECKOUT_PREVIEW_MESSAGE}</p>
-      </div>
+        <Link className="cart-checkout wide" href="/checkout" onClick={closeCart}>Checkout</Link>
+      </div> : null}
       <p className="sr-only" aria-live="polite" data-cart-announcement data-announcement-sequence={announcementSequence}>
         <span key={announcementSequence}>{announcement}</span>
       </p>

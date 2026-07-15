@@ -95,11 +95,13 @@ test("the shopping bag is an accessible persistent variant-aware local preview",
   await expect(dialog.getByText("Malibu Blush / Medium Nib", { exact: true })).toBeVisible();
   await expect(dialog.getByText("SP-DW-0001-MALIBU-M", { exact: true })).toBeVisible();
   await expect(dialog.locator(".cart-footer strong")).toHaveText("$22.00");
-  const checkout = dialog.getByRole("button", {
-    name: "Preview checkout unavailable",
-  });
-  await expect(checkout).toBeDisabled();
-  await expect(dialog.getByText("Preview only — checkout is not active.", { exact: true })).toBeVisible();
+  const checkout = dialog.getByRole("link", { name: "Checkout" });
+  await expect(checkout).toHaveAttribute("href", "/checkout");
+  await checkout.click();
+  await expect(page).toHaveURL(/\/checkout$/);
+  await expect(dialog).toBeHidden();
+  await page.goBack();
+  await bagTrigger.click();
 
   await dialog.getByRole("button", { name: "Increase quantity" }).click();
   await expect(dialog.getByText("2", { exact: true })).toBeVisible();
@@ -108,6 +110,7 @@ test("the shopping bag is an accessible persistent variant-aware local preview",
   await expect(dialog.getByText("1", { exact: true })).toBeVisible();
   await dialog.getByRole("button", { name: /Remove The Carousel Fountain Pen/ }).click();
   await expect(dialog.getByText("Your bag is waiting for paper.")).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "Checkout" })).toHaveCount(0);
 
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Add to bag" }).click();

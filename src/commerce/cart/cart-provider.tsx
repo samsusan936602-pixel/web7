@@ -38,6 +38,24 @@ function reconcileCartHydration(
 
 type CartProjection = ReturnType<typeof projectLocalCart>;
 
+export type LocalOrderDetails = {
+  email: string;
+  fullName: string;
+  address: string;
+  city: string;
+  postalCode: string;
+  country: string;
+  shippingMethod: string;
+};
+
+export type LocalOrderSnapshot = LocalOrderDetails & {
+  orderNumber: string;
+  createdAt: string;
+  items: CartProjection["items"];
+  subtotal: number;
+  currency: string;
+};
+
 type CartContextValue = CartProjection & {
   state: LocalCartState;
   isOpen: boolean;
@@ -49,6 +67,7 @@ type CartContextValue = CartProjection & {
   setQuantity: (localVariantId: string, quantity: number) => void;
   removeVariant: (localVariantId: string) => void;
   clearCart: () => void;
+  completeLocalOrder: (details: LocalOrderDetails) => LocalOrderSnapshot;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -130,6 +149,24 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [announce]);
 
   const projection = useMemo(() => projectLocalCart(state), [state]);
+  const completeLocalOrder = useCallback((details: LocalOrderDetails): LocalOrderSnapshot => {
+    const snapshot = projectLocalCart(state);
+    const orderNumber = `LOCAL-${Date.now().toString(36).toUpperCase()}`;
+    const order: LocalOrderSnapshot = {
+      ...details,
+      orderNumber,
+      createdAt: new Date().toISOString(),
+      items: snapshot.items,
+      subtotal: snapshot.subtotal,
+      currency: snapshot.currency ?? "USD",
+    };
+
+    if (!hydratedRef.current) pendingMutationsRef.current.push({ type: "clear" });
+    setState(clearLocalCart());
+    setIsOpen(false);
+    announce("Local order details saved in this browser.");
+    return order;
+  }, [announce, state]);
   const value = useMemo<CartContextValue>(() => ({
     state,
     ...projection,
@@ -142,7 +179,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setQuantity,
     removeVariant,
     clearCart,
-  }), [state, projection, isOpen, announcement, announcementSequence, openCart, closeCart, addVariant, setQuantity, removeVariant, clearCart]);
+    completeLocalOrder,
+  }), [state, projection, isOpen, announcement, announcementSequence, openCart, closeCart, addVariant, setQuantity, removeVariant, clearCart, completeLocalOrder]);
 
   return (
     <CartContext.Provider value={value}>

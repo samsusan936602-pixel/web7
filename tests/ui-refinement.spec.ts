@@ -92,8 +92,7 @@ for (const viewport of [
     await expect(line.locator(".cart-variant")).toHaveText("Malibu Blush / Medium Nib");
     await expect(line.locator(".cart-price")).toHaveText("$22.00");
     await expect(line.locator(".cart-sku")).toHaveText("SP-DW-0001-MALIBU-M");
-    await expect(dialog.getByRole("button", { name: "Preview checkout unavailable" })).toBeDisabled();
-    await expect(dialog.getByText("Preview only — checkout is not active.", { exact: true })).toBeVisible();
+    await expect(dialog.getByRole("link", { name: "Checkout" })).toHaveAttribute("href", "/checkout");
 
     const geometry = await dialog.evaluate((node) => {
       const box = node.getBoundingClientRect();

@@ -193,7 +193,7 @@ for (const viewport of viewports) {
     await page.getByRole("button", { name: "Fountain Pens", exact: true }).click();
     await page.getByRole("button", { name: "Add to bag" }).click();
     await expectDrawerOnscreen(page);
-    await expectUnclipped(page.getByRole("button", { name: "Preview checkout unavailable" }), "bag unavailable action");
+    await expectUnclipped(page.getByRole("link", { name: "Checkout" }), "bag checkout action");
     await expectImageUndistorted(page.getByRole("dialog", { name: "Shopping bag" }).locator("img"), "bag product image");
     await expectNoDocumentOverflow(page);
     await capture(page, browserName, viewport.name, "populated-bag");
