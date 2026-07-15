@@ -110,10 +110,18 @@ export function ProductCard({ product, onAdd }: { product: Product; onAdd: (prod
 }
 
 export function LocalPreviewProductCard({ product }: { product: LocalPreviewProduct }) {
+  const { addVariant } = useCart();
+
+  function addToBag() {
+    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    addVariant(product.localVariantId, trigger);
+  }
+
   return (
-    <motion.article className="product-card" data-catalog-status="local-preview">
+    <motion.article className="product-card" data-catalog-status="local-generated" data-stock-status={product.stockStatus}>
       <div className="product-media">
         <Image src={product.image} alt={product.imageAlt} fill sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 25vw" />
+        <span className="stock-chip">{product.stockStatus === "low-stock" ? "Low stock" : "In stock"}</span>
       </div>
       <div className="product-title-row">
         <p>{product.category}</p>
@@ -123,6 +131,10 @@ export function LocalPreviewProductCard({ product }: { product: LocalPreviewProd
       <div className="product-price-row">
         <strong>{formatPrice(product.price, product.currency)}</strong>
       </div>
+      <button className="add-button" type="button" onClick={addToBag}>
+        <Plus size={17} weight="bold" />
+        Add to bag
+      </button>
       <a className="secondary-cta" href={product.sourceProductUrl} target="_blank" rel="noreferrer">View source</a>
     </motion.article>
   );

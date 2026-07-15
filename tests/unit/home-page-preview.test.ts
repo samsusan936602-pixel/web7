@@ -14,14 +14,18 @@ async function localPreviewCardSource() {
   return { source, card: source.slice(start, end) };
 }
 
-test("local catalog cards render a plain price without a bag control", async () => {
+test("generated product cards show stock status and add their local selection to the bag", async () => {
   const { card } = await localPreviewCardSource();
 
   assert.match(card, /<strong>\{formatPrice\(product\.price, product\.currency\)\}<\/strong>/);
+  assert.match(card, /data-stock-status=\{product\.stockStatus\}/);
+  assert.match(card, /<span className="stock-chip">[\s\S]*product\.stockStatus[\s\S]*<\/span>/);
+  assert.match(card, /addVariant\(product\.localVariantId, trigger\)/);
+  assert.match(card, /<button className="add-button" type="button" onClick=\{addToBag\}>[\s\S]*Add to bag[\s\S]*<\/button>/);
   assert.match(card, /View source/);
   assert.match(card, /target="_blank" rel="noreferrer"/);
   assert.doesNotMatch(card, /Source details are being verified|Indicative price|Estimated preview price/);
-  assert.doesNotMatch(card, /\b(ProductCard|addToCart|addVariant|add-button|useCart)\b/);
+  assert.doesNotMatch(card, /\/products\//);
 });
 
 test("active-category results combine audited and local preview records", async () => {

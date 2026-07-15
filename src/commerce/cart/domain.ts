@@ -16,8 +16,8 @@ function failure(
   return { ok: false, state, reason, message };
 }
 
-function validQuantity(quantity: number): boolean {
-  return Number.isInteger(quantity) && quantity >= 1 && quantity <= MAX_LOCAL_LINE_QUANTITY;
+function validQuantity(quantity: number, maximum = MAX_LOCAL_LINE_QUANTITY): boolean {
+  return Number.isInteger(quantity) && quantity >= 1 && quantity <= maximum;
 }
 
 function cartCurrency(state: LocalCartState): string | undefined {
@@ -42,8 +42,8 @@ export function addLocalVariant(
 
   const existing = state.lines.find((line) => line.localVariantId === localVariantId);
   const nextQuantity = (existing?.quantity ?? 0) + quantity;
-  if (!validQuantity(quantity) || !validQuantity(nextQuantity)) {
-    return failure(state, "invalid-quantity", "Quantity must be a whole number from 1 to 99.");
+  if (!validQuantity(quantity, resolved.variant.maxQuantity) || !validQuantity(nextQuantity, resolved.variant.maxQuantity)) {
+    return failure(state, "invalid-quantity", `Quantity must be a whole number from 1 to ${resolved.variant.maxQuantity}.`);
   }
 
   const line: LocalCartLine = {
@@ -73,8 +73,8 @@ export function setLocalQuantity(
       message: "Removed from bag.",
     };
   }
-  if (!validQuantity(quantity)) {
-    return failure(state, "invalid-quantity", "Quantity must be a whole number from 1 to 99.");
+  if (!validQuantity(quantity, resolved.variant.maxQuantity)) {
+    return failure(state, "invalid-quantity", `Quantity must be a whole number from 1 to ${resolved.variant.maxQuantity}.`);
   }
   const existingCurrency = cartCurrency(state);
   if (existingCurrency && existingCurrency !== resolved.variant.currency) {
@@ -127,6 +127,7 @@ export function hydrateLocalCart(value: unknown): LocalCartState {
     if (retainedVariants.has(line.localVariantId)) continue;
     const resolved = resolveProductVariant(line.localVariantId);
     if (!resolved?.variant.available || resolved.product.id !== line.productId) continue;
+    if (!validQuantity(line.quantity, resolved.variant.maxQuantity)) continue;
     if (retainedCurrency && retainedCurrency !== resolved.variant.currency) continue;
     retainedVariants.add(line.localVariantId);
     retainedCurrency ??= resolved.variant.currency;
@@ -144,6 +145,7 @@ export function projectLocalCart(state: LocalCartState) {
   const items = state.lines.flatMap((line) => {
     const resolved = resolveProductVariant(line.localVariantId);
     if (!resolved?.variant.available || resolved.product.id !== line.productId) return [];
+    if (!validQuantity(line.quantity, resolved.variant.maxQuantity)) return [];
     return [{
       line,
       product: resolved.product,

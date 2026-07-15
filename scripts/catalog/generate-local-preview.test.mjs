@@ -142,6 +142,52 @@ test("uses minor-unit source price with the deterministic source currency mappin
   }
 });
 
+test("emits one local default selection with category inventory status", async () => {
+  const { generateLocalPreview } = await loadGenerator();
+  assert.equal(typeof generateLocalPreview, "function", "generateLocalPreview must be exported");
+
+  const root = await mkdtemp(path.join(os.tmpdir(), "local-preview-"));
+  try {
+    const records = [
+      record({ id: "fountain", title: "Alpha Fountain Pen" }),
+      record({ id: "ink", title: "Cobalt Ink" }),
+    ];
+    await Promise.all(records.map((item) => writeCandidate(root, item)));
+    const manifestPath = path.join(root, "data/catalog/review-manifest.json");
+    await mkdir(path.dirname(manifestPath), { recursive: true });
+    await writeFile(manifestPath, JSON.stringify({ records }));
+
+    const result = await generateLocalPreview({
+      root,
+      manifestPath,
+      outputPath: path.join(root, "src/data/catalog.preview.generated.ts"),
+      publicPath: path.join(root, "public/products/local-preview"),
+    });
+
+    assert.deepEqual(result.map(({ category, localVariantId, inventoryLimit, stockStatus }) => ({
+      category,
+      localVariantId,
+      inventoryLimit,
+      stockStatus,
+    })), [
+      {
+        category: "Fountain Pens",
+        localVariantId: "local-source-a-fountain",
+        inventoryLimit: 3,
+        stockStatus: "low-stock",
+      },
+      {
+        category: "Inks",
+        localVariantId: "local-source-a-ink",
+        inventoryLimit: 12,
+        stockStatus: "in-stock",
+      },
+    ]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("rejects missing source facts, low-resolution, unmatched, and unsafe candidate media", async () => {
   const { generateLocalPreview } = await loadGenerator();
   assert.equal(typeof generateLocalPreview, "function", "generateLocalPreview must be exported");
