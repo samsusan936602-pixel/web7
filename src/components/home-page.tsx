@@ -118,6 +118,7 @@ export function ProductCard({ product, onAdd }: { product: Product; onAdd: (prod
 
 export function LocalPreviewProductCard({ product }: { product: LocalPreviewProduct }) {
   const { addVariant } = useCart();
+  const productHref = `/products/local/${product.source}/${product.id}`;
 
   function addToBag() {
     const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -126,13 +127,13 @@ export function LocalPreviewProductCard({ product }: { product: LocalPreviewProd
 
   return (
     <motion.article className="product-card" data-catalog-status="local-generated" data-stock-status={product.stockStatus}>
-      <div className="product-media">
+      <Link className="product-media" href={productHref} aria-label={`View ${product.title}`}>
         <Image src={product.image} alt={product.imageAlt} fill sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 25vw" />
         <span className="stock-chip">{product.stockStatus === "low-stock" ? "Low stock" : "In stock"}</span>
-      </div>
+      </Link>
       <div className="product-title-row">
         <p>{product.category}</p>
-        <h3>{product.title}</h3>
+        <h3><Link className="product-title-link" href={productHref}>{product.title}</Link></h3>
       </div>
       <p className="product-description">{product.vendor}</p>
       <div className="product-price-row">
@@ -142,7 +143,6 @@ export function LocalPreviewProductCard({ product }: { product: LocalPreviewProd
         <Plus size={17} weight="bold" />
         Add to bag
       </button>
-      <a className="secondary-cta" href={product.sourceProductUrl} target="_blank" rel="noreferrer">View source</a>
     </motion.article>
   );
 }

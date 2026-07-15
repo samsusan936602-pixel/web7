@@ -507,7 +507,8 @@ img {
   transform: scale(1.04);
 }
 
-.product-card[data-catalog-status="local-concept"] .product-media img {
+.product-card[data-catalog-status="local-concept"] .product-media img,
+.product-card[data-catalog-status="local-generated"] .product-media img {
   object-fit: contain;
   padding: 12px;
   background: #e7e4dc;
@@ -1347,7 +1348,9 @@ a:focus-visible {
 }
 .product-gallery-main > img { width: 100%; height: 100%; object-fit: cover; }
 .product-page[data-catalog-status="local-concept"] .product-gallery-main > img,
-.product-page[data-catalog-status="local-concept"] .product-thumbnails img {
+.product-page[data-catalog-status="local-concept"] .product-thumbnails img,
+.product-page[data-catalog-status="local-generated"] .product-gallery-main > img,
+.product-page[data-catalog-status="local-generated"] .product-thumbnails img {
   object-fit: contain;
   padding: 12px;
   background: #e7e4dc;

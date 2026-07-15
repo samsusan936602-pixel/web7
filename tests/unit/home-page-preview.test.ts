@@ -22,10 +22,11 @@ test("generated product cards show stock status and add their local selection to
   assert.match(card, /<span className="stock-chip">[\s\S]*product\.stockStatus[\s\S]*<\/span>/);
   assert.match(card, /addVariant\(product\.localVariantId, trigger\)/);
   assert.match(card, /<button className="add-button" type="button" onClick=\{addToBag\}>[\s\S]*Add to bag[\s\S]*<\/button>/);
-  assert.match(card, /View source/);
-  assert.match(card, /target="_blank" rel="noreferrer"/);
+  assert.match(card, /\/products\/local\/\$\{product\.source\}\/\$\{product\.id\}/);
+  assert.doesNotMatch(card, /View source/);
+  assert.doesNotMatch(card, /target="_blank"/);
+  assert.doesNotMatch(card, /sourceProductUrl/);
   assert.doesNotMatch(card, /Source details are being verified|Indicative price|Estimated preview price/);
-  assert.doesNotMatch(card, /\/products\//);
 });
 
 test("active-category results combine audited and local preview records", async () => {

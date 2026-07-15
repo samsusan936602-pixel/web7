@@ -68,8 +68,9 @@ test("selects complete source facts deterministically and caps each category", a
     const publicPath = path.join(root, "public/products/local-preview");
     const result = await generateLocalPreview({ root, manifestPath, outputPath, publicPath, cap: 1 });
 
-    assert.deepEqual(result.map(({ id, category, image, images, sourceProductUrl }) => ({ id, category, image, images, sourceProductUrl })), [{
+    assert.deepEqual(result.map(({ id, source, category, image, images, sourceProductUrl }) => ({ id, source, category, image, images, sourceProductUrl })), [{
       id: "pen-a",
+      source: "source-a",
       category: "Fountain Pens",
       image: "/products/local-preview/source-a/pen-a/1.jpg",
       images: ["/products/local-preview/source-a/pen-a/1.jpg"],
@@ -409,6 +410,39 @@ test("copies up to two gallery images per product and skips unsafe extras", asyn
     assert.equal(await readFile(path.join(publicPath, "source-a/gallery/2.png"), "utf8"), "preview-image");
     await assert.rejects(readFile(path.join(publicPath, "source-a/gallery/3.jpg")));
     await assert.rejects(readFile(path.join(publicPath, "source-a/unsafe-extra/2.jpg")));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("orders selections by category, then source, then id before applying the cap", async () => {
+  const { generateLocalPreview } = await loadGenerator();
+  assert.equal(typeof generateLocalPreview, "function", "generateLocalPreview must be exported");
+
+  const root = await mkdtemp(path.join(os.tmpdir(), "local-preview-"));
+  try {
+    // The source-b id sorts before the source-a id, so an id-only sort
+    // would invert this order and let source-b win the cap.
+    const records = [
+      record({ id: "100-pen", source: "source-b" }),
+      record({ id: "900-pen", source: "source-a" }),
+    ];
+    await Promise.all(records.map((item) => writeCandidate(root, item)));
+    const manifestPath = path.join(root, "data/catalog/review-manifest.json");
+    await mkdir(path.dirname(manifestPath), { recursive: true });
+    await writeFile(manifestPath, JSON.stringify({ records }));
+
+    const result = await generateLocalPreview({
+      root,
+      manifestPath,
+      outputPath: path.join(root, "src/data/catalog.preview.generated.ts"),
+      publicPath: path.join(root, "public/products/local-preview"),
+      cap: 1,
+    });
+
+    assert.deepEqual(result.map(({ id, source }) => ({ id, source })), [
+      { id: "900-pen", source: "source-a" },
+    ]);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
