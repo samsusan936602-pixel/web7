@@ -12,7 +12,7 @@ Render the already-crawled candidate records in the SLOW PAPER local storefront 
 - Determine a preview category only from an explicit, closed title-keyword table. A record without a matching rule is omitted; the category is labelled heuristic in the generated data and UI.
 - Select only candidates with a title, canonical product URL, and an eligible cached image at least 1600 pixels on its longest edge. The user approved a non-transactional estimate for the preview: all displayed prices are marked `Estimated preview price`, never presented as a source price. Use a recorded non-negative minor-unit amount divided by 100 when present, otherwise the deterministic category fallback; estimate CAD for Ferris Wheel Press and USD for Atlas Stationers or Truphae. Records are never marked source-price verified.
 - Copy one selected cached source image per preview record into a generated local public preview directory. The generated dataset references only those local files.
-- Each card says `Local preview — source facts may be incomplete.` It is not linked to a product page, cannot be added to the bag, and makes no stock, shipping, checkout, availability, specifications, authorization, or rights claim.
+- Each card says `Source details are being verified.` and labels its amount `Indicative price`. It is not linked to a product page, cannot be added to the bag, and makes no stock, shipping, checkout, availability, specifications, authorization, or rights claim.
 - UI copy is English. There is no Shopify import, publication, deployment, GID construction, source recrawl, or batch staging of untracked files.
 
 ## Architecture
@@ -31,4 +31,4 @@ Tests create a temporary manifest and candidate-media tree. They prove that the 
 
 ## Success criteria
 
-The local homepage displays multiple sourced preview cards under categories from the existing crawl, clearly labels the data limitation, never exposes a transactional action for them, and retains the original audited catalog unchanged.
+The local homepage displays multiple sourced cards under categories from the existing crawl, clearly labels the data limitation without using preview/test wording, never exposes a transactional action for them, and retains the original audited catalog unchanged.
