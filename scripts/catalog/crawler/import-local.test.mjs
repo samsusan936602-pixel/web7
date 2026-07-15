@@ -9,10 +9,25 @@ import { canonicalJson } from "./candidate-store.mjs";
 import { buildReviewManifest } from "./review.mjs";
 import { importApprovedCandidates } from "./import-local.mjs";
 import { validateCatalog } from "../validate-catalog.mjs";
+import { hasOnlyUnverifiedCatalogImageFields } from "../image-review-policy.mjs";
 
 const fixture = JSON.parse(await readFile(new URL("./fixtures/approved-candidate.json", import.meta.url), "utf8"));
 const hash = (value) => createHash("sha256").update(canonicalJson(value)).digest("hex");
 const SOURCE_POLICY = { schemaVersion: 1, sources: [{ id: "paper-supplier", adapter: "paper-supplier", sourceType: "retail", host: "supplier.example" }] };
+const HUMAN_REVIEWER = "human:550e8400-e29b-41d4-a716-446655440000";
+const TRUSTED_HUMAN_REVIEWERS = new Set([HUMAN_REVIEWER]);
+const MEDIA_BYTES = [
+  Buffer.from([0xff, 0xd8, 1, 2, 0xff, 0xd9]),
+  Buffer.from([0xff, 0xd8, 1, 2, 2, 0xff, 0xd9]),
+  Buffer.from([0xff, 0xd8, 1, 2, 3, 0xff, 0xd9]),
+];
+const MEDIA_PATHS = ["media/blue.jpg", "media/blue-2.jpg", "media/blue-3.jpg"];
+
+async function writeCandidateMedia(revisionPath, candidate) {
+  for (const [index] of candidate.product.images.entries()) {
+    await writeFile(path.join(path.dirname(revisionPath), MEDIA_PATHS[index]), MEDIA_BYTES[index]);
+  }
+}
 
 async function setup(t) {
   const root = await mkdtemp(path.join(tmpdir(), "local-import-"));
@@ -32,25 +47,33 @@ async function setup(t) {
   const revision = hash(candidate);
   const revisionPath = path.join(candidateRoot, candidate.source, candidate.id, "revisions", `${revision}.json`);
   await mkdir(path.join(path.dirname(revisionPath), "media"), { recursive: true });
-  await writeFile(path.join(path.dirname(revisionPath), "media", "blue.jpg"), Buffer.from([0xff, 0xd8, 1, 2, 0xff, 0xd9]));
+  await writeCandidateMedia(revisionPath, candidate);
   await writeFile(revisionPath, canonicalJson(candidate));
   const manifest = buildReviewManifest([{ source: candidate.source, id: candidate.id, revision, status: candidate.status,
-    reasons: candidate.reasons, evidence: candidate.evidence, candidate }], SOURCE_POLICY);
+    reasons: candidate.reasons, evidence: candidate.evidence, candidate }], SOURCE_POLICY,
+  { trustedHumanReviewers: TRUSTED_HUMAN_REVIEWERS });
   const approval = { approvedBy: "reviewer", candidateRevisions: [revision], manifestRevision: manifest.revision,
     signature: "explicit local import approval", source: candidate.source };
   await writeFile(approvalPath, JSON.stringify({ manifest, approval }));
   return { root, candidateRoot, catalogPath, publicRoot, generatedPath, approvalPath, sourcePolicy: SOURCE_POLICY,
+    trustedHumanReviewers: TRUSTED_HUMAN_REVIEWERS,
     candidate, revision, revisionPath };
 }
 
 const validate = async ({ catalog, catalogPath, publicRoot, generatedPath }) => {
   assert.deepEqual(JSON.parse(await readFile(catalogPath, "utf8")), catalog);
   for (const product of catalog.filter(({ handle }) => handle !== "existing"))
-    for (const image of product.images) assert.deepEqual(await readFile(path.join(publicRoot, image.localPath.replace(/^public[\\/]/, ""))), Buffer.from([0xff, 0xd8, 1, 2, 0xff, 0xd9]));
+    for (const [index, image] of product.images.entries()) assert.deepEqual(
+      await readFile(path.join(publicRoot, image.localPath.replace(/^public[\\/]/, ""))), MEDIA_BYTES[index]);
   const generatedBytes = Buffer.from(`export const count = ${catalog.length};\n`);
   await writeFile(generatedPath, generatedBytes);
   return { catalog: { ok: true }, media: { ok: true }, generated: { ok: true, bytes: generatedBytes } };
 };
+
+test("approved candidate fixture records genuinely eligible image dimensions", () => {
+  assert.equal(fixture.product.images.length >= 3, true);
+  for (const image of fixture.product.images) assert.equal(Math.max(image.width, image.height) >= 1600, true);
+});
 
 test("requires Task 6 approval and imports only its exact immutable candidate revision", async (t) => {
   const paths = await setup(t);
@@ -120,7 +143,7 @@ test("imports deterministic local identities without masquerading as supplier id
   assert.notEqual(product.variants[0].sku, product.variants[0].supplierSku);
   assert.notEqual(product.variants[0].id, product.variants[0].supplierSku);
   assert.deepEqual(await readFile(path.join(paths.publicRoot, "products", "existing", "keep.txt"), "utf8"), "keep");
-  assert.deepEqual(await readFile(path.join(paths.publicRoot, product.images[0].src)), Buffer.from([0xff, 0xd8, 1, 2, 0xff, 0xd9]));
+  assert.deepEqual(await readFile(path.join(paths.publicRoot, product.images[0].src)), MEDIA_BYTES[0]);
 });
 
 test("dry-run is deterministic and performs zero production writes", async (t) => {
@@ -138,13 +161,16 @@ test("dry-run accepts an approved reviewed candidate with truthful unverified im
   const paths = await setup(t);
   const candidate = structuredClone(paths.candidate);
   candidate.evidence = candidate.evidence.filter(({ field }) => field !== "rights");
-  for (const image of candidate.product.images) {
+  for (const [index, image] of candidate.product.images.entries()) {
     Object.assign(image, {
+      bytes: MEDIA_BYTES[index].length,
+      warnings: [],
       rightsBasis: "unverified",
       visualReview: "passed",
       semanticMatch: "exact-product",
       watermark: false,
-      reviewer: "codex-image-review-2026-07-14",
+      reviewType: "human",
+      reviewer: HUMAN_REVIEWER,
       reviewedAt: "2026-07-14T00:00:00.000Z",
       reviewReason: "Exact source product view, high resolution, and no visible watermark.",
     });
@@ -155,9 +181,55 @@ test("dry-run accepts an approved reviewed candidate with truthful unverified im
   const result = await importApprovedCandidates({ ...paths, dryRun: true, runValidation: async (context) => {
     const rightsErrors = validateCatalog(context.catalog).filter((error) => error.includes("rightsBasis"));
     assert.deepEqual(rightsErrors, []);
+    const normalized = context.catalog.find(({ supplierProductId }) => supplierProductId === candidate.product.supplierProductId);
+    assert.ok(normalized);
+    for (const image of normalized.images) {
+      assert.equal(hasOnlyUnverifiedCatalogImageFields(image), true);
+      assert.equal(Object.hasOwn(image, "bytes"), false);
+      assert.equal(Object.hasOwn(image, "warnings"), false);
+      assert.match(image.id, /^sp-local-[a-f0-9]{12}-img-\d{2}$/);
+      assert.equal(image.shopifyImageId, null);
+      assert.equal(typeof image.src, "string");
+      assert.equal(String(image.shopifyImageId).includes("gid://"), false);
+    }
     return validate(context);
   } });
   assert.equal(result.added, 1);
+  assert.deepEqual(await snapshot(paths), before);
+});
+
+test("import rejects a candidate transport byte audit that does not match persisted media", async (t) => {
+  const paths = await setup(t);
+  const candidate = structuredClone(paths.candidate);
+  for (const [index, image] of candidate.product.images.entries()) Object.assign(image, {
+    bytes: MEDIA_BYTES[index].length,
+    warnings: [],
+  });
+  candidate.product.images[0].bytes++;
+  await replaceCandidate(paths, candidate);
+  const before = await snapshot(paths);
+  await assert.rejects(importApprovedCandidates({ ...paths, dryRun: true, runValidation: validate }), /byte count|transport audit/i);
+  assert.deepEqual(await snapshot(paths), before);
+});
+
+test("import boundary rejects authorized images without exact human semantic and watermark review", async (t) => {
+  const paths = await setup(t);
+  const before = await snapshot(paths);
+  const bundle = JSON.parse(await readFile(paths.approvalPath, "utf8"));
+  const record = bundle.manifest.records[0];
+  delete record.candidate.product.images[0].semanticMatch;
+  delete record.candidate.product.images[0].watermark;
+  delete record.candidate.product.images[0].reviewer;
+  delete record.candidate.product.images[0].reviewedAt;
+  delete record.candidate.product.images[0].reviewReason;
+  record.revision = hash(record.candidate);
+  const payload = structuredClone(bundle.manifest); delete payload.revision;
+  bundle.manifest.revision = hash(payload);
+  bundle.approval.candidateRevisions = [record.revision];
+  bundle.approval.manifestRevision = bundle.manifest.revision;
+  await writeFile(paths.approvalPath, JSON.stringify(bundle));
+  await assert.rejects(importApprovedCandidates({ ...paths, dryRun: true, runValidation: validate }),
+    /three|eligible|semantic|watermark|human review|reviewer/i);
   assert.deepEqual(await snapshot(paths), before);
 });
 
@@ -566,10 +638,11 @@ async function replaceCandidate(paths, candidate) {
   await rm(path.join(paths.candidateRoot, paths.candidate.source, paths.candidate.id), { recursive: true, force: true });
   const revision = hash(candidate); const revisionPath = path.join(paths.candidateRoot, candidate.source, candidate.id, "revisions", `${revision}.json`);
   await mkdir(path.join(path.dirname(revisionPath), "media"), { recursive: true });
-  await writeFile(path.join(path.dirname(revisionPath), "media", "blue.jpg"), Buffer.from([0xff, 0xd8, 1, 2, 0xff, 0xd9]));
+  await writeCandidateMedia(revisionPath, candidate);
   await writeFile(revisionPath, canonicalJson(candidate));
   const manifest = buildReviewManifest([{ source: candidate.source, id: candidate.id, revision, status: candidate.status,
-    reasons: candidate.reasons, evidence: candidate.evidence, candidate }], paths.sourcePolicy);
+    reasons: candidate.reasons, evidence: candidate.evidence, candidate }], paths.sourcePolicy,
+  { trustedHumanReviewers: paths.trustedHumanReviewers });
   await writeFile(paths.approvalPath, JSON.stringify({ manifest, approval: { approvedBy: "reviewer", candidateRevisions: [revision],
     manifestRevision: manifest.revision, signature: "explicit local import approval", source: candidate.source } }));
 }

@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 
 import { canonicalJson, compareCodeUnits } from "./candidate-store.mjs";
 import { assertPlainData } from "./plain-data.mjs";
+import { hasEligibleImageDimensions, hasOnlyUnverifiedCandidateImageFields, hasValidCandidateImageTransportAudit,
+  isTrustedHumanReviewer } from "../image-review-policy.mjs";
 
 const STATUSES = new Set(["reviewable", "needs-input", "blocked"]);
 const AUTHORIZED_IMAGE_RIGHTS = new Set([
@@ -12,7 +14,7 @@ const AUTHORIZED_IMAGE_RIGHTS = new Set([
 ]);
 const HASH = /^[a-f0-9]{64}$/;
 const SAFE_ID = /^(?!\.\.?$)[^<>:"/\\|?*\u0000-\u001f]{1,128}$/u;
-
+const REVIEWED_SOURCE_TYPES = new Set(["official", "retail", "aggregator", "archive"]);
 function hash(value) {
   return createHash("sha256").update(canonicalJson(value)).digest("hex");
 }
@@ -73,6 +75,21 @@ function exactEvidence(evidence, field, predicate) {
   return evidence.some((item) => item && typeof item === "object" && item.field === field && predicate(item));
 }
 
+function validScalarProvenance(field, value, provenance, price, priceScale) {
+  if (!Array.isArray(provenance) || provenance.length === 0) return false;
+  const observationField = field === "priceScale" ? "price" : field;
+  const expectedValue = field === "priceScale" ? price : value;
+  return provenance.every((entry) => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry) || ![Object.prototype, null].includes(Object.getPrototypeOf(entry))) return false;
+    const expectedKeys = observationField === "price" ? "path,scale,source,value" : "path,source,value";
+    if (Object.keys(entry).sort().join(",") !== expectedKeys) return false;
+    return typeof entry.source === "string" && Boolean(entry.source.trim()) &&
+      typeof entry.path === "string" && Boolean(entry.path.trim()) &&
+      canonicalJson(entry.value) === canonicalJson(expectedValue) &&
+      (observationField !== "price" || entry.scale === priceScale);
+  });
+}
+
 function normalizeSourcePolicy(policy) {
   assertPlainData(policy, "reviewed source policy");
   assertPlainRecord(policy, "reviewed source policy");
@@ -83,7 +100,7 @@ function normalizeSourcePolicy(policy) {
     assertPlainRecord(source, "reviewed source policy entry");
     if (Object.keys(source).sort().join(",") !== "adapter,host,id,sourceType" ||
         !SAFE_ID.test(source.id ?? "") || !SAFE_ID.test(source.adapter ?? "") ||
-        !["retail", "archive"].includes(source.sourceType) || typeof source.host !== "string" || !source.host.trim()) {
+        !REVIEWED_SOURCE_TYPES.has(source.sourceType) || typeof source.host !== "string" || !source.host.trim()) {
       throw new TypeError("reviewed source policy entry is malformed");
     }
     return canonicalClone(source);
@@ -92,7 +109,7 @@ function normalizeSourcePolicy(policy) {
   return { schemaVersion: 1, sources };
 }
 
-export function assertSourceBackedCandidate(candidate, sourcePolicy) {
+export function assertSourceBackedCandidate(candidate, sourcePolicy, { trustedHumanReviewers } = {}) {
   assertPlainData(candidate, "source-backed candidate");
   assertPlainRecord(candidate, "source-backed candidate");
   for (const key of ["status", "sourceAdapter", "sourceType", "retrievedAt"]) {
@@ -100,7 +117,9 @@ export function assertSourceBackedCandidate(candidate, sourcePolicy) {
   }
   if (!sourcePolicy || candidate.sourceAdapter !== sourcePolicy.adapter) throw new Error("candidate source adapter does not match reviewed source policy");
   if (candidate.sourceType !== sourcePolicy.sourceType) throw new Error("candidate source type does not match reviewed source policy");
-  if (candidate.status === "reviewable" && sourcePolicy.sourceType !== "retail") throw new Error("archive and non-retail sources cannot masquerade as retail candidates");
+  if (candidate.status === "reviewable" && sourcePolicy.sourceType === "archive") {
+    throw new Error("legacy archive sources cannot create new reviewable candidates");
+  }
   const retrieved = Date.parse(candidate.retrievedAt);
   if (!Number.isFinite(retrieved) || new Date(retrieved).toISOString() !== candidate.retrievedAt) {
     throw new TypeError("reviewable candidate requires an exact ISO retrieval date");
@@ -128,6 +147,27 @@ export function assertSourceBackedCandidate(candidate, sourcePolicy) {
     throw new Error("title lacks field-level product-page evidence");
   }
   if (candidate.status !== "reviewable") return;
+  const hasPrice = Object.hasOwn(product, "price") && product.price !== null && product.price !== undefined;
+  const hasPriceScale = Object.hasOwn(product, "priceScale") && product.priceScale !== null && product.priceScale !== undefined;
+  if (hasPrice !== hasPriceScale || (hasPriceScale && (typeof product.priceScale !== "string" || !product.priceScale))) {
+    throw new Error("price and priceScale require one complete consistent observation set");
+  }
+  for (const field of ["description", "sku", "price", "priceScale", "currency"]) {
+    if (!Object.hasOwn(product, field) || product[field] === null || product[field] === undefined) continue;
+    if (!exactEvidence(evidence, field, (item) => item.url === productUrl &&
+        canonicalJson(item.value) === canonicalJson(product[field]) &&
+        validScalarProvenance(field, product[field], item.provenance, product.price, product.priceScale))) {
+      throw new Error(`${field} lacks exact indexed field-level source provenance`);
+    }
+  }
+  if (hasPrice) {
+    const priceEvidence = evidence.find((item) => item.field === "price" && item.url === productUrl &&
+      canonicalJson(item.value) === canonicalJson(product.price));
+    const scaleEvidence = evidence.find((item) => item.field === "priceScale" && item.url === productUrl && item.value === product.priceScale);
+    if (!priceEvidence || !scaleEvidence || canonicalJson(priceEvidence.provenance) !== canonicalJson(scaleEvidence.provenance)) {
+      throw new Error("price and priceScale must retain the same complete indexed observation set");
+    }
+  }
   if (!Array.isArray(product.variants) || product.variants.length === 0) throw new Error("reviewable candidate requires nonempty variant evidence");
   for (const variant of product.variants) {
     assertPlainRecord(variant, "candidate variant");
@@ -148,7 +188,9 @@ export function assertSourceBackedCandidate(candidate, sourcePolicy) {
     (item) => item.url === productUrl && canonicalJson(item.value) === canonicalJson(specifications))) {
     throw new Error("specifications require nonempty exact field-level evidence");
   }
-  if (!Array.isArray(product.images) || product.images.length === 0) throw new Error("image-only results are not products; exact product-page image evidence is required");
+  if (!Array.isArray(product.images) || product.images.length < 3) {
+    throw new Error("reviewable candidate requires at least three distinct eligible exact-product images");
+  }
   const imageEvidence = evidence.filter((item) => item.field === "image");
   const rightsEvidence = evidence.filter((item) => item.field === "rights");
   const imageUrls = product.images.map((image) => image?.sourceUrl);
@@ -160,6 +202,7 @@ export function assertSourceBackedCandidate(candidate, sourcePolicy) {
     throw new Error("candidate image URL and evidence sets contain duplicates or extras");
   }
   const authorizedImageUrls = [];
+  const imageHashes = new Set();
   for (const image of product.images) {
     assertPlainRecord(image, "candidate image");
     const sourceUrl = validSourceUrl(image?.sourceUrl, "source image URL");
@@ -167,20 +210,28 @@ export function assertSourceBackedCandidate(candidate, sourcePolicy) {
     if (!exactEvidence(evidence, "image", (item) => item.productUrl === productUrl && item.url === sourceUrl)) {
       throw new Error("product-page and exact source image evidence do not match");
     }
+    if (image.status !== "eligible" || !HASH.test(image.sha256 ?? "") || !hasEligibleImageDimensions(image) ||
+        !hasValidCandidateImageTransportAudit(image)) {
+      throw new Error("reviewable candidate images must be technically eligible with recorded content hashes and positive integer dimensions whose longest side is at least 1600 px");
+    }
+    imageHashes.add(image.sha256);
+    if (image.visualReview !== "passed" || image.semanticMatch !== "exact-product" || image.watermark !== false) {
+      throw new Error("every image requires passed exact-product visual review and semantic review with no visible watermark");
+    }
+    const reviewedAt = image.reviewedAt;
+    const reviewedAtTime = typeof reviewedAt === "string" ? Date.parse(reviewedAt) : Number.NaN;
+    if (image.reviewType !== "human" || !isTrustedHumanReviewer(image.reviewer, trustedHumanReviewers) ||
+        !Object.hasOwn(image, "reviewedAt") || !Number.isFinite(reviewedAtTime) ||
+        new Date(reviewedAtTime).toISOString() !== reviewedAt ||
+        typeof image.reviewReason !== "string" || !image.reviewReason.trim()) {
+      throw new Error("every image review requires reviewType human, a trusted human reviewer ID, canonical reviewed timestamp, and reason");
+    }
     if (image.rightsBasis === "unverified") {
+      if (!hasOnlyUnverifiedCandidateImageFields(image)) {
+        throw new Error("unverified image must not carry authorization-only rights fields");
+      }
       if (rightsEvidence.some((item) => item.url === sourceUrl)) {
         throw new Error("unverified image must not carry contradictory authorization evidence");
-      }
-      if (image.visualReview !== "passed" || image.semanticMatch !== "exact-product" || image.watermark !== false) {
-        throw new Error("unverified image requires passed exact-product visual review and watermark review");
-      }
-      const reviewedAt = image.reviewedAt;
-      const reviewedAtTime = typeof reviewedAt === "string" ? Date.parse(reviewedAt) : Number.NaN;
-      if (typeof image.reviewer !== "string" || !image.reviewer.trim() ||
-          !Object.hasOwn(image, "reviewedAt") || !Number.isFinite(reviewedAtTime) ||
-          new Date(reviewedAtTime).toISOString() !== reviewedAt ||
-          typeof image.reviewReason !== "string" || !image.reviewReason.trim()) {
-        throw new Error("unverified image review requires reviewer, canonical reviewed timestamp, and reason");
       }
       continue;
     }
@@ -191,6 +242,7 @@ export function assertSourceBackedCandidate(candidate, sourcePolicy) {
       throw new Error("image reuse rights basis lacks explicit evidence");
     }
   }
+  if (imageHashes.size < 3) throw new Error("reviewable candidate requires at least three distinct eligible image hashes");
   if (canonicalJson([...authorizedImageUrls].sort(compareCodeUnits)) !== canonicalJson([...rightsImageUrls].sort(compareCodeUnits))) {
     throw new Error("candidate rights evidence contains missing or extra authorized image URLs");
   }
@@ -207,7 +259,7 @@ function assertCandidateArtifact(candidate, revision, source, id, label) {
   if (!Array.isArray(candidate.evidence) || candidate.evidence.length === 0) throw new TypeError(`${label} candidate artifact evidence is malformed`);
 }
 
-function normalizeRecord(record, policyBySource) {
+function normalizeRecord(record, policyBySource, options) {
   assertPlainData(record, "review record");
   if (!record || typeof record !== "object") throw new TypeError("review record must be an object");
   if (!SAFE_ID.test(record.source ?? "") || !SAFE_ID.test(record.id ?? "")) throw new TypeError("review record requires safe source and id");
@@ -219,7 +271,7 @@ function normalizeRecord(record, policyBySource) {
   if (!Array.isArray(record.evidence) || record.evidence.length === 0) throw new TypeError("review record requires evidence");
   if (!record.candidate || typeof record.candidate !== "object") throw new TypeError("review record requires candidate content");
   assertArtifactBinding(record);
-  assertSourceBackedCandidate(record.candidate, policyBySource.get(record.source));
+  assertSourceBackedCandidate(record.candidate, policyBySource.get(record.source), options);
   const previous = record.previous ?? null;
   if (previous !== null && (!HASH.test(previous.revision ?? "") || !previous.candidate || typeof previous.candidate !== "object"))
     throw new TypeError("previous candidate revision is malformed");
@@ -236,11 +288,11 @@ function normalizeRecord(record, policyBySource) {
   return normalized;
 }
 
-export function buildReviewManifest(records, sourcePolicy) {
+export function buildReviewManifest(records, sourcePolicy, options) {
   if (!Array.isArray(records)) throw new TypeError("records must be an array");
   const policy = normalizeSourcePolicy(sourcePolicy);
   const policyBySource = new Map(policy.sources.map((source) => [source.id, source]));
-  const normalized = records.map((record) => normalizeRecord(record, policyBySource)).sort((a, b) =>
+  const normalized = records.map((record) => normalizeRecord(record, policyBySource, options)).sort((a, b) =>
     compareCodeUnits(a.source, b.source) || compareCodeUnits(a.id, b.id) || compareCodeUnits(a.revision, b.revision));
   const identities = new Set();
   const revisions = new Set();
@@ -272,7 +324,7 @@ function assertApprovalShape(approval) {
     throw new TypeError("approval signature is malformed");
 }
 
-export function validateApproval(manifest, approval, sourcePolicy) {
+export function validateApproval(manifest, approval, sourcePolicy, options) {
   if (!manifest || typeof manifest !== "object" || !HASH.test(manifest.revision ?? "")) throw new TypeError("manifest is malformed");
   if (!Array.isArray(manifest.records)) throw new TypeError("manifest records are malformed");
   const policy = normalizeSourcePolicy(sourcePolicy);
@@ -281,7 +333,7 @@ export function validateApproval(manifest, approval, sourcePolicy) {
     source: record.source, id: record.id, revision: record.revision, status: record.status,
     reasons: record.reasons, evidence: record.evidence, candidate: record.candidate,
     previous: record.previousRevision === null ? null : { revision: record.previousRevision, candidate: record.previousCandidate }
-  })), policy);
+  })), policy, options);
   if (canonicalJson(rebuilt) !== canonicalJson(manifest)) throw new Error("manifest shape, summary, records, or revision is not canonical");
   const { revision } = manifest;
   assertApprovalShape(approval);

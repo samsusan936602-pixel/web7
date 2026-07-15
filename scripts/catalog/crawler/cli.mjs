@@ -19,6 +19,8 @@ import { buildStorefrontProducts, renderStorefrontModule } from "../generate-sto
 import { checkpointPathFor, loadCrawlerCheckpoint, saveCrawlerCheckpoint } from "./checkpoint.mjs";
 import { assertPlainData } from "./plain-data.mjs";
 import { decodeSafeProductHandle } from "./shopify-product-url.mjs";
+import { hasEligibleImageDimensions, hasOnlyUnverifiedCandidateImageFields, hasValidCandidateImageTransportAudit, isTrustedHumanReviewer,
+  parseTrustedHumanReviewers } from "../image-review-policy.mjs";
 
 const SOURCE_NAMES = new Set(["ferris-wheel-press", "atlas-stationers", "truphae"]);
 const ADAPTERS = new Map([
@@ -26,7 +28,6 @@ const ADAPTERS = new Map([
   ["shopify-retailer", parseShopifyRetailProduct]
 ]);
 const MAX_SHOPIFY_PRODUCT_JSON_BYTES = 1024 * 1024;
-
 function canonicalPositiveId(value) {
   if (typeof value === "number") return Number.isSafeInteger(value) && value > 0 ? String(value) : null;
   return typeof value === "string" && /^[1-9]\d*$/.test(value) ? value : null;
@@ -260,7 +261,7 @@ function normalizeMediaAuditEvent(event) {
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(?:([A-Za-z]:))/, "$1")), "../../..");
 const USER_AGENT = "SlowPaperCatalogCrawler/1.0";
 
-export function buildCandidateArtifact({ parsed, media, url, sourceName, sourcePolicy }) {
+export function buildCandidateArtifact({ parsed, media, url, sourceName, sourcePolicy, trustedHumanReviewers }) {
   const sourceRevisionTimestamp = parsed.source?.retrievedAt;
   const sourceMilliseconds = typeof sourceRevisionTimestamp === "string" ? Date.parse(sourceRevisionTimestamp) : NaN;
   if (!Number.isFinite(sourceMilliseconds) || new Date(sourceMilliseconds).toISOString() !== sourceRevisionTimestamp) {
@@ -271,6 +272,25 @@ export function buildCandidateArtifact({ parsed, media, url, sourceName, sourceP
     throw new TypeError("candidate supplier name must be a non-empty string");
   }
   const generic = parsed.genericEvidence?.evidence ?? {};
+  const completeIndexedProvenance = (field, value, scale) => {
+    const observations = generic && typeof generic === "object" ? generic[field] : null;
+    if (!Array.isArray(observations) || observations.length === 0) return null;
+    for (const item of observations) {
+      if (!item || typeof item !== "object" || Array.isArray(item) || Object.getPrototypeOf(item) !== Object.prototype) return null;
+      const keys = Object.keys(item).sort().join(",");
+      if (keys !== (field === "price" ? "path,scale,source,value" : "path,source,value")) return null;
+      for (const key of Object.keys(item)) {
+        const descriptor = Object.getOwnPropertyDescriptor(item, key);
+        if (!descriptor?.enumerable || !("value" in descriptor)) return null;
+      }
+      if (typeof item.source !== "string" || !item.source.trim() || typeof item.path !== "string" || !item.path.trim()) return null;
+      if (field === "price" && (typeof scale !== "string" || !scale || item.scale !== scale)) return null;
+      try { if (canonicalJson(item.value) !== canonicalJson(value)) return null; }
+      catch { return null; }
+    }
+    try { return structuredClone(observations); }
+    catch { return null; }
+  };
   const variants = (parsed.product?.variants ?? []).map((variant) => ({
     supplierVariantId: variant.id, title: variant.title, supplierSku: variant.sku,
     options: structuredClone(variant.options), price: variant.price, priceScale: variant.priceScale,
@@ -286,6 +306,31 @@ export function buildCandidateArtifact({ parsed, media, url, sourceName, sourceP
   }
   if ((generic.title ?? []).some(({ value }) => value === title)) {
     evidence.push({ field: "title", url, value: title, provenance: structuredClone(generic.title) });
+  }
+  const scalarFacts = {};
+  const unsupportedScalarFacts = [];
+  for (const field of ["description", "sku", "price", "currency"]) {
+    const value = parsed.product?.[field];
+    const observations = generic && typeof generic === "object" ? generic[field] : undefined;
+    if (value === undefined || value === null) {
+      if ((observations !== undefined && (!Array.isArray(observations) || observations.length > 0)) ||
+          (field === "price" && parsed.product?.priceScale != null)) unsupportedScalarFacts.push(field);
+      continue;
+    }
+    const provenance = completeIndexedProvenance(field, value, field === "price" ? parsed.product?.priceScale : undefined);
+    if (provenance === null) {
+      unsupportedScalarFacts.push(field);
+      continue;
+    }
+    scalarFacts[field] = structuredClone(value);
+    evidence.push({ field, url, value: structuredClone(value), provenance: structuredClone(provenance) });
+    if (field === "price") {
+      const priceScale = parsed.product?.priceScale;
+      if (typeof priceScale === "string" && priceScale) {
+        scalarFacts.priceScale = priceScale;
+        evidence.push({ field: "priceScale", url, value: priceScale, provenance: structuredClone(provenance) });
+      }
+    }
   }
   if (variants.length > 0 && (generic.options ?? []).length > 0 && (generic.variants ?? []).length >= variants.length) {
     evidence.push({ field: "options", url, value: variants.map(({ options }) => structuredClone(options)), provenance: structuredClone(generic.options) });
@@ -310,22 +355,30 @@ export function buildCandidateArtifact({ parsed, media, url, sourceName, sourceP
   }
   const required = ["identity", "title", "options", "variants", "specifications"];
   const missing = required.filter((field) => !evidence.some((item) => item.field === field));
-  const reviewed = images.every((image) => image.status === "eligible" && (image.rightsBasis !== "unverified" || (
+  const reviewed = images.length >= 3 && new Set(images.map((image) => image.sha256)).size >= 3 && images.every((image) =>
+    image.status === "eligible" &&
+    /^[a-f0-9]{64}$/.test(image.sha256 ?? "") &&
+    hasEligibleImageDimensions(image) &&
+    hasValidCandidateImageTransportAudit(image) &&
     image.visualReview === "passed" &&
     image.semanticMatch === "exact-product" &&
     image.watermark === false &&
-    typeof image.reviewer === "string" && image.reviewer.trim() &&
-    Number.isFinite(Date.parse(image.reviewedAt)) &&
+    image.reviewType === "human" && isTrustedHumanReviewer(image.reviewer, trustedHumanReviewers) &&
+    typeof image.reviewedAt === "string" && Number.isFinite(Date.parse(image.reviewedAt)) &&
+    new Date(Date.parse(image.reviewedAt)).toISOString() === image.reviewedAt &&
     typeof image.reviewReason === "string" && image.reviewReason.trim()
-  )));
+  );
   if (images.length === 0) missing.push("media");
   else if (!reviewed) missing.push("image-review");
   const supportedRights = new Set(["unverified", "supplier-authorized", "manufacturer-authorized", "licensed-library", "merchant-owned"]);
   const invalidRights = images.some((image) =>
     !supportedRights.has(image.rightsBasis) ||
+    (image.rightsBasis === "unverified" && !hasOnlyUnverifiedCandidateImageFields(image)) ||
     (image.rightsBasis !== "unverified" && !canonicalRightsReference(image))
   );
   if (invalidRights) missing.push("rights");
+  for (const field of unsupportedScalarFacts) missing.push(field);
+  if (sourcePolicy.sourceType === "archive") missing.push("archive-source");
   const status = parsed.status === "blocked" ? "blocked" : parsed.status === "reviewable" && missing.length === 0 ? "reviewable" : "needs-input";
   const reasons = status === "blocked" ? [...new Set(parsed.reasons ?? [parsed.decision?.reason].filter(Boolean))]
     : status === "needs-input" ? [...new Set([...(parsed.reasons ?? []), ...missing.map((field) => `missing-source-${field}-evidence`)])]
@@ -335,7 +388,9 @@ export function buildCandidateArtifact({ parsed, media, url, sourceName, sourceP
     sourceRevisionTimestamp,
     sourceAdapter: sourcePolicy.adapter, sourceType: sourcePolicy.sourceType, retrievedAt: parsed.source?.retrievedAt,
     evidence,
-    product: { ...structuredClone(parsed.product), category: parsed.category, vendor: supplierName,
+    product: { ...Object.fromEntries(Object.entries(structuredClone(parsed.product ?? {}))
+      .filter(([field]) => !["description", "sku", "price", "priceScale", "currency"].includes(field))),
+      ...scalarFacts, category: parsed.category, vendor: supplierName,
       supplierProductId: productId, sourceProductUrl: url, variants, specifications, images }
   };
 }
@@ -425,9 +480,10 @@ async function defaultCrawl({ source: sourceName }, root = ROOT, runtime = {}) {
         watermark: null
       };
     },
-    buildCandidate: (context) => buildCandidateArtifact({ ...context, sourceName, sourcePolicy }),
+    buildCandidate: (context) => buildCandidateArtifact({ ...context, sourceName, sourcePolicy,
+      trustedHumanReviewers: runtime.trustedHumanReviewers }),
     writeRevision: (candidate) => writeCandidateRevision(candidate, candidateRoot),
-    writeManifest: async () => defaultManifest(root),
+    writeManifest: async () => defaultManifest(root, runtime.trustedHumanReviewers),
   } });
 }
 
@@ -458,9 +514,9 @@ async function sourcePolicyFor(root) {
   return createSourcePolicySnapshot(await loadSourceRegistry(path.join(root, "data/catalog/crawler-sources.json")));
 }
 
-async function defaultManifest(root = ROOT) {
+async function defaultManifest(root = ROOT, trustedHumanReviewers) {
   const records = await candidateRecords(path.join(root, "data/catalog/candidates"));
-  const manifest = buildReviewManifest(records, await sourcePolicyFor(root));
+  const manifest = buildReviewManifest(records, await sourcePolicyFor(root), { trustedHumanReviewers });
   const duplicateGroups = buildDuplicateGroups(records);
   const jsonPath = path.join(root, "data/catalog/review-manifest.json");
   const markdownPath = path.join(root, "data/catalog/review-manifest.md");
@@ -474,10 +530,13 @@ async function defaultManifest(root = ROOT) {
 }
 
 export function createDefaultDependencies(root = ROOT, runtime = {}) {
-  return { crawl: (options) => defaultCrawl(options, root, runtime), manifest: () => defaultManifest(root), importApproved: async ({ approvalPath, dryRun }) =>
+  const environment = runtime.environment ?? process.env;
+  const trustedHumanReviewers = parseTrustedHumanReviewers(environment?.SLOW_PAPER_TRUSTED_HUMAN_REVIEWERS);
+  const commandRuntime = { ...runtime, trustedHumanReviewers };
+  return { crawl: (options) => defaultCrawl(options, root, commandRuntime), manifest: () => defaultManifest(root, trustedHumanReviewers), importApproved: async ({ approvalPath, dryRun }) =>
     importApprovedCandidates({ approvalPath: path.resolve(approvalPath), candidateRoot: path.join(root, "data/catalog/candidates"),
     catalogPath: path.join(root, "data/catalog/normalized/products.json"), publicRoot: path.join(root, "public"),
-    generatedPath: path.join(root, "src/data/catalog.generated.ts"), dryRun, sourcePolicy: await sourcePolicyFor(root),
+    generatedPath: path.join(root, "src/data/catalog.generated.ts"), dryRun, sourcePolicy: await sourcePolicyFor(root), trustedHumanReviewers,
     runValidation: async ({ catalog, publicRoot, generatedPath }) => {
       const catalogErrors = validateCatalog(catalog);
       const audited = JSON.parse(await readFile(path.join(ROOT, "data/catalog/raw/fwp-image-inspection-manifest-2026-07-11.json"), "utf8"));
@@ -494,7 +553,8 @@ export function createDefaultDependencies(root = ROOT, runtime = {}) {
           return merged;
         });
       }
-      const media = await validateImageManifest(validationCatalog, { rootDir: ROOT });
+      const media = await validateImageManifest(validationCatalog, { rootDir: ROOT, trustedHumanReviewers,
+        unverifiedImageSchema: "catalog" });
       const bytes = renderStorefrontModule(buildStorefrontProducts(catalog));
       await writeFile(generatedPath, bytes, "utf8");
       if (catalogErrors.length || !media.ok) {

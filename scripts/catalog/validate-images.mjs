@@ -5,9 +5,10 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 import { validateConceptMedia } from "./concepts/media.mjs";
+import { hasEligibleImageDimensions, hasOnlyUnverifiedCandidateImageFields, hasOnlyUnverifiedCatalogImageFields,
+  isTrustedHumanReviewer, parseTrustedHumanReviewers } from "./image-review-policy.mjs";
 
 const MIME_BY_EXTENSION = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" };
-
 async function inspectImage(buffer) {
   const metadata = await sharp(buffer, { failOn: "error" }).metadata();
   await sharp(buffer, { failOn: "error" }).raw().toBuffer();
@@ -16,7 +17,8 @@ async function inspectImage(buffer) {
   return { mimeType, width: metadata.width, height: metadata.height };
 }
 
-export async function validateImageManifest(products, { rootDir = process.cwd(), approvedHandles, approvedPortals, portalFileIds, portalSourceUrls } = {}) {
+export async function validateImageManifest(products, { rootDir = process.cwd(), approvedHandles, approvedPortals, portalFileIds, portalSourceUrls,
+  trustedHumanReviewers, unverifiedImageSchema = "candidate" } = {}) {
   const errors = [];
   const hashes = new Map();
   for (const product of products) {
@@ -27,9 +29,10 @@ export async function validateImageManifest(products, { rootDir = process.cwd(),
     for (const [index, image] of (product.images ?? []).entries()) {
       const label = `${product.handle ?? "unknown"} image ${index + 1}`;
       const isUnverified = image.rightsBasis === "unverified";
+      const reviewFields = ["visualReview", "semanticMatch", "watermark", "reviewType", "reviewer", "reviewedAt", "reviewReason"];
       const requiredFields = isUnverified
-        ? ["localPath", "width", "height", "mimeType", "sha256", "sourceUrl", "sourceProductUrl", "rightsBasis", "rightsScope", "retrievedAt", "alt", "visualReview", "semanticMatch", "watermark", "reviewer", "reviewedAt", "reviewReason"]
-        : ["localPath", "width", "height", "mimeType", "sha256", "sourceUrl", "sourceProductUrl", "assetPortalUrl", "portalAllowlistPath", "rightsBasis", "rightsEvidencePath", "rightsScope", "retrievedAt", "alt", "visualReview"];
+        ? ["localPath", "width", "height", "mimeType", "sha256", "sourceUrl", "sourceProductUrl", "rightsBasis", "rightsScope", "retrievedAt", "alt", ...reviewFields]
+        : ["localPath", "width", "height", "mimeType", "sha256", "sourceUrl", "sourceProductUrl", "assetPortalUrl", "portalAllowlistPath", "rightsBasis", "rightsEvidencePath", "rightsScope", "retrievedAt", "alt", ...reviewFields];
       for (const field of requiredFields) {
         if (image[field] === undefined || image[field] === null || image[field] === "") errors.push(`${label}: missing provenance field ${field}`);
       }
@@ -37,16 +40,22 @@ export async function validateImageManifest(products, { rootDir = process.cwd(),
         try { if (new URL(image[field]).protocol !== "https:") throw new Error(); } catch { errors.push(`${label}: ${field} must be a valid HTTPS URL`); }
       }
       if (!['unverified', 'supplier-authorized', 'manufacturer-authorized', 'licensed-library', 'merchant-owned'].includes(image.rightsBasis)) errors.push(`${label}: unsupported rightsBasis`);
-      if (typeof image.rightsScope !== "string" || image.rightsScope.length < 20) errors.push(`${label}: rightsScope is not meaningful`);
-      if (typeof image.visualReview !== "string" || !image.visualReview.startsWith("passed")) errors.push(`${label}: visualReview is not passed`);
-      if (isUnverified) {
-        if (image.semanticMatch !== "exact-product") errors.push(`${label}: semanticMatch must be exact-product`);
-        if (image.watermark !== false) errors.push(`${label}: watermark review must confirm no visible watermark`);
-        if (typeof image.reviewer !== "string" || !image.reviewer.trim()) errors.push(`${label}: reviewer is required`);
-        const reviewedAtTime = typeof image.reviewedAt === "string" ? Date.parse(image.reviewedAt) : Number.NaN;
-        if (!Number.isFinite(reviewedAtTime) || new Date(reviewedAtTime).toISOString() !== image.reviewedAt) errors.push(`${label}: reviewedAt must be a valid canonical timestamp`);
-        if (typeof image.reviewReason !== "string" || !image.reviewReason.trim()) errors.push(`${label}: reviewReason is required`);
+      const validUnverifiedShape = unverifiedImageSchema === "catalog"
+        ? hasOnlyUnverifiedCatalogImageFields(image)
+        : unverifiedImageSchema === "candidate" && hasOnlyUnverifiedCandidateImageFields(image);
+      if (isUnverified && !validUnverifiedShape) {
+        errors.push(`${label}: unverified image must not carry authorization-only rights fields`);
       }
+      if (!hasEligibleImageDimensions(image)) errors.push(`${label}: recorded dimensions must be positive integers with longest side at least 1600 px`);
+      if (typeof image.rightsScope !== "string" || image.rightsScope.length < 20) errors.push(`${label}: rightsScope is not meaningful`);
+      if (image.visualReview !== "passed") errors.push(`${label}: visualReview must equal passed`);
+      if (image.semanticMatch !== "exact-product") errors.push(`${label}: semanticMatch must be exact-product`);
+      if (image.watermark !== false) errors.push(`${label}: watermark review must confirm no visible watermark`);
+      if (image.reviewType !== "human") errors.push(`${label}: reviewType must equal human`);
+      if (!isTrustedHumanReviewer(image.reviewer, trustedHumanReviewers)) errors.push(`${label}: reviewer must be a trusted human reviewer ID`);
+      const reviewedAtTime = typeof image.reviewedAt === "string" ? Date.parse(image.reviewedAt) : Number.NaN;
+      if (!Number.isFinite(reviewedAtTime) || new Date(reviewedAtTime).toISOString() !== image.reviewedAt) errors.push(`${label}: reviewedAt must be a valid canonical timestamp`);
+      if (typeof image.reviewReason !== "string" || !image.reviewReason.trim()) errors.push(`${label}: reviewReason is required`);
       if (typeof image.alt !== "string" || image.alt.length < 10) errors.push(`${label}: alt text is not descriptive`);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(image.retrievedAt ?? "")) errors.push(`${label}: retrievedAt must be an ISO date`);
       if (image.rightsEvidencePath) {
@@ -126,6 +135,7 @@ export async function findOrphanProductAssets(
 
 async function main() {
   const rootDir = process.cwd();
+  const trustedHumanReviewers = parseTrustedHumanReviewers(process.env.SLOW_PAPER_TRUSTED_HUMAN_REVIEWERS);
   if (process.argv.includes("--concepts")) {
     const conceptManifestPath = path.resolve(rootDir, "data/catalog/concepts/image-manifest.json");
     let conceptManifest;
@@ -162,7 +172,8 @@ async function main() {
   for (const blocked of manifest.blockedProducts ?? []) {
     if (!needsPermissionHandles.has(blocked.handle) || blocked.status !== "blocked" || typeof blocked.reason !== "string" || blocked.reason.length < 30) { console.error(`FAIL ${blocked.handle}: invalid blocked-product disposition`); process.exitCode = 1; return; }
   }
-  const result = await validateImageManifest(manifest.products, { rootDir, approvedHandles, approvedPortals, portalFileIds, portalSourceUrls });
+  const result = await validateImageManifest(manifest.products, { rootDir, approvedHandles, approvedPortals, portalFileIds,
+    portalSourceUrls, trustedHumanReviewers, unverifiedImageSchema: "candidate" });
   const recordedFiles = new Set((manifest.products ?? []).flatMap((product) => product.images.map((image) => path.normalize(image.localPath))));
   const orphanFiles = await findOrphanProductAssets(rootDir, recordedFiles);
   for (const file of orphanFiles) result.errors.push(`orphan product asset is not in reviewed manifest: ${file}`);

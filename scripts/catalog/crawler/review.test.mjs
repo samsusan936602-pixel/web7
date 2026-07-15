@@ -6,8 +6,13 @@ import { canonicalJson } from "./candidate-store.mjs";
 import { assertSourceBackedCandidate, buildReviewManifest as buildWithPolicy, validateApproval as validateWithPolicy } from "./review.mjs";
 
 const POLICY = { schemaVersion: 1, sources: [{ id: "fwp", adapter: "fwp", sourceType: "retail", host: "example.test" }] };
-const buildReviewManifest = (records, policy = POLICY) => buildWithPolicy(records, policy);
-const validateApproval = (manifest, approval, policy = POLICY) => validateWithPolicy(manifest, approval, policy);
+const HUMAN_REVIEWER = "human:550e8400-e29b-41d4-a716-446655440000";
+const UNTRUSTED_HUMAN_REVIEWER = "human:550e8400-e29b-41d4-a716-446655440001";
+const TRUSTED_HUMAN_REVIEWERS = new Set([HUMAN_REVIEWER]);
+const buildReviewManifest = (records, policy = POLICY) => buildWithPolicy(records, policy,
+  { trustedHumanReviewers: TRUSTED_HUMAN_REVIEWERS });
+const validateApproval = (manifest, approval, policy = POLICY) => validateWithPolicy(manifest, approval, policy,
+  { trustedHumanReviewers: TRUSTED_HUMAN_REVIEWERS });
 
 const revision = (candidate) => createHash("sha256").update(canonicalJson(candidate)).digest("hex");
 const make = (record) => {
@@ -16,11 +21,27 @@ const make = (record) => {
   return { ...record, evidence, candidate, revision: revision(candidate) };
 };
 const prior = (candidate) => ({ revision: revision(candidate), candidate });
+const reviewedImage = (index, rightsBasis = "supplier-authorized") => ({
+  sourceUrl: `https://example.test/media/ready-${index}.jpg`,
+  width: 1600,
+  height: 100,
+  sha256: String(index).repeat(64),
+  status: "eligible",
+  rightsBasis,
+  visualReview: "passed",
+  semanticMatch: "exact-product",
+  watermark: false,
+  reviewType: "human",
+  reviewer: HUMAN_REVIEWER,
+  reviewedAt: "2026-07-14T00:00:00.000Z",
+  reviewReason: `Exact product view ${index}; no visible watermark.`
+});
 const backedProduct = () => ({
   sourceAdapter: "fwp", sourceType: "retail", retrievedAt: "2026-07-13T00:00:00.000Z",
   product: {
     supplierProductId: "SUP-READY", sourceProductUrl: "https://example.test/products/ready", title: "Ready",
-    images: [{ sourceUrl: "https://example.test/media/ready.jpg", rightsBasis: "supplier-authorized" }],
+    description: "A source-backed notebook.",
+    images: [1, 2, 3].map((index) => reviewedImage(index)),
     variants: [{ supplierVariantId: "VAR-A5", title: "A5", supplierSku: "SKU-A5", options: { Size: "A5" },
       price: "20.00", currency: "USD", available: true }],
     specifications: [{ name: "Pages", value: "192" }]
@@ -29,13 +50,17 @@ const backedProduct = () => ({
 const backedEvidence = () => [
   { field: "identity", url: "https://example.test/products/ready", productId: "SUP-READY" },
   { field: "title", url: "https://example.test/products/ready", value: "Ready" },
+  { field: "description", url: "https://example.test/products/ready", value: "A source-backed notebook.",
+    provenance: [{ source: "embedded-json", path: "scripts[0].$.product.description", value: "A source-backed notebook." }] },
   { field: "options", url: "https://example.test/products/ready", value: [{ Size: "A5" }] },
   { field: "variants", url: "https://example.test/products/ready", value: [{ supplierVariantId: "VAR-A5", title: "A5",
     supplierSku: "SKU-A5", options: { Size: "A5" }, price: "20.00", currency: "USD", available: true }] },
   { field: "specifications", url: "https://example.test/products/ready", value: [{ name: "Pages", value: "192" }] },
-  { field: "image", productUrl: "https://example.test/products/ready", url: "https://example.test/media/ready.jpg" },
-  { field: "rights", url: "https://example.test/media/ready.jpg", basis: "supplier-authorized",
-    referenceUrl: "https://example.test/rights/supplier-authorization" }
+  ...[1, 2, 3].flatMap((index) => [
+    { field: "image", productUrl: "https://example.test/products/ready", url: `https://example.test/media/ready-${index}.jpg` },
+    { field: "rights", url: `https://example.test/media/ready-${index}.jpg`, basis: "supplier-authorized",
+      referenceUrl: "https://example.test/rights/supplier-authorization" }
+  ])
 ];
 const baseUrl = (id) => `https://example.test/products/${encodeURIComponent(id)}`;
 const baseCandidate = (id, title) => ({
@@ -55,6 +80,21 @@ test("binds reviewable candidate source type and adapter to the reviewed policy 
 
   const archivePolicy = { schemaVersion: 1, sources: [{ id: "fwp", adapter: "fwp", sourceType: "archive", host: "example.test" }] };
   assert.throws(() => buildReviewManifest([records()[0]], archivePolicy), /archive|retail|policy|source type/i);
+});
+
+test("accepts official, retail, and aggregator review policies while keeping archive legacy-only", () => {
+  for (const sourceType of ["official", "retail", "aggregator"]) {
+    const value = records()[0];
+    value.candidate.sourceType = sourceType;
+    value.revision = revision(value.candidate);
+    const policy = { schemaVersion: 1, sources: [{ id: "fwp", adapter: "fwp", sourceType, host: "example.test" }] };
+    assert.equal(buildReviewManifest([value], policy).summary.reviewable, 1, sourceType);
+  }
+  const archive = records()[0];
+  archive.candidate.sourceType = "archive";
+  archive.revision = revision(archive.candidate);
+  const archivePolicy = { schemaVersion: 1, sources: [{ id: "fwp", adapter: "fwp", sourceType: "archive", host: "example.test" }] };
+  assert.throws(() => buildReviewManifest([archive], archivePolicy), /archive|legacy|reviewable/i);
 });
 
 test("rejects policy accessors without invoking them", () => {
@@ -96,6 +136,34 @@ test("requires nonempty exact complete variant and specification evidence", () =
     const value = records()[0]; mutate(value.candidate); value.evidence = value.candidate.evidence; value.revision = revision(value.candidate);
     assert.throws(() => buildReviewManifest([value]), /variant|specification|evidence|nonempty|complete/i);
   }
+});
+
+test("rejects retained scalar facts whose indexed provenance records another value", () => {
+  const value = records()[0];
+  value.candidate.evidence.find(({ field }) => field === "description").provenance[0].value = "Another notebook.";
+  value.evidence = value.candidate.evidence;
+  value.revision = revision(value.candidate);
+  assert.throws(() => buildReviewManifest([value]), /description.*provenance|provenance.*description/i);
+});
+
+test("rejects incomplete or structurally open scalar observation sets", () => {
+  const extra = records()[0];
+  extra.candidate.evidence.find(({ field }) => field === "description").provenance[0].unreviewed = true;
+  extra.evidence = extra.candidate.evidence;
+  extra.revision = revision(extra.candidate);
+  assert.throws(() => buildReviewManifest([extra]), /description.*provenance|observation|structure/i);
+
+  const price = records()[0];
+  price.candidate.product.price = 20;
+  price.candidate.product.priceScale = "major";
+  const matching = { source: "json-ld", path: "scripts[0].$.offers.price", value: 20, scale: "major" };
+  price.candidate.evidence.push({ field: "price", url: price.candidate.product.sourceProductUrl, value: 20,
+    provenance: [matching, { ...matching, path: "scripts[1].$.offers.price", scale: "minor" }] });
+  price.candidate.evidence.push({ field: "priceScale", url: price.candidate.product.sourceProductUrl, value: "major",
+    provenance: [matching] });
+  price.evidence = price.candidate.evidence;
+  price.revision = revision(price.candidate);
+  assert.throws(() => buildReviewManifest([price]), /price|scale|provenance|observation/i);
 });
 
 test("requires persisted product image and evidence URLs to already be canonical hrefs", () => {
@@ -148,15 +216,7 @@ const records = () => [
 
 const reviewedUnverifiedRecord = () => {
   const value = records()[0];
-  Object.assign(value.candidate.product.images[0], {
-    rightsBasis: "unverified",
-    visualReview: "passed",
-    semanticMatch: "exact-product",
-    watermark: false,
-    reviewer: "codex-image-review-2026-07-14",
-    reviewedAt: "2026-07-14T00:00:00.000Z",
-    reviewReason: "Exact product image, high resolution, and no visible watermark."
-  });
+  for (const image of value.candidate.product.images) image.rightsBasis = "unverified";
   value.candidate.evidence = value.candidate.evidence.filter(({ field }) => field !== "rights");
   value.evidence = value.candidate.evidence;
   value.revision = revision(value.candidate);
@@ -169,6 +229,51 @@ test("accepts reviewed unverified images without authorization evidence", () => 
   assert.equal(manifest.records[0].candidate.product.images[0].rightsBasis, "unverified");
 });
 
+test("review manifest binds human review to an external trusted reviewer allowlist", () => {
+  for (const reviewer of [UNTRUSTED_HUMAN_REVIEWER, "human:catalogbot", "human:openai-reviewer"]) {
+    const value = reviewedUnverifiedRecord();
+    value.candidate.product.images[0].reviewer = reviewer;
+    value.revision = revision(value.candidate);
+    assert.throws(() => buildReviewManifest([value]), /trusted|reviewer|human/i, reviewer);
+  }
+
+  assert.throws(() => buildWithPolicy([reviewedUnverifiedRecord()], POLICY), /trusted|reviewer|human/i,
+    "missing trusted reviewer configuration fails closed");
+  assert.equal(buildReviewManifest([reviewedUnverifiedRecord()]).summary.reviewable, 1);
+});
+
+test("review manifest enforces positive integer image dimensions and a 1600 px longest edge", () => {
+  const tooSmall = reviewedUnverifiedRecord();
+  for (const image of tooSmall.candidate.product.images) Object.assign(image, { width: 2, height: 2 });
+  tooSmall.revision = revision(tooSmall.candidate);
+  assert.throws(() => buildReviewManifest([tooSmall]), /dimension|1600|longest|eligible/i);
+
+  const eligible = reviewedUnverifiedRecord();
+  for (const image of eligible.candidate.product.images) Object.assign(image, { width: 1600, height: 100 });
+  eligible.revision = revision(eligible.candidate);
+  assert.equal(buildReviewManifest([eligible]).summary.reviewable, 1);
+});
+
+test("requires three distinct eligible exact-product human-reviewed images regardless of rights basis", () => {
+  for (const [label, mutate, pattern] of [
+    ["fewer than three", (candidate) => {
+      candidate.product.images.pop();
+      candidate.evidence = candidate.evidence.filter((item) => item.url !== "https://example.test/media/ready-3.jpg");
+    }, /three|3|distinct|eligible/i],
+    ["duplicate content", (candidate) => { candidate.product.images[1].sha256 = candidate.product.images[0].sha256; }, /distinct|hash/i],
+    ["not technically eligible", (candidate) => { candidate.product.images[0].status = "blocked"; }, /eligible/i],
+    ["authorized semantic bypass", (candidate) => { delete candidate.product.images[0].semanticMatch; }, /semantic|exact-product/i],
+    ["authorized watermark bypass", (candidate) => { delete candidate.product.images[0].watermark; }, /watermark/i],
+    ["authorized reviewer bypass", (candidate) => { delete candidate.product.images[0].reviewer; }, /reviewer|human/i]
+  ]) {
+    const value = records()[0];
+    mutate(value.candidate);
+    value.evidence = value.candidate.evidence;
+    value.revision = revision(value.candidate);
+    assert.throws(() => buildReviewManifest([value]), pattern, label);
+  }
+});
+
 test("requires complete passed review metadata for unverified images", () => {
   for (const [label, mutate, pattern] of [
     ["missing semantic match", (image) => delete image.semanticMatch, /semantic|visual review/i],
@@ -176,6 +281,9 @@ test("requires complete passed review metadata for unverified images", () => {
     ["watermark not reviewed", (image) => delete image.watermark, /watermark|visual review/i],
     ["watermark present", (image) => { image.watermark = true; }, /watermark|visual review/i],
     ["failed visual review", (image) => { image.visualReview = "failed"; }, /visual review/i],
+    ["visual review prefix", (image) => { image.visualReview = "passed-by-bot"; }, /visual review/i],
+    ["missing human discriminator", (image) => delete image.reviewType, /human|review type|discriminator/i],
+    ["bot reviewer", (image) => { image.reviewer = "human:catalog-bot"; }, /human|reviewer|bot/i],
     ["missing reviewer", (image) => delete image.reviewer, /reviewer/i],
     ["missing reviewed date", (image) => delete image.reviewedAt, /date|reviewed/i],
     ["missing reason", (image) => delete image.reviewReason, /reason/i],
@@ -185,6 +293,17 @@ test("requires complete passed review metadata for unverified images", () => {
     mutate(value.candidate.product.images[0]);
     value.revision = revision(value.candidate);
     assert.throws(() => buildReviewManifest([value]), pattern, label);
+  }
+});
+
+test("unverified images reject authorization-only fields even without rights evidence records", () => {
+  for (const field of ["rightsReferenceUrl", "rightsEvidencePath", "assetPortalUrl", "portalAllowlistPath", "authorizationEvidence"]) {
+    const value = reviewedUnverifiedRecord();
+    value.candidate.product.images[0][field] = field.endsWith("Url")
+      ? "https://example.test/rights/authorization"
+      : "docs/authorization.md";
+    value.revision = revision(value.candidate);
+    assert.throws(() => buildReviewManifest([value]), /authorization|unverified|rights/i, field);
   }
 });
 

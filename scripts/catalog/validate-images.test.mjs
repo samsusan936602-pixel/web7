@@ -12,29 +12,35 @@ const onePixelPng = Buffer.from(
   "base64",
 );
 
+const HUMAN_REVIEWER = "human:550e8400-e29b-41d4-a716-446655440000";
+const UNTRUSTED_HUMAN_REVIEWER = "human:550e8400-e29b-41d4-a716-446655440001";
+const TRUSTED_HUMAN_REVIEWERS = new Set([HUMAN_REVIEWER]);
+const trustedOptions = (options = {}) => ({ ...options, trustedHumanReviewers: TRUSTED_HUMAN_REVIEWERS });
+
 const unverifiedReview = {
   rightsBasis: "unverified",
   rightsScope: "reuse authorization has not been verified",
-  visualReview: "passed exact-product review; no visible watermark",
+  visualReview: "passed",
   semanticMatch: "exact-product",
   watermark: false,
-  reviewer: "codex-image-review-2026-07-14",
+  reviewType: "human",
+  reviewer: HUMAN_REVIEWER,
   reviewedAt: "2026-07-14T00:00:00.000Z",
   reviewReason: "Exact source product view, high resolution, and no visible watermark.",
 };
 
-async function reviewedUnverifiedManifest({ widths = [1600, 1600, 1600] } = {}) {
+async function reviewedUnverifiedManifest({ widths = [1600, 1600, 1600], heights = [10, 10, 10] } = {}) {
   const root = await mkdtemp(path.join(os.tmpdir(), "catalog-image-test-"));
   const images = [];
   for (let index = 0; index < 3; index++) {
-    const buffer = await sharp({ create: { width: widths[index], height: 10, channels: 3, background: { r: index + 1, g: 0, b: 0 } } }).jpeg().toBuffer();
+    const buffer = await sharp({ create: { width: widths[index], height: heights[index], channels: 3, background: { r: index + 1, g: 0, b: 0 } } }).jpeg().toBuffer();
     const localPath = `public/products/sample/0${index + 1}-view.jpg`;
     await mkdir(path.dirname(path.join(root, localPath)), { recursive: true });
     await writeFile(path.join(root, localPath), buffer);
     images.push({
       localPath,
       width: widths[index],
-      height: 10,
+      height: heights[index],
       mimeType: "image/jpeg",
       sha256: (await import("node:crypto")).createHash("sha256").update(buffer).digest("hex"),
       sourceUrl: `https://supplier.example/media/${index + 1}.jpg`,
@@ -50,7 +56,7 @@ async function reviewedUnverifiedManifest({ widths = [1600, 1600, 1600] } = {}) 
 test("accepts three distinct decoded reviewed images with unverified reuse authorization", async (t) => {
   const { root, manifest } = await reviewedUnverifiedManifest();
   t.after(() => import("node:fs/promises").then(({ rm }) => rm(root, { recursive: true, force: true })));
-  const result = await validateImageManifest(manifest, { rootDir: root, approvedHandles: new Set(["sample"]) });
+  const result = await validateImageManifest(manifest, trustedOptions({ rootDir: root, approvedHandles: new Set(["sample"]) }));
   assert.deepEqual(result.errors, []);
 });
 
@@ -76,9 +82,15 @@ test("reviewed unverified images retain decode, size, hash, distinctness, proven
     }, /at least 3 distinct/],
     ["source product URL", async ({ manifest }) => Object.assign(manifest[0].images[0], { sourceProductUrl: "not-a-url" }), /sourceProductUrl.*HTTPS/],
     ["visual review", async ({ manifest }) => Object.assign(manifest[0].images[0], { visualReview: "failed" }), /visualReview/],
+    ["visual review prefix", async ({ manifest }) => Object.assign(manifest[0].images[0], { visualReview: "passed-by-bot" }), /visualReview/],
     ["semantic review", async ({ manifest }) => Object.assign(manifest[0].images[0], { semanticMatch: "similar-product" }), /semanticMatch/],
     ["watermark review", async ({ manifest }) => Object.assign(manifest[0].images[0], { watermark: true }), /watermark/],
     ["reviewer", async ({ manifest }) => Object.assign(manifest[0].images[0], { reviewer: "" }), /reviewer/],
+    ["missing human discriminator", async ({ manifest }) => { delete manifest[0].images[0].reviewType; }, /reviewType|human/],
+    ["bot reviewer", async ({ manifest }) => Object.assign(manifest[0].images[0], { reviewer: "human:catalog-bot" }), /reviewer|human|bot/],
+    ["compound bot alias", async ({ manifest }) => Object.assign(manifest[0].images[0], { reviewer: "human:catalogbot" }), /reviewer|human|trusted/],
+    ["automation alias", async ({ manifest }) => Object.assign(manifest[0].images[0], { reviewer: "human:openai-reviewer" }), /reviewer|human|trusted/],
+    ["well-formed untrusted reviewer", async ({ manifest }) => Object.assign(manifest[0].images[0], { reviewer: UNTRUSTED_HUMAN_REVIEWER }), /reviewer|human|trusted/],
     ["numeric review timestamp", async ({ manifest }) => Object.assign(manifest[0].images[0], { reviewedAt: 0 }), /reviewedAt/],
     ["date-only review timestamp", async ({ manifest }) => Object.assign(manifest[0].images[0], { reviewedAt: "2026-07-14" }), /reviewedAt/],
     ["offset review timestamp", async ({ manifest }) => Object.assign(manifest[0].images[0], { reviewedAt: "2026-07-14T08:00:00.000+08:00" }), /reviewedAt/],
@@ -88,6 +100,68 @@ test("reviewed unverified images retain decode, size, hash, distinctness, proven
       const value = await reviewedUnverifiedManifest();
       t.after(() => import("node:fs/promises").then(({ rm }) => rm(value.root, { recursive: true, force: true })));
       await prepare(value);
+      const result = await validateImageManifest(value.manifest, trustedOptions({ rootDir: value.root, approvedHandles: new Set(["sample"]) }));
+      assert.match(result.errors.join("\n"), pattern);
+    });
+  }
+});
+
+test("unverified image validation rejects authorization-only fields", async (t) => {
+  for (const field of ["rightsReferenceUrl", "rightsEvidencePath", "assetPortalUrl", "portalAllowlistPath", "authorizationEvidence"]) {
+    const value = await reviewedUnverifiedManifest();
+    t.after(() => import("node:fs/promises").then(({ rm }) => rm(value.root, { recursive: true, force: true })));
+    value.manifest[0].images[0][field] = field.endsWith("Url")
+      ? "https://supplier.example/rights/authorization"
+      : "docs/authorization.md";
+    const result = await validateImageManifest(value.manifest, trustedOptions({ rootDir: value.root, approvedHandles: new Set(["sample"]) }));
+    assert.match(result.errors.join("\n"), /authorization|unverified|rights/i, field);
+  }
+});
+
+test("image validation fails closed without trusted reviewer configuration", async (t) => {
+  const value = await reviewedUnverifiedManifest();
+  t.after(() => import("node:fs/promises").then(({ rm }) => rm(value.root, { recursive: true, force: true })));
+  const result = await validateImageManifest(value.manifest,
+    { rootDir: value.root, approvedHandles: new Set(["sample"]) });
+  assert.match(result.errors.join("\n"), /trusted|reviewer|human/i);
+});
+
+test("image validation gates recorded dimensions before decoded-file comparison", async (t) => {
+  const tooSmall = await reviewedUnverifiedManifest();
+  t.after(() => import("node:fs/promises").then(({ rm }) => rm(tooSmall.root, { recursive: true, force: true })));
+  Object.assign(tooSmall.manifest[0].images[0], { width: 2, height: 2 });
+  const rejected = await validateImageManifest(tooSmall.manifest,
+    trustedOptions({ rootDir: tooSmall.root, approvedHandles: new Set(["sample"]) }));
+  assert.match(rejected.errors.join("\n"), /positive integer.*1600|1600.*positive integer/i);
+
+  const accepted = await reviewedUnverifiedManifest({ heights: [100, 100, 100] });
+  t.after(() => import("node:fs/promises").then(({ rm }) => rm(accepted.root, { recursive: true, force: true })));
+  const result = await validateImageManifest(accepted.manifest,
+    trustedOptions({ rootDir: accepted.root, approvedHandles: new Set(["sample"]) }));
+  assert.deepEqual(result.errors, []);
+});
+
+test("authorized images cannot bypass exact human semantic and watermark review", async (t) => {
+  for (const [label, mutate, pattern] of [
+    ["semantic", (image) => delete image.semanticMatch, /semanticMatch/],
+    ["watermark", (image) => delete image.watermark, /watermark/],
+    ["reviewer", (image) => delete image.reviewer, /reviewer/],
+    ["review timestamp", (image) => delete image.reviewedAt, /reviewedAt/],
+    ["review reason", (image) => delete image.reviewReason, /reviewReason/],
+  ]) {
+    await t.test(label, async (t) => {
+      const value = await reviewedUnverifiedManifest();
+      t.after(() => import("node:fs/promises").then(({ rm }) => rm(value.root, { recursive: true, force: true })));
+      await mkdir(path.join(value.root, "docs"), { recursive: true });
+      await writeFile(path.join(value.root, "docs", "rights.md"), "rights");
+      await writeFile(path.join(value.root, "docs", "portal.md"), "portal");
+      for (const image of value.manifest[0].images) Object.assign(image, {
+        rightsBasis: "supplier-authorized",
+        assetPortalUrl: "https://supplier.example/assets",
+        portalAllowlistPath: "docs/portal.md",
+        rightsEvidencePath: "docs/rights.md",
+      });
+      mutate(value.manifest[0].images[0]);
       const result = await validateImageManifest(value.manifest, { rootDir: value.root, approvedHandles: new Set(["sample"]) });
       assert.match(result.errors.join("\n"), pattern);
     });

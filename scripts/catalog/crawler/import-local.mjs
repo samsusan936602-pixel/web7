@@ -284,7 +284,8 @@ function makeProduct(record, media) {
     const parts = safeRelative(image.candidatePath, "candidate media path"); const extension = path.extname(parts.at(-1)).toLowerCase();
     const filename = `${String(index + 1).padStart(2, "0")}-${sha256(media[index]).slice(0, 12)}${extension}`;
     safeSegment(filename, "generated image filename");
-    const clean = { ...structuredClone(image) }; delete clean.candidatePath;
+    const clean = { ...structuredClone(image) };
+    for (const field of ["bytes", "candidatePath", "warnings"]) delete clean[field];
     return { ...clean, id: `sp-local-${identity.slice(0, 12)}-img-${String(index + 1).padStart(2, "0")}`,
       src: `/products/${source.handle}/${filename}`, localPath: `public/products/${source.handle}/${filename}`, sha256: sha256(media[index]), shopifyImageId: null };
   });
@@ -312,7 +313,7 @@ function validationBytes(result) {
 }
 
 export async function importApprovedCandidates({ approvalPath, candidateRoot, catalogPath, publicRoot, generatedPath, runValidation, dryRun = false,
-  sourcePolicy, fault = async () => {}, replaceFile = atomicReplace }) {
+  sourcePolicy, trustedHumanReviewers, fault = async () => {}, replaceFile = atomicReplace }) {
   if (typeof runValidation !== "function" || typeof generatedPath !== "string") throw new TypeError("generatedPath and runValidation are required");
   for (const [value, label] of [[catalogPath, "catalog"], [generatedPath, "generated storefront"], [publicRoot, "public root"], [candidateRoot, "candidate root"]])
     await assertNoReparse(value, label);
@@ -321,9 +322,10 @@ export async function importApprovedCandidates({ approvalPath, candidateRoot, ca
   const journalPath = `${path.resolve(catalogPath)}.import-journal.json`;
   let bundle; try { bundle = JSON.parse(await readFile(approvalPath, "utf8")); } catch (error) { throw new Error(`approval is required: ${error.message}`); }
   if (!bundle || Object.keys(bundle).sort().join(",") !== "approval,manifest") throw new TypeError("approval artifact shape is invalid");
-  const approved = validateApproval(bundle.manifest, bundle.approval, sourcePolicy); const mediaByRevision = new Map();
+  const reviewOptions = { trustedHumanReviewers };
+  const approved = validateApproval(bundle.manifest, bundle.approval, sourcePolicy, reviewOptions); const mediaByRevision = new Map();
   for (const record of approved) {
-    assertSourceBackedCandidate(record.candidate, sourcePolicy.sources.find(({ id }) => id === record.source));
+    assertSourceBackedCandidate(record.candidate, sourcePolicy.sources.find(({ id }) => id === record.source), reviewOptions);
     safeSegment(record.source, "candidate source"); safeSegment(record.id, "candidate ID");
     const revisionPath = path.join(path.resolve(candidateRoot), record.source, record.id, "revisions", `${record.revision}.json`);
     const revisionBytes = await readVerified(revisionPath, candidateRoot, "candidate revision");
@@ -332,7 +334,9 @@ export async function importApprovedCandidates({ approvalPath, candidateRoot, ca
     for (const image of record.candidate.product?.images ?? []) {
       const parts = safeRelative(image.candidatePath, "candidate media path");
       const bytes = await readVerified(path.join(path.dirname(revisionPath), ...parts), path.dirname(revisionPath), "candidate media");
-      if (!HASH.test(image.sha256 ?? "") || sha256(bytes) !== image.sha256) throw new Error("candidate media is tampered"); media.push(bytes);
+      if (!HASH.test(image.sha256 ?? "") || sha256(bytes) !== image.sha256) throw new Error("candidate media is tampered");
+      if (Object.hasOwn(image, "bytes") && image.bytes !== bytes.length) throw new Error("candidate media byte count does not match transport audit");
+      media.push(bytes);
     }
     mediaByRevision.set(record.revision, media);
   }
@@ -366,7 +370,8 @@ export async function importApprovedCandidates({ approvalPath, candidateRoot, ca
       if (importedIndex >= 0) await writeFile(destination, mediaByRevision.get(approved[importedIndex].revision)[imageIndex]);
       else await writeFile(destination, await readVerified(path.join(publicRoot, ...parts.slice(1)), publicRoot, "existing catalog media"));
     }
-    const result = await runValidation({ catalog: prospective, catalogPath: stagedCatalog, publicRoot: stagedPublic, generatedPath: stagedGenerated });
+    const result = await runValidation({ catalog: prospective, catalogPath: stagedCatalog, publicRoot: stagedPublic,
+      generatedPath: stagedGenerated, trustedHumanReviewers });
     const generatedBytes = validationBytes(result); const actualGenerated = await readFile(stagedGenerated);
     if (!actualGenerated.equals(generatedBytes)) throw new Error("generated storefront bytes do not match validated output");
     if (dryRun) return summary;

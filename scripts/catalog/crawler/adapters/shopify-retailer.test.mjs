@@ -29,6 +29,14 @@ test('parses stable retail identity without approving images', async () => {
   assert.equal(result.product.images.length, 2);
   assert.deepEqual(result.product.specifications, []);
   assert.equal(result.product.variants[0].sku, 'TEST-ATLAS-NOTEBOOK');
+  for (const field of ['description', 'sku', 'price', 'currency']) {
+    const value = result.product[field];
+    if (value === null || value === undefined) continue;
+    assert.equal(result.genericEvidence.evidence[field].some((item) => item.value === value &&
+      typeof item.source === 'string' && typeof item.path === 'string'), true, field);
+  }
+  assert.equal(result.genericEvidence.evidence.price.some((item) =>
+    item.value === result.product.price && item.scale === result.product.priceScale), true, 'priceScale');
 });
 
 test('parses a second retailer without using the retailer as the supplier', async () => {

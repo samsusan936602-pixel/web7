@@ -65,6 +65,14 @@ test('preserves generic supplier evidence without inventing specifications', asy
     'https://cdn.shopify.com/s/files/1/0001/carousel-original-1200.jpg'
   ]);
   assert.equal(parsed.evidence, parsed.genericEvidence);
+  for (const field of ['description', 'sku', 'price', 'currency']) {
+    const value = parsed.product[field];
+    if (value === null || value === undefined) continue;
+    assert.equal(parsed.genericEvidence.evidence[field].some((item) => item.value === value &&
+      typeof item.source === 'string' && typeof item.path === 'string'), true, field);
+  }
+  assert.equal(parsed.genericEvidence.evidence.price.some((item) =>
+    item.value === parsed.product.price && item.scale === parsed.product.priceScale), true, 'priceScale');
 });
 
 test('leaves an unreviewed source type in needs-input', async () => {

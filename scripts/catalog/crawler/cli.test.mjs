@@ -10,6 +10,7 @@ import { buildReviewManifest } from "./review.mjs";
 import { canonicalJson, readCurrentCandidate, writeCandidateRevision } from "./candidate-store.mjs";
 import { checkpointPathFor, loadCrawlerCheckpoint, saveCrawlerCheckpoint } from "./checkpoint.mjs";
 import { createDefaultDependencies, orchestrateCrawl, runCli } from "./cli.mjs";
+import { downloadCandidateImage } from "./media.mjs";
 import * as cliModule from "./cli.mjs";
 
 function harness(overrides = {}) {
@@ -212,7 +213,7 @@ test("offline Atlas and Truphae crawls isolate equal Shopify IDs and checkpoints
 
 test("default Truphae wiring stays target-bounded and source-scoped offline", async (t) => {
   const cliSource = await readFile(new URL("./cli.mjs", import.meta.url), "utf8");
-  assert.match(cliSource, /writeManifest:\s*async \(\) => defaultManifest\(root\)/,
+  assert.match(cliSource, /writeManifest:\s*async \(\) => defaultManifest\(root, runtime\.trustedHumanReviewers\)/,
     "default crawl must keep manifest writes inside its injected root before this integration may run");
   const root = await mkdtemp(path.join(os.tmpdir(), "crawler-truphae-default-"));
   t.after(() => rm(root, { recursive: true, force: true }));
@@ -985,17 +986,30 @@ function completeParsedProduct() {
   return {
     id: "SUP-1", status: "reviewable", reasons: [], category: "Fountain Pens",
     supplier: { name: "Ferris Wheel Press", productId: "SUP-1" }, source: { retrievedAt: "2026-07-14T00:00:00.000Z" },
-    product: { title: "Source Backed Pen", description: null, variants: [variant],
+    product: { title: "Source Backed Pen", description: "A source-backed fountain pen.", sku: "PEN-F",
+      price: 2200, priceScale: "minor", currency: "USD", variants: [variant],
       specifications: [{ name: "Material", value: "Resin" }], images: [] },
     specificationEvidence: [{ source: "product-page", value: "Resin" }],
     genericEvidence: { evidence: {
-      supplierProductId: [{ source: "embedded-json", value: "SUP-1" }],
-      title: [{ source: "embedded-json", value: "Source Backed Pen" }],
-      variants: [{ source: "embedded-json", value: variant }],
-      options: [{ source: "embedded-json", value: { name: "Nib", values: ["Fine"] } }]
+      supplierProductId: [{ source: "embedded-json", path: "scripts[0].$.product.id", value: "SUP-1" }],
+      title: [{ source: "embedded-json", path: "scripts[0].$.product.title", value: "Source Backed Pen" }],
+      description: [{ source: "embedded-json", path: "scripts[0].$.product.description", value: "A source-backed fountain pen." }],
+      sku: [{ source: "embedded-json", path: "scripts[0].$.product.sku", value: "PEN-F" }],
+      price: [{ source: "embedded-json", path: "scripts[0].$.product.variants[0].price", value: 2200, scale: "minor" }],
+      currency: [{ source: "embedded-json", path: "scripts[0].$.product.variants[0].currency", value: "USD" }],
+      variants: [{ source: "embedded-json", path: "scripts[0].$.product.variants[0]", value: variant }],
+      options: [{ source: "embedded-json", path: "scripts[0].$.product.options[0]", value: { name: "Nib", values: ["Fine"] } }]
     } }
   };
 }
+
+const HUMAN_REVIEWER = "human:550e8400-e29b-41d4-a716-446655440000";
+const UNTRUSTED_HUMAN_REVIEWER = "human:550e8400-e29b-41d4-a716-446655440001";
+const TRUSTED_HUMAN_REVIEWERS = new Set([HUMAN_REVIEWER]);
+const buildReviewedCandidate = (input) => cliModule.buildCandidateArtifact({
+  ...input,
+  trustedHumanReviewers: TRUSTED_HUMAN_REVIEWERS,
+});
 
 const reviewedUnverifiedImage = {
   candidatePath: "media/unverified.jpg",
@@ -1009,25 +1023,248 @@ const reviewedUnverifiedImage = {
   visualReview: "passed",
   semanticMatch: "exact-product",
   watermark: false,
-  reviewer: "codex-image-review-2026-07-14",
+  reviewType: "human",
+  reviewer: HUMAN_REVIEWER,
   reviewedAt: "2026-07-14T00:00:00.000Z",
   reviewReason: "Exact product hero image; sharp 2400 x 1800 original with no visible watermark."
 };
 
+const reviewedImages = (template = reviewedUnverifiedImage) => [1, 2, 3].map((index) => ({
+  ...template,
+  candidatePath: `media/reviewed-${index}.jpg`,
+  sourceUrl: `https://cdn.shopify.com/s/files/1/0001/reviewed-${index}.jpg`,
+  sha256: String(index).repeat(64),
+  reviewReason: `Exact product view ${index}; sharp original with no visible watermark.`
+}));
+
+test("candidate builder retains scalar facts only with exact indexed field provenance", () => {
+  const url = "https://ferriswheelpress.com/products/source-backed";
+  const candidate = buildReviewedCandidate({ parsed: completeParsedProduct(), media: reviewedImages(), url,
+    sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
+  for (const field of ["description", "sku", "price", "priceScale", "currency"]) {
+    const item = candidate.evidence.find((entry) => entry.field === field);
+    assert.ok(item, `${field} evidence is retained`);
+    assert.equal(item.url, url);
+    assert.equal(item.value, candidate.product[field]);
+    assert.equal(item.provenance.every(({ source, path }) => typeof source === "string" && typeof path === "string"), true);
+  }
+
+  const unsupported = completeParsedProduct();
+  unsupported.genericEvidence.evidence.description = [];
+  unsupported.genericEvidence.evidence.price = [{ source: "embedded-json", path: "scripts[0].$.product.variants[0].price", value: 9999, scale: "minor" }];
+  const closed = buildReviewedCandidate({ parsed: unsupported, media: reviewedImages(), url,
+    sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
+  assert.equal(Object.hasOwn(closed.product, "description"), false);
+  assert.equal(Object.hasOwn(closed.product, "price"), false);
+  assert.equal(Object.hasOwn(closed.product, "priceScale"), false);
+  assert.equal(closed.status, "needs-input");
+  assert.match(closed.reasons.join(" "), /description|price/i);
+});
+
+test("candidate builder requires complete consistent scalar observation sets and price scale pairs", () => {
+  const url = "https://ferriswheelpress.com/products/source-backed";
+  for (const [label, mutate, omitted] of [
+    ["mixed description match and conflict", (parsed) => parsed.genericEvidence.evidence.description.push({
+      source: "json-ld", path: "scripts[1].$.description", value: "Conflicting description."
+    }), ["description"]],
+    ["mixed currency match and conflict", (parsed) => parsed.genericEvidence.evidence.currency.push({
+      source: "json-ld", path: "scripts[1].$.offers.currency", value: "CAD"
+    }), ["currency"]],
+    ["missing price scale", (parsed) => {
+      delete parsed.product.priceScale;
+      delete parsed.genericEvidence.evidence.price[0].scale;
+    }, ["price", "priceScale"]],
+    ["conflicting price scale", (parsed) => parsed.genericEvidence.evidence.price.push({
+      source: "json-ld", path: "scripts[1].$.offers.price", value: 2200, scale: "major"
+    }), ["price", "priceScale"]],
+    ["malformed sku observation set", (parsed) => { parsed.genericEvidence.evidence.sku = { malformed: true }; }, ["sku"]],
+  ]) {
+    const parsed = completeParsedProduct();
+    mutate(parsed);
+    let candidate;
+    assert.doesNotThrow(() => {
+      candidate = buildReviewedCandidate({ parsed, media: reviewedImages(), url,
+        sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
+    }, label);
+    assert.equal(candidate.status, "needs-input", label);
+    for (const field of omitted) assert.equal(Object.hasOwn(candidate.product, field), false, `${label}: ${field}`);
+  }
+});
+
 test("candidate builder retains reviewed unverified image provenance without fabricating rights evidence", () => {
   const url = "https://ferriswheelpress.com/products/source-backed";
-  const candidate = cliModule.buildCandidateArtifact({ parsed: completeParsedProduct(), media: [reviewedUnverifiedImage], url,
+  const oneImage = buildReviewedCandidate({ parsed: completeParsedProduct(), media: [reviewedUnverifiedImage], url,
+    sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
+  assert.equal(oneImage.status, "needs-input");
+  const media = reviewedImages();
+  const candidate = buildReviewedCandidate({ parsed: completeParsedProduct(), media, url,
     sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
   assert.equal(candidate.status, "reviewable");
   assert.equal(candidate.product.images[0].rightsBasis, "unverified");
-  assert.deepEqual(candidate.evidence.filter(({ field }) => field === "image"), [
-    { field: "image", productUrl: url, url: reviewedUnverifiedImage.sourceUrl }
-  ]);
+  assert.equal(candidate.evidence.filter(({ field }) => field === "image").length, 3);
   assert.equal(candidate.evidence.some(({ field }) => field === "rights"), false);
   assert.equal(candidate.reasons.some((reason) => reason.includes("rights")), false);
+
+  const malformedHashes = reviewedImages();
+  malformedHashes[0].sha256 = "not-a-sha256";
+  const malformed = buildReviewedCandidate({ parsed: completeParsedProduct(), media: malformedHashes, url,
+    sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
+  assert.equal(malformed.status, "needs-input");
+  assert.equal(malformed.reasons.includes("missing-source-image-review-evidence"), true);
+
+  for (const [label, mutate] of [
+    ["authorization-only field", (image) => { image.rightsReferenceUrl = "https://ferriswheelpress.com/policies/media-authorization"; }],
+    ["authorization evidence alias", (image) => { image.authorizationEvidence = { claim: "supplier-authorized" }; }],
+    ["bot reviewer", (image) => { image.reviewer = "human:catalog-bot"; }],
+    ["missing human discriminator", (image) => { delete image.reviewType; }],
+  ]) {
+    const media = reviewedImages();
+    mutate(media[0]);
+    const rejected = buildReviewedCandidate({ parsed: completeParsedProduct(), media, url,
+      sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
+    assert.equal(rejected.status, "needs-input", label);
+  }
 });
 
-test("candidate builder preserves the existing authorized image shape without unverified-only review fields", () => {
+test("candidate builder binds human review to an external trusted reviewer allowlist", () => {
+  const url = "https://ferriswheelpress.com/products/source-backed";
+  assert.equal(buildReviewedCandidate({ parsed: completeParsedProduct(), media: reviewedImages(), url,
+    sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } }).status,
+  "reviewable");
+
+  for (const reviewer of [UNTRUSTED_HUMAN_REVIEWER, "human:catalogbot", "human:openai-reviewer"]) {
+    const media = reviewedImages();
+    media[0].reviewer = reviewer;
+    const rejected = buildReviewedCandidate({ parsed: completeParsedProduct(), media, url,
+      sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
+    assert.equal(rejected.status, "needs-input", reviewer);
+  }
+
+  const absent = cliModule.buildCandidateArtifact({ parsed: completeParsedProduct(), media: reviewedImages(), url,
+    sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
+  assert.equal(absent.status, "needs-input");
+});
+
+test("candidate builder enforces positive integer image dimensions and a 1600 px longest edge", () => {
+  const url = "https://ferriswheelpress.com/products/source-backed";
+  const tooSmall = reviewedImages().map((image) => ({ ...image, width: 2, height: 2 }));
+  assert.equal(buildReviewedCandidate({ parsed: completeParsedProduct(), media: tooSmall, url,
+    sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } }).status,
+  "needs-input");
+
+  const eligible = reviewedImages().map((image) => ({ ...image, width: 1600, height: 100 }));
+  assert.equal(buildReviewedCandidate({ parsed: completeParsedProduct(), media: eligible, url,
+    sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } }).status,
+  "reviewable");
+});
+
+test("candidate builder accepts and persists the actual default downloader audit shape", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-download-audit-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const revisionRoot = path.join(root, "revisions");
+  await mkdir(revisionRoot, { recursive: true });
+  const productUrl = "https://ferriswheelpress.com/products/source-backed";
+  const media = [];
+  for (let index = 0; index < 3; index++) {
+    const sourceUrl = `https://cdn.example/reviewed-${index + 1}.jpg`;
+    const payload = await sharp({ create: { width: 1600, height: 100, channels: 3,
+      background: { r: 30 + index * 40, g: 20, b: 100 } } }).jpeg().toBuffer();
+    const downloaded = await downloadCandidateImage({
+      url: sourceUrl,
+      productUrl,
+      imageEvidence: { productUrl, sourceUrl },
+      candidateRoot: revisionRoot,
+      destination: "media",
+      mediaPolicy: [{ host: "cdn.example", pathPrefix: "/" }],
+      resolver: async () => [{ address: "93.184.216.34", family: 4 }],
+      transport: async () => new Response(payload, { status: 200, headers: { "content-type": "image/jpeg" } }),
+    });
+    const { mime, ...normalized } = downloaded;
+    media.push({
+      ...normalized,
+      mimeType: mime,
+      candidatePath: path.relative(revisionRoot, downloaded.candidatePath).replaceAll("\\", "/"),
+      sourceUrl,
+      sourceProductUrl: productUrl,
+      rightsBasis: "unverified",
+      visualReview: "passed",
+      semanticMatch: "exact-product",
+      watermark: false,
+      reviewType: "human",
+      reviewer: HUMAN_REVIEWER,
+      reviewedAt: "2026-07-14T00:00:00.000Z",
+      reviewReason: `Exact downloaded product view ${index + 1}; no visible watermark.`,
+    });
+  }
+
+  const candidate = buildReviewedCandidate({ parsed: completeParsedProduct(), media, url: productUrl,
+    sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
+  assert.equal(candidate.status, "reviewable");
+  assert.equal(candidate.product.images.every(({ bytes, warnings }) => Number.isSafeInteger(bytes) && bytes > 0 &&
+    Array.isArray(warnings) && warnings.length === 0), true);
+  const stored = await writeCandidateRevision(candidate, path.join(root, "candidates"));
+  const current = await readCurrentCandidate(candidate.source, candidate.id, path.join(root, "candidates"));
+  assert.equal(current.revision, stored.revision);
+  assert.deepEqual(current.candidate.product.images.map(({ bytes, warnings }) => ({ bytes, warnings })),
+    candidate.product.images.map(({ bytes, warnings }) => ({ bytes, warnings })));
+});
+
+test("candidate builder rejects malformed or unsafe downloader transport audits", () => {
+  const url = "https://ferriswheelpress.com/products/source-backed";
+  for (const [label, audit] of [
+    ["zero bytes", { bytes: 0, warnings: [] }],
+    ["unsafe bytes", { bytes: Number.MAX_SAFE_INTEGER + 1, warnings: [] }],
+    ["non-array warnings", { bytes: 2048, warnings: "none" }],
+    ["authorization-like warning", { bytes: 2048, warnings: ["Authorization verified by supplier"] }],
+    ["eligible image warning", { bytes: 2048, warnings: ["Longest edge is below 1600px"] }],
+  ]) {
+    const rejected = buildReviewedCandidate({ parsed: completeParsedProduct(),
+      media: reviewedImages().map((image) => ({ ...image, ...audit })), url,
+      sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
+    assert.equal(rejected.status, "needs-input", label);
+  }
+
+  const blocked = reviewedImages().map((image) => ({ ...image, bytes: 2048, status: "blocked", width: 100, height: 100,
+    warnings: ["Longest edge is below 1600px"] }));
+  const retained = buildReviewedCandidate({ parsed: completeParsedProduct(), media: blocked, url,
+    sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
+  assert.equal(retained.status, "needs-input");
+  assert.deepEqual(retained.product.images[0].warnings, ["Longest edge is below 1600px"]);
+});
+
+test("default manifest uses the strict external trusted reviewer environment", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-trusted-reviewers-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(path.join(root, "data/catalog"), { recursive: true });
+  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [ferrisSource] }));
+  const candidateRoot = path.join(root, "data/catalog/candidates");
+  const candidate = buildReviewedCandidate({ parsed: completeParsedProduct(), media: reviewedImages(),
+    url: "https://ferriswheelpress.com/products/source-backed", sourceName: "ferris-wheel-press",
+    sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
+  await writeCandidateRevision(candidate, candidateRoot);
+
+  const trusted = await runCli(["manifest"], createDefaultDependencies(root, {
+    environment: { SLOW_PAPER_TRUSTED_HUMAN_REVIEWERS: HUMAN_REVIEWER },
+  }));
+  assert.equal(trusted.exitCode, 0, trusted.summary);
+  assert.match(trusted.summary, /reviewable=1/);
+
+  for (const environment of [{}, { SLOW_PAPER_TRUSTED_HUMAN_REVIEWERS: `${HUMAN_REVIEWER},invalid` }]) {
+    const rejected = await runCli(["manifest"], createDefaultDependencies(root, { environment }));
+    assert.equal(rejected.exitCode, 1, rejected.summary);
+    assert.match(rejected.summary, /trusted|reviewer|human/i);
+  }
+});
+
+test("candidate builder never makes an archive source reviewable", () => {
+  const candidate = buildReviewedCandidate({ parsed: completeParsedProduct(), media: reviewedImages(),
+    url: "https://ferriswheelpress.com/products/source-backed", sourceName: "legacy-archive",
+    sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "archive" } });
+  assert.equal(candidate.status, "needs-input");
+  assert.match(candidate.reasons.join(" "), /archive|source/i);
+});
+
+test("candidate builder requires exact human review for authorized images too", () => {
   const url = "https://ferriswheelpress.com/products/source-backed";
   const authorizedImage = {
     candidatePath: "media/authorized.jpg", sourceUrl: "https://cdn.shopify.com/s/files/1/0001/authorized.jpg",
@@ -1037,7 +1274,8 @@ test("candidate builder preserves the existing authorized image shape without un
   };
   const candidate = cliModule.buildCandidateArtifact({ parsed: completeParsedProduct(), media: [authorizedImage], url,
     sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
-  assert.equal(candidate.status, "reviewable");
+  assert.equal(candidate.status, "needs-input");
+  assert.equal(candidate.reasons.includes("missing-source-image-review-evidence"), true);
   assert.deepEqual(candidate.product.images, [authorizedImage]);
   assert.deepEqual(candidate.evidence.filter(({ field }) => field === "rights"), [{
     field: "rights", url: authorizedImage.sourceUrl, basis: authorizedImage.rightsBasis,
@@ -1179,14 +1417,14 @@ test("a successful retry deterministically supersedes its immutable partial revi
     discover: async () => [url],
     fetchProduct: async () => "<html></html>",
     parseProduct: async () => ({ ...completeParsedProduct(), mediaEligible: true,
-      source: { url, retrievedAt }, images: ["https://img/one.jpg", "https://img/two.jpg"] }),
+      source: { url, retrievedAt }, images: ["https://img/one.jpg", "https://img/two.jpg", "https://img/three.jpg"] }),
     downloadMedia: async (image) => {
       if (failSecond && image.endsWith("two.jpg")) throw new Error("second image failed");
       return { ...reviewedUnverifiedImage, sourceUrl: image,
-        sha256: (image.endsWith("one.jpg") ? "a" : "b").repeat(64) };
+        sha256: (image.endsWith("one.jpg") ? "a" : image.endsWith("two.jpg") ? "b" : "c").repeat(64) };
     },
     buildCandidate: (context) => cliModule.buildCandidateArtifact({ ...context,
-      sourceName: "ferris-wheel-press", sourcePolicy }),
+      sourceName: "ferris-wheel-press", sourcePolicy, trustedHumanReviewers: TRUSTED_HUMAN_REVIEWERS }),
     writeRevision: (candidate) => writeCandidateRevision(candidate, candidateRoot),
     writeManifest: async () => ({ reviewable: failSecond ? 0 : 1, "needs-input": failSecond ? 1 : 0, blocked: 0 })
   } });
@@ -1228,6 +1466,20 @@ async function treeDigest(root) {
   await visit(root); return hash.digest("hex");
 }
 
+function scalarFactEvidence(product, url) {
+  const evidence = ["description", "sku", "currency"].flatMap((field) =>
+    !Object.hasOwn(product, field) || product[field] === null || product[field] === undefined ? [] : [{
+      field, url, value: structuredClone(product[field]),
+      provenance: [{ source: "offline-test-fixture", path: `$.product.${field}`, value: structuredClone(product[field]) }]
+    }]);
+  if (product.price !== null && product.price !== undefined && typeof product.priceScale === "string") {
+    const provenance = [{ source: "offline-test-fixture", path: "$.product.price", value: structuredClone(product.price), scale: product.priceScale }];
+    evidence.push({ field: "price", url, value: structuredClone(product.price), provenance: structuredClone(provenance) });
+    evidence.push({ field: "priceScale", url, value: product.priceScale, provenance: structuredClone(provenance) });
+  }
+  return evidence;
+}
+
 test("default import wiring dry-runs a valid approval with actual validators and writes zero temp production bytes", async (t) => {
   const root = await mkdtemp(path.join(os.tmpdir(), "crawler-cli-import-"));
   t.after(() => rm(root, { recursive: true, force: true }));
@@ -1247,7 +1499,10 @@ test("default import wiring dry-runs a valid approval with actual validators and
     const image = structuredClone(templateImage);
     for (const key of ["id", "src", "localPath", "shopifyImageId", "sha256"]) delete image[key];
     Object.assign(image, { candidatePath: `media/source-${index}.jpg`, sha256: mediaHash,
-      sourceUrl: templateImage.sourceUrl, rightsBasis: "supplier-authorized" });
+      sourceUrl: templateImage.sourceUrl, rightsBasis: "supplier-authorized", status: "eligible",
+      visualReview: "passed", semanticMatch: "exact-product", watermark: false,
+      reviewType: "human", reviewer: HUMAN_REVIEWER, reviewedAt: "2026-07-14T00:00:00.000Z",
+      reviewReason: `Exact product view ${index + 1} with no visible watermark.` });
     product.images.push(image);
     candidateMedia.push({ path: image.candidatePath, bytes: media });
   }
@@ -1257,6 +1512,7 @@ test("default import wiring dry-runs a valid approval with actual validators and
   const evidence = [
     { field: "identity", url: template.sourceProductUrl, productId: product.supplierProductId },
     { field: "title", url: template.sourceProductUrl, value: product.title },
+    ...scalarFactEvidence(product, template.sourceProductUrl),
     { field: "options", url: template.sourceProductUrl, value: product.variants.map(({ options }) => options) },
     { field: "variants", url: template.sourceProductUrl, value: product.variants },
     { field: "specifications", url: template.sourceProductUrl, value: product.specifications },
@@ -1279,15 +1535,17 @@ test("default import wiring dry-runs a valid approval with actual validators and
   const sourcePolicy = { schemaVersion: 1, sources: [{ id: "ferris-wheel-press", adapter: "ferris-wheel-press",
     sourceType: "retail", host: "ferriswheelpress.com" }] };
   const manifest = buildReviewManifest([{ source: candidate.source, id: candidate.id, revision: revision.revision,
-    status: candidate.status, reasons: candidate.reasons, evidence: candidate.evidence, candidate }], sourcePolicy);
+    status: candidate.status, reasons: candidate.reasons, evidence: candidate.evidence, candidate }], sourcePolicy,
+  { trustedHumanReviewers: TRUSTED_HUMAN_REVIEWERS });
   const approvalPath = path.join(root, "approval.json");
   await writeFile(approvalPath, canonicalJson({ manifest, approval: { approvedBy: "offline-test", candidateRevisions: [revision.revision],
     manifestRevision: manifest.revision, signature: "offline-test-signature", source: candidate.source } }));
   const before = await treeDigest(root);
-  const result = await runCli(["import", "--approval", approvalPath, "--dry-run"], createDefaultDependencies(root));
+  const runtime = { environment: { SLOW_PAPER_TRUSTED_HUMAN_REVIEWERS: HUMAN_REVIEWER } };
+  const result = await runCli(["import", "--approval", approvalPath, "--dry-run"], createDefaultDependencies(root, runtime));
   assert.equal(result.exitCode, 0, result.summary); assert.match(result.summary, /^import dry-run ok /);
   assert.equal(await treeDigest(root), before);
-  const omitted = await runCli(["import"], createDefaultDependencies(root));
+  const omitted = await runCli(["import"], createDefaultDependencies(root, runtime));
   assert.equal(omitted.exitCode, 2); assert.equal(await treeDigest(root), before);
 });
 
@@ -1315,9 +1573,10 @@ test("local dry-run accepts three distinct decoded unverified images through cat
       candidatePath: `media/reviewed-${index + 1}.jpg`, sourceUrl, sourceProductUrl: product.sourceProductUrl,
       alt: `Exact reviewed product view ${index + 1}`, width: 1_600, height: 1_200, mimeType: "image/jpeg",
       sha256: createHash("sha256").update(bytes).digest("hex"), rightsBasis: "unverified",
+      status: "eligible",
       rightsScope: "Image reuse authorization has not been verified.", retrievedAt: "2026-07-14",
       visualReview: "passed", semanticMatch: "exact-product", watermark: false,
-      reviewer: "offline-integration-reviewer", reviewedAt: "2026-07-14T00:00:00.000Z",
+      reviewType: "human", reviewer: HUMAN_REVIEWER, reviewedAt: "2026-07-14T00:00:00.000Z",
       reviewReason: "Exact product view, fully decoded at 1600 by 1200 pixels, with no visible watermark."
     };
     product.images.push(image); candidateMedia.push({ path: image.candidatePath, bytes });
@@ -1328,6 +1587,7 @@ test("local dry-run accepts three distinct decoded unverified images through cat
   const evidence = [
     { field: "identity", url: template.sourceProductUrl, productId: product.supplierProductId },
     { field: "title", url: template.sourceProductUrl, value: product.title },
+    ...scalarFactEvidence(product, template.sourceProductUrl),
     { field: "options", url: template.sourceProductUrl, value: product.variants.map(({ options }) => options) },
     { field: "variants", url: template.sourceProductUrl, value: product.variants },
     { field: "specifications", url: template.sourceProductUrl, value: product.specifications },
@@ -1343,12 +1603,14 @@ test("local dry-run accepts three distinct decoded unverified images through cat
   const sourcePolicy = { schemaVersion: 1, sources: [{ id: "ferris-wheel-press", adapter: "ferris-wheel-press",
     sourceType: "retail", host: "ferriswheelpress.com" }] };
   const manifest = buildReviewManifest([{ source: candidate.source, id: candidate.id, revision: revision.revision,
-    status: candidate.status, reasons: candidate.reasons, evidence: candidate.evidence, candidate }], sourcePolicy);
+    status: candidate.status, reasons: candidate.reasons, evidence: candidate.evidence, candidate }], sourcePolicy,
+  { trustedHumanReviewers: TRUSTED_HUMAN_REVIEWERS });
   const approvalPath = path.join(root, "approval.json");
   await writeFile(approvalPath, canonicalJson({ manifest, approval: { approvedBy: "offline-test", candidateRevisions: [revision.revision],
     manifestRevision: manifest.revision, signature: "offline-test-signature", source: candidate.source } }));
   const before = await treeDigest(root);
-  const result = await runCli(["import", "--approval", approvalPath, "--dry-run"], createDefaultDependencies(root));
+  const result = await runCli(["import", "--approval", approvalPath, "--dry-run"], createDefaultDependencies(root,
+    { environment: { SLOW_PAPER_TRUSTED_HUMAN_REVIEWERS: HUMAN_REVIEWER } }));
   assert.equal(result.exitCode, 0, result.summary);
   assert.match(result.summary, /^import dry-run ok added=1 updated=0 unchanged=0$/);
   assert.equal(await treeDigest(root), before);
