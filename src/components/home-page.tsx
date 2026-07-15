@@ -27,11 +27,14 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { categories, products } from "@/data/catalog";
+import { previewProducts, type LocalPreviewProduct } from "@/data/catalog.preview.generated";
 import { policies } from "@/data/policies";
 import type { Product, ProductCategory } from "@/commerce/domain/types";
 import { formatPrice } from "@/lib/format";
 import { useCart } from "@/commerce/cart/cart-provider";
 import { getProductAddLabel, getProductStatusDataValue, getProductStatusLabel } from "@/commerce/catalog/presentation";
+
+const catalogProducts: Array<Product | LocalPreviewProduct> = [...products, ...previewProducts];
 
 const categoryCopy: Record<ProductCategory, { heading: string; description: string }> = {
   "Fountain Pens": { heading: "Fountain Pens", description: "Fountain pens and local concepts for the work at hand." },
@@ -106,16 +109,39 @@ export function ProductCard({ product, onAdd }: { product: Product; onAdd: (prod
   );
 }
 
+export function LocalPreviewProductCard({ product }: { product: LocalPreviewProduct }) {
+  return (
+    <motion.article className="product-card" data-catalog-status="local-preview">
+      <div className="product-media">
+        <Image src={product.image} alt={product.imageAlt} fill sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 25vw" />
+      </div>
+      <div className="product-title-row">
+        <p>{product.category}</p>
+        <h3>{product.title}</h3>
+      </div>
+      <p className="product-description">{product.vendor}</p>
+      <div className="product-price-row">
+        <strong>{formatPrice(product.price, product.currency)}</strong>
+      </div>
+      <a className="secondary-cta" href={product.sourceProductUrl} target="_blank" rel="noreferrer">View source</a>
+    </motion.article>
+  );
+}
+
+function isLocalPreviewProduct(product: Product | LocalPreviewProduct): product is LocalPreviewProduct {
+  return !("handle" in product);
+}
+
 export function HomePage() {
   const reduceMotion = useReducedMotion();
   const { count: cartCount, isOpen: cartOpen, openCart, addVariant } = useCart();
   const [activeCategory, setActiveCategory] = useState<ProductCategory>(
-    products[0]?.category ?? "Fountain Pens"
+    (catalogProducts[0]?.category as ProductCategory | undefined) ?? "Fountain Pens"
   );
   const [cookieVisible, setCookieVisible] = useState(true);
 
   const filteredProducts = useMemo(
-    () => products.filter((product) => product.category === activeCategory),
+    () => catalogProducts.filter((product) => product.category === activeCategory),
     [activeCategory]
   );
 
@@ -237,11 +263,14 @@ export function HomePage() {
 
         {filteredProducts.length ? (
           <div className="product-grid" data-product-count={filteredProducts.length}>
-            {filteredProducts.map((product) => <ProductCard product={product} onAdd={addToCart} key={product.id} />)}
+            {filteredProducts.map((product) => isLocalPreviewProduct(product)
+              ? <LocalPreviewProductCard product={product} key={product.id} />
+              : <ProductCard product={product} onAdd={addToCart} key={product.id} />
+            )}
           </div>
         ) : (
           <div className="catalog-empty-state">
-            <p>No preview products are listed in this category yet.</p>
+            <p>No products are listed in this category yet.</p>
             <button className="secondary-cta" type="button" onClick={browseFountainPens}>Browse Fountain Pens</button>
           </div>
         )}
@@ -326,12 +355,12 @@ export function HomePage() {
         <div>
           <ShieldCheck size={26} weight="regular" />
           <h3>Privacy by design</h3>
-          <p>Nonessential analytics and marketing remain off in this local preview.</p>
+          <p>Nonessential analytics and marketing remain off.</p>
         </div>
         <div>
           <Truck size={26} weight="regular" />
           <h3>Honest store status</h3>
-          <p>Shipping, checkout, payment, and support remain clearly marked as unavailable in this review build.</p>
+          <p>Shipping, checkout, payment, and support are unavailable.</p>
         </div>
         <div>
           <Package size={26} weight="regular" />
@@ -346,9 +375,9 @@ export function HomePage() {
           <p>Letter prompts and quiet desk rituals. No fake urgency.</p>
         </div>
         <div className="newsletter-notice">
-          <p className="newsletter-kicker">Newsletter preview</p>
+          <p className="newsletter-kicker">Newsletter</p>
           <p className="newsletter-status">The midnight list is not open yet.</p>
-          <p>Signup is unavailable in this local preview.</p>
+          <p>Signup is unavailable.</p>
         </div>
       </motion.section>
 
@@ -362,7 +391,7 @@ export function HomePage() {
         </div>
         <div className="footer-status">
           <p className="footer-heading">Store status</p>
-          <p>Local review build</p>
+          <p>Storefront information</p>
           <p>No checkout, payment, shipping, newsletter, or customer support is active.</p>
         </div>
         <div className="footer-links" aria-label="Customer care policies">

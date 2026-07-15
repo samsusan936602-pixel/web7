@@ -1,0 +1,174 @@
+import assert from "node:assert/strict";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import test from "node:test";
+import { pathToFileURL } from "node:url";
+
+const scriptUrl = pathToFileURL(path.join(process.cwd(), "scripts/catalog/generate-local-preview.mjs")).href;
+
+async function loadGenerator() {
+  try {
+    return await import(scriptUrl);
+  } catch {
+    return {};
+  }
+}
+
+function record({ id, source = "source-a", title = "Alpha Fountain Pen", price = 25, currency = "USD", priceScale = "major", sourceProductUrl = `https://example.test/products/${id}`, image = {} }) {
+  return {
+    id,
+    source,
+    revision: `${id}-revision`,
+    candidate: {
+      product: {
+        title,
+        vendor: "Recorded Maker",
+        price,
+        currency,
+        priceScale,
+        sourceProductUrl,
+        images: [{
+          candidatePath: `media/${id}.jpg`,
+          status: "eligible",
+          width: 1800,
+          height: 1200,
+          ...image,
+        }],
+      },
+    },
+  };
+}
+
+async function writeCandidate(root, item) {
+  const candidatePath = item.candidate.product.images[0].candidatePath;
+  const target = path.join(root, "data/catalog/candidates", item.source, item.id, "revisions", candidatePath);
+  await mkdir(path.dirname(target), { recursive: true });
+  await writeFile(target, "preview-image");
+}
+
+test("selects complete source facts deterministically and caps each category", async () => {
+  const { generateLocalPreview } = await loadGenerator();
+  assert.equal(typeof generateLocalPreview, "function", "generateLocalPreview must be exported");
+
+  const root = await mkdtemp(path.join(os.tmpdir(), "local-preview-"));
+  try {
+    const records = [
+      record({ id: "pen-b", source: "source-b" }),
+      record({ id: "pen-a", source: "source-a" }),
+    ];
+    await Promise.all(records.map((item) => writeCandidate(root, item)));
+    const manifestPath = path.join(root, "data/catalog/review-manifest.json");
+    await mkdir(path.dirname(manifestPath), { recursive: true });
+    await writeFile(manifestPath, JSON.stringify({ records }));
+
+    const outputPath = path.join(root, "src/data/catalog.preview.generated.ts");
+    const publicPath = path.join(root, "public/products/local-preview");
+    const result = await generateLocalPreview({ root, manifestPath, outputPath, publicPath, cap: 1 });
+
+    assert.deepEqual(result.map(({ id, category, image, sourceProductUrl }) => ({ id, category, image, sourceProductUrl })), [{
+      id: "pen-a",
+      category: "Fountain Pens",
+      image: "/products/local-preview/source-a/pen-a.jpg",
+      sourceProductUrl: "https://example.test/products/pen-a",
+    }]);
+    assert.equal(await readFile(path.join(publicPath, "source-a/pen-a.jpg"), "utf8"), "preview-image");
+    assert.match(await readFile(outputPath, "utf8"), /export const previewProducts: LocalPreviewProduct\[\]/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("uses the category estimate when recorded price and currency are unavailable", async () => {
+  const { generateLocalPreview } = await loadGenerator();
+  assert.equal(typeof generateLocalPreview, "function", "generateLocalPreview must be exported");
+
+  const root = await mkdtemp(path.join(os.tmpdir(), "local-preview-"));
+  try {
+    const item = record({ id: "price-unavailable", source: "truphae", price: null, currency: null });
+    await writeCandidate(root, item);
+    const manifestPath = path.join(root, "data/catalog/review-manifest.json");
+    await mkdir(path.dirname(manifestPath), { recursive: true });
+    await writeFile(manifestPath, JSON.stringify({ records: [item] }));
+
+    const result = await generateLocalPreview({
+      root,
+      manifestPath,
+      outputPath: path.join(root, "src/data/catalog.preview.generated.ts"),
+      publicPath: path.join(root, "public/products/local-preview"),
+      cap: 20,
+    });
+
+    assert.deepEqual(result.map(({ id, price, currency, priceKind }) => ({ id, price, currency, priceKind })), [{
+      id: "price-unavailable",
+      price: 95,
+      currency: "USD",
+      priceKind: "estimated",
+    }]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("uses minor-unit source price with the deterministic source currency mapping", async () => {
+  const { generateLocalPreview } = await loadGenerator();
+  assert.equal(typeof generateLocalPreview, "function", "generateLocalPreview must be exported");
+
+  const root = await mkdtemp(path.join(os.tmpdir(), "local-preview-"));
+  try {
+    const records = [
+      record({ id: "atlas-minor", source: "atlas-stationers", price: 1250, currency: "EUR", priceScale: "minor" }),
+      record({ id: "fwp-ink", source: "ferris-wheel-press", title: "Cobalt Ink", price: null, currency: null }),
+    ];
+    await Promise.all(records.map((item) => writeCandidate(root, item)));
+    const manifestPath = path.join(root, "data/catalog/review-manifest.json");
+    await mkdir(path.dirname(manifestPath), { recursive: true });
+    await writeFile(manifestPath, JSON.stringify({ records }));
+
+    const result = await generateLocalPreview({
+      root,
+      manifestPath,
+      outputPath: path.join(root, "src/data/catalog.preview.generated.ts"),
+      publicPath: path.join(root, "public/products/local-preview"),
+      cap: 20,
+    });
+
+    assert.deepEqual(result.map(({ id, price, currency, priceKind }) => ({ id, price, currency, priceKind })), [
+      { id: "atlas-minor", price: 12.5, currency: "USD", priceKind: "estimated" },
+      { id: "fwp-ink", price: 25, currency: "CAD", priceKind: "estimated" },
+    ]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("rejects missing source facts, low-resolution, unmatched, and unsafe candidate media", async () => {
+  const { generateLocalPreview } = await loadGenerator();
+  assert.equal(typeof generateLocalPreview, "function", "generateLocalPreview must be exported");
+
+  const root = await mkdtemp(path.join(os.tmpdir(), "local-preview-"));
+  try {
+    const records = [
+      record({ id: "missing-url", sourceProductUrl: null }),
+      record({ id: "small-pen", image: { width: 1599, height: 1200 } }),
+      record({ id: "unmatched", title: "Sticker Tool" }),
+      record({ id: "traversal", image: { candidatePath: "../outside.jpg" } }),
+    ];
+    await Promise.all(records.map((item) => writeCandidate(root, item)));
+    const manifestPath = path.join(root, "data/catalog/review-manifest.json");
+    await mkdir(path.dirname(manifestPath), { recursive: true });
+    await writeFile(manifestPath, JSON.stringify({ records }));
+
+    const result = await generateLocalPreview({
+      root,
+      manifestPath,
+      outputPath: path.join(root, "src/data/catalog.preview.generated.ts"),
+      publicPath: path.join(root, "public/products/local-preview"),
+      cap: 20,
+    });
+
+    assert.deepEqual(result, []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

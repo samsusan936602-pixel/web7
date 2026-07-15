@@ -12,6 +12,7 @@
     "catalog:crawl": "node scripts/catalog/crawler/cli.mjs crawl",
     "catalog:manifest": "node scripts/catalog/crawler/cli.mjs manifest",
     "catalog:import": "node scripts/catalog/crawler/cli.mjs import",
+    "catalog:preview-local": "node scripts/catalog/generate-local-preview.mjs",
     "catalog:generate-concepts": "node scripts/catalog/concepts/generate.mjs",
     "test:catalog-crawler": "node --test scripts/catalog/crawler/*.test.mjs scripts/catalog/crawler/adapters/*.test.mjs"
   },
