@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, open, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
+import { appendFile, lstat, mkdtemp, mkdir, open, readFile, readdir, rename, rm, symlink, truncate, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { checkpointPathFor, loadCrawlerCheckpoint, saveCrawlerCheckpoint } from "./checkpoint.mjs";
@@ -12,6 +12,74 @@ async function temporaryRoot(t, prefix = "checkpoint-") {
   const root = await mkdtemp(path.join(os.tmpdir(), prefix));
   t.after(() => rm(root, { recursive: true, force: true }));
   return root;
+}
+
+async function installBackupReadRace(t, mutateBackup) {
+  const probeRoot = await temporaryRoot(t, "checkpoint-race-probe-");
+  const probe = await open(path.join(probeRoot, "probe"), "w+");
+  const fileHandlePrototype = Object.getPrototypeOf(probe);
+  const originalRead = fileHandlePrototype.read;
+  const originalReadFile = fileHandlePrototype.readFile;
+  await probe.close();
+  const primaryHandles = new WeakSet();
+  let primarySeen = false;
+  let mutated = false;
+  async function mutateOnce(handle, phase, result) {
+    if (primaryHandles.has(handle) || mutated) return;
+    mutated = await mutateBackup({ phase, result }) === true;
+  }
+  t.mock.method(fileHandlePrototype, "read", async function (...args) {
+    if (!primarySeen) {
+      primaryHandles.add(this);
+      primarySeen = true;
+    }
+    await mutateOnce(this, "before", null);
+    const result = await originalRead.apply(this, args);
+    await mutateOnce(this, "after", result);
+    return result;
+  });
+  t.mock.method(fileHandlePrototype, "readFile", async function (...args) {
+    await mutateOnce(this, "before", null);
+    const result = await originalReadFile.apply(this, args);
+    await mutateOnce(this, "after", result);
+    return result;
+  });
+}
+
+async function installBackupSecondPassFault(t, file, injectFault) {
+  const probe = await open(file, "r");
+  const fileHandlePrototype = Object.getPrototypeOf(probe);
+  const originalRead = fileHandlePrototype.read;
+  await probe.close();
+  const primaryHandles = new WeakSet();
+  let primarySeen = false;
+  let firstBackupEofSeen = false;
+  let closeMocked = false;
+  const state = { backupClosed: false, faultTriggered: false };
+  function trackBackup(handle) {
+    if (closeMocked) return;
+    const originalClose = handle.close;
+    t.mock.method(handle, "close", async function (...args) {
+      state.backupClosed = true;
+      return originalClose.apply(this, args);
+    });
+    closeMocked = true;
+  }
+  t.mock.method(fileHandlePrototype, "read", async function (buffer, offset, length, position) {
+    if (!primarySeen) {
+      primaryHandles.add(this);
+      primarySeen = true;
+    }
+    if (primaryHandles.has(this)) return originalRead.call(this, buffer, offset, length, position);
+    trackBackup(this);
+    const result = await originalRead.call(this, buffer, offset, length, position);
+    if (!firstBackupEofSeen) {
+      if (result.bytesRead === 0) firstBackupEofSeen = true;
+      return result;
+    }
+    return injectFault({ buffer, offset, length, position, result, state });
+  });
+  return state;
 }
 
 test("checkpoint paths are source-scoped and reject unsafe source IDs", () => {
@@ -266,6 +334,23 @@ test("malformed JSON is rejected without changing its bytes or creating a backup
   await assert.rejects(readFile(path.join(root, "backups")), /ENOENT|EISDIR/);
 });
 
+test("malformed UTF-8 is rejected before JSON parsing without changing checkpoint bytes", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-malformed-utf8-");
+  const file = path.join(root, `${source.id}.json`);
+  const original = Buffer.concat([
+    Buffer.from('{"discovery":{"version":2},"crawl":{},"requests":[],"note":"'),
+    Buffer.from([0x80]),
+    Buffer.from('"}'),
+  ]);
+  await writeFile(file, original);
+
+  await assert.rejects(loadCrawlerCheckpoint({
+    path: file, source, backupRoot: path.join(root, "backups"),
+  }), /UTF-?8|encoding/i);
+  assert.deepEqual(await readFile(file), original);
+  await assert.rejects(readFile(path.join(root, "backups")), /ENOENT|EISDIR/);
+});
+
 test("unsafe prototype keys are rejected without changing current-version checkpoint bytes", async (t) => {
   const root = await temporaryRoot(t, "checkpoint-prototype-");
   const file = path.join(root, `${source.id}.json`);
@@ -324,4 +409,250 @@ test("an existing backup collision fails closed without changing either file", a
   }), /EEXIST|backup|collision/i);
   assert.equal(await readFile(file, "utf8"), original);
   assert.deepEqual(await readFile(path.join(backupRoot, backupName)), collision);
+});
+
+test("migration rejects a same-byte backup path replacement before rewriting the checkpoint", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-backup-replacement-");
+  const backupRoot = path.join(root, "backups");
+  const file = path.join(root, `${source.id}.json`);
+  const original = Buffer.from(JSON.stringify({ discovery: {}, crawl: { completed: ["keep"] }, requests: [] }));
+  const backupPath = path.join(backupRoot,
+    `${source.id}-discovery-v0-to-v2-${timestamp.replaceAll(":", "")}.json`);
+  const displaced = `${backupPath}.displaced`;
+  await writeFile(file, original);
+  await installBackupReadRace(t, async ({ phase }) => {
+    if (phase !== "before") return false;
+    await rename(backupPath, displaced);
+    await writeFile(backupPath, original);
+    return true;
+  });
+
+  await assert.rejects(loadCrawlerCheckpoint({
+    path: file, source, backupRoot, now: () => new Date(timestamp),
+  }), /backup.*changed|changed.*backup|symbolic|reparse/i);
+  assert.deepEqual(await readFile(file), original);
+  assert.deepEqual(await readFile(backupPath), original);
+  assert.deepEqual(await readFile(displaced), original);
+});
+
+test("migration rejects a backup symlink swap without reading or changing its outside target", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-backup-symlink-swap-");
+  const outside = await temporaryRoot(t, "checkpoint-backup-symlink-outside-");
+  const backupRoot = path.join(root, "backups");
+  const file = path.join(root, `${source.id}.json`);
+  const original = Buffer.from(JSON.stringify({ discovery: {}, crawl: { completed: ["keep"] }, requests: [] }));
+  const outsideTarget = path.join(outside, "outside.json");
+  const backupPath = path.join(backupRoot,
+    `${source.id}-discovery-v0-to-v2-${timestamp.replaceAll(":", "")}.json`);
+  const displaced = `${backupPath}.displaced`;
+  await writeFile(file, original);
+  await writeFile(outsideTarget, original);
+  const preflight = path.join(root, "symlink-preflight");
+  try { await symlink(outsideTarget, preflight, "file"); await rm(preflight); }
+  catch (error) { if (["EPERM", "EACCES", "ENOTSUP"].includes(error.code)) return t.skip(error.message); throw error; }
+  await installBackupReadRace(t, async ({ phase }) => {
+    if (phase !== "before") return false;
+    await rename(backupPath, displaced);
+    await symlink(outsideTarget, backupPath, "file");
+    return true;
+  });
+
+  await assert.rejects(loadCrawlerCheckpoint({
+    path: file, source, backupRoot, now: () => new Date(timestamp),
+  }), /backup.*changed|changed.*backup|symbolic|link|reparse/i);
+  assert.deepEqual(await readFile(file), original);
+  assert.deepEqual(await readFile(outsideTarget), original);
+  assert.deepEqual(await readFile(displaced), original);
+});
+
+test("migration rejects same-inode backup growth after its bytes are read", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-backup-growth-");
+  const backupRoot = path.join(root, "backups");
+  const file = path.join(root, `${source.id}.json`);
+  const original = Buffer.from(JSON.stringify({ discovery: {}, crawl: { completed: ["keep"] }, requests: [] }));
+  const backupPath = path.join(backupRoot,
+    `${source.id}-discovery-v0-to-v2-${timestamp.replaceAll(":", "")}.json`);
+  await writeFile(file, original);
+  await installBackupReadRace(t, async ({ phase, result }) => {
+    const completedPositionedRead = phase === "after" && result?.bytesRead === 0;
+    const completedReadFile = phase === "after" && Buffer.isBuffer(result);
+    if (!completedPositionedRead && !completedReadFile) return false;
+    await appendFile(backupPath, "growth");
+    return true;
+  });
+
+  await assert.rejects(loadCrawlerCheckpoint({
+    path: file, source, backupRoot, now: () => new Date(timestamp),
+  }), /backup.*changed|changed.*backup|too large/i);
+  assert.deepEqual(await readFile(file), original);
+  assert.deepEqual(await readFile(backupPath), Buffer.concat([original, Buffer.from("growth")]));
+});
+
+test("migration rejects a same-inode same-length backup overwrite after its bytes are read", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-backup-overwrite-");
+  const backupRoot = path.join(root, "backups");
+  const file = path.join(root, `${source.id}.json`);
+  const original = Buffer.from(JSON.stringify({ discovery: {}, crawl: { completed: ["keep"] }, requests: [] }));
+  const replacement = Buffer.from(original);
+  replacement[replacement.length - 2] ^= 1;
+  const backupPath = path.join(backupRoot,
+    `${source.id}-discovery-v0-to-v2-${timestamp.replaceAll(":", "")}.json`);
+  let identity;
+  await writeFile(file, original);
+  await installBackupReadRace(t, async ({ phase, result }) => {
+    if (phase !== "after" || result?.bytesRead !== 0) return false;
+    const before = await lstat(backupPath);
+    await writeFile(backupPath, replacement);
+    const after = await lstat(backupPath);
+    identity = { before, after };
+    return true;
+  });
+
+  await assert.rejects(loadCrawlerCheckpoint({
+    path: file, source, backupRoot, now: () => new Date(timestamp),
+  }), /backup.*changed|changed.*backup/i);
+  assert.equal(identity.before.dev, identity.after.dev);
+  assert.equal(identity.before.ino, identity.after.ino);
+  assert.equal(identity.before.size, identity.after.size);
+  assert.deepEqual(await readFile(file), original);
+  assert.deepEqual(await readFile(backupPath), replacement);
+});
+
+test("migration rejects same-inode backup truncation after its bytes are read", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-backup-truncation-");
+  const backupRoot = path.join(root, "backups");
+  const file = path.join(root, `${source.id}.json`);
+  const original = Buffer.from(JSON.stringify({ discovery: {}, crawl: { completed: ["keep"] }, requests: [] }));
+  const backupPath = path.join(backupRoot,
+    `${source.id}-discovery-v0-to-v2-${timestamp.replaceAll(":", "")}.json`);
+  let identity;
+  await writeFile(file, original);
+  await installBackupReadRace(t, async ({ phase, result }) => {
+    if (phase !== "after" || result?.bytesRead !== 0) return false;
+    const before = await lstat(backupPath);
+    await truncate(backupPath, original.length - 1);
+    const after = await lstat(backupPath);
+    identity = { before, after };
+    return true;
+  });
+
+  await assert.rejects(loadCrawlerCheckpoint({
+    path: file, source, backupRoot, now: () => new Date(timestamp),
+  }), /backup.*changed|changed.*backup/i);
+  assert.equal(identity.before.dev, identity.after.dev);
+  assert.equal(identity.before.ino, identity.after.ino);
+  assert.deepEqual(await readFile(file), original);
+  assert.deepEqual(await readFile(backupPath), original.subarray(0, -1));
+});
+
+test("migration backup verification uses a bounded positioned read and closes the descriptor", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-backup-read-bound-");
+  const backupRoot = path.join(root, "backups");
+  const file = path.join(root, `${source.id}.json`);
+  const original = Buffer.from(JSON.stringify({ discovery: {}, crawl: { completed: ["keep"] }, requests: [] }));
+  await writeFile(file, original);
+
+  const probe = await open(file, "r");
+  const fileHandlePrototype = Object.getPrototypeOf(probe);
+  const originalRead = fileHandlePrototype.read;
+  await probe.close();
+  const sentinelBytes = 4 * 1024 * 1024 + 1;
+  const primaryHandles = new WeakSet();
+  let primarySeen = false;
+  let supplied = 0;
+  let unboundedReads = 0;
+  let largestRead = 0;
+  let backupClosed = false;
+  let closeMocked = false;
+  function trackBackup(handle) {
+    if (closeMocked) return;
+    const originalClose = handle.close;
+    t.mock.method(handle, "close", async function (...args) {
+      backupClosed = true;
+      return originalClose.apply(this, args);
+    });
+    closeMocked = true;
+  }
+  t.mock.method(fileHandlePrototype, "readFile", async function () {
+    trackBackup(this);
+    unboundedReads++;
+    throw new Error("unbounded backup readFile invoked");
+  });
+  t.mock.method(fileHandlePrototype, "read", async function (buffer, offset, length, position) {
+    if (!primarySeen) {
+      primaryHandles.add(this);
+      primarySeen = true;
+    }
+    if (primaryHandles.has(this)) return originalRead.call(this, buffer, offset, length, position);
+    trackBackup(this);
+    assert.equal(position, supplied);
+    largestRead = Math.max(largestRead, length);
+    const bytesRead = Math.min(length, sentinelBytes - supplied);
+    buffer.fill(0x78, offset, offset + bytesRead);
+    supplied += bytesRead;
+    return { bytesRead, buffer };
+  });
+  await assert.rejects(loadCrawlerCheckpoint({
+    path: file, source, backupRoot, now: () => new Date(timestamp),
+  }), /checkpoint.*too large/i);
+  assert.equal(unboundedReads, 0);
+  assert.equal(supplied, sentinelBytes);
+  assert.ok(largestRead <= 64 * 1024, `largest read was ${largestRead} bytes`);
+  assert.equal(backupClosed, true);
+  assert.deepEqual(await readFile(file), original);
+});
+
+test("migration rejects different bytes returned by the second positioned backup comparison", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-backup-second-pass-mismatch-");
+  const backupRoot = path.join(root, "backups");
+  const file = path.join(root, `${source.id}.json`);
+  const original = Buffer.from(JSON.stringify({ discovery: {}, crawl: { completed: ["keep"] }, requests: [] }));
+  const backupPath = path.join(backupRoot,
+    `${source.id}-discovery-v0-to-v2-${timestamp.replaceAll(":", "")}.json`);
+  await writeFile(file, original);
+  const state = await installBackupSecondPassFault(t, file,
+    ({ buffer, offset, position, result, state: readState }) => {
+      if (!readState.faultTriggered && position === 0 && result.bytesRead > 0) {
+        buffer[offset] ^= 1;
+        readState.faultTriggered = true;
+      }
+      return result;
+    });
+
+  await assert.rejects(loadCrawlerCheckpoint({
+    path: file, source, backupRoot, now: () => new Date(timestamp),
+  }), /backup.*changed|changed.*backup/i);
+  assert.equal(state.faultTriggered, true);
+  assert.equal(state.backupClosed, true);
+  assert.deepEqual(await readFile(file), original);
+  assert.deepEqual(await readFile(backupPath), original);
+});
+
+test("migration rejects an extra byte returned by the second positioned backup EOF sentinel", async (t) => {
+  const root = await temporaryRoot(t, "checkpoint-backup-second-pass-sentinel-");
+  const backupRoot = path.join(root, "backups");
+  const file = path.join(root, `${source.id}.json`);
+  const original = Buffer.from(JSON.stringify({ discovery: {}, crawl: { completed: ["keep"] }, requests: [] }));
+  const backupPath = path.join(backupRoot,
+    `${source.id}-discovery-v0-to-v2-${timestamp.replaceAll(":", "")}.json`);
+  await writeFile(file, original);
+  let secondPassStarted = false;
+  const state = await installBackupSecondPassFault(t, file,
+    ({ buffer, offset, length, position, result, state: readState }) => {
+      if (position === 0 && result.bytesRead > 0) secondPassStarted = true;
+      if (secondPassStarted && position === original.length && length === 1 && result.bytesRead === 0) {
+        buffer[offset] = 0x78;
+        result.bytesRead = 1;
+        readState.faultTriggered = true;
+      }
+      return result;
+    });
+
+  await assert.rejects(loadCrawlerCheckpoint({
+    path: file, source, backupRoot, now: () => new Date(timestamp),
+  }), /backup.*changed|changed.*backup/i);
+  assert.equal(state.faultTriggered, true);
+  assert.equal(state.backupClosed, true);
+  assert.deepEqual(await readFile(file), original);
+  assert.deepEqual(await readFile(backupPath), original);
 });
