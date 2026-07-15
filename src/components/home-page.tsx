@@ -48,6 +48,8 @@ const categoryCopy: Record<ProductCategory, { heading: string; description: stri
     heading: "Gift Sets",
     description: "Gift concepts selected for giving.",
   },
+  "Stickers & Stamps": { heading: "Stickers & Stamps", description: "Stickers and stamps for letters, plans, and journals." },
+  "Washi Tape": { heading: "Washi Tape", description: "Decorative tapes for wrapping, journaling, and repair." },
 };
 
 function categoryIcon(category: ProductCategory) {
@@ -65,6 +67,10 @@ function categoryIcon(category: ProductCategory) {
     case "Desk Accessories": return Package;
     case "Gift Sets":
       return Gift;
+    case "Stickers & Stamps":
+      return SealCheck;
+    case "Washi Tape":
+      return Package;
   }
 }
 

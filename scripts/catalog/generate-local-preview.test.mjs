@@ -15,7 +15,7 @@ async function loadGenerator() {
   }
 }
 
-function record({ id, source = "source-a", title = "Alpha Fountain Pen", price = 25, currency = "USD", priceScale = "major", sourceProductUrl = `https://example.test/products/${id}`, image = {} }) {
+function record({ id, source = "source-a", title = "Alpha Fountain Pen", price = 25, currency = "USD", priceScale = "major", sourceProductUrl = `https://example.test/products/${id}`, image = {}, images }) {
   return {
     id,
     source,
@@ -28,7 +28,7 @@ function record({ id, source = "source-a", title = "Alpha Fountain Pen", price =
         currency,
         priceScale,
         sourceProductUrl,
-        images: [{
+        images: images ?? [{
           candidatePath: `media/${id}.jpg`,
           status: "eligible",
           width: 1800,
@@ -41,10 +41,12 @@ function record({ id, source = "source-a", title = "Alpha Fountain Pen", price =
 }
 
 async function writeCandidate(root, item) {
-  const candidatePath = item.candidate.product.images[0].candidatePath;
-  const target = path.join(root, "data/catalog/candidates", item.source, item.id, "revisions", candidatePath);
-  await mkdir(path.dirname(target), { recursive: true });
-  await writeFile(target, "preview-image");
+  for (const image of item.candidate.product.images) {
+    if (typeof image.candidatePath !== "string") continue;
+    const target = path.join(root, "data/catalog/candidates", item.source, item.id, "revisions", image.candidatePath);
+    await mkdir(path.dirname(target), { recursive: true });
+    await writeFile(target, "preview-image");
+  }
 }
 
 test("selects complete source facts deterministically and caps each category", async () => {
@@ -66,13 +68,14 @@ test("selects complete source facts deterministically and caps each category", a
     const publicPath = path.join(root, "public/products/local-preview");
     const result = await generateLocalPreview({ root, manifestPath, outputPath, publicPath, cap: 1 });
 
-    assert.deepEqual(result.map(({ id, category, image, sourceProductUrl }) => ({ id, category, image, sourceProductUrl })), [{
+    assert.deepEqual(result.map(({ id, category, image, images, sourceProductUrl }) => ({ id, category, image, images, sourceProductUrl })), [{
       id: "pen-a",
       category: "Fountain Pens",
-      image: "/products/local-preview/source-a/pen-a.jpg",
+      image: "/products/local-preview/source-a/pen-a/1.jpg",
+      images: ["/products/local-preview/source-a/pen-a/1.jpg"],
       sourceProductUrl: "https://example.test/products/pen-a",
     }]);
-    assert.equal(await readFile(path.join(publicPath, "source-a/pen-a.jpg"), "utf8"), "preview-image");
+    assert.equal(await readFile(path.join(publicPath, "source-a/pen-a/1.jpg"), "utf8"), "preview-image");
     assert.match(await readFile(outputPath, "utf8"), /export const previewProducts: LocalPreviewProduct\[\]/);
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -197,7 +200,7 @@ test("rejects missing source facts, low-resolution, unmatched, and unsafe candid
     const records = [
       record({ id: "missing-url", sourceProductUrl: null }),
       record({ id: "small-pen", image: { width: 1599, height: 1200 } }),
-      record({ id: "unmatched", title: "Sticker Tool" }),
+      record({ id: "unmatched", title: "Mystery Object" }),
       record({ id: "traversal", image: { candidatePath: "../outside.jpg" } }),
     ];
     await Promise.all(records.map((item) => writeCandidate(root, item)));
@@ -253,6 +256,159 @@ test("rejects a candidate whose intermediate media directory is a link", async (
     });
 
     assert.deepEqual(result, []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("maps sticker, stamp, washi, and sketchbook titles to storefront categories ahead of ink", async () => {
+  const { generateLocalPreview } = await loadGenerator();
+  assert.equal(typeof generateLocalPreview, "function", "generateLocalPreview must be exported");
+
+  const root = await mkdtemp(path.join(os.tmpdir(), "local-preview-"));
+  try {
+    const records = [
+      record({ id: "ink-pad-stamp", title: "Vintage Ink Pad Stamp" }),
+      record({ id: "print-on", title: "MU Print-On Sticker 046" }),
+      record({ id: "washi", title: "Craft Washi Tape 03" }),
+      record({ id: "sketchbook", title: "The Sketchbook A5: Enveloped in Rattan - Teal" }),
+      record({ id: "swatchbook", title: "The Colour Spectrum Swatchbook" }),
+    ];
+    await Promise.all(records.map((item) => writeCandidate(root, item)));
+    const manifestPath = path.join(root, "data/catalog/review-manifest.json");
+    await mkdir(path.dirname(manifestPath), { recursive: true });
+    await writeFile(manifestPath, JSON.stringify({ records }));
+
+    const result = await generateLocalPreview({
+      root,
+      manifestPath,
+      outputPath: path.join(root, "src/data/catalog.preview.generated.ts"),
+      publicPath: path.join(root, "public/products/local-preview"),
+      cap: 20,
+    });
+
+    assert.deepEqual(result.map(({ id, category, inventoryLimit, stockStatus }) => ({ id, category, inventoryLimit, stockStatus })), [
+      { id: "sketchbook", category: "Paper", inventoryLimit: 12, stockStatus: "in-stock" },
+      { id: "swatchbook", category: "Paper", inventoryLimit: 12, stockStatus: "in-stock" },
+      { id: "ink-pad-stamp", category: "Stickers & Stamps", inventoryLimit: 12, stockStatus: "in-stock" },
+      { id: "print-on", category: "Stickers & Stamps", inventoryLimit: 12, stockStatus: "in-stock" },
+      { id: "washi", category: "Washi Tape", inventoryLimit: 12, stockStatus: "in-stock" },
+    ]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("no longer selects retired refill and gift set categories", async () => {
+  const { generateLocalPreview } = await loadGenerator();
+  assert.equal(typeof generateLocalPreview, "function", "generateLocalPreview must be exported");
+
+  const root = await mkdtemp(path.join(os.tmpdir(), "local-preview-"));
+  try {
+    const records = [
+      record({ id: "converter", title: "Brass Piston Converter" }),
+      record({ id: "gift", title: "Anniversary Gift Set" }),
+    ];
+    await Promise.all(records.map((item) => writeCandidate(root, item)));
+    const manifestPath = path.join(root, "data/catalog/review-manifest.json");
+    await mkdir(path.dirname(manifestPath), { recursive: true });
+    await writeFile(manifestPath, JSON.stringify({ records }));
+
+    const result = await generateLocalPreview({
+      root,
+      manifestPath,
+      outputPath: path.join(root, "src/data/catalog.preview.generated.ts"),
+      publicPath: path.join(root, "public/products/local-preview"),
+      cap: 20,
+    });
+
+    assert.deepEqual(result, []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("uses the new-category price estimates when source price is unavailable", async () => {
+  const { generateLocalPreview } = await loadGenerator();
+  assert.equal(typeof generateLocalPreview, "function", "generateLocalPreview must be exported");
+
+  const root = await mkdtemp(path.join(os.tmpdir(), "local-preview-"));
+  try {
+    const records = [
+      record({ id: "sticker-estimate", source: "truphae", title: "Botanical Sticker Sheet", price: null, currency: null }),
+      record({ id: "washi-estimate", source: "truphae", title: "Meadow Washi Tape", price: null, currency: null }),
+    ];
+    await Promise.all(records.map((item) => writeCandidate(root, item)));
+    const manifestPath = path.join(root, "data/catalog/review-manifest.json");
+    await mkdir(path.dirname(manifestPath), { recursive: true });
+    await writeFile(manifestPath, JSON.stringify({ records }));
+
+    const result = await generateLocalPreview({
+      root,
+      manifestPath,
+      outputPath: path.join(root, "src/data/catalog.preview.generated.ts"),
+      publicPath: path.join(root, "public/products/local-preview"),
+      cap: 20,
+    });
+
+    assert.deepEqual(result.map(({ id, price, currency, priceKind }) => ({ id, price, currency, priceKind })), [
+      { id: "sticker-estimate", price: 8, currency: "USD", priceKind: "estimated" },
+      { id: "washi-estimate", price: 10, currency: "USD", priceKind: "estimated" },
+    ]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("copies up to two gallery images per product and skips unsafe extras", async () => {
+  const { generateLocalPreview } = await loadGenerator();
+  assert.equal(typeof generateLocalPreview, "function", "generateLocalPreview must be exported");
+
+  const root = await mkdtemp(path.join(os.tmpdir(), "local-preview-"));
+  try {
+    const eligible = (candidatePath) => ({ candidatePath, status: "eligible", width: 1800, height: 1200 });
+    const records = [
+      record({
+        id: "gallery",
+        images: [eligible("media/gallery-1.jpg"), eligible("media/gallery-2.png"), eligible("media/gallery-3.jpg")],
+      }),
+      record({
+        id: "unsafe-extra",
+        images: [eligible("media/unsafe-extra-1.jpg"), eligible("../escape.jpg")],
+      }),
+    ];
+    await Promise.all(records.map((item) => writeCandidate(root, item)));
+    const manifestPath = path.join(root, "data/catalog/review-manifest.json");
+    await mkdir(path.dirname(manifestPath), { recursive: true });
+    await writeFile(manifestPath, JSON.stringify({ records }));
+
+    const publicPath = path.join(root, "public/products/local-preview");
+    const result = await generateLocalPreview({
+      root,
+      manifestPath,
+      outputPath: path.join(root, "src/data/catalog.preview.generated.ts"),
+      publicPath,
+      cap: 20,
+    });
+
+    assert.deepEqual(result.map(({ id, image, images }) => ({ id, image, images })), [
+      {
+        id: "gallery",
+        image: "/products/local-preview/source-a/gallery/1.jpg",
+        images: [
+          "/products/local-preview/source-a/gallery/1.jpg",
+          "/products/local-preview/source-a/gallery/2.png",
+        ],
+      },
+      {
+        id: "unsafe-extra",
+        image: "/products/local-preview/source-a/unsafe-extra/1.jpg",
+        images: ["/products/local-preview/source-a/unsafe-extra/1.jpg"],
+      },
+    ]);
+    assert.equal(await readFile(path.join(publicPath, "source-a/gallery/2.png"), "utf8"), "preview-image");
+    await assert.rejects(readFile(path.join(publicPath, "source-a/gallery/3.jpg")));
+    await assert.rejects(readFile(path.join(publicPath, "source-a/unsafe-extra/2.jpg")));
   } finally {
     await rm(root, { recursive: true, force: true });
   }

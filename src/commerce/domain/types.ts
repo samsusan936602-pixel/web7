@@ -12,7 +12,9 @@ export type ProductCategory =
   | "Desk Accessories"
   | "Leather Accessories"
   | "Refills & Converters"
-  | "Gift Sets";
+  | "Gift Sets"
+  | "Stickers & Stamps"
+  | "Washi Tape";
 
 export type CatalogStatus = "audited" | "local-concept";
 

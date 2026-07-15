@@ -10,6 +10,7 @@ export type LocalPreviewProduct = {
   currency: string;
   priceKind: "estimated";
   image: string;
+  images: string[];
   imageAlt: string;
   sourceProductUrl: string;
   inventoryLimit: number;
@@ -26,7 +27,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 1045,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10439793377555.jpg",
+    "image": "/products/local-preview/truphae/10439793377555/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10439793377555/1.jpg",
+      "/products/local-preview/truphae/10439793377555/2.jpg"
+    ],
     "imageAlt": "Sheaffer for Levenger Connoisseur Ballpoint Pen - Cobalt Blue",
     "sourceProductUrl": "https://www.truphaeinc.com/products/sheaffer-for-levenger-connoisseur-ballpoint-pen-cobalt-blue",
     "inventoryLimit": 12,
@@ -41,7 +46,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 1393,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10439793475859.jpg",
+    "image": "/products/local-preview/truphae/10439793475859/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10439793475859/1.jpg",
+      "/products/local-preview/truphae/10439793475859/2.jpg"
+    ],
     "imageAlt": "Sheaffer Legacy Ballpoint Pen - Linear Black & Palladium",
     "sourceProductUrl": "https://www.truphaeinc.com/products/sheaffer-legacy-ballpoint-pen-linear-black-palladium",
     "inventoryLimit": 12,
@@ -56,7 +65,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 348,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10439793508627.jpg",
+    "image": "/products/local-preview/truphae/10439793508627/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10439793508627/1.jpg",
+      "/products/local-preview/truphae/10439793508627/2.jpg"
+    ],
     "imageAlt": "Sheaffer Prelude Ballpoint Pen - Blue Marble",
     "sourceProductUrl": "https://www.truphaeinc.com/products/sheaffer-prelude-blue-marble-ballpoint-pen",
     "inventoryLimit": 12,
@@ -71,7 +84,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 174,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10439793541395.jpg",
+    "image": "/products/local-preview/truphae/10439793541395/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10439793541395/1.jpg",
+      "/products/local-preview/truphae/10439793541395/2.jpg"
+    ],
     "imageAlt": "Sheaffer Fashion II Ballpoint Pen - Matte Black",
     "sourceProductUrl": "https://www.truphaeinc.com/products/sheaffer-fashion-ii-ballpoint-pen-matte-black",
     "inventoryLimit": 12,
@@ -86,7 +103,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 314,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10439793672467.jpg",
+    "image": "/products/local-preview/truphae/10439793672467/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10439793672467/1.jpg",
+      "/products/local-preview/truphae/10439793672467/2.jpg"
+    ],
     "imageAlt": "Sheaffer 100 Ballpoint Pen - Lightning Pattern",
     "sourceProductUrl": "https://www.truphaeinc.com/products/sheaffer-100-ballpoint-pen-lightning-pattern",
     "inventoryLimit": 12,
@@ -101,7 +122,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 174,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10439793705235.jpg",
+    "image": "/products/local-preview/truphae/10439793705235/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10439793705235/1.jpg",
+      "/products/local-preview/truphae/10439793705235/2.jpg"
+    ],
     "imageAlt": "Sheaffer Javelin Rollerball Pen - Light Blue",
     "sourceProductUrl": "https://www.truphaeinc.com/products/sheaffer-javelin-rollerball-pen-light-blue",
     "inventoryLimit": 12,
@@ -116,7 +141,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 1184,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10439793803539.jpg",
+    "image": "/products/local-preview/truphae/10439793803539/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10439793803539/1.jpg",
+      "/products/local-preview/truphae/10439793803539/2.jpg"
+    ],
     "imageAlt": "Sheaffer Balance II Millennium Ballpoint Pen - Blue Marble",
     "sourceProductUrl": "https://www.truphaeinc.com/products/sheaffer-balance-ii-millennium-ballpoint-pen-blue-marble",
     "inventoryLimit": 12,
@@ -131,7 +160,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 697,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10439793836307.jpg",
+    "image": "/products/local-preview/truphae/10439793836307/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10439793836307/1.jpg",
+      "/products/local-preview/truphae/10439793836307/2.jpg"
+    ],
     "imageAlt": "Sheaffer Targa Rollerball Pen - Black & Gold",
     "sourceProductUrl": "https://www.truphaeinc.com/products/sheaffer-targa-rollerball-pen-black-and-gold",
     "inventoryLimit": 12,
@@ -146,7 +179,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 1184,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10439793901843.jpg",
+    "image": "/products/local-preview/truphae/10439793901843/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10439793901843/1.jpg",
+      "/products/local-preview/truphae/10439793901843/2.jpg"
+    ],
     "imageAlt": "Sheaffer Balance II Ballpoint Pen - Crimson Marble",
     "sourceProductUrl": "https://www.truphaeinc.com/products/sheaffer-balance-ii-ballpoint-pen-crimson-marble",
     "inventoryLimit": 12,
@@ -161,7 +198,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 348,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10439793934611.jpg",
+    "image": "/products/local-preview/truphae/10439793934611/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10439793934611/1.jpg",
+      "/products/local-preview/truphae/10439793934611/2.jpg"
+    ],
     "imageAlt": "Sheaffer Prelude 374 Ballpoint Pen - Ivory GT",
     "sourceProductUrl": "https://www.truphaeinc.com/products/sheaffer-prelude-374-ivory-gt-ballpoint-pen",
     "inventoryLimit": 12,
@@ -176,7 +217,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 348,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10439794032915.jpg",
+    "image": "/products/local-preview/truphae/10439794032915/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10439794032915/1.jpg",
+      "/products/local-preview/truphae/10439794032915/2.jpg"
+    ],
     "imageAlt": "Sheaffer Prelude Ballpoint Pen - Black Lacquer GT",
     "sourceProductUrl": "https://www.truphaeinc.com/products/sheaffer-prelude-black-lacquer-gt-ballpoint-pen",
     "inventoryLimit": 12,
@@ -191,7 +236,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 348,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10439794196755.jpg",
+    "image": "/products/local-preview/truphae/10439794196755/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10439794196755/1.jpg",
+      "/products/local-preview/truphae/10439794196755/2.jpg"
+    ],
     "imageAlt": "Sheaffer Prelude 366 Ballpoint Pen - Copper GT",
     "sourceProductUrl": "https://www.truphaeinc.com/products/sheaffer-prelude-366-copper-gt-ballpoint-pen",
     "inventoryLimit": 12,
@@ -206,7 +255,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 836,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10439794295059.jpg",
+    "image": "/products/local-preview/truphae/10439794295059/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10439794295059/1.jpg",
+      "/products/local-preview/truphae/10439794295059/2.jpg"
+    ],
     "imageAlt": "Sheaffer for Levenger Connoisseur Ballpoint Pen - Caribbean Yellow",
     "sourceProductUrl": "https://www.truphaeinc.com/products/sheaffer-levenger-connoisseur-caribbean-yellow-ballpoint-pen",
     "inventoryLimit": 12,
@@ -221,7 +274,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 140,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10461954703635.jpg",
+    "image": "/products/local-preview/truphae/10461954703635/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10461954703635/1.jpg",
+      "/products/local-preview/truphae/10461954703635/2.jpg"
+    ],
     "imageAlt": "LAMY Safari Structured Meteorite Rollerball",
     "sourceProductUrl": "https://www.truphaeinc.com/products/lamy-safari-structured-meteorite-rollerball",
     "inventoryLimit": 12,
@@ -236,7 +293,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 112,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10461954736403.jpg",
+    "image": "/products/local-preview/truphae/10461954736403/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10461954736403/1.jpg",
+      "/products/local-preview/truphae/10461954736403/2.jpg"
+    ],
     "imageAlt": "LAMY Safari Structured Meteorite Ballpoint",
     "sourceProductUrl": "https://www.truphaeinc.com/products/lamy-safari-structured-meteorite-ballpoint",
     "inventoryLimit": 12,
@@ -251,7 +312,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 140,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10461954965779.jpg",
+    "image": "/products/local-preview/truphae/10461954965779/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10461954965779/1.jpg",
+      "/products/local-preview/truphae/10461954965779/2.jpg"
+    ],
     "imageAlt": "LAMY Safari Structured Meteora Rollerball",
     "sourceProductUrl": "https://www.truphaeinc.com/products/lamy-safari-structured-meteora-rollerball",
     "inventoryLimit": 12,
@@ -266,7 +331,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 112,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10461955031315.jpg",
+    "image": "/products/local-preview/truphae/10461955031315/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10461955031315/1.jpg",
+      "/products/local-preview/truphae/10461955031315/2.jpg"
+    ],
     "imageAlt": "LAMY Safari Structured Meteora Ballpoint",
     "sourceProductUrl": "https://www.truphaeinc.com/products/lamy-safari-structured-meteora-ballpoint",
     "inventoryLimit": 12,
@@ -281,7 +350,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 35,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6657698791518.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6657698791518/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6657698791518/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6657698791518/2.jpg"
+    ],
     "imageAlt": "The Roundabout Rollerball Pen - French Vanilla",
     "sourceProductUrl": "https://ferriswheelpress.com/products/the-roundabout-rollerball-pen-french-vanilla",
     "inventoryLimit": 12,
@@ -296,7 +369,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 35,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6657699872862.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6657699872862/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6657699872862/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6657699872862/2.jpg"
+    ],
     "imageAlt": "The Scribe Ballpoint Pen - Red Carpet",
     "sourceProductUrl": "https://ferriswheelpress.com/products/the-scribe-ballpoint-pen-red-carpet",
     "inventoryLimit": 12,
@@ -311,9 +388,184 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 35,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6904057233502.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6904057233502/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6904057233502/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6904057233502/2.jpg"
+    ],
     "imageAlt": "The Roundabout Rollerball Pen - Feathered Flight",
     "sourceProductUrl": "https://ferriswheelpress.com/products/the-roundabout-rollerball-pen-feathered-flight",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "6922952900702",
+    "localVariantId": "local-ferris-wheel-press-6922952900702",
+    "category": "Ballpoint & Rollerball Pens",
+    "title": "The Scribe Ballpoint Pen - Lady Didot",
+    "vendor": "Ferris Wheel Press",
+    "price": 35,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/6922952900702/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6922952900702/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6922952900702/2.jpg"
+    ],
+    "imageAlt": "The Scribe Ballpoint Pen - Lady Didot",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-scribe-ballpoint-pen-lady-didot",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "6922954670174",
+    "localVariantId": "local-ferris-wheel-press-6922954670174",
+    "category": "Ballpoint & Rollerball Pens",
+    "title": "The Scribe Ballpoint Pen - Madame Burgues",
+    "vendor": "Ferris Wheel Press",
+    "price": 35,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/6922954670174/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6922954670174/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6922954670174/2.jpg"
+    ],
+    "imageAlt": "The Scribe Ballpoint Pen - Madame Burgues",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-scribe-ballpoint-pen-madame-burgues",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "6922955751518",
+    "localVariantId": "local-ferris-wheel-press-6922955751518",
+    "category": "Ballpoint & Rollerball Pens",
+    "title": "The Scribe Ballpoint Pen - Forged Ferrous",
+    "vendor": "Ferris Wheel Press",
+    "price": 35,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/6922955751518/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6922955751518/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6922955751518/2.jpg"
+    ],
+    "imageAlt": "The Scribe Ballpoint Pen - Forged Ferrous",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-scribe-ballpoint-pen-forged-ferrous",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "6945984872542",
+    "localVariantId": "local-ferris-wheel-press-6945984872542",
+    "category": "Ballpoint & Rollerball Pens",
+    "title": "The Roundabout Rollerball Pen - Billowing Blush",
+    "vendor": "Ferris Wheel Press",
+    "price": 35,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/6945984872542/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6945984872542/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6945984872542/2.jpg"
+    ],
+    "imageAlt": "The Roundabout Rollerball Pen - Billowing Blush",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-roundabout-rollerball-pen-billowing-blush",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7172986339422",
+    "localVariantId": "local-ferris-wheel-press-7172986339422",
+    "category": "Ballpoint & Rollerball Pens",
+    "title": "The Roundabout Rollerball Pen - Oinking Embers",
+    "vendor": "Ferris Wheel Press",
+    "price": 35,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7172986339422/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7172986339422/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7172986339422/2.jpg"
+    ],
+    "imageAlt": "The Roundabout Rollerball Pen - Oinking Embers",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-roundabout-rollerball-pen-oinking-embers",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7173006164062",
+    "localVariantId": "local-ferris-wheel-press-7173006164062",
+    "category": "Ballpoint & Rollerball Pens",
+    "title": "Honorary Edition | The Roundabout Rollerball Pen - Little Miss Jubilee",
+    "vendor": "Ferris Wheel Press",
+    "price": 35,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7173006164062/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7173006164062/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7173006164062/2.jpg"
+    ],
+    "imageAlt": "Honorary Edition | The Roundabout Rollerball Pen - Little Miss Jubilee",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-roundabout-rollerball-pen-little-miss-jubilee",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7267222782046",
+    "localVariantId": "local-ferris-wheel-press-7267222782046",
+    "category": "Ballpoint & Rollerball Pens",
+    "title": "The Roundabout Rollerball Pen - Tides of Midas",
+    "vendor": "Ferris Wheel Press",
+    "price": 35,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7267222782046/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7267222782046/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7267222782046/2.jpg"
+    ],
+    "imageAlt": "The Roundabout Rollerball Pen - Tides of Midas",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-roundabout-rollerball-pen-tides-of-midas",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7304285061214",
+    "localVariantId": "local-ferris-wheel-press-7304285061214",
+    "category": "Ballpoint & Rollerball Pens",
+    "title": "The Roundabout Rollerball Pen - Granite Guardians",
+    "vendor": "Ferris Wheel Press",
+    "price": 35,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7304285061214/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7304285061214/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7304285061214/2.jpg"
+    ],
+    "imageAlt": "The Roundabout Rollerball Pen - Granite Guardians",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-roundabout-rollerball-pen-granite-guardians",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7369077948510",
+    "localVariantId": "local-ferris-wheel-press-7369077948510",
+    "category": "Ballpoint & Rollerball Pens",
+    "title": "The Roundabout Rollerball Pen - Lost in the Leaves",
+    "vendor": "Ferris Wheel Press",
+    "price": 35,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7369077948510/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7369077948510/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7369077948510/2.jpg"
+    ],
+    "imageAlt": "The Roundabout Rollerball Pen - Lost in the Leaves",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-roundabout-rollerball-pen-lost-in-the-leaves",
     "inventoryLimit": 12,
     "stockStatus": "in-stock"
   },
@@ -326,7 +578,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 45,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6813468426334.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6813468426334/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6813468426334/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6813468426334/2.jpg"
+    ],
     "imageAlt": "The Carousel Inkwell - Modern Antiques",
     "sourceProductUrl": "https://ferriswheelpress.com/products/the-carousel-inkwell-modern-antiques",
     "inventoryLimit": 6,
@@ -341,7 +597,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 45,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/7172991221854.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/7172991221854/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7172991221854/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7172991221854/2.jpg"
+    ],
     "imageAlt": "The Carousel Inkwell Polished Edition - Modern Antiques",
     "sourceProductUrl": "https://ferriswheelpress.com/products/the-carousel-inkwell-polished-edition-modern-antiques",
     "inventoryLimit": 6,
@@ -356,7 +616,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 45,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/7300081352798.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/7300081352798/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7300081352798/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7300081352798/2.jpg"
+    ],
     "imageAlt": "The Carousel Inkwell  - Sunset Gold",
     "sourceProductUrl": "https://ferriswheelpress.com/products/the-carousel-inkwell-sunset-gold",
     "inventoryLimit": 6,
@@ -371,7 +635,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 348,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10439793738003.jpg",
+    "image": "/products/local-preview/truphae/10439793738003/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10439793738003/1.jpg",
+      "/products/local-preview/truphae/10439793738003/2.jpg"
+    ],
     "imageAlt": "Sheaffer Fashion Fountain Pen - Forest Green",
     "sourceProductUrl": "https://www.truphaeinc.com/products/sheaffer-fashion-fountain-pen-forest-green",
     "inventoryLimit": 3,
@@ -386,7 +654,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 348,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10439793869075.jpg",
+    "image": "/products/local-preview/truphae/10439793869075/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10439793869075/1.jpg",
+      "/products/local-preview/truphae/10439793869075/2.jpg"
+    ],
     "imageAlt": "Sheaffer Fashion Fountain Pen - Matte Black",
     "sourceProductUrl": "https://www.truphaeinc.com/products/sheaffer-fashion-fountain-pen-matte-black",
     "inventoryLimit": 3,
@@ -401,7 +673,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 279,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10439794065683.jpg",
+    "image": "/products/local-preview/truphae/10439794065683/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10439794065683/1.jpg",
+      "/products/local-preview/truphae/10439794065683/2.jpg"
+    ],
     "imageAlt": "Sheaffer No Nonsense Fountain Pen - Green Marble",
     "sourceProductUrl": "https://www.truphaeinc.com/products/sheaffer-no-nonsense-fountain-pen-green-marble",
     "inventoryLimit": 3,
@@ -416,7 +692,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 557,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10439794098451.jpg",
+    "image": "/products/local-preview/truphae/10439794098451/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10439794098451/1.jpg",
+      "/products/local-preview/truphae/10439794098451/2.jpg"
+    ],
     "imageAlt": "Sheaffer Prelude Fountain Pen - Matte Black GT",
     "sourceProductUrl": "https://www.truphaeinc.com/products/sheaffer-prelude-matte-black-gt-fountain-pen",
     "inventoryLimit": 3,
@@ -431,7 +711,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 557,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10439794458899.jpg",
+    "image": "/products/local-preview/truphae/10439794458899/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10439794458899/1.jpg",
+      "/products/local-preview/truphae/10439794458899/2.jpg"
+    ],
     "imageAlt": "Sheaffer Prelude Fountain Pen - Ocean Blue Lacquer GT",
     "sourceProductUrl": "https://www.truphaeinc.com/products/sheaffer-prelude-ocean-blue-lacquer-gt-fountain-pen",
     "inventoryLimit": 3,
@@ -446,7 +730,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 4180,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10446014218515.jpg",
+    "image": "/products/local-preview/truphae/10446014218515/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10446014218515/1.jpg",
+      "/products/local-preview/truphae/10446014218515/2.jpg"
+    ],
     "imageAlt": "Sailor Professional Gear Limited Edition Knight to E4 Fountain Pen",
     "sourceProductUrl": "https://www.truphaeinc.com/products/sailor-professional-gear-knight-to-e4-limited-edition-fountain-pen",
     "inventoryLimit": 3,
@@ -461,7 +749,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 262,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10448422863123.jpg",
+    "image": "/products/local-preview/truphae/10448422863123/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10448422863123/1.jpg",
+      "/products/local-preview/truphae/10448422863123/2.jpg"
+    ],
     "imageAlt": "LAMY Safari Harry Potter Fountain Pen - Hufflepuff",
     "sourceProductUrl": "https://www.truphaeinc.com/products/lamy-safari-harry-potter-fountain-pen-hufflepuff",
     "inventoryLimit": 3,
@@ -476,7 +768,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 262,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10448422895891.jpg",
+    "image": "/products/local-preview/truphae/10448422895891/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10448422895891/1.jpg",
+      "/products/local-preview/truphae/10448422895891/2.jpg"
+    ],
     "imageAlt": "LAMY Safari Harry Potter Fountain Pen - Ravenclaw",
     "sourceProductUrl": "https://www.truphaeinc.com/products/lamy-safari-harry-potter-fountain-pen-ravenclaw",
     "inventoryLimit": 3,
@@ -491,7 +787,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 262,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10448422928659.jpg",
+    "image": "/products/local-preview/truphae/10448422928659/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10448422928659/1.jpg",
+      "/products/local-preview/truphae/10448422928659/2.jpg"
+    ],
     "imageAlt": "LAMY Safari Harry Potter Fountain Pen - Slytherin",
     "sourceProductUrl": "https://www.truphaeinc.com/products/lamy-safari-harry-potter-fountain-pen-slytherin",
     "inventoryLimit": 3,
@@ -506,7 +806,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 1254,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10448422961427.jpg",
+    "image": "/products/local-preview/truphae/10448422961427/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10448422961427/1.jpg",
+      "/products/local-preview/truphae/10448422961427/2.jpg"
+    ],
     "imageAlt": "Nahvalur Nautilus Fountain Pen - Fireworks",
     "sourceProductUrl": "https://www.truphaeinc.com/products/nahvalur-nautilus-fountain-pen-fireworks",
     "inventoryLimit": 3,
@@ -521,7 +825,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 12790,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10459692007699.jpg",
+    "image": "/products/local-preview/truphae/10459692007699/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10459692007699/1.jpg",
+      "/products/local-preview/truphae/10459692007699/2.jpg"
+    ],
     "imageAlt": "ST Dupont Line D Eternity Orlinski Fountain Pen - Red & Gold",
     "sourceProductUrl": "https://www.truphaeinc.com/products/st-dupont-line-d-eternity-orlinski-fountain-pen-red-gold",
     "inventoryLimit": 3,
@@ -536,7 +844,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 6966,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10459692040467.jpg",
+    "image": "/products/local-preview/truphae/10459692040467/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10459692040467/1.jpg",
+      "/products/local-preview/truphae/10459692040467/2.jpg"
+    ],
     "imageAlt": "Montblanc Bonheur Fountain Pen - Black & White",
     "sourceProductUrl": "https://www.truphaeinc.com/products/montblanc-bonheur-fountain-pen-black-white",
     "inventoryLimit": 3,
@@ -551,7 +863,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 207,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10461954638099.jpg",
+    "image": "/products/local-preview/truphae/10461954638099/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10461954638099/1.jpg",
+      "/products/local-preview/truphae/10461954638099/2.jpg"
+    ],
     "imageAlt": "LAMY Safari Structured Meteorite Fountain Pen",
     "sourceProductUrl": "https://www.truphaeinc.com/products/lamy-safari-structured-meteorite-fountain-pen",
     "inventoryLimit": 3,
@@ -566,7 +882,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 207,
     "currency": "USD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/truphae/10461954867475.jpg",
+    "image": "/products/local-preview/truphae/10461954867475/1.jpg",
+    "images": [
+      "/products/local-preview/truphae/10461954867475/1.jpg",
+      "/products/local-preview/truphae/10461954867475/2.jpg"
+    ],
     "imageAlt": "LAMY Safari Structured Meteora Fountain Pen",
     "sourceProductUrl": "https://www.truphaeinc.com/products/lamy-safari-structured-meteora-fountain-pen",
     "inventoryLimit": 3,
@@ -581,7 +901,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 95,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6657699184734.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6657699184734/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6657699184734/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6657699184734/2.jpg"
+    ],
     "imageAlt": "The Carousel Fountain Pen - French Vanilla",
     "sourceProductUrl": "https://ferriswheelpress.com/products/the-carousel-fountain-pen-french-vanilla",
     "inventoryLimit": 3,
@@ -596,7 +920,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 95,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6657699381342.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6657699381342/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6657699381342/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6657699381342/2.jpg"
+    ],
     "imageAlt": "The Carousel Fountain Pen - Tattler's Teal",
     "sourceProductUrl": "https://ferriswheelpress.com/products/the-carousel-fountain-pen-tattlers-teal",
     "inventoryLimit": 3,
@@ -611,7 +939,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 95,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6657699446878.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6657699446878/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6657699446878/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6657699446878/2.jpg"
+    ],
     "imageAlt": "The Carousel Fountain Pen - Seaside Glass",
     "sourceProductUrl": "https://ferriswheelpress.com/products/the-carousel-fountain-pen-seaside-glass",
     "inventoryLimit": 3,
@@ -626,7 +958,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 95,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6767942860894.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6767942860894/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6767942860894/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6767942860894/2.jpg"
+    ],
     "imageAlt": "The Carousel Fountain Pen - Malibu Blush",
     "sourceProductUrl": "https://ferriswheelpress.com/products/limited-edition-the-carousel-fountain-pen-malibu-blush",
     "inventoryLimit": 3,
@@ -641,7 +977,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 95,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6822410682462.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6822410682462/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6822410682462/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6822410682462/2.jpg"
+    ],
     "imageAlt": "The Carousel Fountain Pen - Hearty Harvest",
     "sourceProductUrl": "https://ferriswheelpress.com/products/limited-edition-the-carousel-fountain-pen-hearty-harvest",
     "inventoryLimit": 3,
@@ -656,24 +996,393 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 95,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6849419313246.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6849419313246/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6849419313246/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6849419313246/2.jpg"
+    ],
     "imageAlt": "Aluminum Carousel Fountain Pen - Plaited Gold Tress",
     "sourceProductUrl": "https://ferriswheelpress.com/products/aluminum-carousel-fountain-pen-plaited-gold-tress",
     "inventoryLimit": 3,
     "stockStatus": "low-stock"
   },
   {
-    "id": "7230083432542",
-    "localVariantId": "local-ferris-wheel-press-7230083432542",
-    "category": "Gift Sets",
-    "title": "Write Your Own Fairy Tale - Dabbler Gift Set",
+    "id": "6878328520798",
+    "localVariantId": "local-ferris-wheel-press-6878328520798",
+    "category": "Fountain Pens",
+    "title": "Aluminum Carousel Fountain Pen - Harlequin Dream",
     "vendor": "Ferris Wheel Press",
-    "price": 80,
+    "price": 95,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/7230083432542.jpg",
-    "imageAlt": "Write Your Own Fairy Tale - Dabbler Gift Set",
-    "sourceProductUrl": "https://ferriswheelpress.com/products/write-your-own-fairy-tale-dabbler-gift-set",
+    "image": "/products/local-preview/ferris-wheel-press/6878328520798/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6878328520798/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6878328520798/2.jpg"
+    ],
+    "imageAlt": "Aluminum Carousel Fountain Pen - Harlequin Dream",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/aluminum-carousel-fountain-pen-harlequin-dream",
+    "inventoryLimit": 3,
+    "stockStatus": "low-stock"
+  },
+  {
+    "id": "6878333665374",
+    "localVariantId": "local-ferris-wheel-press-6878333665374",
+    "category": "Fountain Pens",
+    "title": "The Bijou Fountain Pen - Printmaker's Teal",
+    "vendor": "Ferris Wheel Press",
+    "price": 95,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/6878333665374/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6878333665374/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6878333665374/2.jpg"
+    ],
+    "imageAlt": "The Bijou Fountain Pen - Printmaker's Teal",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-bijou-fountain-pen-printmakers-teal",
+    "inventoryLimit": 3,
+    "stockStatus": "low-stock"
+  },
+  {
+    "id": "6878344282206",
+    "localVariantId": "local-ferris-wheel-press-6878344282206",
+    "category": "Fountain Pens",
+    "title": "The Bijou Fountain Pen - Luna Celeste",
+    "vendor": "Ferris Wheel Press",
+    "price": 95,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/6878344282206/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6878344282206/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6878344282206/2.jpg"
+    ],
+    "imageAlt": "The Bijou Fountain Pen - Luna Celeste",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-bijou-fountain-pen-luna-celeste",
+    "inventoryLimit": 3,
+    "stockStatus": "low-stock"
+  },
+  {
+    "id": "6878352965726",
+    "localVariantId": "local-ferris-wheel-press-6878352965726",
+    "category": "Fountain Pens",
+    "title": "The Joule Fountain Pen - Luna Celeste",
+    "vendor": "Ferris Wheel Press",
+    "price": 95,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/6878352965726/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6878352965726/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6878352965726/2.jpg"
+    ],
+    "imageAlt": "The Joule Fountain Pen - Luna Celeste",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-joule-fountain-pen-luna-celeste",
+    "inventoryLimit": 3,
+    "stockStatus": "low-stock"
+  },
+  {
+    "id": "6878358011998",
+    "localVariantId": "local-ferris-wheel-press-6878358011998",
+    "category": "Fountain Pens",
+    "title": "The Joule Fountain Pen - Engravers Teal",
+    "vendor": "Ferris Wheel Press",
+    "price": 95,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/6878358011998/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6878358011998/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6878358011998/2.jpg"
+    ],
+    "imageAlt": "The Joule Fountain Pen - Engravers Teal",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-joule-fountain-pen-engravers-teal",
+    "inventoryLimit": 3,
+    "stockStatus": "low-stock"
+  },
+  {
+    "id": "6894184890462",
+    "localVariantId": "local-ferris-wheel-press-6894184890462",
+    "category": "Fountain Pens",
+    "title": "Limited Edition 2024 | Aluminum Carousel Fountain Pen - Aurorealis",
+    "vendor": "Ferris Wheel Press",
+    "price": 95,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/6894184890462/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6894184890462/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6894184890462/2.jpg"
+    ],
+    "imageAlt": "Limited Edition 2024 | Aluminum Carousel Fountain Pen - Aurorealis",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/2024-limited-edition-aluminum-carousel-fountain-pen-aurorealis",
+    "inventoryLimit": 3,
+    "stockStatus": "low-stock"
+  },
+  {
+    "id": "6894189936734",
+    "localVariantId": "local-ferris-wheel-press-6894189936734",
+    "category": "Fountain Pens",
+    "title": "The Bijou Fountain Pen - Fabled Feather",
+    "vendor": "Ferris Wheel Press",
+    "price": 95,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/6894189936734/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6894189936734/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6894189936734/2.jpg"
+    ],
+    "imageAlt": "The Bijou Fountain Pen - Fabled Feather",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-bijou-fountain-pen-fabled-feather",
+    "inventoryLimit": 3,
+    "stockStatus": "low-stock"
+  },
+  {
+    "id": "6904055070814",
+    "localVariantId": "local-ferris-wheel-press-6904055070814",
+    "category": "Fountain Pens",
+    "title": "The Carousel Fountain Pen - Feathered Flight",
+    "vendor": "Ferris Wheel Press",
+    "price": 95,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/6904055070814/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6904055070814/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6904055070814/2.jpg"
+    ],
+    "imageAlt": "The Carousel Fountain Pen - Feathered Flight",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-carousel-fountain-pen-feathered-flight",
+    "inventoryLimit": 3,
+    "stockStatus": "low-stock"
+  },
+  {
+    "id": "6904057495646",
+    "localVariantId": "local-ferris-wheel-press-6904057495646",
+    "category": "Fountain Pens",
+    "title": "The Joule Fountain Pen - Chantilly Lacewood",
+    "vendor": "Ferris Wheel Press",
+    "price": 95,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/6904057495646/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6904057495646/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6904057495646/2.jpg"
+    ],
+    "imageAlt": "The Joule Fountain Pen - Chantilly Lacewood",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-joule-fountain-pen-chantilly-lacewood",
+    "inventoryLimit": 3,
+    "stockStatus": "low-stock"
+  },
+  {
+    "id": "6922965123166",
+    "localVariantId": "local-ferris-wheel-press-6922965123166",
+    "category": "Fountain Pens",
+    "title": "The Bijou Fountain Pen - Emerald Gardens",
+    "vendor": "Ferris Wheel Press",
+    "price": 95,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/6922965123166/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6922965123166/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6922965123166/2.jpg"
+    ],
+    "imageAlt": "The Bijou Fountain Pen - Emerald Gardens",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-bijou-fountain-pen-emerald-gardens",
+    "inventoryLimit": 3,
+    "stockStatus": "low-stock"
+  },
+  {
+    "id": "6924050301022",
+    "localVariantId": "local-ferris-wheel-press-6924050301022",
+    "category": "Fountain Pens",
+    "title": "The Joule Fountain Pen - Juniper Moss",
+    "vendor": "Ferris Wheel Press",
+    "price": 95,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/6924050301022/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6924050301022/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6924050301022/2.jpg"
+    ],
+    "imageAlt": "The Joule Fountain Pen - Juniper Moss",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-joule-fountain-pen-juniper-moss",
+    "inventoryLimit": 3,
+    "stockStatus": "low-stock"
+  },
+  {
+    "id": "6945984675934",
+    "localVariantId": "local-ferris-wheel-press-6945984675934",
+    "category": "Fountain Pens",
+    "title": "The Carousel Fountain Pen - Billowing Blush",
+    "vendor": "Ferris Wheel Press",
+    "price": 95,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/6945984675934/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6945984675934/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6945984675934/2.jpg"
+    ],
+    "imageAlt": "The Carousel Fountain Pen - Billowing Blush",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-carousel-fountain-pen-billowing-blush",
+    "inventoryLimit": 3,
+    "stockStatus": "low-stock"
+  },
+  {
+    "id": "6945986707550",
+    "localVariantId": "local-ferris-wheel-press-6945986707550",
+    "category": "Fountain Pens",
+    "title": "The Bijou Fountain Pen - Forget Me Not",
+    "vendor": "Ferris Wheel Press",
+    "price": 95,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/6945986707550/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6945986707550/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6945986707550/2.jpg"
+    ],
+    "imageAlt": "The Bijou Fountain Pen - Forget Me Not",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-bijou-fountain-pen-forget-me-not",
+    "inventoryLimit": 3,
+    "stockStatus": "low-stock"
+  },
+  {
+    "id": "7034866368606",
+    "localVariantId": "local-ferris-wheel-press-7034866368606",
+    "category": "Fountain Pens",
+    "title": "The Bijou Fountain Pen - Sandcastle Clay",
+    "vendor": "Ferris Wheel Press",
+    "price": 95,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7034866368606/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7034866368606/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7034866368606/2.jpg"
+    ],
+    "imageAlt": "The Bijou Fountain Pen - Sandcastle Clay",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-bijou-fountain-pen-sandcastle-clay",
+    "inventoryLimit": 3,
+    "stockStatus": "low-stock"
+  },
+  {
+    "id": "7034872004702",
+    "localVariantId": "local-ferris-wheel-press-7034872004702",
+    "category": "Fountain Pens",
+    "title": "Aluminum Carousel Fountain Pen - Terracotta Canyon",
+    "vendor": "Ferris Wheel Press",
+    "price": 95,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7034872004702/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7034872004702/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7034872004702/2.jpg"
+    ],
+    "imageAlt": "Aluminum Carousel Fountain Pen - Terracotta Canyon",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/aluminum-carousel-fountain-pen-terracotta-canyon",
+    "inventoryLimit": 3,
+    "stockStatus": "low-stock"
+  },
+  {
+    "id": "7091436879966",
+    "localVariantId": "local-ferris-wheel-press-7091436879966",
+    "category": "Fountain Pens",
+    "title": "The Bijou Fountain Pen - Echoes of Eaton",
+    "vendor": "Ferris Wheel Press",
+    "price": 95,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7091436879966/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7091436879966/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7091436879966/2.jpg"
+    ],
+    "imageAlt": "The Bijou Fountain Pen - Echoes of Eaton",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-bijou-fountain-pen-echoes-of-eaton",
+    "inventoryLimit": 3,
+    "stockStatus": "low-stock"
+  },
+  {
+    "id": "7148097044574",
+    "localVariantId": "local-ferris-wheel-press-7148097044574",
+    "category": "Fountain Pens",
+    "title": "The Bijou Fountain Pen - Huffin Puff Pink",
+    "vendor": "Ferris Wheel Press",
+    "price": 95,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7148097044574/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7148097044574/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7148097044574/2.jpg"
+    ],
+    "imageAlt": "The Bijou Fountain Pen - Huffin Puff Pink",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-bijou-fountain-pen-huffin-puff-pink",
+    "inventoryLimit": 3,
+    "stockStatus": "low-stock"
+  },
+  {
+    "id": "7172985880670",
+    "localVariantId": "local-ferris-wheel-press-7172985880670",
+    "category": "Fountain Pens",
+    "title": "The Carousel Fountain Pen - Oinking Embers",
+    "vendor": "Ferris Wheel Press",
+    "price": 95,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7172985880670/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7172985880670/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7172985880670/2.jpg"
+    ],
+    "imageAlt": "The Carousel Fountain Pen - Oinking Embers",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/limited-edition-the-carousel-fountain-pen-oinking-embers",
+    "inventoryLimit": 3,
+    "stockStatus": "low-stock"
+  },
+  {
+    "id": "7172987060318",
+    "localVariantId": "local-ferris-wheel-press-7172987060318",
+    "category": "Fountain Pens",
+    "title": "Aluminum Carousel Fountain Pen - Bearrington Black",
+    "vendor": "Ferris Wheel Press",
+    "price": 95,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7172987060318/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7172987060318/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7172987060318/2.jpg"
+    ],
+    "imageAlt": "Aluminum Carousel Fountain Pen - Bearrington Black",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/aluminum-carousel-fountain-pen-bearrington-black",
+    "inventoryLimit": 3,
+    "stockStatus": "low-stock"
+  },
+  {
+    "id": "7172990468190",
+    "localVariantId": "local-ferris-wheel-press-7172990468190",
+    "category": "Fountain Pens",
+    "title": "Honorary Edition | Aluminum Carousel Fountain Pen - Little Miss Jubilee",
+    "vendor": "Ferris Wheel Press",
+    "price": 95,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7172990468190/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7172990468190/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7172990468190/2.jpg"
+    ],
+    "imageAlt": "Honorary Edition | Aluminum Carousel Fountain Pen - Little Miss Jubilee",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/aluminum-carousel-fountain-pen-little-miss-jubilee",
     "inventoryLimit": 3,
     "stockStatus": "low-stock"
   },
@@ -686,7 +1395,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 25,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6657697087582.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6657697087582/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6657697087582/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6657697087582/2.jpg"
+    ],
     "imageAlt": "The Scribe Ink Refill Set - Telltale Teal",
     "sourceProductUrl": "https://ferriswheelpress.com/products/the-scribe-ink-refill-set-telltale-teal",
     "inventoryLimit": 12,
@@ -701,7 +1414,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 25,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6657697153118.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6657697153118/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6657697153118/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6657697153118/2.jpg"
+    ],
     "imageAlt": "The Scribe Ink Refill Set - Jelly Bean Blue",
     "sourceProductUrl": "https://ferriswheelpress.com/products/the-scribe-ink-refill-set-jelly-bean-blue",
     "inventoryLimit": 12,
@@ -716,7 +1433,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 25,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6657697218654.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6657697218654/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6657697218654/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6657697218654/2.jpg"
+    ],
     "imageAlt": "The Scribe Ink Refill Set - Black Tie",
     "sourceProductUrl": "https://ferriswheelpress.com/products/the-scribe-ink-refill-set-black-tie",
     "inventoryLimit": 12,
@@ -731,7 +1452,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 25,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6833123983454.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6833123983454/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6833123983454/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6833123983454/2.jpg"
+    ],
     "imageAlt": "Limited Edition 2023 | The Blue Legacy 38ml Ink Carriage",
     "sourceProductUrl": "https://ferriswheelpress.com/products/limited-edition-2023-the-blue-legacy-38ml-ink-carriage",
     "inventoryLimit": 12,
@@ -746,7 +1471,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 25,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6878266916958.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6878266916958/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6878266916958/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6878266916958/2.jpg"
+    ],
     "imageAlt": "FerriTales | The Wild Swans | Radiant Rosewing 85ml Ink",
     "sourceProductUrl": "https://ferriswheelpress.com/products/ferritales-the-wild-swans-radiant-rosewing-ink-85ml",
     "inventoryLimit": 12,
@@ -761,7 +1490,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 25,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6894183612510.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6894183612510/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6894183612510/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6894183612510/2.jpg"
+    ],
     "imageAlt": "FerriTales | The Wild Swans | Knitted Nettle 85ml Ink",
     "sourceProductUrl": "https://ferriswheelpress.com/products/ferritales-the-wild-swans-knitted-nettle-ink-85ml",
     "inventoryLimit": 12,
@@ -776,7 +1509,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 25,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6904053858398.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6904053858398/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6904053858398/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6904053858398/2.jpg"
+    ],
     "imageAlt": "FerriTales | The Wild Swans | Unfettered Flight 85ml Ink",
     "sourceProductUrl": "https://ferriswheelpress.com/products/ferritales-the-wild-swans-unfettered-flight-ink-85ml",
     "inventoryLimit": 12,
@@ -791,7 +1528,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 25,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6904054317150.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6904054317150/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6904054317150/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6904054317150/2.jpg"
+    ],
     "imageAlt": "Ink Charger Set - The Midnight Masquerade Collection",
     "sourceProductUrl": "https://ferriswheelpress.com/products/ink-charger-set-the-midnight-masquerade-collection",
     "inventoryLimit": 12,
@@ -806,7 +1547,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 25,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6922961846366.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6922961846366/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6922961846366/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6922961846366/2.jpg"
+    ],
     "imageAlt": "FerriTales | The Beauty and the Beast | Emerald Gardens 85ml Ink",
     "sourceProductUrl": "https://ferriswheelpress.com/products/ferritales-the-beauty-and-the-beast-emerald-gardens-ink-85ml",
     "inventoryLimit": 12,
@@ -821,7 +1566,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 25,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/7034867810398.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/7034867810398/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7034867810398/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7034867810398/2.jpg"
+    ],
     "imageAlt": "FerriTales | The Beauty and the Beast | Valiant Blue 85ml Ink",
     "sourceProductUrl": "https://ferriswheelpress.com/products/ferritales-the-beauty-and-the-beast-valiant-blue-ink-85ml",
     "inventoryLimit": 12,
@@ -836,7 +1585,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 25,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/7034872692830.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/7034872692830/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7034872692830/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7034872692830/2.jpg"
+    ],
     "imageAlt": "Ink Charger Set - The Southern Charm Collection",
     "sourceProductUrl": "https://ferriswheelpress.com/products/ink-charger-set-the-southern-charm-collection",
     "inventoryLimit": 12,
@@ -851,7 +1604,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 25,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/7091437174878.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/7091437174878/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7091437174878/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7091437174878/2.jpg"
+    ],
     "imageAlt": "FerriTales | The Three Little Pigs | Curious Woods 85ml Ink",
     "sourceProductUrl": "https://ferriswheelpress.com/products/ferritales-the-three-little-pigs-curious-woods-ink-85ml",
     "inventoryLimit": 12,
@@ -866,7 +1623,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 25,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/7091437273182.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/7091437273182/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7091437273182/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7091437273182/2.jpg"
+    ],
     "imageAlt": "Everyday Collection | Leadcast Letters 10ml Ink",
     "sourceProductUrl": "https://ferriswheelpress.com/products/everyday-collection-leadcast-letters-ink-10ml",
     "inventoryLimit": 12,
@@ -881,7 +1642,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 25,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/7091439009886.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/7091439009886/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7091439009886/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7091439009886/2.jpg"
+    ],
     "imageAlt": "FerriTales | The Three Little Pigs | Curious Woods 10ml Ink",
     "sourceProductUrl": "https://ferriswheelpress.com/products/ferritales-the-three-little-pigs-curious-woods-ink-10ml",
     "inventoryLimit": 12,
@@ -896,7 +1661,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 25,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/7148096979038.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/7148096979038/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7148096979038/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7148096979038/2.jpg"
+    ],
     "imageAlt": "FerriTales | The Three Little Pigs | Galeforce Green 85ml Ink",
     "sourceProductUrl": "https://ferriswheelpress.com/products/ferritales-the-three-little-pigs-galeforce-green-ink-85ml",
     "inventoryLimit": 12,
@@ -911,7 +1680,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 25,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/7172985389150.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/7172985389150/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7172985389150/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7172985389150/2.jpg"
+    ],
     "imageAlt": "FerriTales | The Three Little Pigs | Oinking Embers 85ml Ink",
     "sourceProductUrl": "https://ferriswheelpress.com/products/ferritales-the-three-little-pigs-oinking-embers-ink-85ml",
     "inventoryLimit": 12,
@@ -926,7 +1699,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 25,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/7210659774558.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/7210659774558/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7210659774558/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7210659774558/2.jpg"
+    ],
     "imageAlt": "FerriTales | King Midas | Ambrosia Indulgence 85ml Ink",
     "sourceProductUrl": "https://ferriswheelpress.com/products/ferritales-king-midas-ambrosia-indulgence-ink-85ml",
     "inventoryLimit": 12,
@@ -941,7 +1718,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 25,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/7210668687454.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/7210668687454/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7210668687454/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7210668687454/2.jpg"
+    ],
     "imageAlt": "FerriTales | King Midas |  Ambrosia Indulgence 10ml Ink",
     "sourceProductUrl": "https://ferriswheelpress.com/products/ferristales-king-midas-ambrosia-indulgence-ink-10ml",
     "inventoryLimit": 12,
@@ -956,7 +1737,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 25,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/7210671964254.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/7210671964254/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7210671964254/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7210671964254/2.jpg"
+    ],
     "imageAlt": "FerriTales | The Three Little Pigs |  Galeforce Green 10ml Ink",
     "sourceProductUrl": "https://ferriswheelpress.com/products/ferristales-the-three-little-pigs-galeforce-green-ink-10ml",
     "inventoryLimit": 12,
@@ -971,9 +1756,393 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 25,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/7210673143902.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/7210673143902/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7210673143902/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7210673143902/2.jpg"
+    ],
     "imageAlt": "FerriTales | The Three Little Pigs |  Oinking Embers 10ml Ink",
     "sourceProductUrl": "https://ferriswheelpress.com/products/ferristales-the-three-little-pigs-oinking-embers-ink-10ml",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7210683367518",
+    "localVariantId": "local-ferris-wheel-press-7210683367518",
+    "category": "Inks",
+    "title": "Everyday Collection | Russet Typecase 10ml Ink",
+    "vendor": "Ferris Wheel Press",
+    "price": 25,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7210683367518/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7210683367518/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7210683367518/2.jpg"
+    ],
+    "imageAlt": "Everyday Collection | Russet Typecase 10ml Ink",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/everyday-collection-russet-typecase-ink-10ml",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7210695163998",
+    "localVariantId": "local-ferris-wheel-press-7210695163998",
+    "category": "Inks",
+    "title": "Everyday Collection | Bearrington Black 10ml Ink",
+    "vendor": "Ferris Wheel Press",
+    "price": 25,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7210695163998/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7210695163998/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7210695163998/2.jpg"
+    ],
+    "imageAlt": "Everyday Collection | Bearrington Black 10ml Ink",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/everyday-collection-bearrington-black-ink-10ml",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7210701684830",
+    "localVariantId": "local-ferris-wheel-press-7210701684830",
+    "category": "Inks",
+    "title": "Everyday Collection | Dearest Navy 10ml Ink",
+    "vendor": "Ferris Wheel Press",
+    "price": 25,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7210701684830/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7210701684830/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7210701684830/2.jpg"
+    ],
+    "imageAlt": "Everyday Collection | Dearest Navy 10ml Ink",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/everyday-collection-dearest-navy-ink-10ml",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7210709450846",
+    "localVariantId": "local-ferris-wheel-press-7210709450846",
+    "category": "Inks",
+    "title": "Everyday Collection | Queen Allium 10ml Ink",
+    "vendor": "Ferris Wheel Press",
+    "price": 25,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7210709450846/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7210709450846/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7210709450846/2.jpg"
+    ],
+    "imageAlt": "Everyday Collection | Queen Allium 10ml Ink",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/everyday-collection-queen-allium-ink-10ml",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7210729603166",
+    "localVariantId": "local-ferris-wheel-press-7210729603166",
+    "category": "Inks",
+    "title": "Everyday Collection | Festival Grove 10ml Ink",
+    "vendor": "Ferris Wheel Press",
+    "price": 25,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7210729603166/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7210729603166/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7210729603166/2.jpg"
+    ],
+    "imageAlt": "Everyday Collection | Festival Grove 10ml Ink",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/everyday-collection-festival-grove-ink-10ml",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7216126623838",
+    "localVariantId": "local-ferris-wheel-press-7216126623838",
+    "category": "Inks",
+    "title": "20ml Ink Carriage - Gold Polished Edition",
+    "vendor": "Ferris Wheel Press",
+    "price": 25,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7216126623838/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7216126623838/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7216126623838/2.jpg"
+    ],
+    "imageAlt": "20ml Ink Carriage - Gold Polished Edition",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/20ml-ink-carriage-gold-polished-edition",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7216128163934",
+    "localVariantId": "local-ferris-wheel-press-7216128163934",
+    "category": "Inks",
+    "title": "20ml Ink Carriage - Forged Edition",
+    "vendor": "Ferris Wheel Press",
+    "price": 25,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7216128163934/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7216128163934/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7216128163934/2.jpg"
+    ],
+    "imageAlt": "20ml Ink Carriage - Forged Edition",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/20ml-ink-carriage-forged-edition",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7216130392158",
+    "localVariantId": "local-ferris-wheel-press-7216130392158",
+    "category": "Inks",
+    "title": "38ml Ink Carriage - Gold Polished Edition",
+    "vendor": "Ferris Wheel Press",
+    "price": 25,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7216130392158/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7216130392158/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7216130392158/2.jpg"
+    ],
+    "imageAlt": "38ml Ink Carriage - Gold Polished Edition",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/gold-polished-edition-38ml-ink-carriage",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7229587095646",
+    "localVariantId": "local-ferris-wheel-press-7229587095646",
+    "category": "Inks",
+    "title": "FerriTales | King Midas | Age of Aurum 85ml Ink",
+    "vendor": "Ferris Wheel Press",
+    "price": 25,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7229587095646/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7229587095646/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7229587095646/2.jpg"
+    ],
+    "imageAlt": "FerriTales | King Midas | Age of Aurum 85ml Ink",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/ferritales-king-midas-age-of-aurum-ink-85ml",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7229635264606",
+    "localVariantId": "local-ferris-wheel-press-7229635264606",
+    "category": "Inks",
+    "title": "FerriTales | King Midas | Age of Aurum 10ml Ink",
+    "vendor": "Ferris Wheel Press",
+    "price": 25,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7229635264606/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7229635264606/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7229635264606/2.jpg"
+    ],
+    "imageAlt": "FerriTales | King Midas | Age of Aurum 10ml Ink",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/ferristales-king-midas-age-of-aurum-ink-10ml",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7229943316574",
+    "localVariantId": "local-ferris-wheel-press-7229943316574",
+    "category": "Inks",
+    "title": "Everyday Collection | Tunes of Tinseltown 10ml Ink",
+    "vendor": "Ferris Wheel Press",
+    "price": 25,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7229943316574/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7229943316574/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7229943316574/2.jpg"
+    ],
+    "imageAlt": "Everyday Collection | Tunes of Tinseltown 10ml Ink",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/everyday-collection-tunes-of-tinseltown-ink-10ml",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7230082285662",
+    "localVariantId": "local-ferris-wheel-press-7230082285662",
+    "category": "Inks",
+    "title": "Write Your Own Fairy Tale - Pen and Ink Gift Set - Fine Nib",
+    "vendor": "Ferris Wheel Press",
+    "price": 25,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7230082285662/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7230082285662/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7230082285662/2.jpg"
+    ],
+    "imageAlt": "Write Your Own Fairy Tale - Pen and Ink Gift Set - Fine Nib",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/write-your-own-fairy-tale-pen-and-ink-gift-set-fine-nib",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7264997671006",
+    "localVariantId": "local-ferris-wheel-press-7264997671006",
+    "category": "Inks",
+    "title": "Write Your Own Fairy Tale - Pen and Ink Gift Set - Medium Nib",
+    "vendor": "Ferris Wheel Press",
+    "price": 25,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7264997671006/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7264997671006/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7264997671006/2.jpg"
+    ],
+    "imageAlt": "Write Your Own Fairy Tale - Pen and Ink Gift Set - Medium Nib",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/write-your-own-fairy-tale-pen-and-ink-gift-set-medium-nib",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7266762391646",
+    "localVariantId": "local-ferris-wheel-press-7266762391646",
+    "category": "Inks",
+    "title": "FerriTales | King Midas | Tides of Midas 85ml Ink",
+    "vendor": "Ferris Wheel Press",
+    "price": 25,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7266762391646/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7266762391646/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7266762391646/2.jpg"
+    ],
+    "imageAlt": "FerriTales | King Midas | Tides of Midas 85ml Ink",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/ferritales-king-midas-tides-of-midas-ink-85ml",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7267221799006",
+    "localVariantId": "local-ferris-wheel-press-7267221799006",
+    "category": "Inks",
+    "title": "FerriTales | King Midas | Tides of Midas 10ml Ink",
+    "vendor": "Ferris Wheel Press",
+    "price": 25,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7267221799006/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7267221799006/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7267221799006/2.jpg"
+    ],
+    "imageAlt": "FerriTales | King Midas | Tides of Midas 10ml Ink",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/ferristales-the-king-midas-tides-of-midas-ink-10ml",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7267223339102",
+    "localVariantId": "local-ferris-wheel-press-7267223339102",
+    "category": "Inks",
+    "title": "Everyday Collection | Mulberry Majesty 10ml Ink",
+    "vendor": "Ferris Wheel Press",
+    "price": 25,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7267223339102/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7267223339102/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7267223339102/2.jpg"
+    ],
+    "imageAlt": "Everyday Collection | Mulberry Majesty 10ml Ink",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/everyday-collection-mulberry-majesty-ink-10ml",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7284846493790",
+    "localVariantId": "local-ferris-wheel-press-7284846493790",
+    "category": "Inks",
+    "title": "FerriTales | Bestiary Series | Moonbeam Meadows 85ml Ink",
+    "vendor": "Ferris Wheel Press",
+    "price": 25,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7284846493790/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7284846493790/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7284846493790/2.jpg"
+    ],
+    "imageAlt": "FerriTales | Bestiary Series | Moonbeam Meadows 85ml Ink",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/ferritales-bestiary-series-moonbeam-meadows-ink-85ml",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7284846526558",
+    "localVariantId": "local-ferris-wheel-press-7284846526558",
+    "category": "Inks",
+    "title": "FerriTales | Bestiary Series | Moonbeam Meadows 10ml Ink",
+    "vendor": "Ferris Wheel Press",
+    "price": 25,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7284846526558/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7284846526558/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7284846526558/2.jpg"
+    ],
+    "imageAlt": "FerriTales | Bestiary Series | Moonbeam Meadows 10ml Ink",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/ferritales-bestiary-series-moonbeam-meadows-ink-10ml",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7284846723166",
+    "localVariantId": "local-ferris-wheel-press-7284846723166",
+    "category": "Inks",
+    "title": "Everyday Collection | Bluebell Brushstrokes 10ml Ink",
+    "vendor": "Ferris Wheel Press",
+    "price": 25,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7284846723166/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7284846723166/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7284846723166/2.jpg"
+    ],
+    "imageAlt": "Everyday Collection | Bluebell Brushstrokes 10ml Ink",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/everyday-collection-bluebell-brushstrokes-ink-10ml",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "7300066246750",
+    "localVariantId": "local-ferris-wheel-press-7300066246750",
+    "category": "Inks",
+    "title": "FerriTales | Bestiary Series | Lores of the Loch 85ml Ink",
+    "vendor": "Ferris Wheel Press",
+    "price": 25,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/7300066246750/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7300066246750/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7300066246750/2.jpg"
+    ],
+    "imageAlt": "FerriTales | Bestiary Series | Lores of the Loch 85ml Ink",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/ferritales-bestiary-series-lores-of-the-loch-85ml-ink",
     "inventoryLimit": 12,
     "stockStatus": "in-stock"
   },
@@ -986,7 +2155,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 55,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6883569860702.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6883569860702/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6883569860702/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6883569860702/2.jpg"
+    ],
     "imageAlt": "Leather Stationery Collection - The Pendant Folio A5 / Light Blue",
     "sourceProductUrl": "https://ferriswheelpress.com/products/leather-stationery-the-pendant-folio-a5-light-blue",
     "inventoryLimit": 3,
@@ -1001,7 +2174,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 55,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6884436672606.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6884436672606/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6884436672606/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6884436672606/2.jpg"
+    ],
     "imageAlt": "Leather Stationery Collection - The Pendant Purse / Light Blue",
     "sourceProductUrl": "https://ferriswheelpress.com/products/leather-stationery-the-pendant-purse-light-blue",
     "inventoryLimit": 3,
@@ -1016,7 +2193,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 55,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6884478419038.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6884478419038/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6884478419038/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6884478419038/2.jpg"
+    ],
     "imageAlt": "Leather Stationery Collection - The Pendant Folio A5 / Navy",
     "sourceProductUrl": "https://ferriswheelpress.com/products/leather-stationery-the-pendant-folio-a5-navy",
     "inventoryLimit": 3,
@@ -1031,7 +2212,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 55,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6884478451806.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6884478451806/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6884478451806/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6884478451806/2.jpg"
+    ],
     "imageAlt": "Leather Stationery Collection - The Pendant Purse / Navy",
     "sourceProductUrl": "https://ferriswheelpress.com/products/leather-stationery-the-pendant-purse-navy",
     "inventoryLimit": 3,
@@ -1046,7 +2231,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 55,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6884478779486.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6884478779486/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6884478779486/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6884478779486/2.jpg"
+    ],
     "imageAlt": "Leather Stationery Collection - The Pendant Folio A5 / Deep Teal",
     "sourceProductUrl": "https://ferriswheelpress.com/products/leather-stationery-the-pendant-folio-a5-deep-teal",
     "inventoryLimit": 3,
@@ -1061,7 +2250,11 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 55,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6884479107166.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/6884479107166/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6884479107166/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6884479107166/2.jpg"
+    ],
     "imageAlt": "Leather Stationery Collection - The Pendant Purse / Deep Teal",
     "sourceProductUrl": "https://ferriswheelpress.com/products/leather-stationery-the-pendant-purse-deep-teal",
     "inventoryLimit": 3,
@@ -1076,24 +2269,440 @@ export const previewProducts: LocalPreviewProduct[] = [
     "price": 55,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/7406272446558.jpg",
+    "image": "/products/local-preview/ferris-wheel-press/7406272446558/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/7406272446558/1.jpg",
+      "/products/local-preview/ferris-wheel-press/7406272446558/2.jpg"
+    ],
     "imageAlt": "Full Grain Leather Pen Sleeve",
     "sourceProductUrl": "https://ferriswheelpress.com/products/full-grain-leather-pen-sleeve",
     "inventoryLimit": 3,
     "stockStatus": "low-stock"
   },
   {
-    "id": "6810197229662",
-    "localVariantId": "local-ferris-wheel-press-6810197229662",
-    "category": "Refills & Converters",
-    "title": "The Carousel Converter Set",
+    "id": "4816979066974",
+    "localVariantId": "local-ferris-wheel-press-4816979066974",
+    "category": "Paper",
+    "title": "The Colour Spectrum Swatchbook",
     "vendor": "Ferris Wheel Press",
-    "price": 15,
+    "price": 20,
     "currency": "CAD",
     "priceKind": "estimated",
-    "image": "/products/local-preview/ferris-wheel-press/6810197229662.jpg",
-    "imageAlt": "The Carousel Converter Set",
-    "sourceProductUrl": "https://ferriswheelpress.com/products/the-carousel-converter-set",
+    "image": "/products/local-preview/ferris-wheel-press/4816979066974/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/4816979066974/1.jpg",
+      "/products/local-preview/ferris-wheel-press/4816979066974/2.jpg"
+    ],
+    "imageAlt": "The Colour Spectrum Swatchbook",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-colour-spectrum-swatchbook",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "6657697251422",
+    "localVariantId": "local-ferris-wheel-press-6657697251422",
+    "category": "Paper",
+    "title": "The Sketchbook A5: Enveloped in Rattan - Midnight",
+    "vendor": "Ferris Wheel Press",
+    "price": 20,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/6657697251422/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6657697251422/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6657697251422/2.jpg"
+    ],
+    "imageAlt": "The Sketchbook A5: Enveloped in Rattan - Midnight",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-sketchbook-a5-enveloped-in-rattan-midnight",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "6657697316958",
+    "localVariantId": "local-ferris-wheel-press-6657697316958",
+    "category": "Paper",
+    "title": "The Sketchbook A5: Enveloped in Rattan - Violet Blue",
+    "vendor": "Ferris Wheel Press",
+    "price": 20,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/6657697316958/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6657697316958/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6657697316958/2.jpg"
+    ],
+    "imageAlt": "The Sketchbook A5: Enveloped in Rattan - Violet Blue",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-sketchbook-a5-enveloped-in-rattan-violet-blue",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "6657697349726",
+    "localVariantId": "local-ferris-wheel-press-6657697349726",
+    "category": "Paper",
+    "title": "The Sketchbook A5: Enveloped in Rattan - Pink",
+    "vendor": "Ferris Wheel Press",
+    "price": 20,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/6657697349726/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6657697349726/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6657697349726/2.jpg"
+    ],
+    "imageAlt": "The Sketchbook A5: Enveloped in Rattan - Pink",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-sketchbook-a5-enveloped-in-rattan-pink",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "6657697480798",
+    "localVariantId": "local-ferris-wheel-press-6657697480798",
+    "category": "Paper",
+    "title": "The Sketchbook A5: Enveloped in Rattan - Teal",
+    "vendor": "Ferris Wheel Press",
+    "price": 20,
+    "currency": "CAD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/ferris-wheel-press/6657697480798/1.jpg",
+    "images": [
+      "/products/local-preview/ferris-wheel-press/6657697480798/1.jpg",
+      "/products/local-preview/ferris-wheel-press/6657697480798/2.jpg"
+    ],
+    "imageAlt": "The Sketchbook A5: Enveloped in Rattan - Teal",
+    "sourceProductUrl": "https://ferriswheelpress.com/products/the-sketchbook-a5-enveloped-in-rattan-teal",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "15191370826092",
+    "localVariantId": "local-atlas-stationers-15191370826092",
+    "category": "Stickers & Stamps",
+    "title": "MU Print-On Sticker 177",
+    "vendor": "MU Lifestyle",
+    "price": 32,
+    "currency": "USD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/atlas-stationers/15191370826092/1.jpg",
+    "images": [
+      "/products/local-preview/atlas-stationers/15191370826092/1.jpg"
+    ],
+    "imageAlt": "MU Print-On Sticker 177",
+    "sourceProductUrl": "https://www.atlasstationers.com/products/mu-pro-sticker-177",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "15191370858860",
+    "localVariantId": "local-atlas-stationers-15191370858860",
+    "category": "Stickers & Stamps",
+    "title": "MU Print-On Sticker 178",
+    "vendor": "MU Lifestyle",
+    "price": 32,
+    "currency": "USD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/atlas-stationers/15191370858860/1.jpg",
+    "images": [
+      "/products/local-preview/atlas-stationers/15191370858860/1.jpg"
+    ],
+    "imageAlt": "MU Print-On Sticker 178",
+    "sourceProductUrl": "https://www.atlasstationers.com/products/mu-pro-sticker-178",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "15191370891628",
+    "localVariantId": "local-atlas-stationers-15191370891628",
+    "category": "Stickers & Stamps",
+    "title": "MU Print-On Sticker 236",
+    "vendor": "MU Lifestyle",
+    "price": 32,
+    "currency": "USD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/atlas-stationers/15191370891628/1.jpg",
+    "images": [
+      "/products/local-preview/atlas-stationers/15191370891628/1.jpg"
+    ],
+    "imageAlt": "MU Print-On Sticker 236",
+    "sourceProductUrl": "https://www.atlasstationers.com/products/mu-pro-sticker-236",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "15191371350380",
+    "localVariantId": "local-atlas-stationers-15191371350380",
+    "category": "Stickers & Stamps",
+    "title": "MU Pop-Up Sticker 004",
+    "vendor": "MU Lifestyle",
+    "price": 32,
+    "currency": "USD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/atlas-stationers/15191371350380/1.jpg",
+    "images": [
+      "/products/local-preview/atlas-stationers/15191371350380/1.jpg"
+    ],
+    "imageAlt": "MU Pop-Up Sticker 004",
+    "sourceProductUrl": "https://www.atlasstationers.com/products/mu-pop-up-sticker-004",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "15191371383148",
+    "localVariantId": "local-atlas-stationers-15191371383148",
+    "category": "Stickers & Stamps",
+    "title": "MU Pop-Up Sticker 006",
+    "vendor": "MU Lifestyle",
+    "price": 32,
+    "currency": "USD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/atlas-stationers/15191371383148/1.jpg",
+    "images": [
+      "/products/local-preview/atlas-stationers/15191371383148/1.jpg"
+    ],
+    "imageAlt": "MU Pop-Up Sticker 006",
+    "sourceProductUrl": "https://www.atlasstationers.com/products/mu-pop-up-sticker-006",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "15191371415916",
+    "localVariantId": "local-atlas-stationers-15191371415916",
+    "category": "Stickers & Stamps",
+    "title": "MU Pop-Up Sticker 007",
+    "vendor": "MU Lifestyle",
+    "price": 32,
+    "currency": "USD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/atlas-stationers/15191371415916/1.jpg",
+    "images": [
+      "/products/local-preview/atlas-stationers/15191371415916/1.jpg",
+      "/products/local-preview/atlas-stationers/15191371415916/2.jpg"
+    ],
+    "imageAlt": "MU Pop-Up Sticker 007",
+    "sourceProductUrl": "https://www.atlasstationers.com/products/mu-pop-up-sticker-007",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "15191381246316",
+    "localVariantId": "local-atlas-stationers-15191381246316",
+    "category": "Stickers & Stamps",
+    "title": "MU Girl Stickers 04",
+    "vendor": "MU Lifestyle",
+    "price": 53,
+    "currency": "USD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/atlas-stationers/15191381246316/1.jpg",
+    "images": [
+      "/products/local-preview/atlas-stationers/15191381246316/1.jpg"
+    ],
+    "imageAlt": "MU Girl Stickers 04",
+    "sourceProductUrl": "https://www.atlasstationers.com/products/mu-girl-stickers-04",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "15191381279084",
+    "localVariantId": "local-atlas-stationers-15191381279084",
+    "category": "Stickers & Stamps",
+    "title": "MU Girl Stickers 05",
+    "vendor": "MU Lifestyle",
+    "price": 53,
+    "currency": "USD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/atlas-stationers/15191381279084/1.jpg",
+    "images": [
+      "/products/local-preview/atlas-stationers/15191381279084/1.jpg"
+    ],
+    "imageAlt": "MU Girl Stickers 05",
+    "sourceProductUrl": "https://www.atlasstationers.com/products/mu-girl-stickers-05",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "15191381311852",
+    "localVariantId": "local-atlas-stationers-15191381311852",
+    "category": "Stickers & Stamps",
+    "title": "MU Girl Stickers 06",
+    "vendor": "MU Lifestyle",
+    "price": 53,
+    "currency": "USD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/atlas-stationers/15191381311852/1.jpg",
+    "images": [
+      "/products/local-preview/atlas-stationers/15191381311852/1.jpg"
+    ],
+    "imageAlt": "MU Girl Stickers 06",
+    "sourceProductUrl": "https://www.atlasstationers.com/products/mu-girl-stickers-06",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "15191381573996",
+    "localVariantId": "local-atlas-stationers-15191381573996",
+    "category": "Stickers & Stamps",
+    "title": "MU Splice Stamp 1009",
+    "vendor": "MU Lifestyle",
+    "price": 32,
+    "currency": "USD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/atlas-stationers/15191381573996/1.jpg",
+    "images": [
+      "/products/local-preview/atlas-stationers/15191381573996/1.jpg"
+    ],
+    "imageAlt": "MU Splice Stamp 1009",
+    "sourceProductUrl": "https://www.atlasstationers.com/products/mu-splice-stamp-1009",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "15191381934444",
+    "localVariantId": "local-atlas-stationers-15191381934444",
+    "category": "Stickers & Stamps",
+    "title": "MU Splice Stamp 1027",
+    "vendor": "MU Lifestyle",
+    "price": 32,
+    "currency": "USD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/atlas-stationers/15191381934444/1.jpg",
+    "images": [
+      "/products/local-preview/atlas-stationers/15191381934444/1.jpg",
+      "/products/local-preview/atlas-stationers/15191381934444/2.jpg"
+    ],
+    "imageAlt": "MU Splice Stamp 1027",
+    "sourceProductUrl": "https://www.atlasstationers.com/products/mu-splice-stamp-1027",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "15191381967212",
+    "localVariantId": "local-atlas-stationers-15191381967212",
+    "category": "Stickers & Stamps",
+    "title": "MU Splice Stamp 1028",
+    "vendor": "MU Lifestyle",
+    "price": 32,
+    "currency": "USD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/atlas-stationers/15191381967212/1.jpg",
+    "images": [
+      "/products/local-preview/atlas-stationers/15191381967212/1.jpg",
+      "/products/local-preview/atlas-stationers/15191381967212/2.jpg"
+    ],
+    "imageAlt": "MU Splice Stamp 1028",
+    "sourceProductUrl": "https://www.atlasstationers.com/products/mu-splice-stamp-1028",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "15191382393196",
+    "localVariantId": "local-atlas-stationers-15191382393196",
+    "category": "Stickers & Stamps",
+    "title": "MU Icon Stamp 2033",
+    "vendor": "MU Lifestyle",
+    "price": 32,
+    "currency": "USD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/atlas-stationers/15191382393196/1.jpg",
+    "images": [
+      "/products/local-preview/atlas-stationers/15191382393196/1.jpg"
+    ],
+    "imageAlt": "MU Icon Stamp 2033",
+    "sourceProductUrl": "https://www.atlasstationers.com/products/mu-icon-stamp-2033",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "15191382983020",
+    "localVariantId": "local-atlas-stationers-15191382983020",
+    "category": "Washi Tape",
+    "title": "MU Shape Tear Washi Tape 001",
+    "vendor": "MU Lifestyle",
+    "price": 98,
+    "currency": "USD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/atlas-stationers/15191382983020/1.jpg",
+    "images": [
+      "/products/local-preview/atlas-stationers/15191382983020/1.jpg",
+      "/products/local-preview/atlas-stationers/15191382983020/2.jpg"
+    ],
+    "imageAlt": "MU Shape Tear Washi Tape 001",
+    "sourceProductUrl": "https://www.atlasstationers.com/products/mu-shape-tear-washi-tape-001",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "15191383015788",
+    "localVariantId": "local-atlas-stationers-15191383015788",
+    "category": "Washi Tape",
+    "title": "MU Shape Tear Washi Tape 002",
+    "vendor": "MU Lifestyle",
+    "price": 98,
+    "currency": "USD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/atlas-stationers/15191383015788/1.jpg",
+    "images": [
+      "/products/local-preview/atlas-stationers/15191383015788/1.jpg",
+      "/products/local-preview/atlas-stationers/15191383015788/2.jpg"
+    ],
+    "imageAlt": "MU Shape Tear Washi Tape 002",
+    "sourceProductUrl": "https://www.atlasstationers.com/products/mu-shape-tear-washi-tape-002",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "15191383048556",
+    "localVariantId": "local-atlas-stationers-15191383048556",
+    "category": "Washi Tape",
+    "title": "MU Shape Tear Washi Tape 003",
+    "vendor": "MU Lifestyle",
+    "price": 98,
+    "currency": "USD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/atlas-stationers/15191383048556/1.jpg",
+    "images": [
+      "/products/local-preview/atlas-stationers/15191383048556/1.jpg",
+      "/products/local-preview/atlas-stationers/15191383048556/2.jpg"
+    ],
+    "imageAlt": "MU Shape Tear Washi Tape 003",
+    "sourceProductUrl": "https://www.atlasstationers.com/products/mu-shape-tear-washi-tape-003",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "15191383114092",
+    "localVariantId": "local-atlas-stationers-15191383114092",
+    "category": "Washi Tape",
+    "title": "MU Shape Tear Washi Tape 004",
+    "vendor": "MU Lifestyle",
+    "price": 98,
+    "currency": "USD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/atlas-stationers/15191383114092/1.jpg",
+    "images": [
+      "/products/local-preview/atlas-stationers/15191383114092/1.jpg",
+      "/products/local-preview/atlas-stationers/15191383114092/2.jpg"
+    ],
+    "imageAlt": "MU Shape Tear Washi Tape 004",
+    "sourceProductUrl": "https://www.atlasstationers.com/products/mu-shape-tear-washi-tape-004",
+    "inventoryLimit": 12,
+    "stockStatus": "in-stock"
+  },
+  {
+    "id": "15191383146860",
+    "localVariantId": "local-atlas-stationers-15191383146860",
+    "category": "Washi Tape",
+    "title": "MU Shape Tear Washi Tape 005",
+    "vendor": "MU Lifestyle",
+    "price": 98,
+    "currency": "USD",
+    "priceKind": "estimated",
+    "image": "/products/local-preview/atlas-stationers/15191383146860/1.jpg",
+    "images": [
+      "/products/local-preview/atlas-stationers/15191383146860/1.jpg",
+      "/products/local-preview/atlas-stationers/15191383146860/2.jpg"
+    ],
+    "imageAlt": "MU Shape Tear Washi Tape 005",
+    "sourceProductUrl": "https://www.atlasstationers.com/products/mu-shape-tear-washi-tape-005",
     "inventoryLimit": 12,
     "stockStatus": "in-stock"
   }
