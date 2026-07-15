@@ -73,6 +73,27 @@ function toPreviewProduct(product) {
   };
 }
 
+async function isContainedRegularFile(revisionDirectory, candidatePath) {
+  const relativeCandidatePath = path.relative(revisionDirectory, candidatePath);
+  if (!relativeCandidatePath || relativeCandidatePath.startsWith(`..${path.sep}`) || path.isAbsolute(relativeCandidatePath)) return false;
+
+  const components = relativeCandidatePath.split(path.sep);
+  let currentPath = revisionDirectory;
+  for (const [index, component] of components.entries()) {
+    currentPath = path.join(currentPath, component);
+    let stat;
+    try {
+      stat = await lstat(currentPath);
+    } catch {
+      return false;
+    }
+    if (stat.isSymbolicLink()) return false;
+    if (index === components.length - 1) return stat.isFile();
+    if (!stat.isDirectory()) return false;
+  }
+  return false;
+}
+
 async function selectedProduct(root, record) {
   const product = record?.candidate?.product;
   const { id, source } = record ?? {};
@@ -99,16 +120,7 @@ async function selectedProduct(root, record) {
 
   const revisionDirectory = path.resolve(root, "data/catalog/candidates", source, id, "revisions");
   const candidatePath = path.resolve(revisionDirectory, image.candidatePath);
-  const relativeCandidatePath = path.relative(revisionDirectory, candidatePath);
-  if (!relativeCandidatePath || relativeCandidatePath.startsWith(`..${path.sep}`) || path.isAbsolute(relativeCandidatePath)) return null;
-
-  let stat;
-  try {
-    stat = await lstat(candidatePath);
-  } catch {
-    return null;
-  }
-  if (!stat.isFile()) return null;
+  if (!await isContainedRegularFile(revisionDirectory, candidatePath)) return null;
 
   const extension = path.extname(candidatePath);
   if (!extension) return null;

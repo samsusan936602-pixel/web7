@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -158,6 +158,45 @@ test("rejects missing source facts, low-resolution, unmatched, and unsafe candid
     const manifestPath = path.join(root, "data/catalog/review-manifest.json");
     await mkdir(path.dirname(manifestPath), { recursive: true });
     await writeFile(manifestPath, JSON.stringify({ records }));
+
+    const result = await generateLocalPreview({
+      root,
+      manifestPath,
+      outputPath: path.join(root, "src/data/catalog.preview.generated.ts"),
+      publicPath: path.join(root, "public/products/local-preview"),
+      cap: 20,
+    });
+
+    assert.deepEqual(result, []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("rejects a candidate whose intermediate media directory is a link", async (t) => {
+  const { generateLocalPreview } = await loadGenerator();
+  assert.equal(typeof generateLocalPreview, "function", "generateLocalPreview must be exported");
+
+  const root = await mkdtemp(path.join(os.tmpdir(), "local-preview-"));
+  try {
+    const item = record({ id: "linked-media" });
+    const revisionDirectory = path.join(root, "data/catalog/candidates", item.source, item.id, "revisions");
+    const outsideDirectory = path.join(root, "outside-media");
+    await mkdir(revisionDirectory, { recursive: true });
+    await mkdir(outsideDirectory, { recursive: true });
+    await writeFile(path.join(outsideDirectory, "linked-media.jpg"), "outside-image");
+    try {
+      await symlink(outsideDirectory, path.join(revisionDirectory, "media"), process.platform === "win32" ? "junction" : "dir");
+    } catch (error) {
+      if (["EACCES", "EPERM", "ENOSYS", "ENOTSUP"].includes(error?.code)) {
+        t.skip(`directory links are unavailable in this runtime (${error.code})`);
+        return;
+      }
+      throw error;
+    }
+    const manifestPath = path.join(root, "data/catalog/review-manifest.json");
+    await mkdir(path.dirname(manifestPath), { recursive: true });
+    await writeFile(manifestPath, JSON.stringify({ records: [item] }));
 
     const result = await generateLocalPreview({
       root,
