@@ -211,3 +211,42 @@ test("rejects a candidate whose intermediate media directory is a link", async (
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test("rejects a candidate whose revisions directory is a link", async (t) => {
+  const { generateLocalPreview } = await loadGenerator();
+  assert.equal(typeof generateLocalPreview, "function", "generateLocalPreview must be exported");
+
+  const root = await mkdtemp(path.join(os.tmpdir(), "local-preview-"));
+  try {
+    const item = record({ id: "linked-revisions" });
+    const candidateDirectory = path.join(root, "data/catalog/candidates", item.source, item.id);
+    const outsideRevisionDirectory = path.join(root, "outside-revisions");
+    await mkdir(candidateDirectory, { recursive: true });
+    await mkdir(path.join(outsideRevisionDirectory, "media"), { recursive: true });
+    await writeFile(path.join(outsideRevisionDirectory, "media", "linked-revisions.jpg"), "outside-image");
+    try {
+      await symlink(outsideRevisionDirectory, path.join(candidateDirectory, "revisions"), process.platform === "win32" ? "junction" : "dir");
+    } catch (error) {
+      if (["EACCES", "EPERM", "ENOSYS", "ENOTSUP"].includes(error?.code)) {
+        t.skip(`directory links are unavailable in this runtime (${error.code})`);
+        return;
+      }
+      throw error;
+    }
+    const manifestPath = path.join(root, "data/catalog/review-manifest.json");
+    await mkdir(path.dirname(manifestPath), { recursive: true });
+    await writeFile(manifestPath, JSON.stringify({ records: [item] }));
+
+    const result = await generateLocalPreview({
+      root,
+      manifestPath,
+      outputPath: path.join(root, "src/data/catalog.preview.generated.ts"),
+      publicPath: path.join(root, "public/products/local-preview"),
+      cap: 20,
+    });
+
+    assert.deepEqual(result, []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
