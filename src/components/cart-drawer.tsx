@@ -46,9 +46,12 @@ export function CartDrawer() {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, closeCart]);
 
-  if (!isOpen) return null;
-
   return (
+    <>
+      <p className="sr-only" aria-live="polite" data-cart-announcement data-announcement-sequence={announcementSequence}>
+        <span key={announcementSequence}>{announcement}</span>
+      </p>
+      {isOpen ? (
     <aside
       ref={drawerRef}
       className="cart-drawer"
@@ -112,10 +115,9 @@ export function CartDrawer() {
         <div><span>Subtotal</span><strong data-currency={currency ?? "USD"}>{formatPrice(subtotal, currency ?? "USD")}</strong></div>
         <Link className="cart-checkout wide" href="/checkout" onClick={closeCart}>Checkout</Link>
       </div> : null}
-      <p className="sr-only" aria-live="polite" data-cart-announcement data-announcement-sequence={announcementSequence}>
-        <span key={announcementSequence}>{announcement}</span>
-      </p>
       </div>
     </aside>
+      ) : null}
+    </>
   );
 }
