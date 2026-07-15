@@ -46,7 +46,7 @@ function shopifyProductPageBinding(pageUrl) {
 
 export function shopifyProductEndpointHtml({ text, pageUrl, contentType }) {
   if (typeof contentType !== "string" ||
-      !/^(?:application\/json|text\/javascript)(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?\s*$/i.test(contentType)) {
+      !/^(?:application\/json|text\/javascript)(?:[ \t]*;[ \t]*charset[ \t]*=[ \t]*(?:utf-8|"utf-8"))?[ \t]*$/i.test(contentType)) {
     throw new Error("Shopify product endpoint Content-Type must be application/json or text/javascript");
   }
   if (typeof text !== "string" || Buffer.byteLength(text, "utf8") > MAX_SHOPIFY_PRODUCT_JSON_BYTES) {

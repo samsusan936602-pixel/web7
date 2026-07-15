@@ -954,6 +954,31 @@ test("Shopify product endpoint evidence is bounded and exactly bound to the requ
   }
 });
 
+test("Shopify product endpoint Content-Type permits only SP and HTAB as optional whitespace", () => {
+  const pageUrl = "https://www.truphaeinc.com/products/test-fountain-pen";
+  const text = JSON.stringify({ id: 930001, handle: "test-fountain-pen", url: "/products/test-fountain-pen", variants: [] });
+  for (const contentType of [
+    "application/json",
+    "Application/Json \t; \tcharset \t= \t\"utf-8\"\t ",
+    "TEXT/JAVASCRIPT\t;\tCHARSET\t=\tUTF-8 \t",
+  ]) {
+    assert.doesNotThrow(() => cliModule.shopifyProductEndpointHtml({ text, pageUrl, contentType }), contentType);
+  }
+  for (const contentType of [
+    "application/json\u00a0",
+    "text/javascript\u2003;charset=utf-8",
+    "application/json\n",
+    "text/javascript\r;charset=utf-8",
+    "application/json\f",
+    "text/javascript\v",
+    "application/json; charset=utf-8; profile=extra",
+    "text/javascript; profile=extra",
+  ]) {
+    assert.throws(() => cliModule.shopifyProductEndpointHtml({ text, pageUrl, contentType }),
+      /content.?type/i, JSON.stringify(contentType));
+  }
+});
+
 function completeParsedProduct() {
   const variant = { id: 101, title: "Fine", sku: "PEN-F", options: { Nib: "Fine" },
     price: 2200, priceScale: "minor", currency: "USD", available: true };
