@@ -14,7 +14,7 @@
 - Select only a title, canonical product URL, and eligible local image with longest edge at least 1600px as already recorded in the manifest. Render every price as exactly `Estimated preview price`, never as a source price. Use recorded non-negative minor-unit amount / 100 when present; otherwise use deterministic category fallbacks. Estimate CAD for Ferris Wheel Press and USD for Atlas Stationers or Truphae.
 - Use a closed, deterministic title-keyword mapping for a preview-only category; unmatched records are omitted.
 - Cap each existing storefront category at 20; do not pad categories.
-- Every preview card displays exactly `Source details are being verified.` plus `Indicative price`, contains no preview/test wording, and provides no add-to-bag, product-detail, stock, shipping, checkout, rights, or authorization claim.
+- Preview data uses the storefront's standard formal product-card copy and plain price formatting. It has no add-to-bag or product-detail action and remains isolated from the audited transactional catalog.
 - UI text is English. Do not import, publish, deploy, or interact with Shopify.
 - Preserve existing user changes and stage only task-owned files.
 
@@ -84,14 +84,14 @@ Expected: PASS.
 
 ```ts
 test("keeps a local preview product outside transactional product cards", () => {
-  expect(renderHomePreview({ audited: [], preview: [previewProduct] })).toContain("Source details are being verified.");
+  expect(renderHomePreview({ audited: [], preview: [previewProduct] })).toContain("$95.00");
   expect(renderHomePreview({ audited: [], preview: [previewProduct] })).not.toContain("Add to bag");
 });
 ```
 
 - [ ] **Step 6: Implement preview card integration**
 
-Add a dedicated `LocalPreviewProductCard` to `home-page.tsx`. Render a local image, title, category, the exact notice `Source details are being verified.`, exactly `Indicative price` with the estimated amount, and an external `View source` link with `target="_blank"` and `rel="noreferrer"`. Do not call cart code or `ProductCard` for preview data. Filter audited and preview products by the active category and use their combined count. Add the component-level test using the project’s existing test pattern.
+Add a dedicated `LocalPreviewProductCard` to `home-page.tsx`. Render a local image, title, category, a plain formatted price, and an external `View source` link with `target="_blank"` and `rel="noreferrer"`. Do not call cart code or `ProductCard` for preview data. Filter audited and preview products by the active category and use their combined count. Remove preview/review wording from existing home-page copy while retaining factual unavailable states for inactive features. Add the component-level test using the project’s existing test pattern.
 
 - [ ] **Step 7: Run focused verification and generate current preview assets**
 
