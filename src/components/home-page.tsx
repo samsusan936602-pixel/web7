@@ -26,7 +26,8 @@ import {
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { categories, products } from "@/data/catalog";
+import { products } from "@/data/catalog";
+import { storefrontCategories } from "@/commerce/catalog/storefront-categories";
 import { previewProducts, type LocalPreviewProduct } from "@/data/catalog.preview.generated";
 import { policies } from "@/data/policies";
 import type { Product, ProductCategory } from "@/commerce/domain/types";
@@ -154,7 +155,7 @@ export function HomePage() {
   const reduceMotion = useReducedMotion();
   const { count: cartCount, isOpen: cartOpen, openCart, addVariant } = useCart();
   const [activeCategory, setActiveCategory] = useState<ProductCategory>(
-    (catalogProducts[0]?.category as ProductCategory | undefined) ?? "Fountain Pens"
+    storefrontCategories[0] ?? "Fountain Pens"
   );
   const [cookieVisible, setCookieVisible] = useState(true);
 
@@ -251,7 +252,7 @@ export function HomePage() {
       </section>
 
       <section className="category-dock" aria-label="Shop categories">
-        {categories.map((category) => {
+        {storefrontCategories.map((category) => {
           const Icon = categoryIcon(category);
           return (
             <button
