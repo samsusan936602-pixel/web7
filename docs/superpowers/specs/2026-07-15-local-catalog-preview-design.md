@@ -10,7 +10,7 @@ Render the already-crawled candidate records in the SLOW PAPER local storefront 
 - Preserve the audited catalog, normalized catalog, strict importer, crawl candidates, review manifest, and Shopify boundary unchanged.
 - Include at most 20 preview records in each existing storefront category. Empty categories stay empty.
 - Determine a preview category only from an explicit, closed title-keyword table. A record without a matching rule is omitted; the category is labelled heuristic in the generated data and UI.
-- Select only candidates with a title, canonical product URL, an eligible cached image at least 1600 pixels on its longest edge, and a recorded non-negative price plus currency. Records with incomplete facts are omitted rather than repaired.
+- Select only candidates with a title, canonical product URL, and an eligible cached image at least 1600 pixels on its longest edge. Preserve a recorded price only when it has a recorded non-negative amount and non-empty currency; otherwise render `Price unavailable`. Records are never repaired or assigned an inferred amount or currency.
 - Copy one selected cached source image per preview record into a generated local public preview directory. The generated dataset references only those local files.
 - Each card says `Local preview — source facts may be incomplete.` It is not linked to a product page, cannot be added to the bag, and makes no stock, shipping, checkout, availability, specifications, authorization, or rights claim.
 - UI copy is English. There is no Shopify import, publication, deployment, GID construction, source recrawl, or batch staging of untracked files.

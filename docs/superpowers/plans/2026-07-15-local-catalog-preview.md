@@ -11,7 +11,7 @@
 ## Global Constraints
 
 - Do not modify `data/catalog/normalized/products.json`, `src/data/catalog.generated.ts`, the strict importer, crawler candidates, or the review manifest.
-- Select only a title, canonical product URL, eligible local image with longest edge at least 1600px, non-negative price, and non-empty currency as already recorded in the manifest.
+- Select only a title, canonical product URL, and eligible local image with longest edge at least 1600px as already recorded in the manifest. Preserve price only with a recorded non-negative amount and non-empty currency; otherwise render exactly `Price unavailable`.
 - Use a closed, deterministic title-keyword mapping for a preview-only category; unmatched records are omitted.
 - Cap each existing storefront category at 20; do not pad categories.
 - Every preview card displays exactly `Local preview — source facts may be incomplete.` and provides no add-to-bag, product-detail, stock, shipping, checkout, rights, or authorization claim.
@@ -72,7 +72,7 @@ export const PREVIEW_CATEGORIES = Object.freeze([
 ]);
 ```
 
-Read the current manifest only. For each record, accept only exact recorded title, source URL, price, currency, and a local `eligible` image whose longest edge is at least 1600. Resolve `candidatePath` inside the record revision directory; reject traversal and missing files. Sort `[category, source, id]`, cap each category, copy one image to `public/products/local-preview/<source>/<id><extension>`, and generate the module. Add `catalog:preview-local` to `package.json`.
+Read the current manifest only. For each record, accept only exact recorded title, source URL, and a local `eligible` image whose longest edge is at least 1600. Preserve a price only when the manifest has a non-negative amount and non-empty currency; otherwise emit null fields and render exactly `Price unavailable`. Resolve `candidatePath` inside the record revision directory; reject traversal and missing files. Sort `[category, source, id]`, cap each category, copy one image to `public/products/local-preview/<source>/<id><extension>`, and generate the module. Add `catalog:preview-local` to `package.json`.
 
 - [ ] **Step 4: Verify GREEN**
 
