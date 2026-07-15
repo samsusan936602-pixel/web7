@@ -10,7 +10,7 @@ Render the already-crawled candidate records in the SLOW PAPER local storefront 
 - Preserve the audited catalog, normalized catalog, strict importer, crawl candidates, review manifest, and Shopify boundary unchanged.
 - Include at most 20 preview records in each existing storefront category. Empty categories stay empty.
 - Determine a preview category only from an explicit, closed title-keyword table. A record without a matching rule is omitted; the category is labelled heuristic in the generated data and UI.
-- Select only candidates with a title, canonical product URL, and an eligible cached image at least 1600 pixels on its longest edge. Preserve a recorded price only when it has a recorded non-negative amount and non-empty currency; otherwise render `Price unavailable`. Records are never repaired or assigned an inferred amount or currency.
+- Select only candidates with a title, canonical product URL, and an eligible cached image at least 1600 pixels on its longest edge. The user approved a non-transactional estimate for the preview: all displayed prices are marked `Estimated preview price`, never presented as a source price. Use a recorded non-negative minor-unit amount divided by 100 when present, otherwise the deterministic category fallback; estimate CAD for Ferris Wheel Press and USD for Atlas Stationers or Truphae. Records are never marked source-price verified.
 - Copy one selected cached source image per preview record into a generated local public preview directory. The generated dataset references only those local files.
 - Each card says `Local preview — source facts may be incomplete.` It is not linked to a product page, cannot be added to the bag, and makes no stock, shipping, checkout, availability, specifications, authorization, or rights claim.
 - UI copy is English. There is no Shopify import, publication, deployment, GID construction, source recrawl, or batch staging of untracked files.
@@ -19,7 +19,7 @@ Render the already-crawled candidate records in the SLOW PAPER local storefront 
 
 `generate-local-preview.mjs` reads the current manifest, applies closed preview category rules and source-fact gates, writes a small TypeScript dataset, and copies the selected local images under `public/products/local-preview/`. The home page reads that dataset alongside the existing audited catalog and displays visually distinct preview cards only in their selected category.
 
-The preview dataset has its own `LocalPreviewProduct` type, preventing incomplete candidates from being coerced into `Product` or entering cart and product-detail code. The strict `import-local` pipeline remains the only path that can produce audited storefront products.
+The preview dataset has its own `LocalPreviewProduct` type, including `priceKind: "estimated"`, preventing incomplete candidates from being coerced into `Product` or entering cart and product-detail code. The strict `import-local` pipeline remains the only path that can produce audited storefront products.
 
 ## Error handling and determinism
 

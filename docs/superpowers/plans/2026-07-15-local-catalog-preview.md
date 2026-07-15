@@ -11,7 +11,7 @@
 ## Global Constraints
 
 - Do not modify `data/catalog/normalized/products.json`, `src/data/catalog.generated.ts`, the strict importer, crawler candidates, or the review manifest.
-- Select only a title, canonical product URL, and eligible local image with longest edge at least 1600px as already recorded in the manifest. Preserve price only with a recorded non-negative amount and non-empty currency; otherwise render exactly `Price unavailable`.
+- Select only a title, canonical product URL, and eligible local image with longest edge at least 1600px as already recorded in the manifest. Render every price as exactly `Estimated preview price`, never as a source price. Use recorded non-negative minor-unit amount / 100 when present; otherwise use deterministic category fallbacks. Estimate CAD for Ferris Wheel Press and USD for Atlas Stationers or Truphae.
 - Use a closed, deterministic title-keyword mapping for a preview-only category; unmatched records are omitted.
 - Cap each existing storefront category at 20; do not pad categories.
 - Every preview card displays exactly `Local preview — source facts may be incomplete.` and provides no add-to-bag, product-detail, stock, shipping, checkout, rights, or authorization claim.
@@ -72,7 +72,7 @@ export const PREVIEW_CATEGORIES = Object.freeze([
 ]);
 ```
 
-Read the current manifest only. For each record, accept only exact recorded title, source URL, and a local `eligible` image whose longest edge is at least 1600. Preserve a price only when the manifest has a non-negative amount and non-empty currency; otherwise emit null fields and render exactly `Price unavailable`. Resolve `candidatePath` inside the record revision directory; reject traversal and missing files. Sort `[category, source, id]`, cap each category, copy one image to `public/products/local-preview/<source>/<id><extension>`, and generate the module. Add `catalog:preview-local` to `package.json`.
+Read the current manifest only. For each record, accept only exact recorded title, source URL, and a local `eligible` image whose longest edge is at least 1600. Emit `priceKind: "estimated"`; use a recorded non-negative minor-unit amount / 100 when present, otherwise use category fallbacks: Fountain Pens 95, Inks 25, Ballpoint & Rollerball Pens 35, Paper 20, Desk Accessories 45, Leather Accessories 55, Refills & Converters 15, Gift Sets 80. Map `ferris-wheel-press` to CAD and `atlas-stationers`/`truphae` to USD. Resolve `candidatePath` inside the record revision directory; reject traversal and missing files. Sort `[category, source, id]`, cap each category, copy one image to `public/products/local-preview/<source>/<id><extension>`, and generate the module. Add `catalog:preview-local` to `package.json`.
 
 - [ ] **Step 4: Verify GREEN**
 
@@ -91,7 +91,7 @@ test("keeps a local preview product outside transactional product cards", () => 
 
 - [ ] **Step 6: Implement preview card integration**
 
-Add a dedicated `LocalPreviewProductCard` to `home-page.tsx`. Render a local image, title, recorded vendor/price, category, the exact preview notice, and an external `View source` link with `target="_blank"` and `rel="noreferrer"`. Do not call cart code or `ProductCard` for preview data. Filter audited and preview products by the active category and use their combined count. Add the component-level test using the project’s existing test pattern.
+Add a dedicated `LocalPreviewProductCard` to `home-page.tsx`. Render a local image, title, preview category, the exact preview notice, exactly `Estimated preview price` with the estimated amount, and an external `View source` link with `target="_blank"` and `rel="noreferrer"`. Do not call cart code or `ProductCard` for preview data. Filter audited and preview products by the active category and use their combined count. Add the component-level test using the project’s existing test pattern.
 
 - [ ] **Step 7: Run focused verification and generate current preview assets**
 
