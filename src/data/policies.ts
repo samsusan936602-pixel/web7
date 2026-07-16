@@ -39,12 +39,12 @@ export const policies: Policy[] = [
     ],
   },
   {
-    slug: "returns", title: "Returns and Refunds", status: previewStatus, lastReviewed,
-    summary: "No active return or refund program applies because this preview does not accept orders.",
+    slug: "returns", title: "Returns and Refunds", status: "7-day returns", lastReviewed,
+    summary: "Unused items may be returned within 7 days of delivery in their original condition.",
     sections: [
-      { heading: "Current status", body: "No purchase can be completed through this preview, so no return window, return address, return authorization process, refund timeline, or refund method is active." },
-      { heading: "Damaged or incorrect goods", body: "A production policy must state how customers report damaged, defective, unsafe, missing, or incorrect goods and which evidence is reasonably required." },
-      { heading: "Before launch", body: "The merchant must approve eligibility, exclusions, statutory cancellation rights, return shipping responsibility, inspection, refund timing, taxes, duties, exchanges, and a working contact route." },
+      { heading: "Seven-day returns", body: "You may request a return within 7 days of delivery for an unused item in its original condition." },
+      { heading: "Before sending an item", body: "Contact the store with your order details before returning an item. Return instructions will be provided after the request is reviewed." },
+      { heading: "Items that cannot be returned", body: "Used, altered, or damaged items are not eligible for return unless they arrived damaged or incorrect." },
     ],
   },
   {
