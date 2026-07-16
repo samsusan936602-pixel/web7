@@ -7,11 +7,8 @@ import {
 } from "motion/react";
 import {
   ArrowRight,
-  CalendarBlank,
   CaretRight,
   Cookie,
-  EnvelopeSimple,
-  Gift,
   MagnifyingGlass,
   Notebook,
   Package,
@@ -27,7 +24,9 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { products } from "@/data/catalog";
+import { siAmericanexpress, siApplepay, siMastercard, siPaypal, siVisa, type SimpleIcon } from "simple-icons";
 import { storefrontCategories } from "@/commerce/catalog/storefront-categories";
+import { getStorefrontProducts } from "@/commerce/catalog/storefront-products";
 import { previewProducts, type LocalPreviewProduct } from "@/data/catalog.preview.generated";
 import { policies } from "@/data/policies";
 import type { Product, ProductCategory } from "@/commerce/domain/types";
@@ -35,7 +34,15 @@ import { formatPrice } from "@/lib/format";
 import { useCart } from "@/commerce/cart/cart-provider";
 import { getProductAddLabel, getProductStatusDataValue, getProductStatusLabel } from "@/commerce/catalog/presentation";
 
-const catalogProducts: Array<Product | LocalPreviewProduct> = [...products, ...previewProducts];
+const catalogProducts = getStorefrontProducts(products, previewProducts);
+
+const paymentMethods: Array<{ label: string; icon: SimpleIcon; color?: string }> = [
+  { label: "Visa", icon: siVisa },
+  { label: "Mastercard", icon: siMastercard },
+  { label: "American Express", icon: siAmericanexpress },
+  { label: "PayPal", icon: siPaypal },
+  { label: "Apple Pay", icon: siApplepay, color: "var(--paper)" },
+];
 
 const categoryCopy: Record<ProductCategory, { heading: string; description: string }> = {
   "Fountain Pens": { heading: "Fountain Pens", description: "Fountain pens and local concepts for the work at hand." },
@@ -53,31 +60,7 @@ const categoryCopy: Record<ProductCategory, { heading: string; description: stri
   "Washi Tape": { heading: "Washi Tape", description: "Decorative tapes for wrapping, journaling, and repair." },
 };
 
-function categoryIcon(category: ProductCategory) {
-  switch (category) {
-    case "Paper":
-      return EnvelopeSimple;
-    case "Leather Accessories":
-      return Notebook;
-    case "Refills & Converters":
-      return CalendarBlank;
-    case "Fountain Pens":
-      return PenNib;
-    case "Inks": return SealCheck;
-    case "Ballpoint & Rollerball Pens": return PenNib;
-    case "Desk Accessories": return Package;
-    case "Gift Sets":
-      return Gift;
-    case "Stickers & Stamps":
-      return SealCheck;
-    case "Washi Tape":
-      return Package;
-  }
-}
-
 export function ProductCard({ product, onAdd }: { product: Product; onAdd: (product: Product) => void }) {
-  const selectedVariant = product.variants?.find((variant) => variant.id === product.defaultVariantId);
-  const optionLabels = selectedVariant ? Object.entries(selectedVariant.options) : [];
   const soldOut = product.catalogStatus !== "local-concept" && product.stockStatus === "sold-out";
   const productHref = `/products/${product.handle}`;
 
@@ -87,27 +70,16 @@ export function ProductCard({ product, onAdd }: { product: Product; onAdd: (prod
         <Image src={product.image} alt={product.imageAlt} fill sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 25vw" />
         <span className="stock-chip">{getProductStatusLabel(product)}</span>
       </Link>
-      <div className="product-title-row">
-        <p>{product.category}</p>
-        <h3><Link className="product-title-link" href={productHref}>{product.title}</Link></h3>
+      <div className="product-card-content">
+        <div className="product-title-row">
+          <p>{product.category}</p>
+          <h3><Link className="product-title-link" href={productHref}>{product.title}</Link></h3>
+        </div>
+        <div className="product-price-row">
+          <strong>{formatPrice(product.price, product.currency)}</strong>
+          {product.compareAtPrice ? <del>{formatPrice(product.compareAtPrice, product.currency)}</del> : null}
+        </div>
       </div>
-      <div className="product-price-row">
-        <strong>{formatPrice(product.price, product.currency)}</strong>
-        {product.compareAtPrice ? <del>{formatPrice(product.compareAtPrice, product.currency)}</del> : null}
-      </div>
-      <p className="product-description">{product.description}</p>
-      <dl
-        className="product-options"
-        aria-label={optionLabels.length ? `${product.title} options` : undefined}
-        aria-hidden={optionLabels.length ? undefined : true}
-      >
-          {optionLabels.map(([name, value]) => (
-            <div key={name}>
-              <dt>{name}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-      </dl>
       <button className="add-button" disabled={soldOut} onClick={() => onAdd(product)}>
         <Plus size={17} weight="bold" />
         {getProductAddLabel(product)}
@@ -131,13 +103,15 @@ export function LocalPreviewProductCard({ product }: { product: LocalPreviewProd
         <Image src={product.image} alt={product.imageAlt} fill sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 25vw" />
         <span className="stock-chip">{product.stockStatus === "low-stock" ? "Low stock" : "In stock"}</span>
       </Link>
-      <div className="product-title-row">
-        <p>{product.category}</p>
-        <h3><Link className="product-title-link" href={productHref}>{product.title}</Link></h3>
-      </div>
-      <p className="product-description">{product.vendor}</p>
-      <div className="product-price-row">
-        <strong>{formatPrice(product.price, product.currency)}</strong>
+      <div className="product-card-content">
+        <div className="product-title-row">
+          <p>{product.category}</p>
+          <h3><Link className="product-title-link" href={productHref}>{product.title}</Link></h3>
+        </div>
+        <p className="product-maker">{product.vendor}</p>
+        <div className="product-price-row">
+          <strong>{formatPrice(product.price, product.currency)}</strong>
+        </div>
       </div>
       <button className="add-button" type="button" onClick={addToBag}>
         <Plus size={17} weight="bold" />
@@ -253,7 +227,6 @@ export function HomePage() {
 
       <section className="category-dock" aria-label="Shop categories">
         {storefrontCategories.map((category) => {
-          const Icon = categoryIcon(category);
           return (
             <button
               key={category}
@@ -262,7 +235,6 @@ export function HomePage() {
               onClick={() => setActiveCategory(category)}
               onFocus={revealCategory}
             >
-              <Icon size={22} weight="regular" />
               <span>{category}</span>
             </button>
           );
@@ -379,7 +351,7 @@ export function HomePage() {
         <div>
           <Truck size={26} weight="regular" />
           <h3>Honest store status</h3>
-          <p>Shipping, checkout, payment, and support are unavailable.</p>
+          <p>Browser-local order records only. Payment, shipping, and support are unavailable.</p>
         </div>
         <div>
           <Package size={26} weight="regular" />
@@ -400,6 +372,10 @@ export function HomePage() {
         </div>
       </motion.section>
 
+      <section className="footer-assurance" aria-label="Returns policy">
+        <span aria-hidden="true">•</span> 7-day returns
+      </section>
+
       <footer className="site-footer" id="policies">
         <div>
           <a className="brand-mark footer-brand" href="#top" aria-label="SLOW PAPER home">
@@ -411,7 +387,7 @@ export function HomePage() {
         <div className="footer-status">
           <p className="footer-heading">Store status</p>
           <p>Storefront information</p>
-          <p>No checkout, payment, shipping, newsletter, or customer support is active.</p>
+          <p>Browser-local order records are available. Payment, shipping, newsletter, and customer support are unavailable.</p>
         </div>
         <div className="footer-links" aria-label="Customer care policies">
           <p className="footer-heading">Customer care</p>
@@ -426,6 +402,20 @@ export function HomePage() {
           ))}
         </div>
       </footer>
+
+      <section className="payment-panel" aria-labelledby="payment-methods-heading">
+        <div>
+          <h2 id="payment-methods-heading">Payment methods</h2>
+          <p>Payment options will be enabled when checkout goes live.</p>
+        </div>
+        <ul className="payment-icons" aria-label="Payment method marks">
+          {paymentMethods.map(({ label, icon, color }) => (
+            <li className="payment-icon" key={label} aria-label={label} role="img" style={{ color: color ?? `#${icon.hex}` }}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon.path} /></svg>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <AnimatePresence>
         {cookieVisible && !cartOpen ? (

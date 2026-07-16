@@ -972,10 +972,34 @@ a:focus-visible {
   color: var(--paper);
 }
 
+.footer-assurance,
+.payment-panel {
+  width: min(1240px, calc(100% - 36px));
+  margin-inline: auto;
+}
+
+.footer-assurance {
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.footer-assurance span {
+  margin-right: 8px;
+  color: var(--oxblood-bright);
+}
+
 .payment-panel {
   display: grid;
-  gap: 18px;
-  justify-items: start;
+  grid-template-columns: minmax(220px, 0.7fr) minmax(0, 1.3fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+  padding: 30px 0 72px;
+  border-top: 1px solid var(--line);
 }
 
 .payment-panel h2 {
@@ -987,19 +1011,34 @@ a:focus-visible {
   text-transform: uppercase;
 }
 
+.payment-panel > div {
+  display: grid;
+  gap: 8px;
+}
+
+.payment-panel p {
+  margin: 0;
+  color: rgba(239, 229, 210, 0.66);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
 .payment-icons {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
-  max-width: 238px;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .payment-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 114px;
-  height: 50px;
+  width: auto;
+  min-height: 54px;
   border: 1px solid rgba(239, 229, 210, 0.18);
   border-radius: 8px;
   color: var(--paper);
@@ -1010,12 +1049,6 @@ a:focus-visible {
   width: 62px;
   max-height: 25px;
   fill: currentColor;
-}
-
-.payment-icon:nth-child(2) svg,
-.payment-icon:nth-child(3) svg,
-.payment-icon:nth-child(5) svg {
-  width: 78px;
 }
 
 .company-authorization {
@@ -1275,6 +1308,9 @@ a:focus-visible {
   .checkout-layout { grid-template-columns: 1fr; }
   .checkout-fields-two-up { grid-template-columns: 1fr; }
   .checkout-summary { order: -1; }
+
+  .payment-panel { grid-template-columns: 1fr; }
+  .payment-icons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .cookie-banner {
