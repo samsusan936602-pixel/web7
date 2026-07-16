@@ -48,7 +48,17 @@ test("the local product detail shows a gallery and factual fields with one defau
   assert.match(component, /Add to bag/);
 });
 
-test("the local product detail never renders source links, descriptions, or preview wording", async () => {
+test("the local product detail renders local copy and verified detail rows", async () => {
+  const component = await sourceAt(componentPath);
+
+  assert.match(component, /getLocalProductDetailCopy\(product\)/);
+  assert.match(component, /localProductCopy\.description/);
+  assert.match(component, /localProductCopy\.details\.map/);
+  assert.match(component, /detail\.label/);
+  assert.match(component, /detail\.value/);
+});
+
+test("the local product detail never renders source links or prohibited wording", async () => {
   const route = await sourceAt(routePath);
   const component = await sourceAt(componentPath);
 

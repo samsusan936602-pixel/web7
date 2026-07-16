@@ -3,12 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
+import { getLocalProductDetailCopy } from "@/commerce/catalog/local-product-detail-copy";
 import type { LocalPreviewProduct } from "@/data/catalog.preview.generated";
 import { useCart } from "@/commerce/cart/cart-provider";
 import { formatPrice } from "@/lib/format";
 
 export function LocalProductDetail({ product }: { product: LocalPreviewProduct }) {
   const { count, openCart, addVariant } = useCart();
+  const localProductCopy = getLocalProductDetailCopy(product);
   const images = product.images.length ? product.images : [product.image];
   const [imageIndex, setImageIndex] = useState(0);
   const thumbnailRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -83,6 +85,7 @@ export function LocalProductDetail({ product }: { product: LocalPreviewProduct }
           <p className="product-eyebrow">{product.vendor}</p>
           <h1>{product.title}</h1>
           <p className="product-detail-price" data-currency={product.currency}>{formatPrice(product.price, product.currency)}</p>
+          <p className="product-detail-description">{localProductCopy.description}</p>
 
           <div className="product-status" aria-label="Product availability and order limit">
             <p className="variant-available">{product.stockStatus === "low-stock" ? "Few left" : "In stock"}</p>
@@ -97,11 +100,15 @@ export function LocalProductDetail({ product }: { product: LocalPreviewProduct }
             Add to bag
           </button>
 
-          <section className="product-source-facts">
-            <h2>Details</h2>
+          <section className="product-local-details" aria-labelledby="product-details-heading">
+            <h2 id="product-details-heading">Details</h2>
             <dl>
-              <div><dt>Category</dt><dd>{product.category}</dd></div>
-              <div><dt>Maker</dt><dd>{product.vendor}</dd></div>
+              {localProductCopy.details.map((detail) => (
+                <div key={detail.label}>
+                  <dt>{detail.label}</dt>
+                  <dd>{detail.value}</dd>
+                </div>
+              ))}
             </dl>
           </section>
         </article>
