@@ -82,7 +82,7 @@ test("local detail copy has a minimal fallback for an unexpected category", () =
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `node --test tests/unit/local-product-detail-copy.test.ts`
+Run: `node --experimental-strip-types --test tests/unit/local-product-detail-copy.test.ts`
 
 Expected: FAIL because `local-product-detail-copy` does not exist.
 
@@ -125,7 +125,7 @@ export function getLocalProductDetailCopy(product: LocalPreviewProduct): LocalPr
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `node --test tests/unit/local-product-detail-copy.test.ts`
+Run: `node --experimental-strip-types --test tests/unit/local-product-detail-copy.test.ts`
 
 Expected: PASS with 3 passing tests.
 
@@ -176,7 +176,7 @@ test("the local product detail never renders sources, supplier data, or prohibit
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `node --test tests/unit/local-product-detail.test.ts`
+Run: `node --experimental-strip-types --test tests/unit/local-product-detail.test.ts`
 
 Expected: FAIL because the component does not consume or render `getLocalProductDetailCopy`.
 
@@ -229,7 +229,7 @@ Add focused CSS alongside existing `.product-facts` and `.product-source-facts` 
 
 - [ ] **Step 4: Run focused tests to verify they pass**
 
-Run: `node --test tests/unit/local-product-detail-copy.test.ts tests/unit/local-product-detail.test.ts`
+Run: `node --experimental-strip-types --test tests/unit/local-product-detail-copy.test.ts tests/unit/local-product-detail.test.ts`
 
 Expected: PASS with all local copy and local detail tests passing.
 
