@@ -57,3 +57,12 @@ final result: passed
 - The added English introduction sits between price and availability with a measured reading width; the six-row detail list is visually separate, easy to scan, and remains aligned with the existing gallery and bag action.
 - Verified factual rows: category, maker, image views, availability, order limit, and one default selection. No source URL, source link, supplier identifier, or externally loaded description is visible.
 - Also rendered `/` and `/checkout` as `output/playwright/local-copy-home.png` and `output/playwright/local-copy-checkout.png`; both routes remain visually intact.
+
+**Footer Payments and Seven-Day Returns — 2026-07-16**
+
+- Reference: the provided payment-method rail screenshot with five evenly sized marks and a compact label block.
+- Desktop evidence: `output/playwright/footer-assurance-qa.png` and `output/playwright/footer-payments-desktop-qa.png` at 1440px. The new assurance line is compact and clearly reads `7-day returns`; the payment panel uses a restrained divider, warm-paper type, and five evenly aligned, outlined marks.
+- Mobile evidence: `output/playwright/footer-payments-mobile-qa.png` at 390px. The explanatory text stays readable and the five marks wrap into two columns without clipping or horizontal scrolling.
+- Route evidence: `/`, `/products/local/ferris-wheel-press/6657698791518/`, and `/checkout` were rendered as `output/playwright/footer-payments-home.png`, `output/playwright/footer-payments-local-detail.png`, and `output/playwright/footer-payments-checkout.png`.
+- The local-storage notice was removed only from the isolated footer QA browser session. Product behaviour and checkout remain unchanged; the payment marks are non-interactive and do not imply a connected payment service.
+- Result: no actionable P0, P1, or P2 visual discrepancy. The dark footer preserves SLOW PAPER's existing visual system while adopting the reference's calm, ordered payment-mark rhythm.
