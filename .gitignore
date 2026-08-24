@@ -9,3 +9,9 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Local planning and generated artifacts
+.zcode/
+docs/superpowers/
+test-results/
+tsconfig.tsbuildinfo
