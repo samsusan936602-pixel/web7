@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
+    // next/image optimization requires a running server; disable for static export.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",

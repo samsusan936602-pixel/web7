@@ -1,27 +1,12 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/commerce/cart/cart-provider";
-
-const display = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display",
-  display: "swap"
-});
-
-const sans = Manrope({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-sans",
-  display: "swap"
-});
 
 export const metadata: Metadata = {
   title: "SLOW PAPER | Stationery for letters, journals and everyday notes",
   description:
     "Premium stationery, pen-pal kits, journals, planners, pens, seals, and paper goods for slow correspondence.",
-  metadataBase: new URL("https://slow-paper.example"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://cobrfortex.com"),
   openGraph: {
     title: "SLOW PAPER",
     description: "Stationery for letters, journals and everyday notes.",
@@ -43,7 +28,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${display.variable} ${sans.variable}`}><CartProvider>{children}</CartProvider></body>
+      <body
+        style={
+          {
+            "--font-display": "Georgia, 'Times New Roman', serif",
+            "--font-sans": "Inter, system-ui, sans-serif"
+          } as React.CSSProperties
+        }
+      >
+        <CartProvider>{children}</CartProvider>
+      </body>
     </html>
   );
 }

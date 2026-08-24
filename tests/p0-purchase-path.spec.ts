@@ -85,6 +85,14 @@ test("newsletter and footer expose no unsupported transaction or authorization c
   await expect(page.getByText(/ADVANINCH ONE|All Rights Reserved/)).toHaveCount(0);
 });
 
+test("footer exposes the support email as a direct contact link", async ({ page }) => {
+  const footer = page.locator(".site-footer");
+  const supportLink = footer.getByRole("link", { name: "support@cobrfortex.com", exact: true });
+
+  await expect(supportLink).toBeVisible();
+  await expect(supportLink).toHaveAttribute("href", "mailto:support@cobrfortex.com");
+});
+
 test("the shopping bag is an accessible persistent variant-aware local preview", async ({ page }) => {
   const bagTrigger = page.getByRole("button", { name: "Open shopping bag" });
   await expect(bagTrigger).toContainText("0");

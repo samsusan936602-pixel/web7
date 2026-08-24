@@ -859,6 +859,34 @@ a:focus-visible {
   color: var(--paper);
 }
 
+.footer-contact {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+.footer-contact h2 {
+  margin: 0;
+  color: var(--moon);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.footer-contact a {
+  color: var(--paper);
+  font-size: 14px;
+  text-decoration: underline;
+  text-decoration-color: rgba(239, 229, 210, 0.42);
+  text-underline-offset: 4px;
+}
+
+.footer-contact a:hover,
+.footer-contact a:focus-visible {
+  color: var(--moon);
+}
+
 .payment-panel {
   display: grid;
   gap: 18px;

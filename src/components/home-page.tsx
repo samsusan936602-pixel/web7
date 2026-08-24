@@ -388,6 +388,11 @@ export function HomePage() {
             </Link>
           ))}
         </div>
+        <div className="footer-contact">
+          <h2>Support</h2>
+          <p>Questions about an order or the store?</p>
+          <a href="mailto:support@cobrfortex.com">support@cobrfortex.com</a>
+        </div>
       </footer>
 
       <AnimatePresence>
