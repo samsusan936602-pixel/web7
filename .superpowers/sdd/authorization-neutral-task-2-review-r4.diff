@@ -1,0 +1,672 @@
+# Review package round 4
+
+Base: 318171da8f9489d2b0cc76b2e027f6d86cedcc9e
+Head: c6597a2911b5600a44c67c4aa54e406e8932ed0f
+
+c6597a2 fix: order candidate retry revisions
+2238c2f fix: preserve partial media evidence
+f959a07 fix: secure candidate media acquisition
+c77eefc feat: collect authorization neutral image evidence
+ .../crawler/adapters/ferris-wheel-press.mjs        |   4 +-
+ scripts/catalog/crawler/candidate-store.mjs        |  14 +-
+ scripts/catalog/crawler/cli.mjs                    |  94 +++++++--
+ scripts/catalog/crawler/cli.test.mjs               | 213 +++++++++++++++++++--
+ 4 files changed, 296 insertions(+), 29 deletions(-)
+diff --git a/scripts/catalog/crawler/adapters/ferris-wheel-press.mjs b/scripts/catalog/crawler/adapters/ferris-wheel-press.mjs
+index 1354e7e..3c64dc3 100644
+--- a/scripts/catalog/crawler/adapters/ferris-wheel-press.mjs
++++ b/scripts/catalog/crawler/adapters/ferris-wheel-press.mjs
+@@ -51,46 +51,48 @@ export function classifyFerrisProduct(evidence = {}) {
+ 
+ function unresolved(generic) {
+   return generic.warnings.some(({ code }) => code === 'conflicting-evidence' || code === 'invalid-option-matrix'
+     || code.includes('limit') || code.includes('truncated') || code === 'html-too-large');
+ }
+ 
+ export function parseFerrisWheelPressProduct({ html, pageUrl, retrievedAt }) {
+   const genericEvidence = extractGenericProduct(html, pageUrl);
+   const productType = genericEvidence.fields.productType;
+   const productId = genericEvidence.fields.supplierProductId;
++  const hasUnresolvedEvidence = unresolved(genericEvidence);
+   let decision = classifyFerrisProduct({
+     productType,
+     title: genericEvidence.fields.title,
+     vendor: genericEvidence.fields.vendor,
+     tags: genericEvidence.fields.tags,
+     url: pageUrl
+   });
+-  if (unresolved(genericEvidence) || !genericEvidence.fields.title || !productId) {
++  if (hasUnresolvedEvidence || !genericEvidence.fields.title || !productId) {
+     decision = {
+       status: 'needs-input', category: null, sourceType: productType,
+       reason: 'unresolved-generic-evidence', observations: decision.observations
+     };
+   }
+   const variants = genericEvidence.variants.map((variant) => ({
+     id: variant.id,
+     title: variant.title,
+     sku: variant.sku,
+     options: { ...variant.options },
+     price: variant.price,
+     priceScale: variant.priceScale,
+     currency: variant.currency,
+     available: variant.available
+   }));
+   return {
+     status: decision.status,
+     category: decision.category,
++    mediaEligible: Boolean(decision.category && !hasUnresolvedEvidence && genericEvidence.fields.title && productId && genericEvidence.images.length > 0),
+     decision,
+     supplier: { name: 'Ferris Wheel Press', productId },
+     source: { url: pageUrl, retrievedAt },
+     product: {
+       title: genericEvidence.fields.title,
+       description: genericEvidence.fields.description,
+       sku: genericEvidence.fields.sku,
+       price: genericEvidence.fields.price,
+       priceScale: genericEvidence.fields.priceScale,
+       currency: genericEvidence.fields.currency,
+diff --git a/scripts/catalog/crawler/candidate-store.mjs b/scripts/catalog/crawler/candidate-store.mjs
+index 72e33b9..de6fa1e 100644
+--- a/scripts/catalog/crawler/candidate-store.mjs
++++ b/scripts/catalog/crawler/candidate-store.mjs
+@@ -1,15 +1,25 @@
+ import { createHash, randomUUID } from "node:crypto";
+ import { link, lstat, mkdir, open, readdir, realpath, rm } from "node:fs/promises";
+ import path from "node:path";
+ 
+ const SAFE_ID = /^(?!\.\.?$)[^<>:"/\\|?*\u0000-\u001f]{1,128}$/u;
++const RESERVED_ID = /^(?:con|prn|aux|nul|clock\$|com[1-9]|lpt[1-9])(?:\.|$)/iu;
++
++export function assertSafeCandidateIdentity(source, id) {
++  for (const [name, value] of [["source", source], ["id", id]]) {
++    if (typeof value !== "string" || !SAFE_ID.test(value) || /[. ]$/u.test(value) || RESERVED_ID.test(value)) {
++      throw new TypeError(`candidate ${name} must be a safe path identifier`);
++    }
++  }
++  return { source, id };
++}
+ 
+ export function compareCodeUnits(left, right) {
+   return left < right ? -1 : left > right ? 1 : 0;
+ }
+ 
+ function assertJson(value, seen = new Set()) {
+   if (value === null || typeof value === "string" || typeof value === "boolean") return;
+   if (typeof value === "number") {
+     if (!Number.isFinite(value)) throw new TypeError("candidate contains an unsupported JSON number");
+     return;
+@@ -110,21 +120,21 @@ async function readVerifiedFile(file, root) {
+       throw new Error(`candidate revision changed or became a symbolic link/reparse entry: ${file}`);
+     const containedAgain = await realpath(file);
+     assertContained(resolvedRoot, containedAgain);
+     return await handle.readFile("utf8");
+   } finally { await handle.close(); }
+ }
+ 
+ export async function writeCandidateRevision(candidate, root) {
+   if (!candidate || typeof candidate !== "object") throw new TypeError("candidate must be an object");
+   const { source, id } = candidate;
+-  if (!SAFE_ID.test(source ?? "") || !SAFE_ID.test(id ?? "")) throw new TypeError("candidate source and id must be safe path identifiers");
++  assertSafeCandidateIdentity(source, id);
+   const resolvedRoot = path.resolve(root);
+   await rejectLinks(resolvedRoot);
+   const bytes = canonicalJson(candidate);
+   const revision = createHash("sha256").update(bytes).digest("hex");
+   const candidateDir = path.join(resolvedRoot, source, id);
+   const revisionsDir = path.join(candidateDir, "revisions");
+   await mkdir(revisionsDir, { recursive: true });
+   await rejectLinks(revisionsDir);
+   const revisionPath = path.join(revisionsDir, `${revision}.json`);
+   const created = await atomicPublish(revisionPath, bytes);
+@@ -136,21 +146,21 @@ export async function writeCandidateRevision(candidate, root) {
+ }
+ 
+ function validTimestamp(candidate) {
+   const value = candidate.sourceRevisionTimestamp;
+   if (typeof value !== "string") return null;
+   const milliseconds = Date.parse(value);
+   return Number.isFinite(milliseconds) && new Date(milliseconds).toISOString() === value ? milliseconds : null;
+ }
+ 
+ export async function readCurrentCandidate(source, id, root) {
+-  if (!SAFE_ID.test(source ?? "") || !SAFE_ID.test(id ?? "")) throw new TypeError("candidate source and id must be safe path identifiers");
++  assertSafeCandidateIdentity(source, id);
+   const revisionsDir = path.join(path.resolve(root), source, id, "revisions");
+   await rejectLinks(revisionsDir);
+   let names;
+   try { names = await readdir(revisionsDir); } catch (error) { if (error.code === "ENOENT") throw new Error(`no candidate revisions for ${source}/${id}`); throw error; }
+   const verified = [];
+   for (const name of names.sort(compareCodeUnits)) {
+     if (!/^[a-f0-9]{64}\.json$/.test(name)) continue;
+     const file = path.join(revisionsDir, name);
+     const bytes = await readVerifiedFile(file, path.resolve(root));
+     const expected = name.slice(0, -5);
+diff --git a/scripts/catalog/crawler/cli.mjs b/scripts/catalog/crawler/cli.mjs
+index b26d56a..c37602b 100644
+--- a/scripts/catalog/crawler/cli.mjs
++++ b/scripts/catalog/crawler/cli.mjs
+@@ -1,20 +1,21 @@
+ #!/usr/bin/env node
+ import { pathToFileURL } from "node:url";
+ import path from "node:path";
+ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+ import { createSourcePolicySnapshot, loadSourceRegistry } from "./source-registry.mjs";
+ import { isRobotsAllowed } from "./robots.mjs";
+ import { createFetcher } from "./fetcher.mjs";
+ import { discoverProductUrls } from "./discover.mjs";
+ import { parseFerrisWheelPressProduct } from "./adapters/ferris-wheel-press.mjs";
+-import { readCurrentCandidate, writeCandidateRevision, canonicalJson } from "./candidate-store.mjs";
++import { downloadCandidateImage } from "./media.mjs";
++import { assertSafeCandidateIdentity, readCurrentCandidate, writeCandidateRevision, canonicalJson } from "./candidate-store.mjs";
+ import { buildReviewManifest } from "./review.mjs";
+ import { importApprovedCandidates } from "./import-local.mjs";
+ import { validateCatalog } from "../validate-catalog.mjs";
+ import { validateImageManifest } from "../validate-images.mjs";
+ import { buildStorefrontProducts, renderStorefrontModule } from "../generate-storefront.mjs";
+ 
+ const SOURCE_NAMES = new Set(["ferris-wheel-press"]);
+ 
+ function clean(message) {
+   return String(message).replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim();
+@@ -81,28 +82,42 @@ export async function orchestrateCrawl({ sourceName, deps }) {
+   checkpoint.failures = Array.isArray(checkpoint.failures) ? checkpoint.failures : [];
+   const urls = [...new Set(await deps.discover({ checkpoint }))].sort();
+   const completed = new Set(checkpoint.completed);
+   const records = [];
+   let blocked = 0;
+   for (const url of urls) {
+     if (completed.has(url)) continue;
+     try {
+       const html = await deps.fetchProduct(url);
+       const parsed = await deps.parseProduct(html, url);
++      assertSafeCandidateIdentity(sourceName, parsed.id);
+       const media = [];
+-      if (parsed.status === "reviewable") {
+-        for (const image of parsed.images ?? []) {
+-          const sourceUrl = typeof image === "string" ? image : image?.url;
+-          media.push(await deps.downloadMedia(image, parsed.id, {
+-            productUrl: url, imageEvidence: { productUrl: url, sourceUrl }
+-          }));
++      try {
++        if (parsed.mediaEligible === true) {
++          for (const image of parsed.images ?? []) {
++            const sourceUrl = typeof image === "string" ? image : image?.url;
++            media.push(await deps.downloadMedia(image, parsed.id, {
++              productUrl: url, imageEvidence: { productUrl: url, sourceUrl }
++            }));
++          }
++        }
++      } catch (error) {
++        if (media.length > 0) {
++          const partialParsed = { ...parsed, status: "needs-input",
++            reasons: [...new Set([...(parsed.reasons ?? []), "media-acquisition-failed"])] };
++          const built = await deps.buildCandidate({ parsed: partialParsed, media, url, sourceName });
++          const candidate = { ...built, status: "needs-input",
++            reasons: [...new Set([...(built.reasons ?? []), "media-acquisition-failed"])] };
++          const revision = await deps.writeRevision(candidate);
++          records.push({ candidate, ...revision });
+         }
++        throw error;
+       }
+       const candidate = await deps.buildCandidate({ parsed, media, url, sourceName });
+       const revision = await deps.writeRevision(candidate);
+       records.push({ candidate, ...revision });
+       if (candidate.status === "blocked") blocked++;
+       completed.add(url);
+       checkpoint.completed = [...completed].sort();
+       checkpoint.failures = checkpoint.failures.filter((failure) => failure.url !== url);
+     } catch (error) {
+       checkpoint.failures = checkpoint.failures.filter((failure) => failure.url !== url);
+@@ -112,20 +127,25 @@ export async function orchestrateCrawl({ sourceName, deps }) {
+     await deps.saveCheckpoint(checkpoint, sourceName);
+   }
+   const summary = await deps.writeManifest(records);
+   return { discovered: urls.length, written: records.length, blocked, failed: checkpoint.failures.length, summary };
+ }
+ 
+ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(?:([A-Za-z]:))/, "$1")), "../../..");
+ const USER_AGENT = "SlowPaperCatalogCrawler/1.0";
+ 
+ export function buildCandidateArtifact({ parsed, media, url, sourceName, sourcePolicy }) {
++  const sourceRevisionTimestamp = parsed.source?.retrievedAt;
++  const sourceMilliseconds = typeof sourceRevisionTimestamp === "string" ? Date.parse(sourceRevisionTimestamp) : NaN;
++  if (!Number.isFinite(sourceMilliseconds) || new Date(sourceMilliseconds).toISOString() !== sourceRevisionTimestamp) {
++    throw new TypeError("candidate source retrieval time must be a canonical ISO timestamp");
++  }
+   const generic = parsed.genericEvidence?.evidence ?? {};
+   const variants = (parsed.product?.variants ?? []).map((variant) => ({
+     supplierVariantId: variant.id, title: variant.title, supplierSku: variant.sku,
+     options: structuredClone(variant.options), price: variant.price, priceScale: variant.priceScale,
+     currency: variant.currency, available: variant.available
+   }));
+   const specifications = structuredClone(parsed.product?.specifications ?? []);
+   const images = (media ?? []).map((image) => structuredClone(image));
+   const evidence = [];
+   const productId = parsed.supplier?.productId;
+@@ -136,36 +156,60 @@ export function buildCandidateArtifact({ parsed, media, url, sourceName, sourceP
+   if ((generic.title ?? []).some(({ value }) => value === title)) {
+     evidence.push({ field: "title", url, value: title, provenance: structuredClone(generic.title) });
+   }
+   if (variants.length > 0 && (generic.options ?? []).length > 0 && (generic.variants ?? []).length >= variants.length) {
+     evidence.push({ field: "options", url, value: variants.map(({ options }) => structuredClone(options)), provenance: structuredClone(generic.options) });
+     evidence.push({ field: "variants", url, value: structuredClone(variants), provenance: structuredClone(generic.variants) });
+   }
+   if (specifications.length > 0 && Array.isArray(parsed.specificationEvidence) && parsed.specificationEvidence.length > 0) {
+     evidence.push({ field: "specifications", url, value: structuredClone(specifications), provenance: structuredClone(parsed.specificationEvidence) });
+   }
++  const canonicalRightsReference = (image) => {
++    if (typeof image.rightsReferenceUrl !== "string") return null;
++    try {
++      const canonical = new URL(image.rightsReferenceUrl).href;
++      return canonical === image.rightsReferenceUrl && canonical !== image.sourceUrl && canonical !== url ? canonical : null;
++    } catch { return null; }
++  };
+   for (const image of images) {
+     if (typeof image.sourceUrl === "string") evidence.push({ field: "image", productUrl: url, url: image.sourceUrl });
+-    if (typeof image.rightsBasis === "string" && typeof image.rightsReferenceUrl === "string") {
+-      evidence.push({ field: "rights", url: image.sourceUrl, basis: image.rightsBasis, referenceUrl: image.rightsReferenceUrl });
++    const rightsReferenceUrl = canonicalRightsReference(image);
++    if (image.rightsBasis !== "unverified" && rightsReferenceUrl) {
++      evidence.push({ field: "rights", url: image.sourceUrl, basis: image.rightsBasis, referenceUrl: rightsReferenceUrl });
+     }
+   }
+   const required = ["identity", "title", "options", "variants", "specifications"];
+   const missing = required.filter((field) => !evidence.some((item) => item.field === field));
+-  if (images.length === 0) missing.push("media", "rights");
+-  else if (images.some((image) => !image.rightsBasis || !image.rightsReferenceUrl)) missing.push("rights");
++  const reviewed = images.every((image) =>
++    image.status === "eligible" &&
++    image.visualReview === "passed" &&
++    image.semanticMatch === "exact-product" &&
++    image.watermark === false &&
++    typeof image.reviewer === "string" && image.reviewer.trim() &&
++    Number.isFinite(Date.parse(image.reviewedAt)) &&
++    typeof image.reviewReason === "string" && image.reviewReason.trim()
++  );
++  if (images.length === 0) missing.push("media");
++  else if (!reviewed) missing.push("image-review");
++  const supportedRights = new Set(["unverified", "supplier-authorized", "manufacturer-authorized", "licensed-library", "merchant-owned"]);
++  const invalidRights = images.some((image) =>
++    !supportedRights.has(image.rightsBasis) ||
++    (image.rightsBasis !== "unverified" && !canonicalRightsReference(image))
++  );
++  if (invalidRights) missing.push("rights");
+   const status = parsed.status === "blocked" ? "blocked" : parsed.status === "reviewable" && missing.length === 0 ? "reviewable" : "needs-input";
+   const reasons = status === "blocked" ? [...new Set(parsed.reasons ?? [parsed.decision?.reason].filter(Boolean))]
+     : status === "needs-input" ? [...new Set([...(parsed.reasons ?? []), ...missing.map((field) => `missing-source-${field}-evidence`)])]
+     : [];
+   return {
+     source: sourceName, id: parsed.id, status, reasons,
++    sourceRevisionTimestamp,
+     sourceAdapter: sourcePolicy.adapter, sourceType: sourcePolicy.sourceType, retrievedAt: parsed.source?.retrievedAt,
+     evidence,
+     product: { ...structuredClone(parsed.product), category: parsed.category, vendor: "Ferris Wheel Press",
+       supplierProductId: productId, sourceProductUrl: url, variants, specifications, images }
+   };
+ }
+ 
+ async function defaultCrawl({ source: sourceName }) {
+   const registry = await loadSourceRegistry(path.join(ROOT, "data/catalog/crawler-sources.json"));
+   const policy = createSourcePolicySnapshot(registry);
+@@ -187,24 +231,46 @@ async function defaultCrawl({ source: sourceName }) {
+   return orchestrateCrawl({ sourceName, deps: {
+     loadCheckpoint: () => readCheckpoint().catch(() => ({ completed: [], failures: [] })),
+     saveCheckpoint: async (crawl) => { await mkdir(path.dirname(checkpointPath), { recursive: true });
+       await writeFile(checkpointPath, canonicalJson({ discovery: discovery.checkpoint, crawl, requests })); },
+     discover: async () => discovery.productUrls,
+     fetchProduct: async (url) => { const pathname = new URL(url).pathname;
+       if (!isRobotsAllowed(robotsText, USER_AGENT, pathname)) throw new Error(`robots denied product path: ${pathname}`);
+       return fetchPage(url, source); },
+     parseProduct: (html, url) => { const parsed = parseFerrisWheelPressProduct({ html, pageUrl: url, retrievedAt: new Date().toISOString() });
+       if (!parsed.product.title || !parsed.supplier.productId) throw new Error("unexpected product structure");
+-      if (parsed.status === "reviewable") parsed = { ...parsed, status: "needs-input",
+-        decision: { ...parsed.decision, reason: "missing-verified-candidate-media" } };
+       return { ...parsed, id: String(parsed.supplier.productId), images: parsed.product.images }; },
+-    downloadMedia: async () => { throw new Error("verified shared-scheduler media transport is unavailable"); },
++    downloadMedia: async (image, id, binding) => {
++      await new Promise((resolve) => setTimeout(resolve, source.delay));
++      const sourceUrl = typeof image === "string" ? image : image.url;
++      const revisionRoot = path.join(candidateRoot, sourceName, String(id), "revisions");
++      await mkdir(revisionRoot, { recursive: true });
++      const downloaded = await downloadCandidateImage({
++        url: sourceUrl,
++        productUrl: binding.productUrl,
++        imageEvidence: binding.imageEvidence,
++        candidateRoot: revisionRoot,
++        destination: "media"
++      });
++      const { mime, ...normalized } = downloaded;
++      return {
++        ...normalized,
++        mimeType: mime,
++        candidatePath: path.relative(revisionRoot, downloaded.candidatePath).replaceAll("\\", "/"),
++        sourceUrl,
++        sourceProductUrl: binding.productUrl,
++        rightsBasis: "unverified",
++        visualReview: "pending",
++        semanticMatch: "pending",
++        watermark: null
++      };
++    },
+     buildCandidate: (context) => buildCandidateArtifact({ ...context, sourceName, sourcePolicy }),
+     writeRevision: (candidate) => writeCandidateRevision(candidate, candidateRoot),
+     writeManifest: async () => defaultManifest(),
+   } });
+ }
+ 
+ async function candidateRecords(candidateRoot) {
+   const records = [];
+   for (const source of await readdir(candidateRoot, { withFileTypes: true }).catch((error) => error.code === "ENOENT" ? [] : Promise.reject(error))) {
+     if (!source.isDirectory()) continue;
+diff --git a/scripts/catalog/crawler/cli.test.mjs b/scripts/catalog/crawler/cli.test.mjs
+index 46bd0dc..d3b8d0b 100644
+--- a/scripts/catalog/crawler/cli.test.mjs
++++ b/scripts/catalog/crawler/cli.test.mjs
+@@ -1,19 +1,19 @@
+ import assert from "node:assert/strict";
+ import { createHash } from "node:crypto";
+ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+ import os from "node:os";
+ import path from "node:path";
+ import { test } from "node:test";
+ 
+ import { buildReviewManifest } from "./review.mjs";
+-import { canonicalJson, writeCandidateRevision } from "./candidate-store.mjs";
++import { canonicalJson, readCurrentCandidate, writeCandidateRevision } from "./candidate-store.mjs";
+ import { createDefaultDependencies, orchestrateCrawl, runCli } from "./cli.mjs";
+ import * as cliModule from "./cli.mjs";
+ 
+ function harness(overrides = {}) {
+   const calls = [];
+   const deps = {
+     crawl: async (options) => { calls.push(["crawl", options]); return { discovered: 2, written: 2, blocked: 1 }; },
+     manifest: async () => { calls.push(["manifest"]); return { reviewable: 1, "needs-input": 0, blocked: 1 }; },
+     importApproved: async (options) => { calls.push(["import", options]); return { added: 0, updated: 0, unchanged: 1 }; },
+     ...overrides,
+@@ -73,40 +73,40 @@ test("pipeline failures have deterministic nonzero status and sanitized one-line
+ });
+ 
+ test("offline crawl runs discovery, parse, eligible media, revisions, checkpoint, and manifest without importing", async () => {
+   const calls = [];
+   const state = { completed: [], failures: [] };
+   const result = await orchestrateCrawl({ sourceName: "ferris-wheel-press", deps: {
+     loadCheckpoint: async () => state,
+     saveCheckpoint: async (value) => { Object.assign(state, structuredClone(value)); calls.push("checkpoint"); },
+     discover: async () => ["https://example/products/own", "https://example/products/licensed"],
+     fetchProduct: async (url) => `<html>${url}</html>`,
+-    parseProduct: (_html, url) => ({ id: url.split("/").at(-1), status: url.endsWith("licensed") ? "blocked" : "reviewable",
+-      reasons: url.endsWith("licensed") ? ["licensed-or-third-party-ip"] : [], images: url.endsWith("own") ? ["https://img/own.jpg"] : [] }),
++    parseProduct: (_html, url) => ({ id: url.split("/").at(-1), status: url.endsWith("licensed") ? "needs-input" : "reviewable",
++      mediaEligible: true, reasons: [], images: [`https://img/${url.split("/").at(-1)}.jpg`] }),
+     downloadMedia: async (image, id, binding) => {
+-      assert.deepEqual(binding, { productUrl: "https://example/products/own",
+-        imageEvidence: { productUrl: "https://example/products/own", sourceUrl: image } });
++      const productUrl = `https://example/products/${id}`;
++      assert.deepEqual(binding, { productUrl, imageEvidence: { productUrl, sourceUrl: image } });
+       calls.push(`media:${id}`); return { candidatePath: "media/a.jpg", sha256: "a".repeat(64) };
+     },
+     buildCandidate: ({ parsed, media }) => ({ source: "ferris-wheel-press", id: parsed.id, status: parsed.status,
+       reasons: parsed.reasons, evidence: [{ field: "product" }], product: { images: media } }),
+     writeRevision: async (candidate) => { calls.push(`revision:${candidate.id}`); return { revision: candidate.id }; },
+-    writeManifest: async (records) => { calls.push(`manifest:${records.length}`); return { reviewable: 1, "needs-input": 0, blocked: 1 }; },
++    writeManifest: async (records) => { calls.push(`manifest:${records.length}`); return { reviewable: 1, "needs-input": 1, blocked: 0 }; },
+     importApproved: async () => { throw new Error("crawl imported"); },
+   } });
+-  assert.deepEqual(result, { discovered: 2, written: 2, blocked: 1, failed: 0,
+-    summary: { reviewable: 1, "needs-input": 0, blocked: 1 } });
+-  assert.deepEqual(calls.filter((x) => x.startsWith("media")), ["media:own"]);
++  assert.deepEqual(result, { discovered: 2, written: 2, blocked: 0, failed: 0,
++    summary: { reviewable: 1, "needs-input": 1, blocked: 0 } });
++  assert.deepEqual(calls.filter((x) => x.startsWith("media")), ["media:licensed", "media:own"]);
+   assert.equal(state.completed.length, 2);
+ });
+ 
+-test("real candidate builder retains source facts and fails absent specifications media rights closed", () => {
++test("real candidate builder retains source facts and fails absent specifications and media closed", () => {
+   assert.equal(typeof cliModule.buildCandidateArtifact, "function");
+   const url = "https://ferriswheelpress.com/products/source-backed";
+   const variant = { id: 101, title: "Fine", sku: "PEN-F", options: { Nib: "Fine" },
+     price: 2200, priceScale: "minor", currency: "USD", available: true };
+   const parsed = {
+     id: "SUP-1", status: "reviewable", reasons: [], category: "Fountain Pens",
+     supplier: { productId: "SUP-1" }, source: { retrievedAt: "2026-07-13T00:00:00.000Z" },
+     product: { title: "Source Backed Pen", description: null, variants: [variant], specifications: [], images: [] },
+     genericEvidence: { evidence: {
+       supplierProductId: [{ source: "embedded-json", path: "scripts[0].$.product.id", value: "SUP-1" }],
+@@ -121,22 +121,84 @@ test("real candidate builder retains source facts and fails absent specification
+   assert.deepEqual({ sourceAdapter: candidate.sourceAdapter, sourceType: candidate.sourceType, retrievedAt: candidate.retrievedAt },
+     { sourceAdapter: policy.adapter, sourceType: policy.sourceType, retrievedAt: parsed.source.retrievedAt });
+   assert.equal(candidate.product.supplierProductId, "SUP-1");
+   assert.equal(candidate.product.sourceProductUrl, url);
+   assert.deepEqual(candidate.product.specifications, []);
+   assert.deepEqual(candidate.product.images, []);
+   assert.equal(candidate.product.variants[0].supplierVariantId, 101);
+   assert.equal(candidate.evidence.some(({ field }) => field === "title"), true);
+   assert.equal(candidate.evidence.some(({ field }) => field === "variants"), true);
+   assert.equal(candidate.evidence.some(({ field }) => field === "rights"), false);
+-  assert.match(candidate.reasons.join(" "), /specification|media|rights/i);
+-  assert.equal(candidate.reasons.some((reason) => reason.includes("rights")), true);
++  assert.match(candidate.reasons.join(" "), /specification|media/i);
++  assert.equal(candidate.reasons.some((reason) => reason.includes("rights")), false);
++});
++
++function completeParsedProduct() {
++  const variant = { id: 101, title: "Fine", sku: "PEN-F", options: { Nib: "Fine" },
++    price: 2200, priceScale: "minor", currency: "USD", available: true };
++  return {
++    id: "SUP-1", status: "reviewable", reasons: [], category: "Fountain Pens",
++    supplier: { productId: "SUP-1" }, source: { retrievedAt: "2026-07-14T00:00:00.000Z" },
++    product: { title: "Source Backed Pen", description: null, variants: [variant],
++      specifications: [{ name: "Material", value: "Resin" }], images: [] },
++    specificationEvidence: [{ source: "product-page", value: "Resin" }],
++    genericEvidence: { evidence: {
++      supplierProductId: [{ source: "embedded-json", value: "SUP-1" }],
++      title: [{ source: "embedded-json", value: "Source Backed Pen" }],
++      variants: [{ source: "embedded-json", value: variant }],
++      options: [{ source: "embedded-json", value: { name: "Nib", values: ["Fine"] } }]
++    } }
++  };
++}
++
++const reviewedUnverifiedImage = {
++  candidatePath: "media/unverified.jpg",
++  sourceUrl: "https://cdn.shopify.com/s/files/1/0001/unverified.jpg",
++  mimeType: "image/jpeg",
++  width: 2400,
++  height: 1800,
++  sha256: "a".repeat(64),
++  status: "eligible",
++  rightsBasis: "unverified",
++  visualReview: "passed",
++  semanticMatch: "exact-product",
++  watermark: false,
++  reviewer: "codex-image-review-2026-07-14",
++  reviewedAt: "2026-07-14T00:00:00.000Z",
++  reviewReason: "Exact product hero image; sharp 2400 x 1800 original with no visible watermark."
++};
++
++test("candidate builder retains reviewed unverified image provenance without fabricating rights evidence", () => {
++  const url = "https://ferriswheelpress.com/products/source-backed";
++  const candidate = cliModule.buildCandidateArtifact({ parsed: completeParsedProduct(), media: [reviewedUnverifiedImage], url,
++    sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
++  assert.equal(candidate.status, "reviewable");
++  assert.equal(candidate.product.images[0].rightsBasis, "unverified");
++  assert.deepEqual(candidate.evidence.filter(({ field }) => field === "image"), [
++    { field: "image", productUrl: url, url: reviewedUnverifiedImage.sourceUrl }
++  ]);
++  assert.equal(candidate.evidence.some(({ field }) => field === "rights"), false);
++  assert.equal(candidate.reasons.some((reason) => reason.includes("rights")), false);
++});
++
++test("candidate builder keeps pending or low-resolution media out of review", () => {
++  for (const image of [
++    { ...reviewedUnverifiedImage, visualReview: "pending", semanticMatch: "pending", watermark: null,
++      reviewer: undefined, reviewedAt: undefined, reviewReason: undefined },
++    { ...reviewedUnverifiedImage, status: "blocked" }
++  ]) {
++    const candidate = cliModule.buildCandidateArtifact({ parsed: completeParsedProduct(), media: [image],
++      url: "https://ferriswheelpress.com/products/source-backed", sourceName: "ferris-wheel-press",
++      sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
++    assert.equal(candidate.status, "needs-input");
++    assert.equal(candidate.reasons.includes("missing-source-image-review-evidence"), true);
++  }
+ });
+ 
+ test("offline crawl resumes idempotently and records a per-product failure", async () => {
+   const checkpoint = { completed: ["https://example/products/done"], failures: [] };
+   const written = [];
+   const result = await orchestrateCrawl({ sourceName: "ferris-wheel-press", deps: {
+     loadCheckpoint: async () => checkpoint, saveCheckpoint: async (value) => Object.assign(checkpoint, structuredClone(value)),
+     discover: async () => ["https://example/products/done", "https://example/products/bad", "https://example/products/good"],
+     fetchProduct: async (url) => { if (url.endsWith("bad")) throw new Error("HTTP 503"); return url; },
+     parseProduct: (_html, url) => ({ id: url.split("/").at(-1), status: "needs-input", reasons: ["missing-category"], images: [] }),
+@@ -145,20 +207,147 @@ test("offline crawl resumes idempotently and records a per-product failure", asy
+       reasons: parsed.reasons, evidence: [{ field: "product" }], product: { images: [] } }),
+     writeRevision: async (candidate) => { written.push(candidate.id); return { revision: candidate.id }; },
+     writeManifest: async () => ({ reviewable: 0, "needs-input": 1, blocked: 0 }),
+   } });
+   assert.deepEqual(written, ["good"]);
+   assert.equal(result.failed, 1);
+   assert.deepEqual(checkpoint.failures, [{ url: "https://example/products/bad", error: "HTTP 503" }]);
+   assert.deepEqual(checkpoint.completed, ["https://example/products/done", "https://example/products/good"]);
+ });
+ 
++test("unsafe candidate identities fail before media contact or filesystem creation", async (t) => {
++  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-unsafe-id-"));
++  t.after(() => rm(root, { recursive: true, force: true }));
++  for (const id of ["../outside", "D:\\absolute", "nested/child", "CON", "unsafe."]) {
++    let mediaCalls = 0;
++    const checkpoint = { completed: [], failures: [] };
++    const result = await orchestrateCrawl({ sourceName: "ferris-wheel-press", deps: {
++      loadCheckpoint: async () => checkpoint,
++      saveCheckpoint: async (value) => Object.assign(checkpoint, structuredClone(value)),
++      discover: async () => ["https://example/products/unsafe"],
++      fetchProduct: async () => "<html></html>",
++      parseProduct: async () => ({ id, status: "reviewable", mediaEligible: true, images: ["https://img/unsafe.jpg"] }),
++      downloadMedia: async () => { mediaCalls++; await mkdir(path.join(root, "media")); return {}; },
++      buildCandidate: async () => assert.fail("unsafe candidate must not be built"),
++      writeRevision: async () => assert.fail("unsafe candidate must not be written"),
++      writeManifest: async () => ({ reviewable: 0, "needs-input": 0, blocked: 0 })
++    } });
++    assert.equal(result.failed, 1, id);
++    assert.equal(mediaCalls, 0, id);
++    assert.deepEqual(await readdir(root), [], id);
++  }
++});
++
++test("a later media failure retains shared or replaced files and writes immutable partial evidence", async (t) => {
++  for (const scenario of ["concurrent-adoption", "replacement"]) {
++    await t.test(scenario, async (t) => {
++    const root = await mkdtemp(path.join(os.tmpdir(), `crawler-media-${scenario}-`));
++    t.after(() => rm(root, { recursive: true, force: true }));
++    const acquired = path.join(root, "content-addressed.jpg");
++    const adoptedLink = path.join(root, "adopted-by-concurrent-crawl.jpg");
++    const unrelatedUserFile = path.join(root, "user-notes.txt");
++    await writeFile(unrelatedUserFile, "user");
++    const checkpoint = { completed: [], failures: [] };
++    const revisions = [];
++    const successfulMedia = {
++      candidatePath: "media/content-addressed.jpg", sourceUrl: "https://img/one.jpg",
++      sourceProductUrl: "https://example/products/two-images", mimeType: "image/jpeg",
++      width: 2400, height: 1800, sha256: "a".repeat(64), status: "eligible",
++      rightsBasis: "unverified", visualReview: "pending", semanticMatch: "pending", watermark: null
++    };
++    const result = await orchestrateCrawl({ sourceName: "ferris-wheel-press", deps: {
++      loadCheckpoint: async () => checkpoint,
++      saveCheckpoint: async (value) => Object.assign(checkpoint, structuredClone(value)),
++      discover: async () => ["https://example/products/two-images"],
++      fetchProduct: async () => "<html></html>",
++      parseProduct: async () => ({ id: "safe-id", status: "reviewable", mediaEligible: true,
++        images: ["https://img/one.jpg", "https://img/two.jpg"] }),
++      downloadMedia: async (image) => {
++        if (image.endsWith("one.jpg")) {
++          await writeFile(acquired, "first image bytes");
++          return successfulMedia;
++        }
++        if (scenario === "concurrent-adoption") await import("node:fs/promises").then(({ link }) => link(acquired, adoptedLink));
++        else await writeFile(acquired, "replacement bytes");
++        throw new Error("second image failed");
++      },
++      buildCandidate: async ({ parsed, media }) => ({ source: "ferris-wheel-press", id: parsed.id,
++        status: parsed.status, reasons: parsed.reasons, evidence: media.map((image) => ({
++          field: "image", productUrl: image.sourceProductUrl, url: image.sourceUrl
++        })), product: { images: structuredClone(media) } }),
++      writeRevision: async (candidate) => { revisions.push(structuredClone(candidate)); return { revision: "b".repeat(64) }; },
++      writeManifest: async () => ({ reviewable: 0, "needs-input": 1, blocked: 0 })
++    } });
++    assert.equal(result.failed, 1, scenario);
++    assert.equal(checkpoint.failures[0].error, "second image failed", scenario);
++    assert.deepEqual(checkpoint.completed, [], scenario);
++    assert.equal(await readFile(acquired, "utf8"), scenario === "replacement" ? "replacement bytes" : "first image bytes", scenario);
++    assert.equal(await readFile(unrelatedUserFile, "utf8"), "user", scenario);
++    if (scenario === "concurrent-adoption") assert.equal(await readFile(adoptedLink, "utf8"), "first image bytes");
++    assert.equal(revisions.length, 1, scenario);
++    assert.equal(revisions[0].status, "needs-input", scenario);
++    assert.deepEqual(revisions[0].evidence, [{ field: "image", productUrl: successfulMedia.sourceProductUrl,
++      url: successfulMedia.sourceUrl }], scenario);
++    assert.deepEqual(revisions[0].product.images, [successfulMedia], scenario);
++    });
++  }
++});
++
++test("a successful retry deterministically supersedes its immutable partial revision", async (t) => {
++  const candidateRoot = await mkdtemp(path.join(os.tmpdir(), "crawler-retry-revisions-"));
++  t.after(() => rm(candidateRoot, { recursive: true, force: true }));
++  const url = "https://ferriswheelpress.com/products/retry-product";
++  const checkpoint = { completed: [], failures: [] };
++  const sourcePolicy = { adapter: "ferris-wheel-press", sourceType: "retail" };
++  const run = (retrievedAt, failSecond) => orchestrateCrawl({ sourceName: "ferris-wheel-press", deps: {
++    loadCheckpoint: async () => checkpoint,
++    saveCheckpoint: async (value) => Object.assign(checkpoint, structuredClone(value)),
++    discover: async () => [url],
++    fetchProduct: async () => "<html></html>",
++    parseProduct: async () => ({ ...completeParsedProduct(), mediaEligible: true,
++      source: { url, retrievedAt }, images: ["https://img/one.jpg", "https://img/two.jpg"] }),
++    downloadMedia: async (image) => {
++      if (failSecond && image.endsWith("two.jpg")) throw new Error("second image failed");
++      return { ...reviewedUnverifiedImage, sourceUrl: image,
++        sha256: (image.endsWith("one.jpg") ? "a" : "b").repeat(64) };
++    },
++    buildCandidate: (context) => cliModule.buildCandidateArtifact({ ...context,
++      sourceName: "ferris-wheel-press", sourcePolicy }),
++    writeRevision: (candidate) => writeCandidateRevision(candidate, candidateRoot),
++    writeManifest: async () => ({ reviewable: failSecond ? 0 : 1, "needs-input": failSecond ? 1 : 0, blocked: 0 })
++  } });
++
++  const failed = await run("2026-07-14T00:00:00.000Z", true);
++  const partial = await readCurrentCandidate("ferris-wheel-press", "SUP-1", candidateRoot);
++  const retryableAfterFailure = checkpoint.completed.length === 0;
++  const succeeded = await run("2026-07-14T01:00:00.000Z", false);
++  const current = await readCurrentCandidate("ferris-wheel-press", "SUP-1", candidateRoot);
++
++  assert.equal(failed.failed, 1);
++  assert.equal(partial.candidate.status, "needs-input");
++  assert.equal(partial.candidate.sourceRevisionTimestamp, "2026-07-14T00:00:00.000Z");
++  assert.equal(retryableAfterFailure, true);
++  assert.equal(succeeded.failed, 0);
++  assert.deepEqual(checkpoint.completed, [url]);
++  assert.equal(current.candidate.status, "reviewable");
++  assert.equal(current.candidate.sourceRevisionTimestamp, "2026-07-14T01:00:00.000Z");
++  assert.notEqual(current.revision, partial.revision);
++});
++
++test("candidate builder rejects a non-canonical source retrieval timestamp", () => {
++  const parsed = completeParsedProduct();
++  parsed.source.retrievedAt = "2026-07-14";
++  assert.throws(() => cliModule.buildCandidateArtifact({ parsed, media: [reviewedUnverifiedImage],
++    url: "https://ferriswheelpress.com/products/source-backed", sourceName: "ferris-wheel-press",
++    sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } }), /canonical.*timestamp/i);
++});
++
+ async function treeDigest(root) {
+   const hash = createHash("sha256");
+   async function visit(directory, prefix = "") {
+     for (const entry of await readdir(directory, { withFileTypes: true }).catch((error) => error.code === "ENOENT" ? [] : Promise.reject(error))) {
+       const relative = `${prefix}${entry.name}`; hash.update(relative);
+       if (entry.isDirectory()) await visit(path.join(directory, entry.name), `${relative}/`);
+       else hash.update(await readFile(path.join(directory, entry.name)));
+     }
+   }
+   await visit(root); return hash.digest("hex");
+

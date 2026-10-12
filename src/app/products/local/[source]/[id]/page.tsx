@@ -20,8 +20,8 @@ export async function generateMetadata({ params }: LocalProductPageProps): Promi
   const product = findLocalProduct(source, id);
   if (!product) return {};
   return {
-    title: `${product.title} | SLOW PAPER`,
-    description: `${product.category} by ${product.vendor}.`,
+    title: `${product.title} | COBR FORTEX`,
+    description: `${product.category} at COBR FORTEX.`,
   };
 }
 

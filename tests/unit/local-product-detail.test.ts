@@ -5,6 +5,7 @@ import { test } from "node:test";
 
 const routePath = path.join(process.cwd(), "src/app/products/local/[source]/[id]/page.tsx");
 const componentPath = path.join(process.cwd(), "src/components/local-product-detail.tsx");
+const copyPath = path.join(process.cwd(), "src/commerce/catalog/local-product-detail-copy.ts");
 
 async function sourceAt(filePath: string) {
   try {
@@ -41,7 +42,7 @@ test("the local product detail shows a gallery and factual fields with one defau
   assert.match(component, /product\.images/);
   assert.match(component, /aria-label="Product gallery"/);
   assert.match(component, /formatPrice\(product\.price, product\.currency\)/);
-  assert.match(component, /\{product\.vendor\}/);
+  assert.match(component, /<p className="product-eyebrow">\{product\.category\}<\/p>/);
   assert.match(component, /\{product\.category\}/);
   assert.match(component, /addVariant\(product\.localVariantId/);
   assert.match(component, /\{product\.inventoryLimit\}/);
@@ -69,4 +70,17 @@ test("the local product detail never renders source links or prohibited wording"
     assert.doesNotMatch(renderedBody(source), /\bpreview\b|\btest\b|\bdemo\b/i);
   }
   assert.doesNotMatch(component, /supplier|variant picker|variant-picker/i);
+});
+
+test("generated local product details do not expose supplier identifiers", async () => {
+  const [route, component, copy] = await Promise.all([
+    sourceAt(routePath),
+    sourceAt(componentPath),
+    sourceAt(copyPath),
+  ]);
+
+  for (const source of [route, component, copy]) {
+    assert.doesNotMatch(source, /product\.vendor/);
+  }
+  assert.doesNotMatch(copy, /label: "Maker"/);
 });

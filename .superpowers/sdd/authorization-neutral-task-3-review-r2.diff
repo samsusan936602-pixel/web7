@@ -1,0 +1,195 @@
+# Task 3 review package round 2
+
+Base: c6597a2911b5600a44c67c4aa54e406e8932ed0f
+Head: be5fd3fa2b0a08a9572cccb1b146642b31c307d7
+
+be5fd3f fix: require canonical image review timestamps
+7aaa5ef feat: validate reviewed unverified product images
+ scripts/catalog/crawler/review.mjs      | 34 ++++++++++++++--
+ scripts/catalog/crawler/review.test.mjs | 70 +++++++++++++++++++++++++++++++++
+ 2 files changed, 101 insertions(+), 3 deletions(-)
+diff --git a/scripts/catalog/crawler/review.mjs b/scripts/catalog/crawler/review.mjs
+index b07760b..7699fbb 100644
+--- a/scripts/catalog/crawler/review.mjs
++++ b/scripts/catalog/crawler/review.mjs
+@@ -1,16 +1,22 @@
+ import { createHash } from "node:crypto";
+ 
+ import { canonicalJson, compareCodeUnits } from "./candidate-store.mjs";
+ import { assertPlainData } from "./plain-data.mjs";
+ 
+ const STATUSES = new Set(["reviewable", "needs-input", "blocked"]);
++const AUTHORIZED_IMAGE_RIGHTS = new Set([
++  "supplier-authorized",
++  "manufacturer-authorized",
++  "licensed-library",
++  "merchant-owned"
++]);
+ const HASH = /^[a-f0-9]{64}$/;
+ const SAFE_ID = /^(?!\.\.?$)[^<>:"/\\|?*\u0000-\u001f]{1,128}$/u;
+ 
+ function hash(value) {
+   return createHash("sha256").update(canonicalJson(value)).digest("hex");
+ }
+ 
+ function canonicalClone(value) {
+   return JSON.parse(canonicalJson(value));
+ }
+@@ -143,36 +149,58 @@ export function assertSourceBackedCandidate(candidate, sourcePolicy) {
+     throw new Error("specifications require nonempty exact field-level evidence");
+   }
+   if (!Array.isArray(product.images) || product.images.length === 0) throw new Error("image-only results are not products; exact product-page image evidence is required");
+   const imageEvidence = evidence.filter((item) => item.field === "image");
+   const rightsEvidence = evidence.filter((item) => item.field === "rights");
+   const imageUrls = product.images.map((image) => image?.sourceUrl);
+   const evidenceImageUrls = imageEvidence.map((item) => item.url);
+   const rightsImageUrls = rightsEvidence.map((item) => item.url);
+   if (new Set(imageUrls).size !== imageUrls.length || new Set(evidenceImageUrls).size !== evidenceImageUrls.length ||
+       new Set(rightsImageUrls).size !== rightsImageUrls.length ||
+-      canonicalJson([...imageUrls].sort(compareCodeUnits)) !== canonicalJson([...evidenceImageUrls].sort(compareCodeUnits)) ||
+-      canonicalJson([...imageUrls].sort(compareCodeUnits)) !== canonicalJson([...rightsImageUrls].sort(compareCodeUnits))) {
++      canonicalJson([...imageUrls].sort(compareCodeUnits)) !== canonicalJson([...evidenceImageUrls].sort(compareCodeUnits))) {
+     throw new Error("candidate image URL and evidence sets contain duplicates or extras");
+   }
++  const authorizedImageUrls = [];
+   for (const image of product.images) {
+     assertPlainRecord(image, "candidate image");
+     const sourceUrl = validSourceUrl(image?.sourceUrl, "source image URL");
+     if (typeof image.rightsBasis !== "string" || !image.rightsBasis.trim()) throw new Error("image reuse rights basis is unrecorded");
+     if (!exactEvidence(evidence, "image", (item) => item.productUrl === productUrl && item.url === sourceUrl)) {
+       throw new Error("product-page and exact source image evidence do not match");
+     }
+-    if (!exactEvidence(evidence, "rights", (item) => item.url === sourceUrl && item.basis === image.rightsBasis &&
++    if (image.rightsBasis === "unverified") {
++      if (rightsEvidence.some((item) => item.url === sourceUrl)) {
++        throw new Error("unverified image must not carry contradictory authorization evidence");
++      }
++      if (image.visualReview !== "passed" || image.semanticMatch !== "exact-product" || image.watermark !== false) {
++        throw new Error("unverified image requires passed exact-product visual review and watermark review");
++      }
++      const reviewedAt = image.reviewedAt;
++      const reviewedAtTime = typeof reviewedAt === "string" ? Date.parse(reviewedAt) : Number.NaN;
++      if (typeof image.reviewer !== "string" || !image.reviewer.trim() ||
++          !Object.hasOwn(image, "reviewedAt") || !Number.isFinite(reviewedAtTime) ||
++          new Date(reviewedAtTime).toISOString() !== reviewedAt ||
++          typeof image.reviewReason !== "string" || !image.reviewReason.trim()) {
++        throw new Error("unverified image review requires reviewer, canonical reviewed timestamp, and reason");
++      }
++      continue;
++    }
++    authorizedImageUrls.push(sourceUrl);
++    if (!AUTHORIZED_IMAGE_RIGHTS.has(image.rightsBasis) ||
++        !exactEvidence(evidence, "rights", (item) => item.url === sourceUrl && item.basis === image.rightsBasis &&
+         typeof item.referenceUrl === "string" && item.referenceUrl !== sourceUrl && item.referenceUrl !== productUrl)) {
+       throw new Error("image reuse rights basis lacks explicit evidence");
+     }
+   }
++  if (canonicalJson([...authorizedImageUrls].sort(compareCodeUnits)) !== canonicalJson([...rightsImageUrls].sort(compareCodeUnits))) {
++    throw new Error("candidate rights evidence contains missing or extra authorized image URLs");
++  }
+ }
+ 
+ function assertCandidateArtifact(candidate, revision, source, id, label) {
+   if (!candidate || typeof candidate !== "object") throw new TypeError(`${label} candidate artifact is malformed`);
+   if (!HASH.test(revision ?? "") || hash(candidate) !== revision) throw new Error(`${label} candidate artifact revision mismatch`);
+   if (candidate.source !== source || candidate.id !== id) throw new Error(`${label} candidate artifact identity mismatch`);
+   if (!STATUSES.has(candidate.status)) throw new TypeError(`${label} candidate artifact status is malformed`);
+   if (!Array.isArray(candidate.reasons) || candidate.reasons.some((reason) => typeof reason !== "string" || !reason.trim()))
+     throw new TypeError(`${label} candidate artifact reasons are malformed`);
+   if (candidate.status !== "reviewable" && candidate.reasons.length === 0) throw new TypeError(`${label} candidate artifact requires reasons`);
+diff --git a/scripts/catalog/crawler/review.test.mjs b/scripts/catalog/crawler/review.test.mjs
+index 113d610..a206d19 100644
+--- a/scripts/catalog/crawler/review.test.mjs
++++ b/scripts/catalog/crawler/review.test.mjs
+@@ -139,20 +139,90 @@ const records = () => [
+     previous: prior({ source: "fwp", id: "ready", status: "reviewable", reasons: [],
+       evidence: [{ field: "title", url: "https://example.test/old" }], title: "Old", price: "20.00" }) }),
+   make({ source: "fwp", id: "input", status: "needs-input", reasons: ["missing currency"],
+     evidence: [...baseEvidence("input", "Input"), { field: "price", url: "https://example.test/input" }],
+     candidate: { source: "fwp", id: "input", title: "Input", ...baseCandidate("input", "Input") } }),
+   make({ source: "fwp", id: "blocked", status: "blocked", reasons: ["licensed character"],
+     evidence: [...baseEvidence("blocked", "Blocked"), { field: "rights", url: "https://example.test/blocked" }],
+     candidate: { source: "fwp", id: "blocked", title: "Blocked", ...baseCandidate("blocked", "Blocked") } })
+ ];
+ 
++const reviewedUnverifiedRecord = () => {
++  const value = records()[0];
++  Object.assign(value.candidate.product.images[0], {
++    rightsBasis: "unverified",
++    visualReview: "passed",
++    semanticMatch: "exact-product",
++    watermark: false,
++    reviewer: "codex-image-review-2026-07-14",
++    reviewedAt: "2026-07-14T00:00:00.000Z",
++    reviewReason: "Exact product image, high resolution, and no visible watermark."
++  });
++  value.candidate.evidence = value.candidate.evidence.filter(({ field }) => field !== "rights");
++  value.evidence = value.candidate.evidence;
++  value.revision = revision(value.candidate);
++  return value;
++};
++
++test("accepts reviewed unverified images without authorization evidence", () => {
++  const manifest = buildReviewManifest([reviewedUnverifiedRecord()]);
++  assert.equal(manifest.summary.reviewable, 1);
++  assert.equal(manifest.records[0].candidate.product.images[0].rightsBasis, "unverified");
++});
++
++test("requires complete passed review metadata for unverified images", () => {
++  for (const [label, mutate, pattern] of [
++    ["missing semantic match", (image) => delete image.semanticMatch, /semantic|visual review/i],
++    ["wrong semantic match", (image) => { image.semanticMatch = "similar-product"; }, /semantic|visual review/i],
++    ["watermark not reviewed", (image) => delete image.watermark, /watermark|visual review/i],
++    ["watermark present", (image) => { image.watermark = true; }, /watermark|visual review/i],
++    ["failed visual review", (image) => { image.visualReview = "failed"; }, /visual review/i],
++    ["missing reviewer", (image) => delete image.reviewer, /reviewer/i],
++    ["missing reviewed date", (image) => delete image.reviewedAt, /date|reviewed/i],
++    ["missing reason", (image) => delete image.reviewReason, /reason/i],
++    ["fake verified rights", (image) => { image.rightsBasis = "supplier-authorized"; }, /rights|reference/i]
++  ]) {
++    const value = reviewedUnverifiedRecord();
++    mutate(value.candidate.product.images[0]);
++    value.revision = revision(value.candidate);
++    assert.throws(() => buildReviewManifest([value]), pattern, label);
++  }
++});
++
++for (const [label, reviewedAt] of [
++  ["date-only reviewed timestamp", "2026-07-14"],
++  ["offset reviewed timestamp", "2026-07-14T08:00:00+08:00"],
++  ["locale reviewed timestamp", "July 14, 2026 00:00:00 UTC"],
++  ["numeric zero reviewed timestamp", 0],
++  ["numeric year reviewed timestamp", 2026]
++]) {
++  test(`rejects ${label}`, () => {
++    const value = reviewedUnverifiedRecord();
++    value.candidate.product.images[0].reviewedAt = reviewedAt;
++    value.revision = revision(value.candidate);
++    assert.throws(() => buildReviewManifest([value]), /canonical|date|timestamp|reviewed/i);
++  });
++}
++
++test("rejects contradictory authorization evidence on unverified images", () => {
++  const value = reviewedUnverifiedRecord();
++  value.candidate.evidence.push({
++    field: "rights",
++    url: value.candidate.product.images[0].sourceUrl,
++    basis: "supplier-authorized",
++    referenceUrl: "https://example.test/rights/supplier-authorization"
++  });
++  value.evidence = value.candidate.evidence;
++  value.revision = revision(value.candidate);
++  assert.throws(() => buildReviewManifest([value]), /contradictory|authorization|unverified/i);
++});
++
+ test("fails incomplete, mismatched, unsupported, rights-free, and archive reviewable evidence closed", () => {
+   const mutations = [
+     ["image-only", (candidate) => { candidate.product.supplierProductId = null; candidate.evidence = candidate.evidence.filter(({ field }) => field === "image"); }],
+     ["page-image mismatch", (candidate) => { candidate.evidence.find(({ field }) => field === "image").productUrl = "https://example.test/products/other"; }],
+     ["unsupported option", (candidate) => { candidate.product.variants[0].options.Size = "A4"; }],
+     ["missing rights", (candidate) => { delete candidate.product.images[0].rightsBasis; candidate.evidence = candidate.evidence.filter(({ field }) => field !== "rights"); }],
+     ["archive as retail", (candidate) => { candidate.sourceType = "archive"; }]
+   ];
+   for (const [label, mutate] of mutations) {
+     const value = records()[0];
+

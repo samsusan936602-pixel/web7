@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const product = findProductByHandle((await params).handle);
   if (!product) return {};
   return {
-    title: `${product.title} | SLOW PAPER`,
+    title: `${product.title} | COBR FORTEX`,
     description: product.description,
   };
 }

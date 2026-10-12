@@ -10,7 +10,7 @@ const CATEGORY_RULES = [
   ["Fountain Pens", /\bfountain pen\b/i],
   ["Inks", /\bink\b/i],
   ["Ballpoint & Rollerball Pens", /\b(ballpoint|rollerball)\b/i],
-  ["Paper", /\b(notebook|journal|paper|sketchbook|swatchbook)\b/i],
+  ["Paper", /\b(sketchbook|swatchbook)\b/i],
   ["Desk Accessories", /\b(inkwell|pen stand|desk)\b/i],
   ["Leather Accessories", /\bleather\b/i],
 ];
@@ -38,7 +38,7 @@ const CATEGORY_INVENTORY_LIMITS = {
 };
 
 const SOURCE_CURRENCIES = {
-  "ferris-wheel-press": "CAD",
+  "ferris-wheel-press": "USD",
   "atlas-stationers": "USD",
   truphae: "USD",
 };

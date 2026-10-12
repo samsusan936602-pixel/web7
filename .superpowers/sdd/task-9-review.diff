@@ -1,0 +1,850 @@
+diff --git a/data/catalog/crawler-sources.json b/data/catalog/crawler-sources.json
+index 0a68e7f..a6e41f7 100644
+--- a/data/catalog/crawler-sources.json
++++ b/data/catalog/crawler-sources.json
+@@ -1,12 +1,13 @@
+ {
+   "sources": [
+     {
+       "host": "ferriswheelpress.com",
++      "robots": "/robots.txt",
+       "collection": "/collections/all",
+       "productPrefix": "/products/",
+       "delay": 750,
+       "concurrency": 1,
+       "genericFallback": true
+     }
+   ]
+ }
+diff --git a/docs/catalog/product-crawler.md b/docs/catalog/product-crawler.md
+new file mode 100644
+index 0000000..bd3815e
+--- /dev/null
++++ b/docs/catalog/product-crawler.md
+@@ -0,0 +1,21 @@
++# Controlled product crawler
++
++The crawler creates review candidates only. It does not approve products, call Shopify, deploy, publish, or import during a crawl.
++
++## Commands
++
++- `npm run catalog:crawl -- --source ferris-wheel-press` fetches current robots rules first, then performs the controlled Ferris crawl.
++- `npm run catalog:manifest` reads verified candidate revisions and writes `data/catalog/review-manifest.json` and `data/catalog/review-manifest.md`.
++- `npm run catalog:import -- --approval <path> --dry-run` is the required preview form. Omit `--dry-run` only after separately creating and reviewing an explicit approval bundle.
++
++Candidate revisions are under `data/catalog/candidates/`; resumable state belongs under `data/catalog/crawler-checkpoints/`. These paths, downloaded candidate media, manifests, and approvals are ignored and must remain uncommitted.
++
++## Safety and review
++
++Ferris is fixed at concurrency 1 with at least 750 ms between every robots, collection, product HTML, and candidate request, two bounded attempts, 20-second request timeouts, and an explicit 3 MiB HTML limit. Every request uses `SlowPaperCatalogCrawler/1.0`; timestamp, path, status, and attempt are auditable. Robots denial, unavailable robots, redirects, unknown hosts, unknown flags, and unexpected markup fail closed. Only same-host allowlisted robots, collection, and product paths are eligible. Product data is read only from public HTML; the crawler never uses `/products/*.js`, Ajax endpoints, or Shopify APIs.
++
++Every licensed or third-party-IP match remains visible as `blocked`; uncertain facts remain `needs-input`; only complete own-brand candidates may be `reviewable`. Review the manifest for missing facts, duplicate IDs/SKUs, currencies, image dimensions, unusually high volume, and licensed exclusions. A manifest is not approval.
++
++Recovery is rerunning the crawl from its ignored checkpoint, then regenerating the manifest. Never edit a hashed candidate revision. Adding a source requires a reviewed registry entry, exact host/path policy, robots tests, adapter fixtures, rate limits, and CLI allowlisting. No command in this workflow uses Shopify APIs.
++
++Discovery accepts ordinary product anchors and a bounded public JSON-LD `ItemList` (at most 64 scripts, 256 KiB per script, and 100 list entries). The crawl checkpoint records discovery state, completed product URLs, per-product failures, and the request audit. Re-running is idempotent: completed URLs are not fetched again, while failures remain explicit for recovery.
+diff --git a/package.json b/package.json
+index caced87..99de601 100644
+--- a/package.json
++++ b/package.json
+@@ -1,21 +1,25 @@
+ {
+   "name": "web7",
+   "version": "1.0.0",
+   "description": "SLOW PAPER static commerce storefront prototype.",
+   "private": true,
+   "scripts": {
+     "dev": "next dev -H 127.0.0.1",
+     "build": "next build",
+     "start": "next start -H 127.0.0.1",
+     "lint": "eslint",
+-    "test:unit": "node --experimental-strip-types --test tests/unit/*.test.ts"
++    "test:unit": "node --experimental-strip-types --test tests/unit/*.test.ts",
++    "catalog:crawl": "node scripts/catalog/crawler/cli.mjs crawl",
++    "catalog:manifest": "node scripts/catalog/crawler/cli.mjs manifest",
++    "catalog:import": "node scripts/catalog/crawler/cli.mjs import",
++    "test:catalog-crawler": "node --test scripts/catalog/crawler/*.test.mjs scripts/catalog/crawler/adapters/*.test.mjs"
+   },
+   "keywords": [],
+   "author": "",
+   "license": "UNLICENSED",
+   "dependencies": {
+     "@phosphor-icons/react": "^2.1.10",
+     "motion": "^12.42.2",
+     "next": "^16.2.10",
+     "react": "^19.2.7",
+     "react-dom": "^19.2.7",
+diff --git a/scripts/catalog/crawler/adapters/ferris-wheel-press.test.mjs b/scripts/catalog/crawler/adapters/ferris-wheel-press.test.mjs
+index 5138b78..76783f6 100644
+--- a/scripts/catalog/crawler/adapters/ferris-wheel-press.test.mjs
++++ b/scripts/catalog/crawler/adapters/ferris-wheel-press.test.mjs
+@@ -1,18 +1,28 @@
+ import assert from 'node:assert/strict';
+ import { readFile } from 'node:fs/promises';
+ import test from 'node:test';
+ import { classifyFerrisProduct, parseFerrisWheelPressProduct } from './ferris-wheel-press.mjs';
+ 
+ const fixture = (name) => readFile(new URL(`../fixtures/${name}`, import.meta.url), 'utf8');
+ const shopify = (product) => `<script type="application/json">${JSON.stringify({ product })}</script>`;
+ 
++test('parses the sanitized current public HTML shape and visibly blocks licensed IP', async () => {
++  const html = await fixture('fwp-current-public-html.html');
++  const result = parseFerrisWheelPressProduct({ html, pageUrl: 'https://ferriswheelpress.com/products/the-complete-dabbler',
++    retrievedAt: '2026-07-13T00:00:00.000Z' });
++  assert.equal(result.product.title, 'The Harry Potter Complete Dabbler');
++  assert.equal(result.supplier.productId, 7679989284958);
++  assert.equal(result.status, 'blocked');
++  assert.equal(result.decision.reason, 'licensed-or-third-party-ip');
++});
++
+ const TYPES = new Map([
+   ['Fountain Pen', 'Fountain Pens'],
+   ['Fountain Pen Ink', 'Inks'],
+   ['Rollerball Pen', 'Ballpoint & Rollerball Pens'],
+   ['Notebook', 'Paper'],
+   ['Inkwell', 'Desk Accessories'],
+   ['Leather Pen Case', 'Leather Accessories'],
+   ['Fountain Pen Converter', 'Refills & Converters'],
+   ['Pen and Ink Gift Set', 'Gift Sets']
+ ]);
+diff --git a/scripts/catalog/crawler/cli.mjs b/scripts/catalog/crawler/cli.mjs
+new file mode 100644
+index 0000000..91d05ca
+--- /dev/null
++++ b/scripts/catalog/crawler/cli.mjs
+@@ -0,0 +1,222 @@
++#!/usr/bin/env node
++import { pathToFileURL } from "node:url";
++import path from "node:path";
++import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
++import { loadSourceRegistry } from "./source-registry.mjs";
++import { isRobotsAllowed } from "./robots.mjs";
++import { createFetcher } from "./fetcher.mjs";
++import { discoverProductUrls } from "./discover.mjs";
++import { parseFerrisWheelPressProduct } from "./adapters/ferris-wheel-press.mjs";
++import { readCurrentCandidate, writeCandidateRevision, canonicalJson } from "./candidate-store.mjs";
++import { buildReviewManifest } from "./review.mjs";
++import { importApprovedCandidates } from "./import-local.mjs";
++import { validateCatalog } from "../validate-catalog.mjs";
++import { validateImageManifest } from "../validate-images.mjs";
++import { buildStorefrontProducts, renderStorefrontModule } from "../generate-storefront.mjs";
++
++const SOURCE_NAMES = new Set(["ferris-wheel-press"]);
++
++function clean(message) {
++  return String(message).replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim();
++}
++
++function parse(argv) {
++  if (!Array.isArray(argv) || argv.some((value) => typeof value !== "string")) throw new Error("arguments must be strings");
++  const [command, ...rest] = argv;
++  if (!new Set(["crawl", "manifest", "import"]).has(command)) throw new Error("unknown command");
++  const values = new Map();
++  const switches = new Set();
++  for (let index = 0; index < rest.length; index++) {
++    const flag = rest[index];
++    if (flag === "--dry-run") {
++      if (switches.has(flag)) throw new Error(`duplicate flag: ${flag}`);
++      switches.add(flag); continue;
++    }
++    if (flag !== "--source" && flag !== "--approval") throw new Error(`unknown flag: ${flag}`);
++    if (values.has(flag)) throw new Error(`duplicate flag: ${flag}`);
++    const value = rest[++index];
++    if (!value || value.startsWith("--")) throw new Error(`${flag} requires a value`);
++    values.set(flag, value);
++  }
++  if (command === "crawl") {
++    if (values.has("--approval") || switches.size) throw new Error("crawl accepts only --source");
++    const source = values.get("--source");
++    if (!source) throw new Error("--source is required");
++    if (!SOURCE_NAMES.has(source)) throw new Error("unknown source");
++    return { command, options: { source } };
++  }
++  if (command === "manifest") {
++    if (values.size || switches.size) throw new Error("manifest accepts no flags");
++    return { command, options: {} };
++  }
++  if (values.has("--source")) throw new Error("import does not accept --source");
++  const approvalPath = values.get("--approval");
++  if (!approvalPath) throw new Error("--approval is required");
++  return { command, options: { approvalPath, dryRun: switches.has("--dry-run") } };
++}
++
++export async function runCli(argv, deps) {
++  let parsed;
++  try { parsed = parse(argv); }
++  catch (error) { return { exitCode: 2, summary: `usage error: ${clean(error.message)}` }; }
++  try {
++    if (parsed.command === "crawl") {
++      const result = await deps.crawl(parsed.options);
++      return { exitCode: 0, summary: `crawl ok source=${parsed.options.source} discovered=${result.discovered} written=${result.written} blocked=${result.blocked}` };
++    }
++    if (parsed.command === "manifest") {
++      const result = await deps.manifest();
++      return { exitCode: 0, summary: `manifest ok reviewable=${result.reviewable} needs-input=${result["needs-input"]} blocked=${result.blocked}` };
++    }
++    const result = await deps.importApproved(parsed.options);
++    return { exitCode: 0, summary: `import ${parsed.options.dryRun ? "dry-run " : ""}ok added=${result.added} updated=${result.updated} unchanged=${result.unchanged}` };
++  } catch (error) {
++    return { exitCode: 1, summary: `${parsed.command} failed: ${clean(error.message)}` };
++  }
++}
++
++export async function orchestrateCrawl({ sourceName, deps }) {
++  const checkpoint = await deps.loadCheckpoint(sourceName) ?? { completed: [], failures: [] };
++  checkpoint.completed = [...new Set(checkpoint.completed ?? [])].sort();
++  checkpoint.failures = Array.isArray(checkpoint.failures) ? checkpoint.failures : [];
++  const urls = [...new Set(await deps.discover({ checkpoint }))].sort();
++  const completed = new Set(checkpoint.completed);
++  const records = [];
++  let blocked = 0;
++  for (const url of urls) {
++    if (completed.has(url)) continue;
++    try {
++      const html = await deps.fetchProduct(url);
++      const parsed = await deps.parseProduct(html, url);
++      const media = [];
++      if (parsed.status === "reviewable") {
++        for (const image of parsed.images ?? []) media.push(await deps.downloadMedia(image, parsed.id));
++      }
++      const candidate = await deps.buildCandidate({ parsed, media, url, sourceName });
++      const revision = await deps.writeRevision(candidate);
++      records.push({ candidate, ...revision });
++      if (candidate.status === "blocked") blocked++;
++      completed.add(url);
++      checkpoint.completed = [...completed].sort();
++      checkpoint.failures = checkpoint.failures.filter((failure) => failure.url !== url);
++    } catch (error) {
++      checkpoint.failures = checkpoint.failures.filter((failure) => failure.url !== url);
++      checkpoint.failures.push({ url, error: clean(error.message) });
++      checkpoint.failures.sort((a, b) => a.url < b.url ? -1 : a.url > b.url ? 1 : 0);
++    }
++    await deps.saveCheckpoint(checkpoint, sourceName);
++  }
++  const summary = await deps.writeManifest(records);
++  return { discovered: urls.length, written: records.length, blocked, failed: checkpoint.failures.length, summary };
++}
++
++const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(?:([A-Za-z]:))/, "$1")), "../../..");
++const USER_AGENT = "SlowPaperCatalogCrawler/1.0";
++
++async function defaultCrawl({ source: sourceName }) {
++  const registry = await loadSourceRegistry(path.join(ROOT, "data/catalog/crawler-sources.json"));
++  const source = registry.sources.find(({ host }) => sourceName === "ferris-wheel-press" && host === "ferriswheelpress.com");
++  if (!source || source.concurrency !== 1 || source.delay < 750) throw new Error("source policy is missing or unsafe");
++  const requests = [];
++  const fetchPage = createFetcher({ fetchImpl: fetch, delayMs: source.delay, maxAttempts: 2, maxBytes: 3 * 1024 * 1024,
++    sleep: (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)), timeoutMs: 20_000,
++    userAgent: USER_AGENT, onRequest: (event) => requests.push(event) });
++  const robotsText = await fetchPage(`https://${source.host}${source.robots}`, source);
++  if (!isRobotsAllowed(robotsText, USER_AGENT, source.collection)) throw new Error("robots denied collection path");
++  const candidateRoot = path.join(ROOT, "data/catalog/candidates");
++  const checkpointPath = path.join(ROOT, "data/catalog/crawler-checkpoints/ferris-wheel-press.json");
++  const readCheckpoint = async () => JSON.parse(await readFile(checkpointPath, "utf8")).crawl ?? { completed: [], failures: [] };
++  const discovery = await discoverProductUrls({ source, robotsText, userAgent: USER_AGENT,
++    fetchPage: (url) => fetchPage(url, source), checkpoint: await readFile(checkpointPath, "utf8").then(JSON.parse).catch(() => ({})).then((v) => v.discovery) });
++  if (!discovery.productUrls.length) throw new Error("collection structure yielded no product links");
++  return orchestrateCrawl({ sourceName, deps: {
++    loadCheckpoint: () => readCheckpoint().catch(() => ({ completed: [], failures: [] })),
++    saveCheckpoint: async (crawl) => { await mkdir(path.dirname(checkpointPath), { recursive: true });
++      await writeFile(checkpointPath, canonicalJson({ discovery: discovery.checkpoint, crawl, requests })); },
++    discover: async () => discovery.productUrls,
++    fetchProduct: async (url) => { const pathname = new URL(url).pathname;
++      if (!isRobotsAllowed(robotsText, USER_AGENT, pathname)) throw new Error(`robots denied product path: ${pathname}`);
++      return fetchPage(url, source); },
++    parseProduct: (html, url) => { const parsed = parseFerrisWheelPressProduct({ html, pageUrl: url, retrievedAt: new Date().toISOString() });
++      if (!parsed.product.title || !parsed.supplier.productId) throw new Error("unexpected product structure");
++      if (parsed.status === "reviewable") parsed = { ...parsed, status: "needs-input",
++        decision: { ...parsed.decision, reason: "missing-verified-candidate-media" } };
++      return { ...parsed, id: String(parsed.supplier.productId), images: parsed.product.images }; },
++    downloadMedia: async () => { throw new Error("verified shared-scheduler media transport is unavailable"); },
++    buildCandidate: ({ parsed, media, url }) => {
++      const status = parsed.status === "reviewable" && media.length === 0 ? "needs-input" : parsed.status;
++      const reasons = status === "needs-input" ? [parsed.decision.reason ?? "missing-verified-candidate-media"]
++        : parsed.status === "blocked" ? [parsed.decision.reason] : [];
++      return { source: sourceName, id: parsed.id, status, reasons, evidence: [{ field: "product", url }],
++        product: { ...parsed.product, category: parsed.category, vendor: "Ferris Wheel Press", supplierProductId: parsed.supplier.productId,
++          sourceProductUrl: url, images: media } };
++    },
++    writeRevision: (candidate) => writeCandidateRevision(candidate, candidateRoot),
++    writeManifest: async () => defaultManifest(),
++  } });
++}
++
++async function candidateRecords(candidateRoot) {
++  const records = [];
++  for (const source of await readdir(candidateRoot, { withFileTypes: true }).catch((error) => error.code === "ENOENT" ? [] : Promise.reject(error))) {
++    if (!source.isDirectory()) continue;
++    for (const id of await readdir(path.join(candidateRoot, source.name), { withFileTypes: true })) {
++      if (!id.isDirectory()) continue;
++      const current = await readCurrentCandidate(source.name, id.name, candidateRoot);
++      records.push({ source: source.name, id: id.name, revision: current.revision, status: current.candidate.status,
++        reasons: current.candidate.reasons, evidence: current.candidate.evidence, candidate: current.candidate });
++    }
++  }
++  return records;
++}
++
++async function defaultManifest() {
++  const manifest = buildReviewManifest(await candidateRecords(path.join(ROOT, "data/catalog/candidates")));
++  const jsonPath = path.join(ROOT, "data/catalog/review-manifest.json");
++  const markdownPath = path.join(ROOT, "data/catalog/review-manifest.md");
++  await mkdir(path.dirname(jsonPath), { recursive: true });
++  await writeFile(jsonPath, canonicalJson(manifest));
++  const rows = manifest.records.map((r) => `| ${r.source} | ${r.id} | ${r.status} | ${r.reasons.join("; ")} |`).join("\n");
++  await writeFile(markdownPath, `# Candidate review manifest\n\nRevision: \`${manifest.revision}\`\n\n| Source | ID | Status | Reasons |\n|---|---|---|---|\n${rows}\n`);
++  return manifest.summary;
++}
++
++export function createDefaultDependencies(root = ROOT) {
++  return { crawl: defaultCrawl, manifest: defaultManifest, importApproved: ({ approvalPath, dryRun }) =>
++    importApprovedCandidates({ approvalPath: path.resolve(approvalPath), candidateRoot: path.join(root, "data/catalog/candidates"),
++    catalogPath: path.join(root, "data/catalog/normalized/products.json"), publicRoot: path.join(root, "public"),
++    generatedPath: path.join(root, "src/data/catalog.generated.ts"), dryRun,
++    runValidation: async ({ catalog, publicRoot, generatedPath }) => {
++      const catalogErrors = validateCatalog(catalog);
++      const audited = JSON.parse(await readFile(path.join(ROOT, "data/catalog/raw/fwp-image-inspection-manifest-2026-07-11.json"), "utf8"));
++      const provenance = new Map((audited.products ?? []).flatMap((product) =>
++        (product.images ?? []).map((image) => [image.sourceUrl, image])));
++      const validationCatalog = structuredClone(catalog);
++      for (const product of validationCatalog) {
++        product.images = (product.images ?? []).map((image) => {
++          const merged = { ...(provenance.get(image.sourceUrl) ?? {}), ...image };
++          merged.localPath = path.resolve(path.dirname(publicRoot), image.localPath);
++          for (const field of ["rightsEvidencePath", "portalAllowlistPath"]) {
++            if (merged[field] && !path.isAbsolute(merged[field])) merged[field] = path.resolve(ROOT, merged[field]);
++          }
++          return merged;
++        });
++      }
++      const media = await validateImageManifest(validationCatalog, { rootDir: ROOT });
++      const bytes = renderStorefrontModule(buildStorefrontProducts(catalog));
++      await writeFile(generatedPath, bytes, "utf8");
++      if (catalogErrors.length || !media.ok) {
++        throw new Error(`repository validation failed: ${[...catalogErrors, ...(media.errors ?? [])].join("; ")}`);
++      }
++      return { catalog: { ok: catalogErrors.length === 0, errors: catalogErrors }, media,
++        generated: { ok: true, bytes } };
++    } }) };
++}
++
++export async function main(argv = process.argv.slice(2), deps = createDefaultDependencies()) {
++  const result = await runCli(argv, deps);
++  console.log(result.summary);
++  return result.exitCode;
++}
++
++if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) process.exitCode = await main();
+diff --git a/scripts/catalog/crawler/cli.test.mjs b/scripts/catalog/crawler/cli.test.mjs
+new file mode 100644
+index 0000000..81ff5e6
+--- /dev/null
++++ b/scripts/catalog/crawler/cli.test.mjs
+@@ -0,0 +1,173 @@
++import assert from "node:assert/strict";
++import { createHash } from "node:crypto";
++import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
++import os from "node:os";
++import path from "node:path";
++import { test } from "node:test";
++
++import { buildReviewManifest } from "./review.mjs";
++import { canonicalJson, writeCandidateRevision } from "./candidate-store.mjs";
++import { createDefaultDependencies, orchestrateCrawl, runCli } from "./cli.mjs";
++
++function harness(overrides = {}) {
++  const calls = [];
++  const deps = {
++    crawl: async (options) => { calls.push(["crawl", options]); return { discovered: 2, written: 2, blocked: 1 }; },
++    manifest: async () => { calls.push(["manifest"]); return { reviewable: 1, "needs-input": 0, blocked: 1 }; },
++    importApproved: async (options) => { calls.push(["import", options]); return { added: 0, updated: 0, unchanged: 1 }; },
++    ...overrides,
++  };
++  return { deps, calls };
++}
++
++test("crawl invokes only the crawl pipeline and prints a deterministic summary", async () => {
++  const { deps, calls } = harness();
++  const result = await runCli(["crawl", "--source", "ferris-wheel-press"], deps);
++  assert.equal(result.exitCode, 0);
++  assert.equal(result.summary, "crawl ok source=ferris-wheel-press discovered=2 written=2 blocked=1");
++  assert.deepEqual(calls, [["crawl", { source: "ferris-wheel-press" }]]);
++});
++
++test("manifest cannot crawl, approve, or import", async () => {
++  const { deps, calls } = harness();
++  const result = await runCli(["manifest"], deps);
++  assert.equal(result.exitCode, 0);
++  assert.equal(result.summary, "manifest ok reviewable=1 needs-input=0 blocked=1");
++  assert.deepEqual(calls, [["manifest"]]);
++});
++
++test("import requires an explicit approval path", async () => {
++  const { deps, calls } = harness();
++  const result = await runCli(["import"], deps);
++  assert.equal(result.exitCode, 2);
++  assert.match(result.summary, /--approval is required/);
++  assert.deepEqual(calls, []);
++});
++
++test("dry-run is passed to importer and the CLI performs no other production writes", async () => {
++  const { deps, calls } = harness();
++  const result = await runCli(["import", "--approval", "review.json", "--dry-run"], deps);
++  assert.equal(result.exitCode, 0);
++  assert.deepEqual(calls, [["import", { approvalPath: "review.json", dryRun: true }]]);
++});
++
++test("unknown commands, sources, flags, duplicates, and shell-like positional text fail closed", async () => {
++  for (const argv of [
++    ["nope"], ["crawl", "--source", "unknown"], ["manifest", "--approve"],
++    ["crawl", "--source", "ferris-wheel-press", "--source", "ferris-wheel-press"],
++    ["crawl", "--source", "ferris-wheel-press;echo", "owned"],
++  ]) {
++    const { deps, calls } = harness();
++    const result = await runCli(argv, deps);
++    assert.equal(result.exitCode, 2, argv.join(" "));
++    assert.deepEqual(calls, []);
++  }
++});
++
++test("pipeline failures have deterministic nonzero status and sanitized one-line output", async () => {
++  const { deps } = harness({ crawl: async () => { throw new Error("robots denied\nsecret"); } });
++  const result = await runCli(["crawl", "--source", "ferris-wheel-press"], deps);
++  assert.equal(result.exitCode, 1);
++  assert.equal(result.summary, "crawl failed: robots denied secret");
++});
++
++test("offline crawl runs discovery, parse, eligible media, revisions, checkpoint, and manifest without importing", async () => {
++  const calls = [];
++  const state = { completed: [], failures: [] };
++  const result = await orchestrateCrawl({ sourceName: "ferris-wheel-press", deps: {
++    loadCheckpoint: async () => state,
++    saveCheckpoint: async (value) => { Object.assign(state, structuredClone(value)); calls.push("checkpoint"); },
++    discover: async () => ["https://example/products/own", "https://example/products/licensed"],
++    fetchProduct: async (url) => `<html>${url}</html>`,
++    parseProduct: (_html, url) => ({ id: url.split("/").at(-1), status: url.endsWith("licensed") ? "blocked" : "reviewable",
++      reasons: url.endsWith("licensed") ? ["licensed-or-third-party-ip"] : [], images: url.endsWith("own") ? ["https://img/own.jpg"] : [] }),
++    downloadMedia: async (_image, id) => { calls.push(`media:${id}`); return { candidatePath: "media/a.jpg", sha256: "a".repeat(64) }; },
++    buildCandidate: ({ parsed, media }) => ({ source: "ferris-wheel-press", id: parsed.id, status: parsed.status,
++      reasons: parsed.reasons, evidence: [{ field: "product" }], product: { images: media } }),
++    writeRevision: async (candidate) => { calls.push(`revision:${candidate.id}`); return { revision: candidate.id }; },
++    writeManifest: async (records) => { calls.push(`manifest:${records.length}`); return { reviewable: 1, "needs-input": 0, blocked: 1 }; },
++    importApproved: async () => { throw new Error("crawl imported"); },
++  } });
++  assert.deepEqual(result, { discovered: 2, written: 2, blocked: 1, failed: 0,
++    summary: { reviewable: 1, "needs-input": 0, blocked: 1 } });
++  assert.deepEqual(calls.filter((x) => x.startsWith("media")), ["media:own"]);
++  assert.equal(state.completed.length, 2);
++});
++
++test("offline crawl resumes idempotently and records a per-product failure", async () => {
++  const checkpoint = { completed: ["https://example/products/done"], failures: [] };
++  const written = [];
++  const result = await orchestrateCrawl({ sourceName: "ferris-wheel-press", deps: {
++    loadCheckpoint: async () => checkpoint, saveCheckpoint: async (value) => Object.assign(checkpoint, structuredClone(value)),
++    discover: async () => ["https://example/products/done", "https://example/products/bad", "https://example/products/good"],
++    fetchProduct: async (url) => { if (url.endsWith("bad")) throw new Error("HTTP 503"); return url; },
++    parseProduct: (_html, url) => ({ id: url.split("/").at(-1), status: "needs-input", reasons: ["missing-category"], images: [] }),
++    downloadMedia: async () => assert.fail("needs-input media must not download"),
++    buildCandidate: ({ parsed }) => ({ source: "ferris-wheel-press", id: parsed.id, status: parsed.status,
++      reasons: parsed.reasons, evidence: [{ field: "product" }], product: { images: [] } }),
++    writeRevision: async (candidate) => { written.push(candidate.id); return { revision: candidate.id }; },
++    writeManifest: async () => ({ reviewable: 0, "needs-input": 1, blocked: 0 }),
++  } });
++  assert.deepEqual(written, ["good"]);
++  assert.equal(result.failed, 1);
++  assert.deepEqual(checkpoint.failures, [{ url: "https://example/products/bad", error: "HTTP 503" }]);
++  assert.deepEqual(checkpoint.completed, ["https://example/products/done", "https://example/products/good"]);
++});
++
++async function treeDigest(root) {
++  const hash = createHash("sha256");
++  async function visit(directory, prefix = "") {
++    for (const entry of await readdir(directory, { withFileTypes: true }).catch((error) => error.code === "ENOENT" ? [] : Promise.reject(error))) {
++      const relative = `${prefix}${entry.name}`; hash.update(relative);
++      if (entry.isDirectory()) await visit(path.join(directory, entry.name), `${relative}/`);
++      else hash.update(await readFile(path.join(directory, entry.name)));
++    }
++  }
++  await visit(root); return hash.digest("hex");
++}
++
++test("default import wiring dry-runs a valid approval with actual validators and writes zero temp production bytes", async (t) => {
++  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-cli-import-"));
++  t.after(() => rm(root, { recursive: true, force: true }));
++  const catalogPath = path.join(root, "data/catalog/normalized/products.json");
++  const generatedPath = path.join(root, "src/data/catalog.generated.ts");
++  const publicRoot = path.join(root, "public");
++  await mkdir(path.dirname(catalogPath), { recursive: true }); await mkdir(path.dirname(generatedPath), { recursive: true }); await mkdir(publicRoot);
++  await writeFile(catalogPath, "[]\n"); await writeFile(generatedPath, "// unchanged\n");
++  const [template] = JSON.parse(await readFile(new URL("../../../data/catalog/normalized/products.json", import.meta.url), "utf8"));
++  const product = structuredClone(template); delete product.id; delete product.shopifyProductId;
++  const candidateMedia = [];
++  product.images = [];
++  for (const [index, templateImage] of template.images.entries()) {
++    const media = await readFile(new URL(`../../../${templateImage.localPath}`, import.meta.url));
++    const mediaHash = createHash("sha256").update(media).digest("hex");
++    const image = structuredClone(templateImage);
++    for (const key of ["id", "src", "localPath", "shopifyImageId", "sha256"]) delete image[key];
++    Object.assign(image, { candidatePath: `media/source-${index}.jpg`, sha256: mediaHash,
++      sourceUrl: templateImage.sourceUrl, rightsBasis: "supplier-authorized" });
++    product.images.push(image);
++    candidateMedia.push({ path: image.candidatePath, bytes: media });
++  }
++  product.variants = template.variants.map((variant) => { const value = structuredClone(variant);
++    delete value.id; delete value.sku; delete value.imageId; delete value.shopifyVariantId; value.supplierSku = variant.sku; return value; });
++  const candidate = { source: "ferris-wheel-press", id: "dry-run-valid", status: "reviewable", reasons: [],
++    evidence: [{ field: "product", url: template.sourceProductUrl }], product };
++  const candidateRoot = path.join(root, "data/catalog/candidates");
++  const revision = await writeCandidateRevision(candidate, candidateRoot);
++  for (const item of candidateMedia) {
++    const target = path.join(path.dirname(revision.path), item.path);
++    await mkdir(path.dirname(target), { recursive: true });
++    await writeFile(target, item.bytes);
++  }
++  const manifest = buildReviewManifest([{ source: candidate.source, id: candidate.id, revision: revision.revision,
++    status: candidate.status, reasons: candidate.reasons, evidence: candidate.evidence, candidate }]);
++  const approvalPath = path.join(root, "approval.json");
++  await writeFile(approvalPath, canonicalJson({ manifest, approval: { approvedBy: "offline-test", candidateRevisions: [revision.revision],
++    manifestRevision: manifest.revision, signature: "offline-test-signature", source: candidate.source } }));
++  const before = await treeDigest(root);
++  const result = await runCli(["import", "--approval", approvalPath, "--dry-run"], createDefaultDependencies(root));
++  assert.equal(result.exitCode, 0, result.summary); assert.match(result.summary, /^import dry-run ok /);
++  assert.equal(await treeDigest(root), before);
++  const omitted = await runCli(["import"], createDefaultDependencies(root));
++  assert.equal(omitted.exitCode, 2); assert.equal(await treeDigest(root), before);
++});
+diff --git a/scripts/catalog/crawler/discover.mjs b/scripts/catalog/crawler/discover.mjs
+index 3c11cab..06cdbae 100644
+--- a/scripts/catalog/crawler/discover.mjs
++++ b/scripts/catalog/crawler/discover.mjs
+@@ -4,20 +4,35 @@ import { isRobotsAllowed } from "./robots.mjs";
+ function anchors(html) {
+   const found = [];
+   for (const match of html.matchAll(/<a\b([^>]*)>/gi)) {
+     const attributes = Object.fromEntries([...match[1].matchAll(/([\w-]+)\s*=\s*(["'])(.*?)\2/gi)]
+       .map((attribute) => [attribute[1].toLowerCase(), attribute[3]]));
+     if (attributes.href) found.push(attributes);
+   }
+   return found;
+ }
+ 
++function itemListUrls(html) {
++  const urls = [];
++  const scripts = [...html.matchAll(/<script\b[^>]*type\s*=\s*(["'])application\/ld\+json\1[^>]*>([\s\S]*?)<\/script>/gi)].slice(0, 64);
++  for (const match of scripts) {
++    if (Buffer.byteLength(match[2], "utf8") > 256 * 1024) continue;
++    let value; try { value = JSON.parse(match[2]); } catch { continue; }
++    const nodes = Array.isArray(value) ? value : [value];
++    for (const node of nodes) {
++      if (node?.["@type"] !== "ItemList" || !Array.isArray(node.itemListElement) || node.itemListElement.length > 100) continue;
++      for (const item of node.itemListElement) if (item?.["@type"] === "ListItem" && typeof item.url === "string") urls.push(item.url);
++    }
++  }
++  return urls;
++}
++
+ function canonicalProduct(href, base, source) {
+   try {
+     const url = new URL(href, base);
+     url.search = "";
+     url.hash = "";
+     if (!url.pathname.startsWith(source.productPrefix)) return null;
+     return resolveAllowedUrl(url.href, source).href;
+   } catch {
+     return null;
+   }
+@@ -72,20 +87,24 @@ export async function discoverProductUrls({ source, fetchPage, checkpoint, robot
+     const pageHref = validatePage(page, "page");
+     const pageUrl = new URL(pageHref);
+     const robotsPath = `${pageUrl.pathname}${pageUrl.search}`;
+     if (!isRobotsAllowed(robotsText, userAgent, robotsPath)) {
+       const kind = pageHref === initial ? "collection" : "pagination";
+       throw new Error(`Robots denied ${kind} page: ${pageUrl.href}`);
+     }
+     const html = await fetchPage(pageHref);
+     visited.add(pageHref);
+     let nextPage = null;
++    for (const href of itemListUrls(html)) {
++      const product = canonicalProduct(href, pageUrl, source);
++      if (product) products.add(product);
++    }
+     for (const anchor of anchors(html)) {
+       const product = canonicalProduct(anchor.href, pageUrl, source);
+       if (product) products.add(product);
+       if (!nextPage && (anchor.rel ?? "").toLowerCase().split(/\s+/).includes("next")) {
+         nextPage = allowedCollectionPage(anchor.href, pageUrl, source);
+       }
+     }
+     page = nextPage;
+   }
+ 
+diff --git a/scripts/catalog/crawler/discover.test.mjs b/scripts/catalog/crawler/discover.test.mjs
+index c1cb37c..16522da 100644
+--- a/scripts/catalog/crawler/discover.test.mjs
++++ b/scripts/catalog/crawler/discover.test.mjs
+@@ -16,20 +16,29 @@ test("canonicalizes and deduplicates products while filtering other hosts", asyn
+   ]);
+   const fetched = [];
+   const result = await discover({ source, fetchPage: async (url) => { fetched.push(url); return pages.get(url); } });
+   assert.deepEqual(result.productUrls, [
+     "https://example.com/products/amber-ink",
+     "https://example.com/products/blue-ink"
+   ]);
+   assert.deepEqual(fetched, ["https://example.com/collections/all", "https://example.com/collections/all?page=2"]);
+ });
+ 
++test("discovers bounded public JSON-LD ItemList product URLs from the current collection shape", async () => {
++  const html = `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList',
++    itemListElement: [{ '@type': 'ListItem', position: 1, url: 'https://example.com/products/a' },
++      { '@type': 'ListItem', position: 2, url: 'https://example.com/products/b' }] })}</script>`;
++  const result = await discoverProductUrls({ source, robotsText: 'User-agent: *\nAllow: /', userAgent: 'crawler',
++    fetchPage: async () => html });
++  assert.deepEqual(result.productUrls, ['https://example.com/products/a', 'https://example.com/products/b']);
++});
++
+ test("terminates a pagination loop and returns a deterministic checkpoint", async () => {
+   const pages = [await fixture("collection-page-1.html"), await fixture("collection-page-2.html")];
+   let calls = 0;
+   const result = await discover({ source, fetchPage: async () => pages[calls++] });
+   assert.equal(calls, 2);
+   assert.deepEqual(result.checkpoint, {
+     visitedPages: ["https://example.com/collections/all", "https://example.com/collections/all?page=2"],
+     productUrls: ["https://example.com/products/amber-ink", "https://example.com/products/blue-ink"]
+   });
+ });
+diff --git a/scripts/catalog/crawler/extract-generic.mjs b/scripts/catalog/crawler/extract-generic.mjs
+index 10529bf..a86e13a 100644
+--- a/scripts/catalog/crawler/extract-generic.mjs
++++ b/scripts/catalog/crawler/extract-generic.mjs
+@@ -1,14 +1,14 @@
+ import * as cheerio from 'cheerio';
+ 
+ const LIMITS = Object.freeze({
+-  html: 2_000_000, scripts: 64, scriptBytes: 1_000_000, aggregateScriptBytes: 1_500_000,
++  html: 3 * 1024 * 1024, scripts: 64, scriptBytes: 1_000_000, aggregateScriptBytes: 1_500_000,
+   graphNodes: 128, depth: 20, offers: 256, variants: 256, images: 256, evidencePerField: 128
+ });
+ const SCALAR_FIELDS = ['title', 'description', 'sku', 'price', 'currency', 'url', 'supplierProductId', 'productType', 'vendor'];
+ const RESOLVED_FIELDS = [...SCALAR_FIELDS, 'tags', 'options'];
+ const EVIDENCE_STATE = Symbol('evidenceState');
+ 
+ function emptyResult(warnings = []) {
+   return {
+     fields: { title: null, description: null, sku: null, price: null, priceScale: null, currency: null, url: null,
+       supplierProductId: null, productType: null, vendor: null, tags: [] },
+diff --git a/scripts/catalog/crawler/extract-generic.test.mjs b/scripts/catalog/crawler/extract-generic.test.mjs
+index eda020e..d1f792c 100644
+--- a/scripts/catalog/crawler/extract-generic.test.mjs
++++ b/scripts/catalog/crawler/extract-generic.test.mjs
+@@ -241,27 +241,46 @@ test('keeps mixed major/minor price evidence unresolved even when numerically si
+ test('rejects unsafe URLs and hostile JSON shapes', () => {
+   const html = script('application/ld+json', { '@type': 'Product', name: 'Safe', image: ['javascript:x', 'data:image/png,x'], offers: { url: 'file:///x' } })
+     + '<script type="application/json">{"__proto__":{"polluted":true},"product":[]}</script>';
+   const result = extractGenericProduct(html, 'https://shop.example/item');
+   assert.equal(result.fields.url, null);
+   assert.deepEqual(result.images, []);
+   assert.equal({}.polluted, undefined);
+ });
+ 
+ test('fails closed before Cheerio when HTML exceeds the input limit', () => {
+-  const result = extractGenericProduct('x'.repeat(2_000_001), 'https://shop.example/item');
++  const result = extractGenericProduct('x'.repeat(3 * 1024 * 1024 + 1), 'https://shop.example/item');
+   assert.equal(result.fields.title, null);
+   assert.deepEqual(result.warnings.map(({ code }) => code), ['html-too-large']);
+ });
+ 
++test('accepts current Ferris HTML below the explicit 3 MiB ceiling', () => {
++  const product = `<script type="application/ld+json">${JSON.stringify({
++    '@context': 'https://schema.org', '@type': 'Product', name: 'Current Ferris Product',
++    brand: { '@type': 'Brand', name: 'Ferris Wheel Press' },
++    offers: [{ '@type': 'Offer', priceCurrency: 'USD', price: '22.00', url: 'https://ferriswheelpress.com/products/current' }],
++    url: 'https://ferriswheelpress.com/products/current'
++  })}</script>`;
++  const html = `${product}<!--${'x'.repeat(2_040_000)}-->`;
++  const result = extractGenericProduct(html, 'https://ferriswheelpress.com/products/current');
++  assert.equal(result.fields.title, 'Current Ferris Product');
++  assert.equal(result.fields.currency, 'USD');
++  assert.equal(result.warnings.some(({ code }) => code === 'html-too-large'), false);
++});
++
++test('rejects HTML beyond the explicit 3 MiB ceiling', () => {
++  const result = extractGenericProduct('x'.repeat(3 * 1024 * 1024 + 1), 'https://ferriswheelpress.com/products/current');
++  assert.deepEqual(result.warnings.map(({ code }) => code), ['html-too-large']);
++});
++
+ test('applies the HTML bound to UTF-8 bytes as well as characters', () => {
+-  const result = extractGenericProduct('界'.repeat(700_000), 'https://shop.example/item');
++  const result = extractGenericProduct('界'.repeat(1_100_000), 'https://shop.example/item');
+   assert.deepEqual(result.warnings.map(({ code }) => code), ['html-too-large']);
+ });
+ 
+ test('bounds aggregate scripts, graph nodes, variants, images, and traversal depth', () => {
+   const manyScripts = Array.from({ length: 65 }, (_, i) => script('application/json', { product: { id: i, title: `P${i}` } })).join('');
+   const scriptsResult = extractGenericProduct(manyScripts, 'https://shop.example/item');
+   assert.equal(scriptsResult.warnings.some(({ code }) => code === 'script-count-limit'), true);
+   assert.equal(scriptsResult.evidence.title.length <= 64, true);
+ 
+   const padded = Array.from({ length: 4 }, (_, i) => script('application/json', {
+diff --git a/scripts/catalog/crawler/fetcher.mjs b/scripts/catalog/crawler/fetcher.mjs
+index 1ea20d5..436b8e8 100644
+--- a/scripts/catalog/crawler/fetcher.mjs
++++ b/scripts/catalog/crawler/fetcher.mjs
+@@ -1,13 +1,14 @@
+ import { resolveAllowedUrl } from "./source-registry.mjs";
+ 
+-export function createFetcher({ fetchImpl, delayMs, maxAttempts = 3, maxBytes, sleep, timeoutMs = 10_000 }) {
++export function createFetcher({ fetchImpl, delayMs, maxAttempts = 3, maxBytes, sleep, timeoutMs = 10_000,
++  userAgent = "SlowPaperCatalogCrawler/1.0", now = Date.now, onRequest = () => {} }) {
+   if (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 3) {
+     throw new RangeError("maxAttempts must be an integer from 1 to 3");
+   }
+   if (!Number.isInteger(maxBytes) || maxBytes < 1 || !Number.isFinite(maxBytes)) {
+     throw new RangeError("maxBytes must be a finite positive integer");
+   }
+   if (!Number.isInteger(delayMs) || delayMs < 0 || delayMs > 60_000) {
+     throw new RangeError("delayMs must be an integer from 0 to 60000");
+   }
+   if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 60_000) {
+@@ -52,21 +53,23 @@ export function createFetcher({ fetchImpl, delayMs, maxAttempts = 3, maxBytes, s
+     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+       const wait = attempt === 1
+         ? (hasCompletedRequest ? delayMs : 0)
+         : Math.min(delayMs * 2 ** (attempt - 2), 60_000);
+       if (wait > 0) await sleep(wait);
+ 
+       const controller = new AbortController();
+       const timer = setTimeout(() => controller.abort(new Error("Request timed out")), timeoutMs);
+       let response;
+       try {
+-        response = await fetchImpl(url.href, { redirect: "manual", signal: controller.signal });
++        response = await fetchImpl(url.href, { redirect: "manual", signal: controller.signal,
++          headers: new Headers({ "user-agent": userAgent }) });
++        onRequest({ timestamp: now(), path: `${url.pathname}${url.search}`, status: response.status, attempt });
+         hasCompletedRequest = true;
+         if (response.status >= 300 && response.status < 400) {
+           const location = response.headers.get("location");
+           if (!location) throw new Error(`Redirect ${response.status} has no location`);
+           resolveAllowedUrl(new URL(location, url).href, source);
+           throw new Error(`Redirect ${response.status} is not followed`);
+         }
+         if (response.url) resolveAllowedUrl(response.url, source);
+         if ((response.status === 429 || response.status === 503) && attempt < maxAttempts) {
+           await response.body?.cancel("Retrying response");
+diff --git a/scripts/catalog/crawler/fetcher.test.mjs b/scripts/catalog/crawler/fetcher.test.mjs
+index 082e3be..49d1c83 100644
+--- a/scripts/catalog/crawler/fetcher.test.mjs
++++ b/scripts/catalog/crawler/fetcher.test.mjs
+@@ -23,20 +23,36 @@ test("runs only one active request and preserves queue order", async () => {
+   const second = fetcher("https://example.com/products/b", source);
+   await new Promise(setImmediate);
+   assert.equal(peak, 1);
+   releases.shift()();
+   await new Promise(setImmediate);
+   assert.equal(peak, 1);
+   releases.shift()();
+   assert.deepEqual(await Promise.all([first, second]), ["https://example.com/products/a", "https://example.com/products/b"]);
+ });
+ 
++test("applies one user agent and records timestamp path and status for every serialized request", async () => {
++  const events = [];
++  const times = [1000, 1750];
++  const fetcher = createFetcher({ fetchImpl: async (url, init) => {
++    assert.equal(init.headers.get("user-agent"), "SlowPaperCatalogCrawler/1.0");
++    return response(url);
++  }, delayMs: 750, maxAttempts: 1, maxBytes: 100, sleep: async () => {},
++  userAgent: "SlowPaperCatalogCrawler/1.0", now: () => times.shift(), onRequest: (event) => events.push(event) });
++  await fetcher("https://example.com/robots.txt", { ...source, robots: "/robots.txt" });
++  await fetcher("https://example.com/collections/all", { ...source, robots: "/robots.txt" });
++  assert.deepEqual(events, [
++    { timestamp: 1000, path: "/robots.txt", status: 200, attempt: 1 },
++    { timestamp: 1750, path: "/collections/all", status: 200, attempt: 1 },
++  ]);
++});
++
+ test("sleeps for the minimum delay between requests", async () => {
+   const sleeps = [];
+   const fetcher = createFetcher({ fetchImpl: async () => response(), delayMs: 750, maxAttempts: 3,
+     maxBytes: 100, sleep: async (ms) => sleeps.push(ms) });
+   await fetcher("https://example.com/products/a", source);
+   await fetcher("https://example.com/products/b", source);
+   assert.deepEqual(sleeps, [750]);
+ });
+ 
+ test("retries 429 and 503 with bounded backoff", async () => {
+diff --git a/scripts/catalog/crawler/fixtures/fwp-current-public-html.html b/scripts/catalog/crawler/fixtures/fwp-current-public-html.html
+new file mode 100644
+index 0000000..5194167
+--- /dev/null
++++ b/scripts/catalog/crawler/fixtures/fwp-current-public-html.html
+@@ -0,0 +1,5 @@
++<!doctype html><html><head>
++<meta property="og:url" content="https://ferriswheelpress.com/products/the-complete-dabbler">
++<script type="application/ld+json">{"@context":"https://schema.org/","@type":"Product","name":"The Harry Potter Complete Dabbler","image":"https://ferriswheelpress.com/cdn/shop/files/FWP-Gryffindor_Dabbler_Open_Box_copy.jpg?v=1781671187","description":"Set of four writing sets.","brand":{"@type":"Brand","name":"Ferris Wheel Press"},"offers":[{"@type":"Offer","priceCurrency":"USD","price":"70.00","availability":"https://schema.org/InStock","url":"https://ferriswheelpress.com/products/the-complete-dabbler?variant=42900856930398"}],"url":"https://ferriswheelpress.com/products/the-complete-dabbler"}</script>
++<script type="application/json" data-product-json>{"product":{"id":7679989284958,"title":"The Harry Potter Complete Dabbler","vendor":"Ferris Wheel Press","product_type":"Pen and Ink Gift Set","tags":["Collection_Licensed Products"],"variants":[{"id":42900856930398,"title":"Default Title","sku":null,"price":7000,"available":true}]}}</script>
++</head><body></body></html>
+diff --git a/scripts/catalog/crawler/source-registry.mjs b/scripts/catalog/crawler/source-registry.mjs
+index 21e0abd..eeaa80a 100644
+--- a/scripts/catalog/crawler/source-registry.mjs
++++ b/scripts/catalog/crawler/source-registry.mjs
+@@ -16,17 +16,17 @@ export function resolveAllowedUrl(rawUrl, source) {
+   }
+   if (url.host !== source.host) {
+     throw new Error(`Host is not allowlisted: ${url.host}`);
+   }
+   if (url.username || url.password) {
+     throw new Error("Credentials are not allowed in source URLs");
+   }
+   if (url.hash) {
+     throw new Error("Fragments are not allowed in source URLs");
+   }
+-  if (url.pathname !== source.collection && !url.pathname.startsWith(source.productPrefix)) {
++  if (url.pathname !== source.robots && url.pathname !== source.collection && !url.pathname.startsWith(source.productPrefix)) {
+     throw new Error(`Path is not allowlisted: ${url.pathname}`);
+   }
+ 
+   url.protocol = "https:";
+   return url;
+ }
+diff --git a/scripts/catalog/crawler/source-registry.test.mjs b/scripts/catalog/crawler/source-registry.test.mjs
+index 6ff5ea5..e5a45b9 100644
+--- a/scripts/catalog/crawler/source-registry.test.mjs
++++ b/scripts/catalog/crawler/source-registry.test.mjs
+@@ -6,35 +6,37 @@ import { loadSourceRegistry, resolveAllowedUrl } from "./source-registry.mjs";
+ 
+ const registryPath = fileURLToPath(
+   new URL("../../../data/catalog/crawler-sources.json", import.meta.url),
+ );
+ 
+ test("loads the configured Ferris Wheel Press collection", async () => {
+   const registry = await loadSourceRegistry(registryPath);
+   assert.deepEqual(registry.sources, [
+     {
+       host: "ferriswheelpress.com",
++      robots: "/robots.txt",
+       collection: "/collections/all",
+       productPrefix: "/products/",
+       delay: 750,
+       concurrency: 1,
+       genericFallback: true,
+     },
+   ]);
+ });
+ 
+ test("accepts the configured collection and same-host product paths", async () => {
+   const { sources: [source] } = await loadSourceRegistry(registryPath);
+   assert.equal(resolveAllowedUrl("https://ferriswheelpress.com/collections/all", source).href,
+     "https://ferriswheelpress.com/collections/all");
+   assert.equal(resolveAllowedUrl("https://ferriswheelpress.com/products/blue-ink", source).href,
+     "https://ferriswheelpress.com/products/blue-ink");
++  assert.equal(resolveAllowedUrl("https://ferriswheelpress.com/robots.txt", source).pathname, "/robots.txt");
+ });
+ 
+ test("rejects unknown and lookalike hosts", async () => {
+   const { sources: [source] } = await loadSourceRegistry(registryPath);
+   assert.throws(() => resolveAllowedUrl("https://example.com/products/blue-ink", source));
+   assert.throws(() => resolveAllowedUrl("https://shop.ferriswheelpress.com/products/blue-ink", source));
+ });
+ 
+ test("normalizes HTTP to HTTPS only on the configured host", async () => {
+   const { sources: [source] } = await loadSourceRegistry(registryPath);

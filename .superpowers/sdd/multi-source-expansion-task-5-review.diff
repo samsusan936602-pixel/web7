@@ -1,0 +1,302 @@
+# Review package: 0295addc66ace3b6826471e509a9e7e896e8f0fd..4a388d80a13b0c326dc0ee4bcf083244a988d8a0
+
+## Commits
+4a388d8 feat: onboard Truphae catalog discovery
+
+## Files changed
+ data/catalog/crawler-sources.json                |  25 ++++++
+ scripts/catalog/crawler/cli.mjs                  |   2 +-
+ scripts/catalog/crawler/cli.test.mjs             | 101 +++++++++++++++++++++++
+ scripts/catalog/crawler/source-registry.test.mjs |  26 ++++++
+ 4 files changed, 153 insertions(+), 1 deletion(-)
+
+## Diff
+diff --git a/data/catalog/crawler-sources.json b/data/catalog/crawler-sources.json
+index 62fc7d1..c4613fe 100644
+--- a/data/catalog/crawler-sources.json
++++ b/data/catalog/crawler-sources.json
+@@ -42,13 +42,38 @@
+         "mode": "page",
+         "queryKeys": ["page"],
+         "maxPages": 276,
+         "requireCursorAfterPageOne": false
+       },
+       "media": [
+         { "host": "cdn.shopify.com", "pathPrefix": "/s/files/" },
+         { "host": "www.atlasstationers.com", "pathPrefix": "/cdn/shop/files/" },
+         { "host": "www.atlasstationers.com", "pathPrefix": "/cdn/shop/products/" }
+       ]
++    },
++    {
++      "id": "truphae",
++      "host": "www.truphaeinc.com",
++      "sourceType": "retail",
++      "adapter": "shopify-retailer",
++      "robots": "/robots.txt",
++      "collection": "/collections/all",
++      "productPrefix": "/products/",
++      "delay": 1000,
++      "concurrency": 1,
++      "genericFallback": true,
++      "discoveryVersion": 1,
++      "completionPolicy": "target-bounded",
++      "pagination": {
++        "mode": "page",
++        "queryKeys": ["page"],
++        "maxPages": 108,
++        "requireCursorAfterPageOne": false
++      },
++      "media": [
++        { "host": "cdn.shopify.com", "pathPrefix": "/s/files/" },
++        { "host": "www.truphaeinc.com", "pathPrefix": "/cdn/shop/files/" },
++        { "host": "www.truphaeinc.com", "pathPrefix": "/cdn/shop/products/" }
++      ]
+     }
+   ]
+ }
+diff --git a/scripts/catalog/crawler/cli.mjs b/scripts/catalog/crawler/cli.mjs
+index 63b58b6..17c02d2 100644
+--- a/scripts/catalog/crawler/cli.mjs
++++ b/scripts/catalog/crawler/cli.mjs
+@@ -11,21 +11,21 @@ import { parseShopifyRetailProduct } from "./adapters/shopify-retailer.mjs";
+ import { downloadCandidateImage } from "./media.mjs";
+ import { assertSafeCandidateIdentity, readCurrentCandidate, writeCandidateRevision, canonicalJson } from "./candidate-store.mjs";
+ import { buildReviewManifest } from "./review.mjs";
+ import { importApprovedCandidates } from "./import-local.mjs";
+ import { validateCatalog } from "../validate-catalog.mjs";
+ import { validateImageManifest } from "../validate-images.mjs";
+ import { buildStorefrontProducts, renderStorefrontModule } from "../generate-storefront.mjs";
+ import { checkpointPathFor, loadCrawlerCheckpoint, saveCrawlerCheckpoint } from "./checkpoint.mjs";
+ import { assertPlainData } from "./plain-data.mjs";
+ 
+-const SOURCE_NAMES = new Set(["ferris-wheel-press", "atlas-stationers"]);
++const SOURCE_NAMES = new Set(["ferris-wheel-press", "atlas-stationers", "truphae"]);
+ const ADAPTERS = new Map([
+   ["ferris-wheel-press", parseFerrisWheelPressProduct],
+   ["shopify-retailer", parseShopifyRetailProduct]
+ ]);
+ 
+ export function parseAdapterProduct({ adapter, html, pageUrl, retrievedAt }) {
+   const parser = ADAPTERS.get(adapter);
+   if (!parser) throw new Error(`unknown source adapter: ${adapter}`);
+   return parser({ html, pageUrl, retrievedAt });
+ }
+diff --git a/scripts/catalog/crawler/cli.test.mjs b/scripts/catalog/crawler/cli.test.mjs
+index 2e208f2..6f0088a 100644
+--- a/scripts/catalog/crawler/cli.test.mjs
++++ b/scripts/catalog/crawler/cli.test.mjs
+@@ -28,20 +28,32 @@ const atlasSource = {
+   robots: "/robots.txt", collection: "/collections/all", productPrefix: "/products/", delay: 1000, concurrency: 1,
+   genericFallback: true, discoveryVersion: 1, completionPolicy: "target-bounded",
+   pagination: { mode: "page", queryKeys: ["page"], maxPages: 276, requireCursorAfterPageOne: false },
+   media: [
+     { host: "cdn.shopify.com", pathPrefix: "/s/files/" },
+     { host: "www.atlasstationers.com", pathPrefix: "/cdn/shop/files/" },
+     { host: "www.atlasstationers.com", pathPrefix: "/cdn/shop/products/" },
+   ],
+ };
+ 
++const truphaeSource = {
++  id: "truphae", host: "www.truphaeinc.com", sourceType: "retail", adapter: "shopify-retailer",
++  robots: "/robots.txt", collection: "/collections/all", productPrefix: "/products/", delay: 1000, concurrency: 1,
++  genericFallback: true, discoveryVersion: 1, completionPolicy: "target-bounded",
++  pagination: { mode: "page", queryKeys: ["page"], maxPages: 108, requireCursorAfterPageOne: false },
++  media: [
++    { host: "cdn.shopify.com", pathPrefix: "/s/files/" },
++    { host: "www.truphaeinc.com", pathPrefix: "/cdn/shop/files/" },
++    { host: "www.truphaeinc.com", pathPrefix: "/cdn/shop/products/" },
++  ],
++};
++
+ const ferrisSource = {
+   id: "ferris-wheel-press", host: "ferriswheelpress.com", sourceType: "retail", adapter: "ferris-wheel-press",
+   robots: "/robots.txt", collection: "/collections/all", productPrefix: "/products/", delay: 750, concurrency: 1,
+   genericFallback: true, discoveryVersion: 2, completionPolicy: "complete-catalog",
+   pagination: { mode: "shopify-cursor", queryKeys: ["page", "phcursor"], maxPages: 14, requireCursorAfterPageOne: true },
+   media: [
+     { host: "cdn.shopify.com", pathPrefix: "/s/files/" },
+     { host: "ferriswheelpress.com", pathPrefix: "/cdn/shop/files/" },
+     { host: "ferriswheelpress.com", pathPrefix: "/cdn/shop/products/" },
+   ],
+@@ -92,20 +104,109 @@ async function runBoundedAtlasCrawl(t, { verifiedCount, products, checkpointProd
+ }
+ 
+ test("crawl invokes only the crawl pipeline and prints a deterministic summary", async () => {
+   const { deps, calls } = harness();
+   const result = await runCli(["crawl", "--source", "ferris-wheel-press"], deps);
+   assert.equal(result.exitCode, 0);
+   assert.equal(result.summary, "crawl ok source=ferris-wheel-press discovered=2 written=2 blocked=1");
+   assert.deepEqual(calls, [["crawl", { source: "ferris-wheel-press" }]]);
+ });
+ 
++test("offline Atlas and Truphae crawls isolate equal Shopify IDs and checkpoints", async (t) => {
++  const atlasRoot = await mkdtemp(path.join(os.tmpdir(), "crawler-atlas-isolation-"));
++  const truphaeRoot = await mkdtemp(path.join(os.tmpdir(), "crawler-truphae-isolation-"));
++  t.after(() => Promise.all([
++    rm(atlasRoot, { recursive: true, force: true }),
++    rm(truphaeRoot, { recursive: true, force: true }),
++  ]));
++  const noise = '<aside>Rated 4.9 by 812 reviewers. Free shipping in two days.</aside>';
++  const productHtml = async (fixtureName, productUrl) => {
++    const fixture = await readFile(new URL(`./fixtures/${fixtureName}`, import.meta.url), "utf8");
++    const match = fixture.match(/<script type="application\/json">\s*([\s\S]*?)\s*<\/script>/);
++    assert.ok(match, `${fixtureName} has product JSON`);
++    const value = JSON.parse(match[1]);
++    value.product.id = 910001;
++    value.product.url = productUrl;
++    value.product.images = [];
++    return `<html><body>${noise}<script type="application/json">${JSON.stringify(value)}</script></body></html>`;
++  };
++  const runs = [
++    { source: atlasSource, root: atlasRoot, fixture: "atlas-product.html",
++      urls: ["https://www.atlasstationers.com/products/test-notebook"] },
++    { source: truphaeSource, root: truphaeRoot, fixture: "truphae-product.html",
++      urls: ["https://www.truphaeinc.com/products/test-fountain-pen", "https://www.truphaeinc.com/products/z-failure"] },
++  ];
++  const requested = new Map();
++  let atlasCheckpointBytes;
++  for (const run of runs) {
++    const candidateRoot = path.join(run.root, "data/catalog/candidates");
++    const checkpointPath = path.join(run.root, `data/catalog/crawler-checkpoints/${run.source.id}.json`);
++    const productUrl = run.urls[0];
++    const html = await productHtml(run.fixture, productUrl);
++    requested.set(run.source.id, []);
++    const saveCheckpoint = async (crawl) => saveCrawlerCheckpoint({ path: checkpointPath, value: {
++      discovery: { version: 1, visitedPages: [`https://${run.source.host}${run.source.collection}`], productUrls: run.urls },
++      crawl, requests: [],
++    } });
++    const crawl = () => orchestrateCrawl({ sourceName: run.source.id, deps: {
++      loadCheckpoint: async () => ({ completed: [], failures: [], mediaRequests: [] }),
++      saveCheckpoint,
++      discover: async () => { requested.get(run.source.id).push(`https://${run.source.host}${run.source.collection}`); return run.urls; },
++      fetchProduct: async (url) => {
++        requested.get(run.source.id).push(url);
++        if (url.endsWith("/z-failure")) throw new Error("offline fixture failure");
++        return html;
++      },
++      parseProduct: (page, url) => {
++        const parsed = cliModule.parseAdapterProduct({ adapter: run.source.adapter, html: page, pageUrl: url,
++          retrievedAt: "2026-07-14T04:00:00.000Z" });
++        return { ...parsed, id: String(parsed.supplier.productId), images: parsed.product.images };
++      },
++      downloadMedia: async () => assert.fail("copy outside bound product images must not trigger media acquisition"),
++      buildCandidate: (context) => cliModule.buildCandidateArtifact({ ...context,
++        sourceName: run.source.id, sourcePolicy: run.source }),
++      writeRevision: (candidate) => writeCandidateRevision(candidate, candidateRoot),
++      writeManifest: async () => ({ reviewable: 0, "needs-input": 1, blocked: 0 }),
++    } });
++    const result = await runCli(["crawl", "--source", run.source.id], { crawl,
++      manifest: async () => assert.fail("crawl must not invoke manifest command"),
++      importApproved: async () => assert.fail("crawl must not import") });
++    assert.equal(result.exitCode, 0, result.summary);
++    if (run.source.id === "atlas-stationers") atlasCheckpointBytes = await readFile(checkpointPath);
++  }
++  const atlasCheckpointPath = path.join(atlasRoot, "data/catalog/crawler-checkpoints/atlas-stationers.json");
++  const atlas = await readCurrentCandidate("atlas-stationers", "910001", path.join(atlasRoot, "data/catalog/candidates"));
++  const truphae = await readCurrentCandidate("truphae", "910001", path.join(truphaeRoot, "data/catalog/candidates"));
++  assert.equal(atlas.candidate.source, "atlas-stationers");
++  assert.equal(truphae.candidate.source, "truphae");
++  assert.notEqual(atlas.candidate.product.sourceProductUrl, truphae.candidate.product.sourceProductUrl);
++  assert.equal(JSON.stringify(atlas.candidate).includes("Rated 4.9"), false);
++  assert.equal(JSON.stringify(truphae.candidate).includes("Free shipping"), false);
++  assert.deepEqual(requested.get("atlas-stationers"), [
++    "https://www.atlasstationers.com/collections/all",
++    "https://www.atlasstationers.com/products/test-notebook",
++  ]);
++  assert.deepEqual(requested.get("truphae"), [
++    "https://www.truphaeinc.com/collections/all",
++    "https://www.truphaeinc.com/products/test-fountain-pen",
++    "https://www.truphaeinc.com/products/z-failure",
++  ]);
++  const truphaeCheckpoint = await loadCrawlerCheckpoint({
++    path: path.join(truphaeRoot, "data/catalog/crawler-checkpoints/truphae.json"),
++    source: { id: "truphae", discoveryVersion: 1 },
++    backupRoot: path.join(truphaeRoot, "data/catalog/crawler-checkpoints/backups"),
++  });
++  assert.deepEqual(truphaeCheckpoint.crawl.failures,
++    [{ url: "https://www.truphaeinc.com/products/z-failure", error: "offline fixture failure" }]);
++  assert.deepEqual(await readFile(atlasCheckpointPath), atlasCheckpointBytes);
++});
++
+ test("target-bounded Atlas fetches one complete page even when 205 candidates are already verified", async (t) => {
+   const products = ["page-one-a", "page-one-b"];
+   const { result, requested, checkpoint } = await runBoundedAtlasCrawl(t, { verifiedCount: 205, products });
+   assert.equal(result.exitCode, 0, result.summary);
+   assert.match(result.summary, /discovered=2/);
+   assert.deepEqual(requested, [
+     "https://www.atlasstationers.com/robots.txt",
+     "https://www.atlasstationers.com/collections/all",
+   ]);
+   assert.deepEqual(checkpoint.discovery.productUrls, products.map((id) => `https://www.atlasstationers.com/products/${id}`));
+diff --git a/scripts/catalog/crawler/source-registry.test.mjs b/scripts/catalog/crawler/source-registry.test.mjs
+index 33e325d..43fb2db 100644
+--- a/scripts/catalog/crawler/source-registry.test.mjs
++++ b/scripts/catalog/crawler/source-registry.test.mjs
+@@ -58,20 +58,45 @@ test("loads the configured Ferris Wheel Press collection", async () => {
+         queryKeys: ["page"],
+         maxPages: 276,
+         requireCursorAfterPageOne: false,
+       },
+       media: [
+         { host: "cdn.shopify.com", pathPrefix: "/s/files/" },
+         { host: "www.atlasstationers.com", pathPrefix: "/cdn/shop/files/" },
+         { host: "www.atlasstationers.com", pathPrefix: "/cdn/shop/products/" },
+       ],
+     },
++    {
++      id: "truphae",
++      host: "www.truphaeinc.com",
++      sourceType: "retail",
++      adapter: "shopify-retailer",
++      robots: "/robots.txt",
++      collection: "/collections/all",
++      productPrefix: "/products/",
++      delay: 1000,
++      concurrency: 1,
++      genericFallback: true,
++      discoveryVersion: 1,
++      completionPolicy: "target-bounded",
++      pagination: {
++        mode: "page",
++        queryKeys: ["page"],
++        maxPages: 108,
++        requireCursorAfterPageOne: false,
++      },
++      media: [
++        { host: "cdn.shopify.com", pathPrefix: "/s/files/" },
++        { host: "www.truphaeinc.com", pathPrefix: "/cdn/shop/files/" },
++        { host: "www.truphaeinc.com", pathPrefix: "/cdn/shop/products/" },
++      ],
++    },
+   ]);
+ });
+ 
+ test("rejects unsafe discovery policies and accepts all reviewed source types", async (t) => {
+   const root = await mkdtemp(path.join(os.tmpdir(), "crawler-source-policy-"));
+   t.after(() => rm(root, { recursive: true, force: true }));
+   const file = path.join(root, "sources.json");
+   const source = {
+     id: "example", host: "example.com", sourceType: "official", adapter: "example",
+     robots: "/robots.txt", collection: "/collections/all", productPrefix: "/products/",
+@@ -107,20 +132,21 @@ test("labels the reviewed source as retail and binds its source adapter", async
+ });
+ 
+ test("creates a minimal deterministic reviewed source-policy snapshot", async () => {
+   assert.equal(typeof registryModule.createSourcePolicySnapshot, "function");
+   const registry = await loadSourceRegistry(registryPath);
+   assert.deepEqual(registryModule.createSourcePolicySnapshot(registry), {
+     schemaVersion: 1,
+     sources: [
+       { id: "atlas-stationers", adapter: "shopify-retailer", sourceType: "retail", host: "www.atlasstationers.com" },
+       { id: "ferris-wheel-press", adapter: "ferris-wheel-press", sourceType: "retail", host: "ferriswheelpress.com" },
++      { id: "truphae", adapter: "shopify-retailer", sourceType: "retail", host: "www.truphaeinc.com" },
+     ]
+   });
+ });
+ 
+ test("source-policy snapshots reject inherited registry metadata", () => {
+   const inherited = Object.create({ id: "archive", adapter: "archive", sourceType: "retail", host: "archive.example" });
+   assert.throws(() => registryModule.createSourcePolicySnapshot({ sources: [inherited] }), /plain|own|metadata|record/i);
+ });
+ 
+ test("source-policy snapshots reject a top-level accessor without invoking it", () => {

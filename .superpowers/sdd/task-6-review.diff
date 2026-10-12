@@ -1,0 +1,670 @@
+diff --git a/.gitignore b/.gitignore
+index 2efe81a..7ec1927 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -2,10 +2,15 @@
+ node_modules/
+ out/
+ output/
+ dist/
+ coverage/
+ .worktrees/
+ *.log
+ .env
+ .env.*
+ !.env.example
++data/catalog/candidates/
++data/catalog/crawler-checkpoints/
++data/catalog/review-manifest.json
++data/catalog/review-manifest.md
++data/catalog/approvals/
+diff --git a/scripts/catalog/crawler/candidate-store.mjs b/scripts/catalog/crawler/candidate-store.mjs
+new file mode 100644
+index 0000000..72e33b9
+--- /dev/null
++++ b/scripts/catalog/crawler/candidate-store.mjs
+@@ -0,0 +1,174 @@
++import { createHash, randomUUID } from "node:crypto";
++import { link, lstat, mkdir, open, readdir, realpath, rm } from "node:fs/promises";
++import path from "node:path";
++
++const SAFE_ID = /^(?!\.\.?$)[^<>:"/\\|?*\u0000-\u001f]{1,128}$/u;
++
++export function compareCodeUnits(left, right) {
++  return left < right ? -1 : left > right ? 1 : 0;
++}
++
++function assertJson(value, seen = new Set()) {
++  if (value === null || typeof value === "string" || typeof value === "boolean") return;
++  if (typeof value === "number") {
++    if (!Number.isFinite(value)) throw new TypeError("candidate contains an unsupported JSON number");
++    return;
++  }
++  if (typeof value !== "object" || ArrayBuffer.isView(value) || value instanceof Date)
++    throw new TypeError("candidate contains an unsupported JSON value");
++  if (seen.has(value)) throw new TypeError("candidate contains an unsupported JSON cycle");
++  seen.add(value);
++  if (Array.isArray(value)) {
++    for (const key of Reflect.ownKeys(value)) {
++      if (key === "length") continue;
++      if (typeof key !== "string") throw new TypeError("candidate array contains an unsupported symbol property");
++      if (!/^(0|[1-9]\d*)$/.test(key) || Number(key) >= value.length)
++        throw new TypeError("candidate array contains an unsupported non-index property");
++      const descriptor = Object.getOwnPropertyDescriptor(value, key);
++      if (!descriptor.enumerable) throw new TypeError("candidate array contains a non-enumerable property");
++      if (!("value" in descriptor)) throw new TypeError("candidate array contains an accessor instead of a data property");
++    }
++  } else {
++    const prototype = Object.getPrototypeOf(value);
++    if (prototype !== Object.prototype && prototype !== null) throw new TypeError("candidate must use plain JSON objects");
++    for (const key of Reflect.ownKeys(value)) {
++      if (typeof key !== "string") throw new TypeError("candidate contains an unsupported symbol property");
++      const descriptor = Object.getOwnPropertyDescriptor(value, key);
++      if (!descriptor.enumerable) throw new TypeError("candidate contains a non-enumerable property");
++      if (!("value" in descriptor)) throw new TypeError("candidate contains an accessor instead of a data property");
++      if (key === "__proto__" || key === "prototype" || key === "constructor")
++        throw new TypeError("candidate contains an unsafe prototype key");
++    }
++  }
++  for (const item of Array.isArray(value) ? value : Object.values(value)) assertJson(item, seen);
++  seen.delete(value);
++}
++
++export function canonicalJson(value) {
++  assertJson(value);
++  const encode = (item) => {
++    if (item === null || typeof item !== "object") return JSON.stringify(item);
++    if (Array.isArray(item)) return `[${item.map(encode).join(",")}]`;
++    return `{${Object.keys(item).sort(compareCodeUnits).map((key) => `${JSON.stringify(key)}:${encode(item[key])}`).join(",")}}`;
++  };
++  return `${encode(value)}\n`;
++}
++
++async function rejectLinks(target) {
++  let current = path.resolve(target);
++  const missing = [];
++  while (true) {
++    try {
++      const stat = await lstat(current);
++      if (stat.isSymbolicLink()) throw new Error(`candidate path ancestor is a symbolic link, junction, or reparse point: ${current}`);
++    } catch (error) {
++      if (error.code !== "ENOENT") throw error;
++      missing.push(current);
++    }
++    const parent = path.dirname(current);
++    if (parent === current) break;
++    current = parent;
++  }
++  return missing;
++}
++
++async function atomicPublish(file, bytes) {
++  const temporary = path.join(path.dirname(file), `.${path.basename(file)}.${process.pid}.${randomUUID()}.tmp`);
++  try {
++    const handle = await open(temporary, "wx", 0o600);
++    try { await handle.writeFile(bytes); await handle.sync(); } finally { await handle.close(); }
++    let published = true;
++    try { await link(temporary, file); }
++    catch (error) { if (error.code !== "EEXIST") throw error; published = false; }
++    await rm(temporary, { force: true });
++    return published;
++  } catch (error) {
++    await rm(temporary, { force: true });
++    throw error;
++  }
++}
++
++function assertContained(root, target) {
++  const relative = path.relative(root, target);
++  if (relative === "" || (!relative.startsWith(`..${path.sep}`) && relative !== ".." && !path.isAbsolute(relative))) return;
++  throw new Error(`candidate revision escapes candidate root: ${target}`);
++}
++
++async function readVerifiedFile(file, root) {
++  const before = await lstat(file);
++  if (!before.isFile() || before.isSymbolicLink()) throw new Error(`candidate revision must be a regular non-symbolic file: ${file}`);
++  const resolvedRoot = await realpath(root);
++  const resolvedFile = await realpath(file);
++  assertContained(resolvedRoot, resolvedFile);
++  const handle = await open(file, "r");
++  try {
++    const opened = await handle.stat();
++    if (!opened.isFile()) throw new Error(`candidate revision must open as a regular file: ${file}`);
++    const after = await lstat(file);
++    if (!after.isFile() || after.isSymbolicLink() || before.dev !== after.dev || before.ino !== after.ino ||
++        opened.dev !== after.dev || opened.ino !== after.ino)
++      throw new Error(`candidate revision changed or became a symbolic link/reparse entry: ${file}`);
++    const containedAgain = await realpath(file);
++    assertContained(resolvedRoot, containedAgain);
++    return await handle.readFile("utf8");
++  } finally { await handle.close(); }
++}
++
++export async function writeCandidateRevision(candidate, root) {
++  if (!candidate || typeof candidate !== "object") throw new TypeError("candidate must be an object");
++  const { source, id } = candidate;
++  if (!SAFE_ID.test(source ?? "") || !SAFE_ID.test(id ?? "")) throw new TypeError("candidate source and id must be safe path identifiers");
++  const resolvedRoot = path.resolve(root);
++  await rejectLinks(resolvedRoot);
++  const bytes = canonicalJson(candidate);
++  const revision = createHash("sha256").update(bytes).digest("hex");
++  const candidateDir = path.join(resolvedRoot, source, id);
++  const revisionsDir = path.join(candidateDir, "revisions");
++  await mkdir(revisionsDir, { recursive: true });
++  await rejectLinks(revisionsDir);
++  const revisionPath = path.join(revisionsDir, `${revision}.json`);
++  const created = await atomicPublish(revisionPath, bytes);
++  if (!created) {
++    const existing = await readVerifiedFile(revisionPath, resolvedRoot);
++    if (existing !== bytes) throw new Error("candidate revision hash collision: existing artifact does not match canonical content");
++  }
++  return { source, id, revision, path: revisionPath, created };
++}
++
++function validTimestamp(candidate) {
++  const value = candidate.sourceRevisionTimestamp;
++  if (typeof value !== "string") return null;
++  const milliseconds = Date.parse(value);
++  return Number.isFinite(milliseconds) && new Date(milliseconds).toISOString() === value ? milliseconds : null;
++}
++
++export async function readCurrentCandidate(source, id, root) {
++  if (!SAFE_ID.test(source ?? "") || !SAFE_ID.test(id ?? "")) throw new TypeError("candidate source and id must be safe path identifiers");
++  const revisionsDir = path.join(path.resolve(root), source, id, "revisions");
++  await rejectLinks(revisionsDir);
++  let names;
++  try { names = await readdir(revisionsDir); } catch (error) { if (error.code === "ENOENT") throw new Error(`no candidate revisions for ${source}/${id}`); throw error; }
++  const verified = [];
++  for (const name of names.sort(compareCodeUnits)) {
++    if (!/^[a-f0-9]{64}\.json$/.test(name)) continue;
++    const file = path.join(revisionsDir, name);
++    const bytes = await readVerifiedFile(file, path.resolve(root));
++    const expected = name.slice(0, -5);
++    if (createHash("sha256").update(bytes).digest("hex") !== expected) throw new Error(`candidate revision artifact hash mismatch: ${name}`);
++    const candidate = JSON.parse(bytes);
++    if (canonicalJson(candidate) !== bytes || candidate.source !== source || candidate.id !== id)
++      throw new Error(`candidate revision artifact content mismatch: ${name}`);
++    verified.push({ source, id, revision: expected, path: file, candidate, timestamp: validTimestamp(candidate) });
++  }
++  if (verified.length === 0) throw new Error(`no verified candidate revisions for ${source}/${id}`);
++  verified.sort((left, right) => {
++    if (left.timestamp !== null || right.timestamp !== null) {
++      if (left.timestamp === null) return -1;
++      if (right.timestamp === null) return 1;
++      if (left.timestamp !== right.timestamp) return left.timestamp - right.timestamp;
++    }
++    return compareCodeUnits(left.revision, right.revision);
++  });
++  const selected = verified.at(-1);
++  return { source: selected.source, id: selected.id, revision: selected.revision, path: selected.path, candidate: selected.candidate };
++}
+diff --git a/scripts/catalog/crawler/candidate-store.test.mjs b/scripts/catalog/crawler/candidate-store.test.mjs
+new file mode 100644
+index 0000000..29cfae7
+--- /dev/null
++++ b/scripts/catalog/crawler/candidate-store.test.mjs
+@@ -0,0 +1,145 @@
++import assert from "node:assert/strict";
++import { createHash } from "node:crypto";
++import { lstat, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
++import { tmpdir } from "node:os";
++import path from "node:path";
++import test from "node:test";
++
++import { canonicalJson, readCurrentCandidate, writeCandidateRevision } from "./candidate-store.mjs";
++
++async function sandbox(t) {
++  const parent = await mkdtemp(path.join(tmpdir(), "candidate-store-"));
++  t.after(() => rm(parent, { recursive: true, force: true }));
++  return { parent, root: path.join(parent, "data", "catalog", "candidates") };
++}
++
++const candidate = () => ({ source: "ferris-wheel-press", id: "ink-1", status: "reviewable",
++  product: { title: "Blue Ink", price: { amount: "20.00", currency: "CAD" } },
++  evidence: [{ url: "https://example.test/ink-1", field: "title" }], reasons: [] });
++
++test("uses canonical JSON for stable content identity without mutating input", async (t) => {
++  const { root } = await sandbox(t);
++  const firstInput = candidate();
++  const before = structuredClone(firstInput);
++  const first = await writeCandidateRevision(firstInput, root);
++  const reordered = { evidence: firstInput.evidence, product: { price: { currency: "CAD", amount: "20.00" }, title: "Blue Ink" },
++    reasons: [], status: "reviewable", id: "ink-1", source: "ferris-wheel-press" };
++  const second = await writeCandidateRevision(reordered, root);
++  assert.equal(first.revision, second.revision);
++  assert.equal(first.created, true);
++  assert.equal(second.created, false);
++  assert.deepEqual(firstInput, before);
++  assert.deepEqual(JSON.parse(await readFile(first.path, "utf8")), before);
++});
++
++test("preserves earlier revisions and idempotently resumes immutable publication", async (t) => {
++  const { root } = await sandbox(t);
++  const first = await writeCandidateRevision(candidate(), root);
++  const changed = candidate(); changed.product.title = "Blue Ink 2026";
++  const second = await writeCandidateRevision(changed, root);
++  assert.notEqual(first.revision, second.revision);
++  assert.deepEqual(JSON.parse(await readFile(first.path, "utf8")), candidate());
++  const resumed = await writeCandidateRevision(changed, root);
++  assert.equal(resumed.revision, second.revision);
++  assert.equal(resumed.created, false);
++});
++
++test("publishes concurrent identical revisions atomically without temporary residue", async (t) => {
++  const { root } = await sandbox(t);
++  const results = await Promise.all(Array.from({ length: 8 }, () => writeCandidateRevision(candidate(), root)));
++  assert.equal(new Set(results.map(({ revision }) => revision)).size, 1);
++  const revisionDir = path.dirname(results[0].path);
++  assert.deepEqual((await readdir(revisionDir)).filter((name) => name.startsWith(".")), []);
++  assert.deepEqual(JSON.parse(await readFile(results[0].path, "utf8")), candidate());
++});
++
++test("rejects unsafe identities, non-JSON values, prototype keys, and symlink escape routes", async (t) => {
++  const { parent, root } = await sandbox(t);
++  for (const value of [
++    { ...candidate(), id: "../outside" },
++    { ...candidate(), source: "C:\\outside" },
++    { ...candidate(), product: { amount: undefined } },
++    { ...candidate(), product: { amount: 1n } },
++    JSON.parse('{"source":"safe","id":"x","__proto__":{"polluted":true}}')
++  ]) await assert.rejects(writeCandidateRevision(value, root), /safe|JSON|unsupported|prototype/i);
++  const outside = path.join(parent, "outside");
++  await mkdir(outside, { recursive: true });
++  await mkdir(path.dirname(root), { recursive: true });
++  await symlink(outside, root, process.platform === "win32" ? "junction" : "dir");
++  await assert.rejects(writeCandidateRevision(candidate(), root), /symbolic link|junction|reparse/i);
++  assert.deepEqual(await readdir(outside), []);
++  assert.equal((await lstat(root)).isSymbolicLink(), true);
++});
++
++test("never overwrites a pre-planted revision artifact", async (t) => {
++  const { root } = await sandbox(t);
++  const initial = await writeCandidateRevision(candidate(), root);
++  await writeFile(initial.path, "tampered\n");
++  await assert.rejects(writeCandidateRevision(candidate(), root), /collision|does not match/i);
++});
++
++test("rejects symbols, non-enumerable properties, and accessors during canonicalization", () => {
++  const symbol = { ok: true }; symbol[Symbol("hidden")] = 1;
++  const arraySymbol = [1]; arraySymbol[Symbol("hidden")] = 2;
++  const hidden = { ok: true }; Object.defineProperty(hidden, "hidden", { value: 1 });
++  const accessor = { ok: true }; Object.defineProperty(accessor, "value", { enumerable: true, get: () => 1 });
++  for (const value of [symbol, arraySymbol, hidden, accessor]) assert.throws(() => canonicalJson(value), /symbol|enumerable|accessor|data propert/i);
++});
++
++test("selects current deterministically from immutable verified revisions without pointers or locks", async (t) => {
++  const { root: baseRoot } = await sandbox(t);
++  const older = { ...candidate(), product: { title: "Older" }, sourceRevisionTimestamp: "2026-07-01T00:00:00.000Z" };
++  const newerA = { ...candidate(), product: { title: "New A" }, sourceRevisionTimestamp: "2026-07-02T00:00:00.000Z" };
++  const newerB = { ...candidate(), product: { title: "New B" }, sourceRevisionTimestamp: "2026-07-02T00:00:00.000Z" };
++  const schedules = [[newerB, older, newerA], [older, newerA, newerB], [newerA, newerB, older]];
++  const selections = [];
++  for (const [index, schedule] of schedules.entries()) {
++    const root = path.join(baseRoot, `schedule-${index}`);
++    const writes = await Promise.all(schedule.map((value) => writeCandidateRevision(value, root)));
++    const newest = writes.filter((_item, writeIndex) => schedule[writeIndex] !== older).map(({ revision }) => revision).sort().at(-1);
++    const selected = await readCurrentCandidate("ferris-wheel-press", "ink-1", root);
++    assert.equal(selected.revision, newest);
++    assert.equal("currentPath" in selected, false);
++    const directory = path.dirname(writes[0].path);
++    await writeFile(path.join(directory, ".interrupted.tmp"), "partial");
++    await writeFile(path.join(directory, "stale.txt"), "old pointer");
++    selections.push((await readCurrentCandidate("ferris-wheel-press", "ink-1", root)).revision);
++    assert.deepEqual((await readdir(path.dirname(directory))).filter((name) => name.includes("lock") || name === "current"), []);
++  }
++  assert.equal(new Set(selections).size, 1);
++});
++
++test("falls back to revision hash and uses Unicode code-unit ordering", async (t) => {
++  const { root } = await sandbox(t);
++  const inputs = [{ ...candidate(), product: { title: "\u00e9" } }, { ...candidate(), product: { title: "\ud83d\ude00" } }];
++  const results = [];
++  for (const input of inputs.reverse()) results.push(await writeCandidateRevision(input, root));
++  const expected = results.map(({ revision }) => revision).sort().at(-1);
++  assert.equal((await readCurrentCandidate("ferris-wheel-press", "ink-1", root)).revision, expected);
++});
++
++test("rejects hash-named symlink revision entries without reading or returning outside paths", async (t) => {
++  const { parent, root } = await sandbox(t);
++  const value = candidate();
++  const bytes = canonicalJson(value);
++  const revision = createHash("sha256").update(bytes).digest("hex");
++  const outside = path.join(parent, "outside.json");
++  await writeFile(outside, bytes);
++  const revisions = path.join(root, value.source, value.id, "revisions");
++  await mkdir(revisions, { recursive: true });
++  const planted = path.join(revisions, `${revision}.json`);
++  let outsideMarker = outside;
++  try { await symlink(outside, planted, "file"); }
++  catch (error) {
++    if (error.code !== "EPERM") throw error;
++    const outsideDirectory = path.join(parent, "outside-directory");
++    await mkdir(outsideDirectory);
++    outsideMarker = path.join(outsideDirectory, "candidate.json");
++    await writeFile(outsideMarker, bytes);
++    await symlink(outsideDirectory, planted, "junction");
++  }
++  await assert.rejects(writeCandidateRevision(value, root), /regular|symbolic link|reparse/i);
++  await assert.rejects(readCurrentCandidate(value.source, value.id, root), /regular|symbolic link|reparse/i);
++  assert.equal((await lstat(planted)).isSymbolicLink(), true);
++  assert.equal(await readFile(outsideMarker, "utf8"), bytes);
++});
+diff --git a/scripts/catalog/crawler/review.mjs b/scripts/catalog/crawler/review.mjs
+new file mode 100644
+index 0000000..8e8ae12
+--- /dev/null
++++ b/scripts/catalog/crawler/review.mjs
+@@ -0,0 +1,142 @@
++import { createHash } from "node:crypto";
++
++import { canonicalJson, compareCodeUnits } from "./candidate-store.mjs";
++
++const STATUSES = new Set(["reviewable", "needs-input", "blocked"]);
++const HASH = /^[a-f0-9]{64}$/;
++const SAFE_ID = /^(?!\.\.?$)[^<>:"/\\|?*\u0000-\u001f]{1,128}$/u;
++
++function hash(value) {
++  return createHash("sha256").update(canonicalJson(value)).digest("hex");
++}
++
++function canonicalClone(value) {
++  return JSON.parse(canonicalJson(value));
++}
++
++function presence(present, value) {
++  return present ? { present: true, value } : { present: false };
++}
++
++function changes(before, after, pointer = "", beforePresent = true, afterPresent = true) {
++  if (beforePresent === afterPresent && (!beforePresent || canonicalJson(before) === canonicalJson(after))) return [];
++  const beforeObject = before !== null && typeof before === "object" && !Array.isArray(before);
++  const afterObject = after !== null && typeof after === "object" && !Array.isArray(after);
++  if (!beforePresent || !afterPresent || !beforeObject || !afterObject) return [{ path: pointer || "/",
++    operation: !beforePresent ? "add" : !afterPresent ? "remove" : "replace",
++    before: presence(beforePresent, before), after: presence(afterPresent, after) }];
++  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort(compareCodeUnits);
++  return keys.flatMap((key) => changes(before[key], after[key],
++    `${pointer}/${key.replaceAll("~", "~0").replaceAll("/", "~1")}`,
++    Object.hasOwn(before, key), Object.hasOwn(after, key)));
++}
++
++function assertArtifactBinding(record) {
++  if (record.candidate.source !== record.source || record.candidate.id !== record.id)
++    throw new TypeError("candidate artifact identity does not match review record");
++  if (hash(record.candidate) !== record.revision) throw new Error("candidate artifact revision hash mismatch");
++  if (record.candidate.status !== record.status || canonicalJson(record.candidate.reasons) !== canonicalJson(record.reasons) ||
++      canonicalJson(record.candidate.evidence) !== canonicalJson(record.evidence))
++    throw new Error("review status, reasons, or evidence does not match the candidate artifact");
++}
++
++function assertCandidateArtifact(candidate, revision, source, id, label) {
++  if (!candidate || typeof candidate !== "object") throw new TypeError(`${label} candidate artifact is malformed`);
++  if (!HASH.test(revision ?? "") || hash(candidate) !== revision) throw new Error(`${label} candidate artifact revision mismatch`);
++  if (candidate.source !== source || candidate.id !== id) throw new Error(`${label} candidate artifact identity mismatch`);
++  if (!STATUSES.has(candidate.status)) throw new TypeError(`${label} candidate artifact status is malformed`);
++  if (!Array.isArray(candidate.reasons) || candidate.reasons.some((reason) => typeof reason !== "string" || !reason.trim()))
++    throw new TypeError(`${label} candidate artifact reasons are malformed`);
++  if (candidate.status !== "reviewable" && candidate.reasons.length === 0) throw new TypeError(`${label} candidate artifact requires reasons`);
++  if (!Array.isArray(candidate.evidence) || candidate.evidence.length === 0) throw new TypeError(`${label} candidate artifact evidence is malformed`);
++}
++
++function normalizeRecord(record) {
++  if (!record || typeof record !== "object") throw new TypeError("review record must be an object");
++  if (!SAFE_ID.test(record.source ?? "") || !SAFE_ID.test(record.id ?? "")) throw new TypeError("review record requires safe source and id");
++  if (!HASH.test(record.revision ?? "")) throw new TypeError("review record requires a sha256 revision");
++  if (!STATUSES.has(record.status)) throw new TypeError(`invalid review status: ${record.status}`);
++  if (!Array.isArray(record.reasons) || record.reasons.some((reason) => typeof reason !== "string" || !reason.trim()))
++    throw new TypeError("review reasons must be non-empty strings");
++  if (record.status !== "reviewable" && record.reasons.length === 0) throw new TypeError(`${record.status} record requires a reason`);
++  if (!Array.isArray(record.evidence) || record.evidence.length === 0) throw new TypeError("review record requires evidence");
++  if (!record.candidate || typeof record.candidate !== "object") throw new TypeError("review record requires candidate content");
++  assertArtifactBinding(record);
++  const previous = record.previous ?? null;
++  if (previous !== null && (!HASH.test(previous.revision ?? "") || !previous.candidate || typeof previous.candidate !== "object"))
++    throw new TypeError("previous candidate revision is malformed");
++  if (previous) assertCandidateArtifact(previous.candidate, previous.revision, record.source, record.id, "previous");
++  const normalized = {
++    source: record.source, id: record.id, revision: record.revision, status: record.status,
++    reasons: [...record.reasons].sort(compareCodeUnits),
++    evidence: record.evidence.map(canonicalClone).sort((a, b) => compareCodeUnits(canonicalJson(a), canonicalJson(b))),
++    candidate: canonicalClone(record.candidate),
++    previousRevision: previous?.revision ?? null,
++    previousCandidate: previous ? canonicalClone(previous.candidate) : null,
++    changes: previous ? changes(previous.candidate, record.candidate) : []
++  };
++  return normalized;
++}
++
++export function buildReviewManifest(records) {
++  if (!Array.isArray(records)) throw new TypeError("records must be an array");
++  const normalized = records.map(normalizeRecord).sort((a, b) =>
++    compareCodeUnits(a.source, b.source) || compareCodeUnits(a.id, b.id) || compareCodeUnits(a.revision, b.revision));
++  const identities = new Set();
++  const revisions = new Set();
++  for (const record of normalized) {
++    const identity = `${record.source}\0${record.id}`;
++    if (identities.has(identity)) throw new Error(`duplicate candidate identity: ${record.source}/${record.id}`);
++    if (revisions.has(record.revision)) throw new Error(`duplicate candidate revision: ${record.revision}`);
++    identities.add(identity);
++    revisions.add(record.revision);
++  }
++  const summary = { reviewable: 0, "needs-input": 0, blocked: 0 };
++  for (const record of normalized) summary[record.status]++;
++  const payload = { schemaVersion: 1, sources: [...new Set(normalized.map(({ source }) => source))], summary, records: normalized };
++  return { revision: hash(payload), ...payload };
++}
++
++function assertApprovalShape(approval) {
++  if (!approval || typeof approval !== "object" || Array.isArray(approval)) throw new TypeError("approval shape must be an object");
++  const expected = ["approvedBy", "candidateRevisions", "manifestRevision", "signature", "source"];
++  const actual = Object.keys(approval).sort();
++  if (actual.length !== expected.length || actual.some((key, index) => key !== expected[index]))
++    throw new TypeError("approval shape contains missing or unexpected fields");
++  if (!HASH.test(approval.manifestRevision ?? "")) throw new TypeError("approval manifest revision is malformed");
++  if (!SAFE_ID.test(approval.source ?? "")) throw new TypeError("approval source is malformed");
++  if (!Array.isArray(approval.candidateRevisions)) throw new TypeError("approval candidate revisions must be an array");
++  if (typeof approval.approvedBy !== "string" || !approval.approvedBy.trim() || approval.approvedBy.length > 256)
++    throw new TypeError("approval approvedBy signature identity is malformed");
++  if (typeof approval.signature !== "string" || !approval.signature.trim() || approval.signature.length > 512)
++    throw new TypeError("approval signature is malformed");
++}
++
++export function validateApproval(manifest, approval) {
++  if (!manifest || typeof manifest !== "object" || !HASH.test(manifest.revision ?? "")) throw new TypeError("manifest is malformed");
++  if (!Array.isArray(manifest.records)) throw new TypeError("manifest records are malformed");
++  const rebuilt = buildReviewManifest(manifest.records.map((record) => ({
++    source: record.source, id: record.id, revision: record.revision, status: record.status,
++    reasons: record.reasons, evidence: record.evidence, candidate: record.candidate,
++    previous: record.previousRevision === null ? null : { revision: record.previousRevision, candidate: record.previousCandidate }
++  })));
++  if (canonicalJson(rebuilt) !== canonicalJson(manifest)) throw new Error("manifest shape, summary, records, or revision is not canonical");
++  const { revision } = manifest;
++  assertApprovalShape(approval);
++  if (approval.manifestRevision !== revision) throw new Error("approval names a stale or different manifest revision");
++  if (!manifest.sources.includes(approval.source)) throw new Error("approval names a different or unknown source");
++  if (approval.candidateRevisions.length === 0) throw new Error("approval must explicitly include at least one candidate revision");
++  const seen = new Set();
++  const approved = [];
++  for (const candidateRevision of approval.candidateRevisions) {
++    if (!HASH.test(candidateRevision ?? "")) throw new TypeError("approval candidate revision is malformed");
++    if (seen.has(candidateRevision)) throw new Error(`duplicate approved candidate revision: ${candidateRevision}`);
++    seen.add(candidateRevision);
++    const record = manifest.records.find(({ revision: value }) => value === candidateRevision);
++    if (!record) throw new Error(`unknown or stale candidate revision: ${candidateRevision}`);
++    if (record.source !== approval.source) throw new Error(`candidate revision belongs to a different source: ${candidateRevision}`);
++    if (record.status !== "reviewable") throw new Error(`candidate revision is ${record.status} and cannot be approved: ${candidateRevision}`);
++    approved.push(canonicalClone(record));
++  }
++  return approved;
++}
+diff --git a/scripts/catalog/crawler/review.test.mjs b/scripts/catalog/crawler/review.test.mjs
+new file mode 100644
+index 0000000..e768367
+--- /dev/null
++++ b/scripts/catalog/crawler/review.test.mjs
+@@ -0,0 +1,165 @@
++import assert from "node:assert/strict";
++import test from "node:test";
++
++import { createHash } from "node:crypto";
++import { canonicalJson } from "./candidate-store.mjs";
++import { buildReviewManifest, validateApproval } from "./review.mjs";
++
++const revision = (candidate) => createHash("sha256").update(canonicalJson(candidate)).digest("hex");
++const make = (record) => {
++  const candidate = { ...record.candidate, status: record.status, reasons: record.reasons, evidence: record.evidence };
++  return { ...record, candidate, revision: revision(candidate) };
++};
++const prior = (candidate) => ({ revision: revision(candidate), candidate });
++const records = () => [
++  make({ source: "fwp", id: "ready", status: "reviewable", reasons: [],
++    evidence: [{ field: "title", url: "https://example.test/ready" }], candidate: { source: "fwp", id: "ready", title: "Ready", price: "20.00" },
++    previous: prior({ source: "fwp", id: "ready", status: "reviewable", reasons: [],
++      evidence: [{ field: "title", url: "https://example.test/old" }], title: "Old", price: "20.00" }) }),
++  make({ source: "fwp", id: "input", status: "needs-input", reasons: ["missing currency"],
++    evidence: [{ field: "price", url: "https://example.test/input" }], candidate: { source: "fwp", id: "input", title: "Input" } }),
++  make({ source: "fwp", id: "blocked", status: "blocked", reasons: ["licensed character"],
++    evidence: [{ field: "rights", url: "https://example.test/blocked" }], candidate: { source: "fwp", id: "blocked", title: "Blocked" } })
++];
++
++test("builds a deterministic JSON-compatible manifest with evidence, reasons, and changes", () => {
++  const first = buildReviewManifest(records());
++  const second = buildReviewManifest(records().reverse().map((record) => ({ ...record,
++    candidate: Object.fromEntries(Object.entries(record.candidate).reverse()) })));
++  assert.deepEqual(first, second);
++  assert.equal(first.records.length, 3);
++  assert.deepEqual(first.summary, { reviewable: 1, "needs-input": 1, blocked: 1 });
++  assert.deepEqual(first.records.find(({ id }) => id === "ready").changes.find(({ path }) => path === "/title"),
++    { path: "/title", operation: "replace", before: { present: true, value: "Old" }, after: { present: true, value: "Ready" } });
++  assert.deepEqual(first.records.find(({ id }) => id === "input").reasons, ["missing currency"]);
++  assert.ok(first.records.find(({ id }) => id === "blocked").evidence.length);
++  assert.match(first.revision, /^[a-f0-9]{64}$/);
++  assert.doesNotThrow(() => JSON.stringify(first));
++});
++
++test("rejects malformed records instead of hiding invalid status or evidence", () => {
++  for (const update of [
++    { status: "approved" }, { reasons: [] }, { evidence: [] }, { revision: "nope" }, { source: "../x" }
++  ]) {
++    const value = records(); value[2] = { ...value[2], ...update };
++    assert.throws(() => buildReviewManifest(value), /status|reason|evidence|revision|safe/i);
++  }
++  const duplicate = records(); duplicate.push(structuredClone(duplicate[0]));
++  assert.throws(() => buildReviewManifest(duplicate), /duplicate/i);
++});
++
++function approval(manifest, revisions = ["a".repeat(64)]) {
++  return { manifestRevision: manifest.revision, source: "fwp", candidateRevisions: revisions,
++    approvedBy: "merchant@example.test", signature: "explicit-review:2026-07-13T00:00:00Z" };
++}
++
++test("accepts only explicitly included reviewable revisions bound to this manifest and source", () => {
++  const manifest = buildReviewManifest(records());
++  const readyRevision = manifest.records.find(({ id }) => id === "ready").revision;
++  const accepted = validateApproval(manifest, approval(manifest, [readyRevision]));
++  assert.deepEqual(accepted.map(({ id }) => id), ["ready"]);
++  assert.equal(accepted[0].revision, readyRevision);
++});
++
++test("rejects missing, unknown, duplicate, blocked, needs-input, and stale revisions", () => {
++  const manifest = buildReviewManifest(records());
++  assert.throws(() => validateApproval(manifest, approval(manifest, [])), /at least one|missing/i);
++  assert.throws(() => validateApproval(manifest, approval(manifest, ["d".repeat(64)])), /unknown/i);
++  const byId = Object.fromEntries(manifest.records.map((record) => [record.id, record.revision]));
++  assert.throws(() => validateApproval(manifest, approval(manifest, [byId.ready, byId.ready])), /duplicate/i);
++  assert.throws(() => validateApproval(manifest, approval(manifest, [byId.blocked])), /blocked/i);
++  assert.throws(() => validateApproval(manifest, approval(manifest, [byId.input])), /needs-input/i);
++  const newer = records(); newer[0].candidate.title = "new"; newer[0].revision = revision(newer[0].candidate);
++  assert.throws(() => validateApproval(buildReviewManifest(newer), approval(manifest)), /manifest|stale/i);
++});
++
++test("rejects modified manifests, candidates, wrong sources, and malformed approval signatures/shapes", () => {
++  const manifest = buildReviewManifest(records());
++  const readyRevision = manifest.records.find(({ id }) => id === "ready").revision;
++  const modifiedManifest = structuredClone(manifest); modifiedManifest.records[0].reasons.push("changed after review");
++  assert.throws(() => validateApproval(modifiedManifest, approval(manifest, [readyRevision])), /modified manifest|candidate artifact/i);
++  const modifiedCandidate = structuredClone(manifest); modifiedCandidate.records[0].candidate.title = "Changed";
++  modifiedCandidate.revision = buildReviewManifest(records()).revision;
++  assert.throws(() => validateApproval(modifiedCandidate, approval(manifest, [readyRevision])), /modified manifest|candidate/i);
++  const rebuiltMalicious = structuredClone(manifest);
++  rebuiltMalicious.records[0].candidate.title = "Changed under old candidate revision";
++  const maliciousPayload = structuredClone(rebuiltMalicious);
++  delete maliciousPayload.revision;
++  rebuiltMalicious.revision = revision(maliciousPayload);
++  assert.throws(() => validateApproval(rebuiltMalicious, approval(rebuiltMalicious, [readyRevision])), /candidate.*revision|hash|mismatch/i);
++  assert.throws(() => validateApproval(manifest, { ...approval(manifest, [readyRevision]), source: "other" }), /source/i);
++  for (const update of [{ signature: "" }, { approvedBy: "" }, { manifestRevision: "bad" },
++    { candidateRevisions: "not-an-array" }, { extra: true }])
++    assert.throws(() => validateApproval(manifest, { ...approval(manifest, [readyRevision]), ...update }), /approval|signature|shape|revision/i);
++});
++
++test("rejects candidate content or evidence presented under another artifact revision", () => {
++  const values = records();
++  values[0].revision = values[1].revision;
++  assert.throws(() => buildReviewManifest(values), /candidate.*revision|hash|mismatch/i);
++  const changedEvidence = records();
++  changedEvidence[0].candidate.evidence = [{ url: "https://evil.test/changed" }];
++  assert.throws(() => buildReviewManifest(changedEvidence), /candidate.*revision|hash|mismatch/i);
++  const changedDisplayEvidence = records();
++  changedDisplayEvidence[0].evidence = [{ url: "https://evil.test/displayed" }];
++  assert.throws(() => buildReviewManifest(changedDisplayEvidence), /evidence.*artifact|candidate.*mismatch/i);
++});
++
++test("change summaries distinguish absent, null, addition, removal, and replacement", () => {
++  const value = records()[0];
++  value.candidate = { source: "fwp", id: "ready", status: value.status, reasons: value.reasons, evidence: value.evidence,
++    stayedNull: null, becameNull: null, added: null };
++  value.revision = revision(value.candidate);
++  value.previous = prior({ source: "fwp", id: "ready", status: "reviewable", reasons: [], evidence: value.evidence,
++    stayedNull: null, becameNull: "value", removed: null });
++  const changes = buildReviewManifest([value]).records[0].changes;
++  assert.deepEqual(changes, [
++    { path: "/added", operation: "add", before: { present: false }, after: { present: true, value: null } },
++    { path: "/becameNull", operation: "replace", before: { present: true, value: "value" }, after: { present: true, value: null } },
++    { path: "/removed", operation: "remove", before: { present: true, value: null }, after: { present: false } }
++  ]);
++});
++
++test("rejects fabricated or cross-identity previous candidate artifacts", () => {
++  for (const mutate of [
++    (record) => { record.previous.revision = "0".repeat(64); },
++    (record) => { record.previous.candidate.source = "other"; },
++    (record) => { record.previous.candidate.id = "other"; },
++    (record) => { record.previous.candidate.evidence = "malformed"; record.previous.revision = revision(record.previous.candidate); }
++  ]) {
++    const values = records(); mutate(values[0]);
++    assert.throws(() => buildReviewManifest(values), /previous.*artifact|revision|identity|evidence/i);
++  }
++});
++
++test("approval rejects self-consistent manifests with malformed or duplicate normalized records and summaries", () => {
++  const original = buildReviewManifest(records());
++  const readyRevision = original.records.find(({ id }) => id === "ready").revision;
++  const malformed = [
++    (manifest) => { manifest.records[0].status = "approved"; manifest.records[0].candidate.status = "approved";
++      manifest.records[0].revision = revision(manifest.records[0].candidate); },
++    (manifest) => { manifest.records.push(structuredClone(manifest.records[0])); },
++    (manifest) => { manifest.records[1].revision = manifest.records[0].revision; },
++    (manifest) => { manifest.summary.reviewable = 99; },
++    (manifest) => { manifest.records[0].unexpected = true; }
++  ];
++  for (const mutate of malformed) {
++    const manifest = structuredClone(original); mutate(manifest);
++    const payload = structuredClone(manifest); delete payload.revision;
++    manifest.revision = revision(payload);
++    assert.throws(() => validateApproval(manifest, approval(manifest, [readyRevision])), /manifest|record|status|duplicate|summary|shape|revision/i);
++  }
++});
++
++test("uses locale-independent Unicode code-unit ordering in hashed collections", () => {
++  const a = make({ source: "fwp", id: "\u00e9", status: "reviewable", reasons: [], evidence: [{}], candidate: { source: "fwp", id: "\u00e9" } });
++  const b = make({ source: "fwp", id: "z", status: "reviewable", reasons: [], evidence: [{}], candidate: { source: "fwp", id: "z" } });
++  assert.deepEqual(buildReviewManifest([a, b]).records.map(({ id }) => id), ["z", "\u00e9"]);
++});
++
++test("manifest identity is reproducible from its canonical payload", () => {
++  const manifest = buildReviewManifest(records());
++  const { revision, ...payload } = manifest;
++  assert.equal(typeof canonicalJson(payload), "string");
++  assert.equal(revision.length, 64);
++});

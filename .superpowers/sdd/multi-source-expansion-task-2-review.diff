@@ -1,0 +1,572 @@
+# Review package: 7307e9092997a4c8dbd3fcda6b1a75da10b62590..76f13ce75193d12f6ce528d95f967b9060578ee5
+
+## Commits
+76f13ce feat: version crawler discovery checkpoints
+
+## Files changed
+ scripts/catalog/crawler/checkpoint.mjs      | 178 ++++++++++++++++++++++++++++
+ scripts/catalog/crawler/checkpoint.test.mjs | 159 +++++++++++++++++++++++++
+ scripts/catalog/crawler/cli.mjs             |  38 ++++--
+ scripts/catalog/crawler/cli.test.mjs        |  26 ++++
+ 4 files changed, 389 insertions(+), 12 deletions(-)
+
+## Diff
+diff --git a/scripts/catalog/crawler/checkpoint.mjs b/scripts/catalog/crawler/checkpoint.mjs
+new file mode 100644
+index 0000000..b466e3c
+--- /dev/null
++++ b/scripts/catalog/crawler/checkpoint.mjs
+@@ -0,0 +1,178 @@
++import { randomUUID } from "node:crypto";
++import { constants } from "node:fs";
++import { copyFile, lstat, mkdir, open, realpath, rename, rm } from "node:fs/promises";
++import path from "node:path";
++import { canonicalJson } from "./candidate-store.mjs";
++
++const SAFE_ID = /^(?!\.\.?$)[^<>:"/\\|?*\u0000-\u001f]{1,128}$/u;
++const RESERVED_ID = /^(?:con|prn|aux|nul|clock\$|com[1-9]|lpt[1-9])(?:\.|$)/iu;
++
++function assertSafeSource(sourceId) {
++  if (typeof sourceId !== "string" || !SAFE_ID.test(sourceId) || /[. ]$/u.test(sourceId) || RESERVED_ID.test(sourceId)) {
++    throw new TypeError("checkpoint source must be a safe path identifier");
++  }
++}
++
++function validateSource(source) {
++  if (!source || typeof source !== "object" || Array.isArray(source)) throw new TypeError("checkpoint source is required");
++  assertSafeSource(source.id);
++  if (!Number.isSafeInteger(source.discoveryVersion) || source.discoveryVersion < 1) {
++    throw new TypeError("checkpoint discovery version must be a positive safe integer");
++  }
++}
++
++function assertContained(root, target, label = "checkpoint backup") {
++  const relative = path.relative(root, target);
++  if (relative === "" || (!relative.startsWith(`..${path.sep}`) && relative !== ".." && !path.isAbsolute(relative))) return;
++  throw new Error(`${label} escapes its root: ${target}`);
++}
++
++async function rejectLinks(target, label) {
++  let current = path.resolve(target);
++  while (true) {
++    try {
++      const stat = await lstat(current);
++      if (stat.isSymbolicLink()) throw new Error(`${label} contains a symbolic link, junction, or reparse point: ${current}`);
++    } catch (error) {
++      if (error.code !== "ENOENT") throw error;
++    }
++    const parent = path.dirname(current);
++    if (parent === current) return;
++    current = parent;
++  }
++}
++
++async function verifiedCheckpoint(file) {
++  await rejectLinks(path.dirname(file), "checkpoint path");
++  let before;
++  try { before = await lstat(file); }
++  catch (error) { if (error.code === "ENOENT") return null; throw error; }
++  if (!before.isFile() || before.isSymbolicLink()) {
++    throw new Error(`checkpoint must be a regular non-symbolic file: ${file}`);
++  }
++  const resolvedParent = await realpath(path.dirname(file));
++  const resolvedFile = await realpath(file);
++  assertContained(resolvedParent, resolvedFile, "checkpoint");
++  const handle = await open(file, "r");
++  try {
++    const opened = await handle.stat();
++    const after = await lstat(file);
++    if (!opened.isFile() || !after.isFile() || after.isSymbolicLink() ||
++        before.dev !== opened.dev || before.ino !== opened.ino || before.dev !== after.dev || before.ino !== after.ino) {
++      throw new Error(`checkpoint changed or became a symbolic link/reparse entry: ${file}`);
++    }
++    assertContained(resolvedParent, await realpath(file), "checkpoint");
++    return { bytes: await handle.readFile(), stat: after };
++  } finally { await handle.close(); }
++}
++
++async function assertUnchanged(file, expected, phase) {
++  const current = await verifiedCheckpoint(file);
++  if (!expected) {
++    if (current) throw new Error(`checkpoint appeared before atomic ${phase}: ${file}`);
++    return;
++  }
++  if (!current || current.stat.dev !== expected.stat.dev || current.stat.ino !== expected.stat.ino ||
++      !current.bytes.equals(expected.bytes)) {
++    throw new Error(`checkpoint changed before atomic ${phase}: ${file}`);
++  }
++}
++
++async function atomicWrite(file, bytes, expected = null) {
++  const parent = path.dirname(file);
++  await rejectLinks(parent, "checkpoint path");
++  await mkdir(parent, { recursive: true });
++  await rejectLinks(parent, "checkpoint path");
++  await assertUnchanged(file, expected, "write");
++  const temporary = path.join(parent, `.${path.basename(file)}.${process.pid}.${randomUUID()}.tmp`);
++  try {
++    const handle = await open(temporary, "wx", 0o600);
++    try { await handle.writeFile(bytes); await handle.sync(); }
++    finally { await handle.close(); }
++    await assertUnchanged(file, expected, "publish");
++    await rename(temporary, file);
++  } catch (error) {
++    await rm(temporary, { force: true });
++    throw error;
++  }
++}
++
++export function checkpointPathFor(root, sourceId) {
++  assertSafeSource(sourceId);
++  return path.join(path.resolve(root), "data", "catalog", "crawler-checkpoints", `${sourceId}.json`);
++}
++
++export async function saveCrawlerCheckpoint({ path: file, value }) {
++  const checkpointPath = path.resolve(file);
++  const verified = await verifiedCheckpoint(checkpointPath);
++  await atomicWrite(checkpointPath, canonicalJson(value), verified);
++}
++
++export async function loadCrawlerCheckpoint({ path: file, source, backupRoot, now = () => new Date() }) {
++  validateSource(source);
++  const checkpointPath = path.resolve(file);
++  if (path.basename(checkpointPath) !== `${source.id}.json`) {
++    throw new Error("checkpoint path must be scoped to its source");
++  }
++  const verified = await verifiedCheckpoint(checkpointPath);
++  if (!verified) {
++    return {
++      discovery: { version: source.discoveryVersion, visitedPages: [], productUrls: [] },
++      crawl: { completed: [], failures: [], mediaRequests: [] },
++      requests: [], migrated: false, backupPath: null,
++    };
++  }
++
++  let value;
++  try { value = JSON.parse(verified.bytes.toString("utf8")); }
++  catch (error) { throw new SyntaxError(`crawler checkpoint JSON is malformed: ${error.message}`, { cause: error }); }
++  if (!value || typeof value !== "object" || Array.isArray(value)) throw new TypeError("crawler checkpoint must contain a JSON object");
++  const oldVersion = Number.isSafeInteger(value.discovery?.version) ? value.discovery.version : 0;
++  if (oldVersion === source.discoveryVersion) {
++    return {
++      discovery: value.discovery,
++      crawl: value.crawl ?? { completed: [], failures: [], mediaRequests: [] },
++      requests: value.requests ?? [],
++      migrated: false,
++      backupPath: null,
++    };
++  }
++
++  const instant = now();
++  if (!(instant instanceof Date) || !Number.isFinite(instant.getTime())) throw new TypeError("checkpoint backup time must be a valid Date");
++  if (typeof backupRoot !== "string" || !backupRoot) throw new TypeError("checkpoint backup root is required for migration");
++  const resolvedBackupRoot = path.resolve(backupRoot);
++  await rejectLinks(resolvedBackupRoot, "checkpoint backup path");
++  await mkdir(resolvedBackupRoot, { recursive: true });
++  await rejectLinks(resolvedBackupRoot, "checkpoint backup path");
++  const realBackupRoot = await realpath(resolvedBackupRoot);
++  const backupName = `${source.id}-discovery-v${oldVersion}-to-v${source.discoveryVersion}-${instant.toISOString().replaceAll(":", "")}.json`;
++  const backupPath = path.join(resolvedBackupRoot, backupName);
++  assertContained(realBackupRoot, path.resolve(backupPath));
++  await copyFile(checkpointPath, backupPath, constants.COPYFILE_EXCL);
++  const backupStat = await lstat(backupPath);
++  if (!backupStat.isFile() || backupStat.isSymbolicLink()) throw new Error("checkpoint backup is not a regular non-symbolic file");
++  assertContained(realBackupRoot, await realpath(backupPath));
++  const backup = await open(backupPath, "r");
++  try {
++    if (!verified.bytes.equals(await backup.readFile())) throw new Error("checkpoint changed while its backup was created");
++  } finally { await backup.close(); }
++
++  const priorDiscovery = value.discovery && typeof value.discovery === "object" && !Array.isArray(value.discovery)
++    ? value.discovery : {};
++  const discovery = {
++    ...priorDiscovery,
++    version: source.discoveryVersion,
++    visitedPages: [],
++    productUrls: priorDiscovery.productUrls ?? priorDiscovery.products ?? [],
++  };
++  delete discovery.nextPage;
++  const migrated = {
++    ...value,
++    discovery,
++    crawl: value.crawl ?? { completed: [], failures: [], mediaRequests: [] },
++    requests: value.requests ?? [],
++  };
++  await atomicWrite(checkpointPath, canonicalJson(migrated), verified);
++  return { discovery, crawl: migrated.crawl, requests: migrated.requests, migrated: true, backupPath };
++}
+diff --git a/scripts/catalog/crawler/checkpoint.test.mjs b/scripts/catalog/crawler/checkpoint.test.mjs
+new file mode 100644
+index 0000000..b415a79
+--- /dev/null
++++ b/scripts/catalog/crawler/checkpoint.test.mjs
+@@ -0,0 +1,159 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
++import os from "node:os";
++import path from "node:path";
++import { checkpointPathFor, loadCrawlerCheckpoint } from "./checkpoint.mjs";
++
++const source = { id: "ferris-wheel-press", discoveryVersion: 2 };
++const timestamp = "2026-07-14T04:00:00.000Z";
++
++async function temporaryRoot(t, prefix = "checkpoint-") {
++  const root = await mkdtemp(path.join(os.tmpdir(), prefix));
++  t.after(() => rm(root, { recursive: true, force: true }));
++  return root;
++}
++
++test("checkpoint paths are source-scoped and reject unsafe source IDs", () => {
++  const root = path.resolve("temporary-root");
++  assert.equal(checkpointPathFor(root, source.id),
++    path.join(root, "data", "catalog", "crawler-checkpoints", `${source.id}.json`));
++  for (const id of ["../outside", "nested/child", "nested\\child", "C:\\outside", "CON", "unsafe.", ""]) {
++    assert.throws(() => checkpointPathFor(root, id), /safe.*source|source.*identifier/i, id);
++  }
++});
++
++test("upgrading discovery resets traversal and preserves crawl state", async (t) => {
++  const root = await temporaryRoot(t, "checkpoint-upgrade-");
++  const file = path.join(root, `${source.id}.json`);
++  const old = {
++    discovery: {
++      visitedPages: ["https://ferriswheelpress.com/collections/all"],
++      productUrls: ["https://ferriswheelpress.com/products/existing"],
++      nextPage: "https://ferriswheelpress.com/collections/all?page=2",
++    },
++    crawl: {
++      completed: ["https://ferriswheelpress.com/products/existing"],
++      failures: [],
++      mediaRequests: [{ phase: "response", status: 200 }],
++      candidates: ["immutable-revision"],
++    },
++    requests: [{ phase: "response", status: 200 }],
++    media: { hashes: ["abc"] },
++  };
++  await writeFile(file, JSON.stringify(old));
++
++  const loaded = await loadCrawlerCheckpoint({
++    path: file,
++    source,
++    backupRoot: path.join(root, "backups"),
++    now: () => new Date(timestamp),
++  });
++
++  assert.equal(loaded.migrated, true);
++  assert.deepEqual(loaded.discovery, {
++    version: 2,
++    visitedPages: [],
++    productUrls: old.discovery.productUrls,
++  });
++  assert.deepEqual(loaded.crawl, old.crawl);
++  assert.deepEqual(loaded.requests, old.requests);
++  assert.deepEqual(JSON.parse(await readFile(loaded.backupPath, "utf8")), old);
++  const persisted = JSON.parse(await readFile(file, "utf8"));
++  assert.deepEqual(persisted.discovery, loaded.discovery);
++  assert.deepEqual(persisted.crawl, old.crawl);
++  assert.deepEqual(persisted.requests, old.requests);
++  assert.deepEqual(persisted.media, old.media);
++});
++
++test("an already-versioned checkpoint is loaded idempotently without backup or rewrite", async (t) => {
++  const root = await temporaryRoot(t, "checkpoint-current-");
++  const file = path.join(root, `${source.id}.json`);
++  const value = {
++    discovery: { version: 2, visitedPages: ["page"], productUrls: ["product"], nextPage: "next" },
++    crawl: { completed: ["product"], failures: [], mediaRequests: [] },
++    requests: [{ phase: "attempt" }],
++  };
++  const original = `${JSON.stringify(value, null, 2)}\n`;
++  await writeFile(file, original);
++
++  const loaded = await loadCrawlerCheckpoint({ path: file, source, backupRoot: path.join(root, "backups") });
++
++  assert.deepEqual(loaded, { ...value, migrated: false, backupPath: null });
++  assert.equal(await readFile(file, "utf8"), original);
++  await assert.rejects(readFile(path.join(root, "backups")), /ENOENT|EISDIR/);
++});
++
++test("a missing checkpoint returns empty versioned state without creating a backup", async (t) => {
++  const root = await temporaryRoot(t, "checkpoint-missing-");
++  const loaded = await loadCrawlerCheckpoint({
++    path: path.join(root, `${source.id}.json`), source, backupRoot: path.join(root, "backups"),
++  });
++  assert.deepEqual(loaded, {
++    discovery: { version: 2, visitedPages: [], productUrls: [] },
++    crawl: { completed: [], failures: [], mediaRequests: [] },
++    requests: [], migrated: false, backupPath: null,
++  });
++  await assert.rejects(readFile(path.join(root, "backups")), /ENOENT|EISDIR/);
++});
++
++test("malformed JSON is rejected without changing its bytes or creating a backup", async (t) => {
++  const root = await temporaryRoot(t, "checkpoint-malformed-");
++  const file = path.join(root, `${source.id}.json`);
++  const original = Buffer.from("{malformed checkpoint");
++  await writeFile(file, original);
++  await assert.rejects(loadCrawlerCheckpoint({
++    path: file, source, backupRoot: path.join(root, "backups"), now: () => new Date(timestamp),
++  }), /JSON|checkpoint/i);
++  assert.deepEqual(await readFile(file), original);
++  await assert.rejects(readFile(path.join(root, "backups")), /ENOENT|EISDIR/);
++});
++
++test("a checkpoint path symlink or junction is rejected without changing target bytes", async (t) => {
++  const root = await temporaryRoot(t, "checkpoint-link-");
++  const outside = await temporaryRoot(t, "checkpoint-link-outside-");
++  const target = path.join(outside, `${source.id}.json`);
++  const linkedDirectory = path.join(root, "linked");
++  const linked = path.join(linkedDirectory, `${source.id}.json`);
++  const original = JSON.stringify({ discovery: {}, crawl: { completed: ["keep"] }, requests: [] });
++  await writeFile(target, original);
++  try { await symlink(outside, linkedDirectory, process.platform === "win32" ? "junction" : "dir"); }
++  catch (error) { if (["EPERM", "EACCES", "ENOTSUP"].includes(error.code)) return t.skip(error.message); throw error; }
++  await assert.rejects(loadCrawlerCheckpoint({
++    path: linked, source, backupRoot: path.join(root, "backups"), now: () => new Date(timestamp),
++  }), /symbolic|link|reparse/i);
++  assert.equal(await readFile(target, "utf8"), original);
++});
++
++test("a backup directory symlink or junction is rejected without changing checkpoint bytes", async (t) => {
++  const root = await temporaryRoot(t, "checkpoint-backup-link-");
++  const outside = await temporaryRoot(t, "checkpoint-backup-outside-");
++  const backupRoot = path.join(root, "backups");
++  const file = path.join(root, `${source.id}.json`);
++  const original = JSON.stringify({ discovery: {}, crawl: { completed: ["keep"] }, requests: [] });
++  await writeFile(file, original);
++  try { await symlink(outside, backupRoot, process.platform === "win32" ? "junction" : "dir"); }
++  catch (error) { if (["EPERM", "EACCES", "ENOTSUP"].includes(error.code)) return t.skip(error.message); throw error; }
++  await assert.rejects(loadCrawlerCheckpoint({
++    path: file, source, backupRoot, now: () => new Date(timestamp),
++  }), /symbolic|link|reparse/i);
++  assert.equal(await readFile(file, "utf8"), original);
++});
++
++test("an existing backup collision fails closed without changing either file", async (t) => {
++  const root = await temporaryRoot(t, "checkpoint-collision-");
++  const backupRoot = path.join(root, "backups");
++  const file = path.join(root, `${source.id}.json`);
++  const original = JSON.stringify({ discovery: {}, crawl: { completed: ["keep"] }, requests: [] });
++  const collision = Buffer.from("existing backup must survive");
++  const backupName = `${source.id}-discovery-v0-to-v2-${timestamp.replaceAll(":", "")}.json`;
++  await mkdir(backupRoot);
++  await writeFile(file, original);
++  await writeFile(path.join(backupRoot, backupName), collision, { flag: "wx" });
++
++  await assert.rejects(loadCrawlerCheckpoint({
++    path: file, source, backupRoot, now: () => new Date(timestamp),
++  }), /EEXIST|backup|collision/i);
++  assert.equal(await readFile(file, "utf8"), original);
++  assert.deepEqual(await readFile(path.join(backupRoot, backupName)), collision);
++});
+diff --git a/scripts/catalog/crawler/cli.mjs b/scripts/catalog/crawler/cli.mjs
+index 8b0d4bc..068e7db 100644
+--- a/scripts/catalog/crawler/cli.mjs
++++ b/scripts/catalog/crawler/cli.mjs
+@@ -7,20 +7,21 @@ import { isRobotsAllowed } from "./robots.mjs";
+ import { createFetcher } from "./fetcher.mjs";
+ import { discoverProductUrls } from "./discover.mjs";
+ import { parseFerrisWheelPressProduct } from "./adapters/ferris-wheel-press.mjs";
+ import { downloadCandidateImage } from "./media.mjs";
+ import { assertSafeCandidateIdentity, readCurrentCandidate, writeCandidateRevision, canonicalJson } from "./candidate-store.mjs";
+ import { buildReviewManifest } from "./review.mjs";
+ import { importApprovedCandidates } from "./import-local.mjs";
+ import { validateCatalog } from "../validate-catalog.mjs";
+ import { validateImageManifest } from "../validate-images.mjs";
+ import { buildStorefrontProducts, renderStorefrontModule } from "../generate-storefront.mjs";
++import { checkpointPathFor, loadCrawlerCheckpoint, saveCrawlerCheckpoint } from "./checkpoint.mjs";
+ 
+ const SOURCE_NAMES = new Set(["ferris-wheel-press"]);
+ 
+ function clean(message) {
+   return String(message).replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim();
+ }
+ 
+ function parse(argv) {
+   if (!Array.isArray(argv) || argv.some((value) => typeof value !== "string")) throw new Error("arguments must be strings");
+   const [command, ...rest] = argv;
+@@ -82,20 +83,21 @@ export async function orchestrateCrawl({ sourceName, deps }) {
+   checkpoint.failures = Array.isArray(checkpoint.failures) ? checkpoint.failures : [];
+   checkpoint.mediaRequests = Array.isArray(checkpoint.mediaRequests) ? checkpoint.mediaRequests : [];
+   if (deps.mediaPolicy !== undefined) {
+     const mediaPolicy = structuredClone(deps.mediaPolicy);
+     if (checkpoint.mediaPolicy !== undefined && canonicalJson(checkpoint.mediaPolicy) !== canonicalJson(mediaPolicy)) {
+       throw new Error("crawl checkpoint media policy differs from the reviewed policy");
+     }
+     checkpoint.mediaPolicy = mediaPolicy;
+   }
+   const urls = [...new Set(await deps.discover({ checkpoint }))].sort();
++  await deps.saveCheckpoint(checkpoint, sourceName);
+   const completed = new Set(checkpoint.completed);
+   const records = [];
+   let blocked = 0;
+   for (const url of urls) {
+     if (completed.has(url)) continue;
+     try {
+       const html = await deps.fetchProduct(url);
+       const parsed = await deps.parseProduct(html, url);
+       assertSafeCandidateIdentity(sourceName, parsed.id);
+       const media = [];
+@@ -132,20 +134,25 @@ export async function orchestrateCrawl({ sourceName, deps }) {
+       checkpoint.failures = checkpoint.failures.filter((failure) => failure.url !== url);
+       checkpoint.failures.push({ url, error: clean(error.message) });
+       checkpoint.failures.sort((a, b) => a.url < b.url ? -1 : a.url > b.url ? 1 : 0);
+     }
+     await deps.saveCheckpoint(checkpoint, sourceName);
+   }
+   const summary = await deps.writeManifest(records);
+   return { discovered: urls.length, written: records.length, blocked, failed: checkpoint.failures.length, summary };
+ }
+ 
++export function versionDiscoveryCheckpoint(checkpoint, version) {
++  if (!Number.isSafeInteger(version) || version < 1) throw new TypeError("discovery checkpoint version must be a positive safe integer");
++  return { ...structuredClone(checkpoint), version };
++}
++
+ function normalizeMediaAuditEvent(event) {
+   if (!event || typeof event !== "object" || Array.isArray(event) || Object.getPrototypeOf(event) !== Object.prototype ||
+       !["attempt", "response", "rejected"].includes(event.phase) || typeof event.host !== "string" || !event.host ||
+       typeof event.path !== "string" || !event.path.startsWith("/") || event.path.includes("?") || event.path.includes("#")) {
+     throw new TypeError("media audit event is malformed or may contain secrets");
+   }
+   const normalized = { phase: event.phase, host: event.host, path: event.path };
+   if (event.phase === "response") {
+     if (!Number.isInteger(event.status) || event.status < 100 || event.status > 599) throw new TypeError("media response audit status is malformed");
+     normalized.status = event.status;
+@@ -228,43 +235,50 @@ export function buildCandidateArtifact({ parsed, media, url, sourceName, sourceP
+   return {
+     source: sourceName, id: parsed.id, status, reasons,
+     sourceRevisionTimestamp,
+     sourceAdapter: sourcePolicy.adapter, sourceType: sourcePolicy.sourceType, retrievedAt: parsed.source?.retrievedAt,
+     evidence,
+     product: { ...structuredClone(parsed.product), category: parsed.category, vendor: "Ferris Wheel Press",
+       supplierProductId: productId, sourceProductUrl: url, variants, specifications, images }
+   };
+ }
+ 
+-async function defaultCrawl({ source: sourceName }) {
+-  const registry = await loadSourceRegistry(path.join(ROOT, "data/catalog/crawler-sources.json"));
++async function defaultCrawl({ source: sourceName }, root = ROOT) {
++  const registry = await loadSourceRegistry(path.join(root, "data/catalog/crawler-sources.json"));
+   const policy = createSourcePolicySnapshot(registry);
+   const source = registry.sources.find(({ id }) => id === sourceName);
+   const sourcePolicy = policy.sources.find(({ id }) => id === sourceName);
+   if (!source || source.concurrency !== 1 || source.delay < 750) throw new Error("source policy is missing or unsafe");
+-  const requests = [];
++  const discoveryVersion = source.discoveryVersion ?? (source.id === "ferris-wheel-press" ? 2 : null);
++  if (!Number.isSafeInteger(discoveryVersion) || discoveryVersion < 1) throw new Error("source discovery version is missing or unsafe");
++  const checkpointPath = checkpointPathFor(root, sourceName);
++  const loaded = await loadCrawlerCheckpoint({ path: checkpointPath, source: { id: source.id, discoveryVersion },
++    backupRoot: path.join(path.dirname(checkpointPath), "backups") });
++  const requests = [...loaded.requests];
+   const fetchPage = createFetcher({ fetchImpl: fetch, delayMs: source.delay, maxAttempts: 2, maxBytes: 3 * 1024 * 1024,
+     sleep: (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)), timeoutMs: 20_000,
+     userAgent: USER_AGENT, onRequest: (event) => requests.push(event) });
+   const robotsText = await fetchPage(`https://${source.host}${source.robots}`, source);
+   if (!isRobotsAllowed(robotsText, USER_AGENT, source.collection)) throw new Error("robots denied collection path");
+-  const candidateRoot = path.join(ROOT, "data/catalog/candidates");
+-  const checkpointPath = path.join(ROOT, "data/catalog/crawler-checkpoints/ferris-wheel-press.json");
+-  const readCheckpoint = async () => JSON.parse(await readFile(checkpointPath, "utf8")).crawl ?? { completed: [], failures: [] };
++  const candidateRoot = path.join(root, "data/catalog/candidates");
+   const discovery = await discoverProductUrls({ source, robotsText, userAgent: USER_AGENT,
+-    fetchPage: (url) => fetchPage(url, source), checkpoint: await readFile(checkpointPath, "utf8").then(JSON.parse).catch(() => ({})).then((v) => v.discovery) });
+-  if (!discovery.productUrls.length) throw new Error("collection structure yielded no product links");
++    fetchPage: (url) => fetchPage(url, source), checkpoint: loaded.discovery });
++  const persist = (crawl) => saveCrawlerCheckpoint({ path: checkpointPath,
++    value: { discovery: versionDiscoveryCheckpoint(discovery.checkpoint, discoveryVersion), crawl, requests } });
++  if (!discovery.productUrls.length) {
++    await persist(loaded.crawl);
++    throw new Error("collection structure yielded no product links");
++  }
+   return orchestrateCrawl({ sourceName, deps: {
+     mediaPolicy: source.media,
+-    loadCheckpoint: () => readCheckpoint().catch(() => ({ completed: [], failures: [] })),
+-    saveCheckpoint: async (crawl) => { await mkdir(path.dirname(checkpointPath), { recursive: true });
+-      await writeFile(checkpointPath, canonicalJson({ discovery: discovery.checkpoint, crawl, requests })); },
++    loadCheckpoint: async () => loaded.crawl,
++    saveCheckpoint: persist,
+     discover: async () => discovery.productUrls,
+     fetchProduct: async (url) => { const pathname = new URL(url).pathname;
+       if (!isRobotsAllowed(robotsText, USER_AGENT, pathname)) throw new Error(`robots denied product path: ${pathname}`);
+       return fetchPage(url, source); },
+     parseProduct: (html, url) => { const parsed = parseFerrisWheelPressProduct({ html, pageUrl: url, retrievedAt: new Date().toISOString() });
+       if (!parsed.product.title || !parsed.supplier.productId) throw new Error("unexpected product structure");
+       return { ...parsed, id: String(parsed.supplier.productId), images: parsed.product.images }; },
+     downloadMedia: async (image, id, binding) => {
+       await new Promise((resolve) => setTimeout(resolve, source.delay));
+       const sourceUrl = typeof image === "string" ? image : image.url;
+@@ -326,21 +340,21 @@ async function defaultManifest(root = ROOT) {
+   const jsonPath = path.join(root, "data/catalog/review-manifest.json");
+   const markdownPath = path.join(root, "data/catalog/review-manifest.md");
+   await mkdir(path.dirname(jsonPath), { recursive: true });
+   await writeFile(jsonPath, canonicalJson(manifest));
+   const rows = manifest.records.map((r) => `| ${r.source} | ${r.id} | ${r.status} | ${r.reasons.join("; ")} |`).join("\n");
+   await writeFile(markdownPath, `# Candidate review manifest\n\nRevision: \`${manifest.revision}\`\n\n| Source | ID | Status | Reasons |\n|---|---|---|---|\n${rows}\n`);
+   return manifest.summary;
+ }
+ 
+ export function createDefaultDependencies(root = ROOT) {
+-  return { crawl: defaultCrawl, manifest: () => defaultManifest(root), importApproved: async ({ approvalPath, dryRun }) =>
++  return { crawl: (options) => defaultCrawl(options, root), manifest: () => defaultManifest(root), importApproved: async ({ approvalPath, dryRun }) =>
+     importApprovedCandidates({ approvalPath: path.resolve(approvalPath), candidateRoot: path.join(root, "data/catalog/candidates"),
+     catalogPath: path.join(root, "data/catalog/normalized/products.json"), publicRoot: path.join(root, "public"),
+     generatedPath: path.join(root, "src/data/catalog.generated.ts"), dryRun, sourcePolicy: await sourcePolicyFor(root),
+     runValidation: async ({ catalog, publicRoot, generatedPath }) => {
+       const catalogErrors = validateCatalog(catalog);
+       const audited = JSON.parse(await readFile(path.join(ROOT, "data/catalog/raw/fwp-image-inspection-manifest-2026-07-11.json"), "utf8"));
+       const provenance = new Map((audited.products ?? []).flatMap((product) =>
+         (product.images ?? []).map((image) => [image.sourceUrl, image])));
+       const validationCatalog = structuredClone(catalog);
+       for (const product of validationCatalog) {
+diff --git a/scripts/catalog/crawler/cli.test.mjs b/scripts/catalog/crawler/cli.test.mjs
+index 7fe94c8..8a6e341 100644
+--- a/scripts/catalog/crawler/cli.test.mjs
++++ b/scripts/catalog/crawler/cli.test.mjs
+@@ -133,20 +133,46 @@ test("offline crawl runs discovery, parse, eligible media, revisions, checkpoint
+   assert.equal(state.completed.length, 2);
+   assert.deepEqual(state.mediaRequests, [
+     { phase: "attempt", host: "cdn.shopify.com", path: "/s/files/licensed.jpg" },
+     { phase: "response", host: "cdn.shopify.com", path: "/s/files/licensed.jpg", status: 200 },
+     { phase: "attempt", host: "cdn.shopify.com", path: "/s/files/own.jpg" },
+     { phase: "response", host: "cdn.shopify.com", path: "/s/files/own.jpg", status: 200 }
+   ]);
+   assert.deepEqual(state.mediaPolicy, [{ host: "cdn.shopify.com", pathPrefix: "/s/files/" }]);
+ });
+ 
++test("discovery-only results are checkpointed before product processing", async () => {
++  const calls = [];
++  const checkpoint = { completed: [], failures: [] };
++  const result = await orchestrateCrawl({ sourceName: "ferris-wheel-press", deps: {
++    loadCheckpoint: async () => checkpoint,
++    discover: async () => { calls.push("discover"); return []; },
++    saveCheckpoint: async (value) => { calls.push("checkpoint"); Object.assign(checkpoint, structuredClone(value)); },
++    fetchProduct: async () => assert.fail("no products should be fetched"),
++    parseProduct: async () => assert.fail("no products should be parsed"),
++    downloadMedia: async () => assert.fail("no media should be downloaded"),
++    buildCandidate: async () => assert.fail("no candidate should be built"),
++    writeRevision: async () => assert.fail("no revision should be written"),
++    writeManifest: async () => { calls.push("manifest"); return { reviewable: 0, "needs-input": 0, blocked: 0 }; },
++  } });
++  assert.deepEqual(calls, ["discover", "checkpoint", "manifest"]);
++  assert.equal(result.discovered, 0);
++});
++
++test("saved discovery checkpoints retain their strategy version", () => {
++  assert.deepEqual(cliModule.versionDiscoveryCheckpoint({
++    visitedPages: ["page"], productUrls: ["product"], nextPage: "next",
++  }, 2), {
++    version: 2, visitedPages: ["page"], productUrls: ["product"], nextPage: "next",
++  });
++});
++
+ test("real candidate builder retains source facts and fails absent specifications and media closed", () => {
+   assert.equal(typeof cliModule.buildCandidateArtifact, "function");
+   const url = "https://ferriswheelpress.com/products/source-backed";
+   const variant = { id: 101, title: "Fine", sku: "PEN-F", options: { Nib: "Fine" },
+     price: 2200, priceScale: "minor", currency: "USD", available: true };
+   const parsed = {
+     id: "SUP-1", status: "reviewable", reasons: [], category: "Fountain Pens",
+     supplier: { productId: "SUP-1" }, source: { retrievedAt: "2026-07-13T00:00:00.000Z" },
+     product: { title: "Source Backed Pen", description: null, variants: [variant], specifications: [], images: [] },
+     genericEvidence: { evidence: {

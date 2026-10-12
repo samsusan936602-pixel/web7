@@ -1,0 +1,657 @@
+- generic [active] [ref=e1]:
+  - main [ref=e2]:
+    - generic [ref=e3]:
+      - link "SLOW PAPER home" [ref=e4] [cursor=pointer]:
+        - /url: "#top"
+        - generic [ref=e5]: SLOW
+        - generic [ref=e6]: PAPER
+      - button "Open shopping bag" [ref=e20] [cursor=pointer]:
+        - generic [ref=e23]: "0"
+    - generic [ref=e24]:
+      - img "A sealed envelope with wax and letter-writing supplies." [ref=e25]
+      - generic [ref=e27]:
+        - heading "SLOW PAPER" [level=1] [ref=e28]
+        - paragraph [ref=e29]: Make room for words that stay.
+        - paragraph [ref=e30]: Stationery for letters, journals and everyday notes.
+        - generic [ref=e31]:
+          - link "Shop new arrivals" [ref=e32] [cursor=pointer]:
+            - /url: "#shop"
+          - link "Shape a writing ritual" [ref=e35] [cursor=pointer]:
+            - /url: "#kits"
+    - region "Shop categories" [ref=e40]:
+      - button "Fountain Pens" [pressed] [ref=e41] [cursor=pointer]
+      - button "Inks" [ref=e42] [cursor=pointer]
+      - button "Ballpoint & Rollerball Pens" [ref=e43] [cursor=pointer]
+      - button "Paper" [ref=e44] [cursor=pointer]
+      - button "Desk Accessories" [ref=e45] [cursor=pointer]
+      - button "Leather Accessories" [ref=e46] [cursor=pointer]
+      - button "Stickers & Stamps" [ref=e47] [cursor=pointer]
+      - button "Washi Tape" [ref=e48] [cursor=pointer]
+    - generic [ref=e49]:
+      - generic [ref=e50]:
+        - generic [ref=e51]:
+          - heading "Fountain Pens" [level=2] [ref=e52]
+          - paragraph [ref=e53]: Fountain pens and local concepts for the work at hand.
+        - status [ref=e54]: 39 products
+      - generic [ref=e55]:
+        - article [ref=e56]:
+          - link "View The Carousel Fountain Pen - French Vanilla" [ref=e57] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/6657699184734
+            - img "The Carousel Fountain Pen - French Vanilla" [ref=e58]
+            - generic [ref=e59]: Low stock
+          - generic [ref=e60]:
+            - generic [ref=e61]:
+              - paragraph [ref=e62]: Fountain Pens
+              - heading [level=3] [ref=e63]:
+                - link "The Carousel Fountain Pen - French Vanilla" [ref=e64] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/6657699184734
+            - paragraph [ref=e65]: Ferris Wheel Press
+            - strong [ref=e67]: CA$95.00
+          - button "Add to bag" [ref=e68] [cursor=pointer]
+        - article [ref=e71]:
+          - link "View The Carousel Fountain Pen - Tattler's Teal" [ref=e72] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/6657699381342
+            - img "The Carousel Fountain Pen - Tattler's Teal" [ref=e73]
+            - generic [ref=e74]: Low stock
+          - generic [ref=e75]:
+            - generic [ref=e76]:
+              - paragraph [ref=e77]: Fountain Pens
+              - heading [level=3] [ref=e78]:
+                - link "The Carousel Fountain Pen - Tattler's Teal" [ref=e79] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/6657699381342
+            - paragraph [ref=e80]: Ferris Wheel Press
+            - strong [ref=e82]: CA$95.00
+          - button "Add to bag" [ref=e83] [cursor=pointer]
+        - article [ref=e86]:
+          - link "View The Carousel Fountain Pen - Seaside Glass" [ref=e87] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/6657699446878
+            - img "The Carousel Fountain Pen - Seaside Glass" [ref=e88]
+            - generic [ref=e89]: Low stock
+          - generic [ref=e90]:
+            - generic [ref=e91]:
+              - paragraph [ref=e92]: Fountain Pens
+              - heading [level=3] [ref=e93]:
+                - link "The Carousel Fountain Pen - Seaside Glass" [ref=e94] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/6657699446878
+            - paragraph [ref=e95]: Ferris Wheel Press
+            - strong [ref=e97]: CA$95.00
+          - button "Add to bag" [ref=e98] [cursor=pointer]
+        - article [ref=e101]:
+          - link "View The Carousel Fountain Pen - Hearty Harvest" [ref=e102] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/6822410682462
+            - img "The Carousel Fountain Pen - Hearty Harvest" [ref=e103]
+            - generic [ref=e104]: Low stock
+          - generic [ref=e105]:
+            - generic [ref=e106]:
+              - paragraph [ref=e107]: Fountain Pens
+              - heading [level=3] [ref=e108]:
+                - link "The Carousel Fountain Pen - Hearty Harvest" [ref=e109] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/6822410682462
+            - paragraph [ref=e110]: Ferris Wheel Press
+            - strong [ref=e112]: CA$95.00
+          - button "Add to bag" [ref=e113] [cursor=pointer]
+        - article [ref=e116]:
+          - link "View Aluminum Carousel Fountain Pen - Plaited Gold Tress" [ref=e117] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/6849419313246
+            - img "Aluminum Carousel Fountain Pen - Plaited Gold Tress" [ref=e118]
+            - generic [ref=e119]: Low stock
+          - generic [ref=e120]:
+            - generic [ref=e121]:
+              - paragraph [ref=e122]: Fountain Pens
+              - heading [level=3] [ref=e123]:
+                - link "Aluminum Carousel Fountain Pen - Plaited Gold Tress" [ref=e124] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/6849419313246
+            - paragraph [ref=e125]: Ferris Wheel Press
+            - strong [ref=e127]: CA$95.00
+          - button "Add to bag" [ref=e128] [cursor=pointer]
+        - article [ref=e131]:
+          - link "View Aluminum Carousel Fountain Pen - Harlequin Dream" [ref=e132] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/6878328520798
+            - img "Aluminum Carousel Fountain Pen - Harlequin Dream" [ref=e133]
+            - generic [ref=e134]: Low stock
+          - generic [ref=e135]:
+            - generic [ref=e136]:
+              - paragraph [ref=e137]: Fountain Pens
+              - heading [level=3] [ref=e138]:
+                - link "Aluminum Carousel Fountain Pen - Harlequin Dream" [ref=e139] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/6878328520798
+            - paragraph [ref=e140]: Ferris Wheel Press
+            - strong [ref=e142]: CA$95.00
+          - button "Add to bag" [ref=e143] [cursor=pointer]
+        - article [ref=e146]:
+          - link "View The Bijou Fountain Pen - Printmaker's Teal" [ref=e147] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/6878333665374
+            - img "The Bijou Fountain Pen - Printmaker's Teal" [ref=e148]
+            - generic [ref=e149]: Low stock
+          - generic [ref=e150]:
+            - generic [ref=e151]:
+              - paragraph [ref=e152]: Fountain Pens
+              - heading [level=3] [ref=e153]:
+                - link "The Bijou Fountain Pen - Printmaker's Teal" [ref=e154] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/6878333665374
+            - paragraph [ref=e155]: Ferris Wheel Press
+            - strong [ref=e157]: CA$95.00
+          - button "Add to bag" [ref=e158] [cursor=pointer]
+        - article [ref=e161]:
+          - link "View The Bijou Fountain Pen - Luna Celeste" [ref=e162] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/6878344282206
+            - img "The Bijou Fountain Pen - Luna Celeste" [ref=e163]
+            - generic [ref=e164]: Low stock
+          - generic [ref=e165]:
+            - generic [ref=e166]:
+              - paragraph [ref=e167]: Fountain Pens
+              - heading [level=3] [ref=e168]:
+                - link "The Bijou Fountain Pen - Luna Celeste" [ref=e169] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/6878344282206
+            - paragraph [ref=e170]: Ferris Wheel Press
+            - strong [ref=e172]: CA$95.00
+          - button "Add to bag" [ref=e173] [cursor=pointer]
+        - article [ref=e176]:
+          - link "View The Joule Fountain Pen - Luna Celeste" [ref=e177] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/6878352965726
+            - img "The Joule Fountain Pen - Luna Celeste" [ref=e178]
+            - generic [ref=e179]: Low stock
+          - generic [ref=e180]:
+            - generic [ref=e181]:
+              - paragraph [ref=e182]: Fountain Pens
+              - heading [level=3] [ref=e183]:
+                - link "The Joule Fountain Pen - Luna Celeste" [ref=e184] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/6878352965726
+            - paragraph [ref=e185]: Ferris Wheel Press
+            - strong [ref=e187]: CA$95.00
+          - button "Add to bag" [ref=e188] [cursor=pointer]
+        - article [ref=e191]:
+          - link "View The Joule Fountain Pen - Engravers Teal" [ref=e192] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/6878358011998
+            - img "The Joule Fountain Pen - Engravers Teal" [ref=e193]
+            - generic [ref=e194]: Low stock
+          - generic [ref=e195]:
+            - generic [ref=e196]:
+              - paragraph [ref=e197]: Fountain Pens
+              - heading [level=3] [ref=e198]:
+                - link "The Joule Fountain Pen - Engravers Teal" [ref=e199] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/6878358011998
+            - paragraph [ref=e200]: Ferris Wheel Press
+            - strong [ref=e202]: CA$95.00
+          - button "Add to bag" [ref=e203] [cursor=pointer]
+        - article [ref=e206]:
+          - link "View Limited Edition 2024 | Aluminum Carousel Fountain Pen - Aurorealis" [ref=e207] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/6894184890462
+            - img "Limited Edition 2024 | Aluminum Carousel Fountain Pen - Aurorealis" [ref=e208]
+            - generic [ref=e209]: Low stock
+          - generic [ref=e210]:
+            - generic [ref=e211]:
+              - paragraph [ref=e212]: Fountain Pens
+              - heading [level=3] [ref=e213]:
+                - link "Limited Edition 2024 | Aluminum Carousel Fountain Pen - Aurorealis" [ref=e214] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/6894184890462
+            - paragraph [ref=e215]: Ferris Wheel Press
+            - strong [ref=e217]: CA$95.00
+          - button "Add to bag" [ref=e218] [cursor=pointer]
+        - article [ref=e221]:
+          - link "View The Bijou Fountain Pen - Fabled Feather" [ref=e222] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/6894189936734
+            - img "The Bijou Fountain Pen - Fabled Feather" [ref=e223]
+            - generic [ref=e224]: Low stock
+          - generic [ref=e225]:
+            - generic [ref=e226]:
+              - paragraph [ref=e227]: Fountain Pens
+              - heading [level=3] [ref=e228]:
+                - link "The Bijou Fountain Pen - Fabled Feather" [ref=e229] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/6894189936734
+            - paragraph [ref=e230]: Ferris Wheel Press
+            - strong [ref=e232]: CA$95.00
+          - button "Add to bag" [ref=e233] [cursor=pointer]
+        - article [ref=e236]:
+          - link "View The Carousel Fountain Pen - Feathered Flight" [ref=e237] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/6904055070814
+            - img "The Carousel Fountain Pen - Feathered Flight" [ref=e238]
+            - generic [ref=e239]: Low stock
+          - generic [ref=e240]:
+            - generic [ref=e241]:
+              - paragraph [ref=e242]: Fountain Pens
+              - heading [level=3] [ref=e243]:
+                - link "The Carousel Fountain Pen - Feathered Flight" [ref=e244] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/6904055070814
+            - paragraph [ref=e245]: Ferris Wheel Press
+            - strong [ref=e247]: CA$95.00
+          - button "Add to bag" [ref=e248] [cursor=pointer]
+        - article [ref=e251]:
+          - link "View The Joule Fountain Pen - Chantilly Lacewood" [ref=e252] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/6904057495646
+            - img "The Joule Fountain Pen - Chantilly Lacewood" [ref=e253]
+            - generic [ref=e254]: Low stock
+          - generic [ref=e255]:
+            - generic [ref=e256]:
+              - paragraph [ref=e257]: Fountain Pens
+              - heading [level=3] [ref=e258]:
+                - link "The Joule Fountain Pen - Chantilly Lacewood" [ref=e259] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/6904057495646
+            - paragraph [ref=e260]: Ferris Wheel Press
+            - strong [ref=e262]: CA$95.00
+          - button "Add to bag" [ref=e263] [cursor=pointer]
+        - article [ref=e266]:
+          - link "View The Bijou Fountain Pen - Emerald Gardens" [ref=e267] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/6922965123166
+            - img "The Bijou Fountain Pen - Emerald Gardens" [ref=e268]
+            - generic [ref=e269]: Low stock
+          - generic [ref=e270]:
+            - generic [ref=e271]:
+              - paragraph [ref=e272]: Fountain Pens
+              - heading [level=3] [ref=e273]:
+                - link "The Bijou Fountain Pen - Emerald Gardens" [ref=e274] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/6922965123166
+            - paragraph [ref=e275]: Ferris Wheel Press
+            - strong [ref=e277]: CA$95.00
+          - button "Add to bag" [ref=e278] [cursor=pointer]
+        - article [ref=e281]:
+          - link "View The Joule Fountain Pen - Juniper Moss" [ref=e282] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/6924050301022
+            - img "The Joule Fountain Pen - Juniper Moss" [ref=e283]
+            - generic [ref=e284]: Low stock
+          - generic [ref=e285]:
+            - generic [ref=e286]:
+              - paragraph [ref=e287]: Fountain Pens
+              - heading [level=3] [ref=e288]:
+                - link "The Joule Fountain Pen - Juniper Moss" [ref=e289] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/6924050301022
+            - paragraph [ref=e290]: Ferris Wheel Press
+            - strong [ref=e292]: CA$95.00
+          - button "Add to bag" [ref=e293] [cursor=pointer]
+        - article [ref=e296]:
+          - link "View The Carousel Fountain Pen - Billowing Blush" [ref=e297] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/6945984675934
+            - img "The Carousel Fountain Pen - Billowing Blush" [ref=e298]
+            - generic [ref=e299]: Low stock
+          - generic [ref=e300]:
+            - generic [ref=e301]:
+              - paragraph [ref=e302]: Fountain Pens
+              - heading [level=3] [ref=e303]:
+                - link "The Carousel Fountain Pen - Billowing Blush" [ref=e304] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/6945984675934
+            - paragraph [ref=e305]: Ferris Wheel Press
+            - strong [ref=e307]: CA$95.00
+          - button "Add to bag" [ref=e308] [cursor=pointer]
+        - article [ref=e311]:
+          - link "View The Bijou Fountain Pen - Forget Me Not" [ref=e312] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/6945986707550
+            - img "The Bijou Fountain Pen - Forget Me Not" [ref=e313]
+            - generic [ref=e314]: Low stock
+          - generic [ref=e315]:
+            - generic [ref=e316]:
+              - paragraph [ref=e317]: Fountain Pens
+              - heading [level=3] [ref=e318]:
+                - link "The Bijou Fountain Pen - Forget Me Not" [ref=e319] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/6945986707550
+            - paragraph [ref=e320]: Ferris Wheel Press
+            - strong [ref=e322]: CA$95.00
+          - button "Add to bag" [ref=e323] [cursor=pointer]
+        - article [ref=e326]:
+          - link "View The Bijou Fountain Pen - Sandcastle Clay" [ref=e327] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/7034866368606
+            - img "The Bijou Fountain Pen - Sandcastle Clay" [ref=e328]
+            - generic [ref=e329]: Low stock
+          - generic [ref=e330]:
+            - generic [ref=e331]:
+              - paragraph [ref=e332]: Fountain Pens
+              - heading [level=3] [ref=e333]:
+                - link "The Bijou Fountain Pen - Sandcastle Clay" [ref=e334] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/7034866368606
+            - paragraph [ref=e335]: Ferris Wheel Press
+            - strong [ref=e337]: CA$95.00
+          - button "Add to bag" [ref=e338] [cursor=pointer]
+        - article [ref=e341]:
+          - link "View Aluminum Carousel Fountain Pen - Terracotta Canyon" [ref=e342] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/7034872004702
+            - img "Aluminum Carousel Fountain Pen - Terracotta Canyon" [ref=e343]
+            - generic [ref=e344]: Low stock
+          - generic [ref=e345]:
+            - generic [ref=e346]:
+              - paragraph [ref=e347]: Fountain Pens
+              - heading [level=3] [ref=e348]:
+                - link "Aluminum Carousel Fountain Pen - Terracotta Canyon" [ref=e349] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/7034872004702
+            - paragraph [ref=e350]: Ferris Wheel Press
+            - strong [ref=e352]: CA$95.00
+          - button "Add to bag" [ref=e353] [cursor=pointer]
+        - article [ref=e356]:
+          - link "View The Bijou Fountain Pen - Echoes of Eaton" [ref=e357] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/7091436879966
+            - img "The Bijou Fountain Pen - Echoes of Eaton" [ref=e358]
+            - generic [ref=e359]: Low stock
+          - generic [ref=e360]:
+            - generic [ref=e361]:
+              - paragraph [ref=e362]: Fountain Pens
+              - heading [level=3] [ref=e363]:
+                - link "The Bijou Fountain Pen - Echoes of Eaton" [ref=e364] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/7091436879966
+            - paragraph [ref=e365]: Ferris Wheel Press
+            - strong [ref=e367]: CA$95.00
+          - button "Add to bag" [ref=e368] [cursor=pointer]
+        - article [ref=e371]:
+          - link "View The Bijou Fountain Pen - Huffin Puff Pink" [ref=e372] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/7148097044574
+            - img "The Bijou Fountain Pen - Huffin Puff Pink" [ref=e373]
+            - generic [ref=e374]: Low stock
+          - generic [ref=e375]:
+            - generic [ref=e376]:
+              - paragraph [ref=e377]: Fountain Pens
+              - heading [level=3] [ref=e378]:
+                - link "The Bijou Fountain Pen - Huffin Puff Pink" [ref=e379] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/7148097044574
+            - paragraph [ref=e380]: Ferris Wheel Press
+            - strong [ref=e382]: CA$95.00
+          - button "Add to bag" [ref=e383] [cursor=pointer]
+        - article [ref=e386]:
+          - link "View The Carousel Fountain Pen - Oinking Embers" [ref=e387] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/7172985880670
+            - img "The Carousel Fountain Pen - Oinking Embers" [ref=e388]
+            - generic [ref=e389]: Low stock
+          - generic [ref=e390]:
+            - generic [ref=e391]:
+              - paragraph [ref=e392]: Fountain Pens
+              - heading [level=3] [ref=e393]:
+                - link "The Carousel Fountain Pen - Oinking Embers" [ref=e394] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/7172985880670
+            - paragraph [ref=e395]: Ferris Wheel Press
+            - strong [ref=e397]: CA$95.00
+          - button "Add to bag" [ref=e398] [cursor=pointer]
+        - article [ref=e401]:
+          - link "View Aluminum Carousel Fountain Pen - Bearrington Black" [ref=e402] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/7172987060318
+            - img "Aluminum Carousel Fountain Pen - Bearrington Black" [ref=e403]
+            - generic [ref=e404]: Low stock
+          - generic [ref=e405]:
+            - generic [ref=e406]:
+              - paragraph [ref=e407]: Fountain Pens
+              - heading [level=3] [ref=e408]:
+                - link "Aluminum Carousel Fountain Pen - Bearrington Black" [ref=e409] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/7172987060318
+            - paragraph [ref=e410]: Ferris Wheel Press
+            - strong [ref=e412]: CA$95.00
+          - button "Add to bag" [ref=e413] [cursor=pointer]
+        - article [ref=e416]:
+          - link "View Honorary Edition | Aluminum Carousel Fountain Pen - Little Miss Jubilee" [ref=e417] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/7172990468190
+            - img "Honorary Edition | Aluminum Carousel Fountain Pen - Little Miss Jubilee" [ref=e418]
+            - generic [ref=e419]: Low stock
+          - generic [ref=e420]:
+            - generic [ref=e421]:
+              - paragraph [ref=e422]: Fountain Pens
+              - heading [level=3] [ref=e423]:
+                - link "Honorary Edition | Aluminum Carousel Fountain Pen - Little Miss Jubilee" [ref=e424] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/7172990468190
+            - paragraph [ref=e425]: Ferris Wheel Press
+            - strong [ref=e427]: CA$95.00
+          - button "Add to bag" [ref=e428] [cursor=pointer]
+        - article [ref=e431]:
+          - link "View Honorary Edition | The Carousel Fountain Pen - Little Miss Jubilee" [ref=e432] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/7172990730334
+            - img "Honorary Edition | The Carousel Fountain Pen - Little Miss Jubilee" [ref=e433]
+            - generic [ref=e434]: Low stock
+          - generic [ref=e435]:
+            - generic [ref=e436]:
+              - paragraph [ref=e437]: Fountain Pens
+              - heading [level=3] [ref=e438]:
+                - link "Honorary Edition | The Carousel Fountain Pen - Little Miss Jubilee" [ref=e439] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/7172990730334
+            - paragraph [ref=e440]: Ferris Wheel Press
+            - strong [ref=e442]: CA$95.00
+          - button "Add to bag" [ref=e443] [cursor=pointer]
+        - article [ref=e446]:
+          - link "View The Bijou Fountain Pen - Ambrosia Indulgence" [ref=e447] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/7193801621598
+            - img "The Bijou Fountain Pen - Ambrosia Indulgence" [ref=e448]
+            - generic [ref=e449]: Low stock
+          - generic [ref=e450]:
+            - generic [ref=e451]:
+              - paragraph [ref=e452]: Fountain Pens
+              - heading [level=3] [ref=e453]:
+                - link "The Bijou Fountain Pen - Ambrosia Indulgence" [ref=e454] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/7193801621598
+            - paragraph [ref=e455]: Ferris Wheel Press
+            - strong [ref=e457]: CA$95.00
+          - button "Add to bag" [ref=e458] [cursor=pointer]
+        - article [ref=e461]:
+          - link "View The Carousel Fountain Pen - Tides of Midas" [ref=e462] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/7231391891550
+            - img "The Carousel Fountain Pen - Tides of Midas" [ref=e463]
+            - generic [ref=e464]: Low stock
+          - generic [ref=e465]:
+            - generic [ref=e466]:
+              - paragraph [ref=e467]: Fountain Pens
+              - heading [level=3] [ref=e468]:
+                - link "The Carousel Fountain Pen - Tides of Midas" [ref=e469] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/7231391891550
+            - paragraph [ref=e470]: Ferris Wheel Press
+            - strong [ref=e472]: CA$95.00
+          - button "Add to bag" [ref=e473] [cursor=pointer]
+        - article [ref=e476]:
+          - link "View Aluminum Carousel Fountain Pen - Rose Petal Plush" [ref=e477] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/7232800456798
+            - img "Aluminum Carousel Fountain Pen - Rose Petal Plush" [ref=e478]
+            - generic [ref=e479]: Low stock
+          - generic [ref=e480]:
+            - generic [ref=e481]:
+              - paragraph [ref=e482]: Fountain Pens
+              - heading [level=3] [ref=e483]:
+                - link "Aluminum Carousel Fountain Pen - Rose Petal Plush" [ref=e484] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/7232800456798
+            - paragraph [ref=e485]: Ferris Wheel Press
+            - strong [ref=e487]: CA$95.00
+          - button "Add to bag" [ref=e488] [cursor=pointer]
+        - article [ref=e491]:
+          - link "View The Marquise Fountain Pen - Pearl Drop Blue" [ref=e492] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/7269485772894
+            - img "The Marquise Fountain Pen - Pearl Drop Blue" [ref=e493]
+            - generic [ref=e494]: Low stock
+          - generic [ref=e495]:
+            - generic [ref=e496]:
+              - paragraph [ref=e497]: Fountain Pens
+              - heading [level=3] [ref=e498]:
+                - link "The Marquise Fountain Pen - Pearl Drop Blue" [ref=e499] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/7269485772894
+            - paragraph [ref=e500]: Ferris Wheel Press
+            - strong [ref=e502]: CA$95.00
+          - button "Add to bag" [ref=e503] [cursor=pointer]
+        - article [ref=e506]:
+          - link "View The Marquise Fountain Pen - After Hours" [ref=e507] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/7269485805662
+            - img "The Marquise Fountain Pen - After Hours" [ref=e508]
+            - generic [ref=e509]: Low stock
+          - generic [ref=e510]:
+            - generic [ref=e511]:
+              - paragraph [ref=e512]: Fountain Pens
+              - heading [level=3] [ref=e513]:
+                - link "The Marquise Fountain Pen - After Hours" [ref=e514] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/7269485805662
+            - paragraph [ref=e515]: Ferris Wheel Press
+            - strong [ref=e517]: CA$95.00
+          - button "Add to bag" [ref=e518] [cursor=pointer]
+        - article [ref=e521]:
+          - link "View The Marquise Fountain Pen - Aubergine" [ref=e522] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/7269485838430
+            - img "The Marquise Fountain Pen - Aubergine" [ref=e523]
+            - generic [ref=e524]: Low stock
+          - generic [ref=e525]:
+            - generic [ref=e526]:
+              - paragraph [ref=e527]: Fountain Pens
+              - heading [level=3] [ref=e528]:
+                - link "The Marquise Fountain Pen - Aubergine" [ref=e529] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/7269485838430
+            - paragraph [ref=e530]: Ferris Wheel Press
+            - strong [ref=e532]: CA$95.00
+          - button "Add to bag" [ref=e533] [cursor=pointer]
+        - article [ref=e536]:
+          - link "View The Marquise Fountain Pen - Nevermore Noir" [ref=e537] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/7269485871198
+            - img "The Marquise Fountain Pen - Nevermore Noir" [ref=e538]
+            - generic [ref=e539]: Low stock
+          - generic [ref=e540]:
+            - generic [ref=e541]:
+              - paragraph [ref=e542]: Fountain Pens
+              - heading [level=3] [ref=e543]:
+                - link "The Marquise Fountain Pen - Nevermore Noir" [ref=e544] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/7269485871198
+            - paragraph [ref=e545]: Ferris Wheel Press
+            - strong [ref=e547]: CA$95.00
+          - button "Add to bag" [ref=e548] [cursor=pointer]
+        - article [ref=e551]:
+          - link "View The Joule Fountain Pen - Viola Mulberry" [ref=e552] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/7269486100574
+            - img "The Joule Fountain Pen - Viola Mulberry" [ref=e553]
+            - generic [ref=e554]: Low stock
+          - generic [ref=e555]:
+            - generic [ref=e556]:
+              - paragraph [ref=e557]: Fountain Pens
+              - heading [level=3] [ref=e558]:
+                - link "The Joule Fountain Pen - Viola Mulberry" [ref=e559] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/7269486100574
+            - paragraph [ref=e560]: Ferris Wheel Press
+            - strong [ref=e562]: CA$95.00
+          - button "Add to bag" [ref=e563] [cursor=pointer]
+        - article [ref=e566]:
+          - link "View The Bijou Fountain Pen - Moonbeam Meadows" [ref=e567] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/7284846559326
+            - img "The Bijou Fountain Pen - Moonbeam Meadows" [ref=e568]
+            - generic [ref=e569]: Low stock
+          - generic [ref=e570]:
+            - generic [ref=e571]:
+              - paragraph [ref=e572]: Fountain Pens
+              - heading [level=3] [ref=e573]:
+                - link "The Bijou Fountain Pen - Moonbeam Meadows" [ref=e574] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/7284846559326
+            - paragraph [ref=e575]: Ferris Wheel Press
+            - strong [ref=e577]: CA$95.00
+          - button "Add to bag" [ref=e578] [cursor=pointer]
+        - article [ref=e581]:
+          - link "View Fête Chinoise | Aluminum Carousel Fountain Pen - Serpentine Blooms" [ref=e582] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/7284846657630
+            - img "Fête Chinoise | Aluminum Carousel Fountain Pen - Serpentine Blooms" [ref=e583]
+            - generic [ref=e584]: Low stock
+          - generic [ref=e585]:
+            - generic [ref=e586]:
+              - paragraph [ref=e587]: Fountain Pens
+              - heading [level=3] [ref=e588]:
+                - link "Fête Chinoise | Aluminum Carousel Fountain Pen - Serpentine Blooms" [ref=e589] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/7284846657630
+            - paragraph [ref=e590]: Ferris Wheel Press
+            - strong [ref=e592]: CA$95.00
+          - button "Add to bag" [ref=e593] [cursor=pointer]
+        - article [ref=e596]:
+          - link "View Limited Edition 2025 | The Joule Fountain Pen - Blue Revelry" [ref=e597] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/7287710449758
+            - img "Limited Edition 2025 | The Joule Fountain Pen - Blue Revelry" [ref=e598]
+            - generic [ref=e599]: Low stock
+          - generic [ref=e600]:
+            - generic [ref=e601]:
+              - paragraph [ref=e602]: Fountain Pens
+              - heading [level=3] [ref=e603]:
+                - link "Limited Edition 2025 | The Joule Fountain Pen - Blue Revelry" [ref=e604] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/7287710449758
+            - paragraph [ref=e605]: Ferris Wheel Press
+            - strong [ref=e607]: CA$95.00
+          - button "Add to bag" [ref=e608] [cursor=pointer]
+        - article [ref=e611]:
+          - link "View Limited Edition 2025 | Aluminum Carousel Fountain Pen - Blue Revelry" [ref=e612] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/7287710515294
+            - img "Limited Edition 2025 | Aluminum Carousel Fountain Pen - Blue Revelry" [ref=e613]
+            - generic [ref=e614]: Low stock
+          - generic [ref=e615]:
+            - generic [ref=e616]:
+              - paragraph [ref=e617]: Fountain Pens
+              - heading [level=3] [ref=e618]:
+                - link "Limited Edition 2025 | Aluminum Carousel Fountain Pen - Blue Revelry" [ref=e619] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/7287710515294
+            - paragraph [ref=e620]: Ferris Wheel Press
+            - strong [ref=e622]: CA$95.00
+          - button "Add to bag" [ref=e623] [cursor=pointer]
+        - article [ref=e626]:
+          - link "View Limited Edition 2025 | The Bijou Fountain Pen - Blue Revelry" [ref=e627] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/7287710548062
+            - img "Limited Edition 2025 | The Bijou Fountain Pen - Blue Revelry" [ref=e628]
+            - generic [ref=e629]: Low stock
+          - generic [ref=e630]:
+            - generic [ref=e631]:
+              - paragraph [ref=e632]: Fountain Pens
+              - heading [level=3] [ref=e633]:
+                - link "Limited Edition 2025 | The Bijou Fountain Pen - Blue Revelry" [ref=e634] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/7287710548062
+            - paragraph [ref=e635]: Ferris Wheel Press
+            - strong [ref=e637]: CA$95.00
+          - button "Add to bag" [ref=e638] [cursor=pointer]
+    - generic [ref=e641]:
+      - generic [ref=e642]:
+        - generic [ref=e643]:
+          - paragraph [ref=e644]: For letters, journals, and daily notes
+          - heading "Make room for the page." [level=2] [ref=e645]
+          - paragraph [ref=e646]: Choose the thought worth keeping, then give it a clear surface and a writing tool that feels comfortable in hand.
+          - link "Browse the collection" [ref=e647] [cursor=pointer]:
+            - /url: "#shop"
+        - figure "A simple writing ritual" [ref=e650]:
+          - img "Writing materials arranged on a desk" [ref=e651]
+      - generic "Store assurances" [ref=e653]:
+        - generic [ref=e657]:
+          - heading "Privacy by design" [level=3] [ref=e658]
+          - paragraph [ref=e659]: Nonessential analytics and marketing remain off.
+        - generic [ref=e663]:
+          - heading "Honest store status" [level=3] [ref=e664]
+          - paragraph [ref=e665]: Browser-local order records only. Payment, shipping, and support are unavailable.
+        - generic [ref=e669]:
+          - heading "Source-backed product facts" [level=3] [ref=e670]
+          - paragraph [ref=e671]: Materials, specifications, variants, availability, and source notes are shown only when recorded.
+    - generic [ref=e672]:
+      - generic [ref=e673]:
+        - heading "Send yourself a better inbox." [level=2] [ref=e674]
+        - paragraph [ref=e675]: Letter prompts and quiet desk rituals. No fake urgency.
+      - generic [ref=e676]:
+        - paragraph [ref=e677]: Newsletter
+        - paragraph [ref=e678]: The midnight list is not open yet.
+        - paragraph [ref=e679]: Signup is unavailable.
+    - region "Returns policy" [ref=e680]: • 7-day returns
+    - generic [ref=e681]:
+      - generic [ref=e682]:
+        - link "SLOW PAPER home" [ref=e683] [cursor=pointer]:
+          - /url: "#top"
+          - generic [ref=e684]: SLOW
+          - generic [ref=e685]: PAPER
+        - paragraph [ref=e686]: Slow paper goods for letters, journals and everyday notes.
+      - generic [ref=e687]:
+        - paragraph [ref=e688]: Store status
+        - paragraph [ref=e689]: Storefront information
+        - paragraph [ref=e690]: Browser-local order records are available. Payment, shipping, newsletter, and customer support are unavailable.
+      - generic "Customer care policies" [ref=e691]:
+        - paragraph [ref=e692]: Customer care
+        - link "Shipping Policy" [ref=e693] [cursor=pointer]:
+          - /url: /policies/shipping
+        - link "Returns and Refunds" [ref=e694] [cursor=pointer]:
+          - /url: /policies/returns
+        - link "Payments and Checkout" [ref=e695] [cursor=pointer]:
+          - /url: /policies/payments
+        - link "Contact and Support" [ref=e696] [cursor=pointer]:
+          - /url: /policies/contact
+        - link "Accessibility Statement" [ref=e697] [cursor=pointer]:
+          - /url: /policies/accessibility
+        - link "Product Safety" [ref=e698] [cursor=pointer]:
+          - /url: /policies/product-safety
+      - generic "Legal policies" [ref=e699]:
+        - paragraph [ref=e700]: Legal
+        - link "Privacy Policy" [ref=e701] [cursor=pointer]:
+          - /url: /policies/privacy
+        - link "Terms of Service" [ref=e702] [cursor=pointer]:
+          - /url: /policies/terms
+        - link "Cookie and Local Storage Notice" [ref=e703] [cursor=pointer]:
+          - /url: /policies/cookies
+    - region [ref=e704]:
+      - generic [ref=e705]:
+        - heading "Payment methods" [level=2] [ref=e706]
+        - paragraph [ref=e707]: Payment options will be enabled when checkout goes live.
+      - list "Payment method marks" [ref=e708]:
+        - img "Visa" [ref=e709]
+        - img "Mastercard" [ref=e712]
+        - img "American Express" [ref=e715]
+        - img "PayPal" [ref=e718]
+        - img "Apple Pay" [ref=e721]
+  - paragraph [ref=e731]
+  - button "Open Next.js Dev Tools" [ref=e737] [cursor=pointer]
+  - alert [ref=e741]: SLOW PAPER

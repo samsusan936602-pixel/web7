@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { useCart } from "@/commerce/cart/cart-provider";
 import { formatPrice } from "@/lib/format";
+import { shippingFee } from "@/lib/shipping";
 
 const focusableSelector = "button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
 
@@ -113,6 +114,9 @@ export function CartDrawer() {
 
       {items.length ? <div className="cart-footer">
         <div><span>Subtotal</span><strong data-currency={currency ?? "USD"}>{formatPrice(subtotal, currency ?? "USD")}</strong></div>
+        <div><span>Shipping</span><strong>{shippingFee(subtotal) === 0 ? "Free" : formatPrice(shippingFee(subtotal), "USD")}</strong></div>
+        <div><span>Total before tax</span><strong>{formatPrice(subtotal + shippingFee(subtotal), "USD")}</strong></div>
+        <p>15-day delivery · Free shipping on $70+</p>
         <Link className="cart-checkout wide" href="/checkout" onClick={closeCart}>Checkout</Link>
       </div> : null}
       </div>

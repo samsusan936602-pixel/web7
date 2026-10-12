@@ -1,0 +1,85 @@
+- generic [active] [ref=f3e1]:
+  - main [ref=f3e2]:
+    - generic [ref=f3e3]:
+      - paragraph [ref=f3e4]: Checkout
+      - heading "A few details for your order." [level=1] [ref=f3e5]
+      - paragraph [ref=f3e6]: Review your contact, shipping, and billing details. Online payments are not yet available.
+    - generic [ref=f3e7]:
+      - generic [ref=f3e8]:
+        - group "Contact" [ref=f3e9]:
+          - generic [ref=f3e11]:
+            - text: Email
+            - textbox "Email" [ref=f3e12]
+          - generic [ref=f3e13]:
+            - text: Full name
+            - textbox "Full name" [ref=f3e14]
+        - group "Delivery / Shipping address" [ref=f3e15]:
+          - generic [ref=f3e17]:
+            - text: Address
+            - textbox "Address" [ref=f3e18]
+          - generic [ref=f3e19]:
+            - generic [ref=f3e20]:
+              - text: City
+              - textbox "City" [ref=f3e21]
+            - generic [ref=f3e22]:
+              - text: Postal code
+              - textbox "Postal code" [ref=f3e23]
+          - generic [ref=f3e24]:
+            - text: State / province / region
+            - textbox "State / province / region" [ref=f3e25]
+          - generic [ref=f3e26]:
+            - text: Country
+            - textbox "Country" [ref=f3e27]
+        - group "Billing address" [ref=f3e28]:
+          - generic [ref=f3e30]:
+            - checkbox "Same as shipping address" [checked] [ref=f3e31]
+            - text: Same as shipping address
+        - group "Shipping method" [ref=f3e32]:
+          - generic [ref=f3e34]:
+            - radio "Standard shipping" [checked] [ref=f3e35]
+            - text: Standard shipping
+          - paragraph [ref=f3e36]:
+            - text: "Estimated delivery: 15 calendar days from order confirmation, including processing. Standard shipping is $5.00 USD; free on merchandise subtotals of $70.00 USD or more. See our"
+            - link "Shipping Policy" [ref=f3e37] [cursor=pointer]:
+              - /url: /policies/shipping
+            - text: .
+        - group "Payment" [ref=f3e38]:
+          - generic [ref=f3e40]:
+            - radio "Credit or debit card — not yet available" [disabled] [ref=f3e41]
+            - text: Credit or debit card — not yet available
+          - generic "Card brands — activation pending" [ref=f3e42]:
+            - img "Visa — activation pending" [ref=f3e43]
+            - img "MasterCard — activation pending" [ref=f3e45]
+          - paragraph [ref=f3e47]: Card payments will be available after payment setup is complete. No real payment is collected or submitted. Your bag will be kept until you are ready to return.
+        - paragraph [ref=f3e48]:
+          - link "Terms and conditions" [ref=f3e49] [cursor=pointer]:
+            - /url: /policies/terms
+          - text: ·
+          - link "Privacy policy" [ref=f3e50] [cursor=pointer]:
+            - /url: /policies/privacy
+          - text: ·
+          - link "Returns and refunds" [ref=f3e51] [cursor=pointer]:
+            - /url: /policies/returns
+          - text: ·
+          - link "Shipping policy" [ref=f3e52] [cursor=pointer]:
+            - /url: /policies/shipping
+        - button "Card payments coming soon" [disabled] [ref=f3e53]
+        - link "Contact support@cobrfortex.com" [ref=f3e54] [cursor=pointer]:
+          - /url: mailto:support@cobrfortex.com
+      - complementary "Order summary" [ref=f3e55]:
+        - heading "Order summary" [level=2] [ref=f3e56]
+        - generic [ref=f3e58]:
+          - generic [ref=f3e59]: The Roundabout Rollerball Pen - French Vanilla · Default selection × 2
+          - strong [ref=f3e60]: $70.00
+        - generic [ref=f3e61]:
+          - generic [ref=f3e62]: Subtotal
+          - strong [ref=f3e63]: $70.00
+        - generic [ref=f3e64]:
+          - generic [ref=f3e65]: Shipping
+          - strong [ref=f3e66]: Free
+        - generic [ref=f3e67]:
+          - generic [ref=f3e68]: Total before tax
+          - strong [ref=f3e69]: $70.00
+        - paragraph [ref=f3e70]: Any applicable tax will be shown before payment when checkout is enabled.
+  - paragraph [ref=f3e71]
+  - alert [ref=f3e72]

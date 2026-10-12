@@ -1,0 +1,9 @@
+- generic [active] [ref=e1]:
+  - main [ref=e2]:
+    - paragraph [ref=e3]: Checkout
+    - heading "Your bag is empty." [level=1] [ref=e4]
+    - paragraph [ref=e5]: Add something from the collection before continuing.
+    - link "Browse the collection" [ref=e6] [cursor=pointer]:
+      - /url: /
+  - paragraph [ref=e7]
+  - button "Open Next.js Dev Tools" [ref=e13] [cursor=pointer]

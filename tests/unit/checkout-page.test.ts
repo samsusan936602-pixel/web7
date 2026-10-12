@@ -16,7 +16,7 @@ async function sourceAt(filePath: string) {
   }
 }
 
-test("checkout requires contact and delivery details before completing a local order", async () => {
+test("checkout contains shipping and billing addresses with payment disabled", async () => {
   const source = await sourceAt(checkoutPagePath);
 
   for (const field of ["email", "fullName", "address", "city", "postalCode", "country"]) {
@@ -24,10 +24,12 @@ test("checkout requires contact and delivery details before completing a local o
   }
   assert.match(source, /setErrors\(/);
   assert.match(source, /if \(Object\.keys\(nextErrors\)\.length\)/);
-  assert.match(source, /completeLocalOrder\(orderDetails\)/);
+  assert.match(source, /Billing address/);
+  assert.match(source, /Same as shipping address/);
+  assert.doesNotMatch(source, /completeLocalOrder/);
 });
 
-test("a completed local checkout confirms the order without collecting card data", async () => {
+test("checkout exposes policy links without collecting card data", async () => {
   const source = await sourceAt(checkoutPagePath);
 
   assert.match(source, /Contact/);
@@ -35,8 +37,7 @@ test("a completed local checkout confirms the order without collecting card data
   assert.match(source, /Shipping method/);
   assert.match(source, /Payment/);
   assert.match(source, /Order summary/);
-  assert.match(source, /Order number/);
-  assert.match(source, /confirmation/iu);
+  for (const slug of ["terms", "privacy", "returns", "shipping"]) assert.ok(source.includes(`/policies/${slug}`));
   assert.doesNotMatch(source, /card number|CVC|CVV|expiry|expiration/i);
   assert.doesNotMatch(source, /fetch\s*\(|axios|XMLHttpRequest/);
 });

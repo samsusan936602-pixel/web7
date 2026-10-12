@@ -1,0 +1,726 @@
+diff --git a/scripts/catalog/crawler/adapters/ferris-wheel-press.mjs b/scripts/catalog/crawler/adapters/ferris-wheel-press.mjs
+new file mode 100644
+index 0000000..48d7892
+--- /dev/null
++++ b/scripts/catalog/crawler/adapters/ferris-wheel-press.mjs
+@@ -0,0 +1,105 @@
++import { extractGenericProduct } from '../extract-generic.mjs';
++
++const TYPE_MAP = new Map([
++  ['Fountain Pen', 'Fountain Pens'],
++  ['Fountain Pen Ink', 'Inks'],
++  ['Rollerball Pen', 'Ballpoint & Rollerball Pens'],
++  ['Notebook', 'Paper'],
++  ['Inkwell', 'Desk Accessories'],
++  ['Leather Pen Case', 'Leather Accessories'],
++  ['Fountain Pen Converter', 'Refills & Converters'],
++  ['Pen and Ink Gift Set', 'Gift Sets']
++]);
++
++const IP_RULES = [
++  { signal: 'harry-potter', pattern: /harry[\s_-]+potter/i },
++  { signal: 'batman', pattern: /\bbatman\b/i },
++  { signal: 'lord-of-the-rings', pattern: /(?:the[\s_-]+)?lord[\s_-]+of[\s_-]+the[\s_-]+rings/i },
++  { signal: 'collaboration', pattern: /\bcollab(?:oration)?\b|\bwarner[\s_-]+bros\b|\blicensed\b/i }
++];
++
++function values(value) {
++  return Array.isArray(value) ? value : value == null ? [] : [value];
++}
++
++function exclusionsFor(evidence) {
++  const exclusions = [];
++  for (const field of ['title', 'vendor', 'tags', 'url']) {
++    for (const value of values(evidence?.[field])) {
++      if (typeof value !== 'string') continue;
++      let inspected = value;
++      if (field === 'url') {
++        try { inspected = new URL(value).pathname; } catch { continue; }
++      }
++      for (const rule of IP_RULES) {
++        if (rule.pattern.test(inspected)) exclusions.push({ field, value: inspected, signal: rule.signal });
++      }
++    }
++  }
++  return exclusions;
++}
++
++export function classifyFerrisProduct(evidence = {}) {
++  const sourceType = typeof evidence.productType === 'string' ? evidence.productType : null;
++  const exclusions = exclusionsFor(evidence);
++  if (exclusions.length) {
++    return { status: 'blocked', category: null, sourceType, reason: 'licensed-or-third-party-ip', exclusions };
++  }
++  const category = TYPE_MAP.get(sourceType) ?? null;
++  if (!category) return { status: 'needs-input', category: null, sourceType, reason: 'unmapped-source-type' };
++  return { status: 'reviewable', category, sourceType, reason: null };
++}
++
++function unresolved(generic) {
++  return generic.warnings.some(({ code }) => code === 'conflicting-evidence' || code === 'invalid-option-matrix'
++    || code.includes('limit') || code.includes('truncated') || code === 'html-too-large');
++}
++
++export function parseFerrisWheelPressProduct({ html, pageUrl, retrievedAt }) {
++  const genericEvidence = extractGenericProduct(html, pageUrl);
++  const productType = genericEvidence.fields.productType;
++  const productId = genericEvidence.fields.supplierProductId;
++  let decision = classifyFerrisProduct({
++    productType,
++    title: genericEvidence.fields.title,
++    vendor: genericEvidence.fields.vendor,
++    tags: genericEvidence.fields.tags,
++    url: pageUrl
++  });
++  if (decision.status !== 'blocked' && (unresolved(genericEvidence) || !genericEvidence.fields.title || !productId)) {
++    decision = {
++      status: 'needs-input', category: null, sourceType: productType,
++      reason: 'unresolved-generic-evidence'
++    };
++  }
++  const variants = genericEvidence.variants.map((variant) => ({
++    id: variant.id,
++    title: variant.title,
++    sku: variant.sku,
++    options: { ...variant.options },
++    price: variant.price,
++    priceScale: variant.priceScale,
++    currency: variant.currency,
++    available: variant.available
++  }));
++  return {
++    status: decision.status,
++    category: decision.category,
++    decision,
++    supplier: { name: 'Ferris Wheel Press', productId },
++    source: { url: pageUrl, retrievedAt },
++    product: {
++      title: genericEvidence.fields.title,
++      description: genericEvidence.fields.description,
++      sku: genericEvidence.fields.sku,
++      price: genericEvidence.fields.price,
++      priceScale: genericEvidence.fields.priceScale,
++      currency: genericEvidence.fields.currency,
++      variants,
++      images: genericEvidence.images.map((image) => ({ ...image })),
++      specifications: []
++    },
++    evidence: genericEvidence,
++    genericEvidence
++  };
++}
+diff --git a/scripts/catalog/crawler/adapters/ferris-wheel-press.test.mjs b/scripts/catalog/crawler/adapters/ferris-wheel-press.test.mjs
+new file mode 100644
+index 0000000..5138b78
+--- /dev/null
++++ b/scripts/catalog/crawler/adapters/ferris-wheel-press.test.mjs
+@@ -0,0 +1,159 @@
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import test from 'node:test';
++import { classifyFerrisProduct, parseFerrisWheelPressProduct } from './ferris-wheel-press.mjs';
++
++const fixture = (name) => readFile(new URL(`../fixtures/${name}`, import.meta.url), 'utf8');
++const shopify = (product) => `<script type="application/json">${JSON.stringify({ product })}</script>`;
++
++const TYPES = new Map([
++  ['Fountain Pen', 'Fountain Pens'],
++  ['Fountain Pen Ink', 'Inks'],
++  ['Rollerball Pen', 'Ballpoint & Rollerball Pens'],
++  ['Notebook', 'Paper'],
++  ['Inkwell', 'Desk Accessories'],
++  ['Leather Pen Case', 'Leather Accessories'],
++  ['Fountain Pen Converter', 'Refills & Converters'],
++  ['Pen and Ink Gift Set', 'Gift Sets']
++]);
++
++test('maps only the eight reviewed Ferris Wheel Press source types', () => {
++  for (const [productType, category] of TYPES) {
++    assert.deepEqual(classifyFerrisProduct({ productType }), {
++      status: 'reviewable', category, sourceType: productType, reason: null
++    });
++  }
++  assert.deepEqual(classifyFerrisProduct({ productType: 'Creative Tools' }), {
++    status: 'needs-input', category: null, sourceType: 'Creative Tools',
++    reason: 'unmapped-source-type'
++  });
++  assert.equal(classifyFerrisProduct({ productType: ' fountain pen ' }).status, 'needs-input');
++});
++
++test('preserves generic supplier evidence without inventing specifications', async () => {
++  const parsed = parseFerrisWheelPressProduct({
++    html: await fixture('fwp-own-brand-product.html'),
++    pageUrl: 'https://ferriswheelpress.com/products/carousel-fountain-pen',
++    retrievedAt: '2026-07-13T08:00:00Z'
++  });
++  assert.equal(parsed.status, 'reviewable');
++  assert.equal(parsed.category, 'Fountain Pens');
++  assert.equal(parsed.supplier.name, 'Ferris Wheel Press');
++  assert.equal(parsed.supplier.productId, 6657699184734);
++  assert.equal(parsed.source.retrievedAt, '2026-07-13T08:00:00Z');
++  assert.equal(parsed.product.sku, 'CRSL-F-MB');
++  assert.deepEqual(parsed.product.specifications, []);
++  assert.deepEqual(parsed.product.variants, [
++    { id: 101, title: 'Fine / Gold', sku: 'CRSL-F-MB', options: { 'Nib Size': 'Fine', Trim: 'Gold' }, price: 2200, priceScale: 'minor', currency: 'USD', available: true },
++    { id: 102, title: 'Medium / Silver', sku: 'CRSL-M-MB', options: { 'Nib Size': 'Medium', Trim: 'Silver' }, price: 2200, priceScale: 'minor', currency: 'USD', available: false }
++  ]);
++  assert.deepEqual(parsed.product.images.map(({ url }) => url), [
++    'https://cdn.shopify.com/s/files/1/0001/carousel-original-2400.jpg',
++    'https://cdn.shopify.com/s/files/1/0001/carousel-original-1200.jpg'
++  ]);
++  assert.equal(parsed.evidence, parsed.genericEvidence);
++});
++
++test('leaves an unreviewed source type in needs-input', async () => {
++  const parsed = parseFerrisWheelPressProduct({
++    html: await fixture('fwp-unmapped-product.html'),
++    pageUrl: 'https://ferriswheelpress.com/products/creative-tool', retrievedAt: '2026-07-13'
++  });
++  assert.equal(parsed.status, 'needs-input');
++  assert.equal(parsed.category, null);
++  assert.equal(parsed.decision.reason, 'unmapped-source-type');
++});
++
++test('fails closed when generic evidence is conflicting or truncated', () => {
++  const conflicting = `<script type="application/ld+json">{"@type":"Product","name":"A"}</script><script type="application/ld+json">{"@type":"Product","name":"B"}</script>`;
++  const parsed = parseFerrisWheelPressProduct({ html: conflicting, pageUrl: 'https://ferriswheelpress.com/products/a', retrievedAt: '2026-07-13' });
++  assert.equal(parsed.status, 'needs-input');
++  assert.equal(parsed.decision.reason, 'unresolved-generic-evidence');
++  assert.equal(parsed.genericEvidence.warnings[0].code, 'conflicting-evidence');
++});
++
++test('blocks named IP and collaboration signals with auditable evidence', async () => {
++  const named = ['Harry Potter', 'Batman', 'The Lord of the Rings'];
++  for (const title of named) {
++    const result = classifyFerrisProduct({ productType: 'Pen and Ink Gift Set', title });
++    assert.equal(result.status, 'blocked');
++    assert.equal(result.reason, 'licensed-or-third-party-ip');
++    assert.equal(result.exclusions[0].field, 'title');
++    assert.equal(result.exclusions[0].value, title);
++  }
++  for (const evidence of [
++    { productType: 'Fountain Pen', vendor: 'Warner Bros. x Ferris Wheel Press' },
++    { productType: 'Fountain Pen', tags: ['collaboration'] },
++    { productType: 'Fountain Pen', url: 'https://ferriswheelpress.com/products/batman-gotham' }
++  ]) assert.equal(classifyFerrisProduct(evidence).status, 'blocked');
++
++  const licensed = parseFerrisWheelPressProduct({
++    html: await fixture('fwp-licensed-product.html'),
++    pageUrl: 'https://ferriswheelpress.com/products/warner-bros-harry-potter-set', retrievedAt: '2026-07-13'
++  });
++  assert.equal(licensed.status, 'blocked');
++  assert.equal(licensed.decision.exclusions.some(({ field }) => field === 'title'), true);
++  assert.notEqual(licensed.genericEvidence.fields.title, null);
++  assert.equal(classifyFerrisProduct({ productType: 'Fountain Pen', title: 'The Carousel Fountain Pen - Malibu Blush', vendor: 'Ferris Wheel Press' }).status, 'reviewable');
++});
++
++test('does not downgrade an observed IP exclusion when other evidence conflicts', () => {
++  const html = `<script type="application/ld+json">{"@type":"Product","name":"Batman Fountain Pen","description":"A gloss pen."}</script>
++    <script type="application/ld+json">{"@type":"Product","name":"Batman Pen","description":"A gloss pen."}</script>`;
++  const parsed = parseFerrisWheelPressProduct({ html, pageUrl: 'https://ferriswheelpress.com/products/batman', retrievedAt: '2026-07-13' });
++  assert.equal(parsed.status, 'blocked');
++  assert.equal(parsed.decision.reason, 'licensed-or-third-party-ip');
++  assert.equal(parsed.genericEvidence.warnings.some(({ code }) => code === 'conflicting-evidence'), true);
++});
++
++test('blocks vendor-only and tag-only collaboration evidence end to end', () => {
++  const base = { id: 7, title: 'Quiet Fountain Pen', product_type: 'Fountain Pen', variants: [{ id: 1, title: 'Default Title' }] };
++  const vendorOnly = parseFerrisWheelPressProduct({
++    html: shopify({ ...base, vendor: 'Warner Bros.', tags: [] }),
++    pageUrl: 'https://ferriswheelpress.com/products/quiet-pen', retrievedAt: '2026-07-13'
++  });
++  assert.equal(vendorOnly.status, 'blocked');
++  assert.equal(vendorOnly.decision.exclusions.some(({ field }) => field === 'vendor'), true);
++
++  const tagOnly = parseFerrisWheelPressProduct({
++    html: shopify({ ...base, vendor: 'Ferris Wheel Press', tags: ['licensed collaboration'] }),
++    pageUrl: 'https://ferriswheelpress.com/products/quiet-pen', retrievedAt: '2026-07-13'
++  });
++  assert.equal(tagOnly.status, 'blocked');
++  assert.equal(tagOnly.decision.exclusions.some(({ field }) => field === 'tags'), true);
++
++  const control = parseFerrisWheelPressProduct({
++    html: shopify({ ...base, vendor: 'Ferris Wheel Press', tags: ['own-brand'] }),
++    pageUrl: 'https://ferriswheelpress.com/products/quiet-pen', retrievedAt: '2026-07-13'
++  });
++  assert.equal(control.status, 'reviewable');
++});
++
++test('matches IP only in the canonical product pathname, never query or fragment text', () => {
++  const control = classifyFerrisProduct({
++    productType: 'Fountain Pen', title: 'Quiet Pen', vendor: 'Ferris Wheel Press', tags: [],
++    url: 'https://ferriswheelpress.com/products/quiet-pen?utm_campaign=batman#harry-potter'
++  });
++  assert.equal(control.status, 'reviewable');
++  const licensed = classifyFerrisProduct({
++    productType: 'Fountain Pen', title: 'Quiet Pen', vendor: 'Ferris Wheel Press', tags: [],
++    url: 'https://ferriswheelpress.com/products/warner-bros-batman-pen?variant=1'
++  });
++  assert.equal(licensed.status, 'blocked');
++  assert.equal(licensed.exclusions[0].value, '/products/warner-bros-batman-pen');
++});
++
++test('keeps an invalid or partial source option matrix in needs-input', () => {
++  const html = shopify({
++    id: 8, title: 'Malformed Fountain Pen', product_type: 'Fountain Pen', vendor: 'Ferris Wheel Press', tags: ['own-brand'],
++    options: [{ name: 'Nib', position: 1, values: ['Fine'] }, { name: 'Trim', position: 2, values: ['Gold'] }],
++    variants: [{ id: 1, title: 'Medium / Gold', option1: 'Medium', option2: 'Gold', price: 2200, currency: 'USD', available: true }]
++  });
++  const parsed = parseFerrisWheelPressProduct({
++    html, pageUrl: 'https://ferriswheelpress.com/products/malformed-pen', retrievedAt: '2026-07-13'
++  });
++  assert.equal(parsed.status, 'needs-input');
++  assert.equal(parsed.decision.reason, 'unresolved-generic-evidence');
++  assert.deepEqual(parsed.product.variants[0].options, {});
++  assert.equal(parsed.genericEvidence.warnings.some(({ code }) => code === 'invalid-option-matrix'), true);
++});
+diff --git a/scripts/catalog/crawler/extract-generic.mjs b/scripts/catalog/crawler/extract-generic.mjs
+index cb1993a..10529bf 100644
+--- a/scripts/catalog/crawler/extract-generic.mjs
++++ b/scripts/catalog/crawler/extract-generic.mjs
+@@ -1,23 +1,25 @@
+ import * as cheerio from 'cheerio';
+ 
+ const LIMITS = Object.freeze({
+   html: 2_000_000, scripts: 64, scriptBytes: 1_000_000, aggregateScriptBytes: 1_500_000,
+   graphNodes: 128, depth: 20, offers: 256, variants: 256, images: 256, evidencePerField: 128
+ });
+-const SCALAR_FIELDS = ['title', 'description', 'sku', 'price', 'currency', 'url'];
++const SCALAR_FIELDS = ['title', 'description', 'sku', 'price', 'currency', 'url', 'supplierProductId', 'productType', 'vendor'];
++const RESOLVED_FIELDS = [...SCALAR_FIELDS, 'tags', 'options'];
+ const EVIDENCE_STATE = Symbol('evidenceState');
+ 
+ function emptyResult(warnings = []) {
+   return {
+-    fields: { title: null, description: null, sku: null, price: null, priceScale: null, currency: null, url: null },
+-    variants: [], images: [], evidence: {}, warnings
++    fields: { title: null, description: null, sku: null, price: null, priceScale: null, currency: null, url: null,
++      supplierProductId: null, productType: null, vendor: null, tags: [] },
++    options: [], variants: [], images: [], evidence: {}, warnings
+   };
+ }
+ 
+ function isRecord(value) {
+   return value !== null && typeof value === 'object' && !Array.isArray(value);
+ }
+ 
+ function isText(value) {
+   return typeof value === 'string' && value.length > 0;
+ }
+@@ -49,21 +51,21 @@ function addCandidate(result, field, source, path, value, metadata = {}) {
+   (result.evidence[field] ??= []).push({ source, path, value, ...metadata });
+   return true;
+ }
+ 
+ function markTruncated(result, field) {
+   result[EVIDENCE_STATE].truncated.add(field);
+   warnOnce(result.warnings, 'truncated-evidence', { field });
+ }
+ 
+ function markAllScalars(result) {
+-  for (const field of SCALAR_FIELDS) markTruncated(result, field);
++  for (const field of RESOLVED_FIELDS) markTruncated(result, field);
+ }
+ 
+ function markVariantScalars(result) {
+   for (const field of ['sku', 'price', 'currency']) markTruncated(result, field);
+ }
+ 
+ function collectProductNodes(value, rootPath, state, depth = 0) {
+   if (depth > LIMITS.depth) {
+     warnOnce(state.warnings, 'traversal-depth-limit');
+     markAllScalars(state.result);
+@@ -143,68 +145,144 @@ function readJsonLdProduct(product, basePath, source, pageUrl, result) {
+   const imageValues = Array.isArray(product.image) ? product.image : product.image === undefined ? [] : [product.image];
+   imageValues.forEach((image, index) => addImage(image, pageUrl, source, `${basePath}.image[${index}]`, result));
+ }
+ 
+ function readEmbeddedProduct(product, basePath, source, pageUrl, result) {
+   for (const [field, key] of [['title', 'title'], ['description', 'description'], ['sku', 'sku']]) {
+     if (isText(product[key])) addCandidate(result, field, source, `${basePath}.${key}`, product[key]);
+   }
+   const productUrl = safeUrl(product.url, pageUrl);
+   if (productUrl) addCandidate(result, 'url', source, `${basePath}.url`, productUrl);
++  if (isText(product.id) || Number.isFinite(product.id)) addCandidate(result, 'supplierProductId', source, `${basePath}.id`, product.id);
++  const productTypeKey = isText(product.product_type) ? 'product_type'
++    : isText(product.type) && product.type !== 'product' ? 'type' : null;
++  if (productTypeKey) addCandidate(result, 'productType', source, `${basePath}.${productTypeKey}`, product[productTypeKey]);
++  if (isText(product.vendor)) addCandidate(result, 'vendor', source, `${basePath}.vendor`, product.vendor);
++  if (Array.isArray(product.tags) && product.tags.every(isText)) {
++    addCandidate(result, 'tags', source, `${basePath}.tags`, [...product.tags]);
++  }
++  const optionsPresent = Object.prototype.hasOwnProperty.call(product, 'options');
++  const variantsPresent = Object.prototype.hasOwnProperty.call(product, 'variants');
++  const rawOptions = Array.isArray(product.options) ? product.options : [];
++  const optionDefinitions = [];
++  const optionNames = new Set();
++  const optionPositions = new Set();
++  let matrixValid = !(optionsPresent && !Array.isArray(product.options));
++  for (let index = 0; index < rawOptions.length; index += 1) {
++    const option = rawOptions[index];
++    const position = isRecord(option) ? Number(option.position ?? index + 1) : NaN;
++    const normalizedName = isRecord(option) && isText(option.name) ? option.name.trim().toLocaleLowerCase('en-US') : '';
++    const valid = isRecord(option) && isText(option.name) && normalizedName.length > 0
++      && Number.isInteger(position) && position > 0
++      && Array.isArray(option.values) && option.values.length > 0 && option.values.every(isText)
++      && !optionNames.has(normalizedName) && !optionPositions.has(position);
++    if (!valid) matrixValid = false;
++    else {
++      optionNames.add(normalizedName);
++      optionPositions.add(position);
++      optionDefinitions.push({ name: option.name, position, values: [...option.values] });
++    }
++  }
++  if (optionDefinitions.some((definition, index) => definition.position !== index + 1)) matrixValid = false;
++  const variantOptionMaps = [];
++  const variants = Array.isArray(product.variants) ? product.variants : [];
++  if (rawOptions.length > 0 && (!variantsPresent || !Array.isArray(product.variants) || variants.length === 0)) matrixValid = false;
++  for (let index = 0; index < variants.length; index += 1) {
++    const variant = variants[index];
++    const map = {};
++    if (!isRecord(variant)) {
++      matrixValid = false;
++      variantOptionMaps.push(map);
++      continue;
++    }
++    const optionEntries = Object.entries(variant).filter(([key]) => /^option\d+$/.test(key));
++    if (optionEntries.length > 0 && rawOptions.length === 0) matrixValid = false;
++    for (const [key, value] of optionEntries) {
++      if (!addCandidate(result, 'variantOptions', source, `${basePath}.variants[${index}].${key}`, value)) matrixValid = false;
++    }
++    for (const definition of optionDefinitions) {
++      const value = variant[`option${definition.position}`];
++      if (!isText(value) || !definition.values.includes(value)) matrixValid = false;
++      else map[definition.name] = value;
++    }
++    if (optionEntries.some(([key]) => !optionPositions.has(Number(key.slice(6))))) matrixValid = false;
++    variantOptionMaps.push(map);
++  }
++  if (!matrixValid) warnOnce(result.warnings, 'invalid-option-matrix', { field: 'options' });
++  for (let index = 0; index < rawOptions.length; index += 1) {
++    if (!addCandidate(result, 'options', source, `${basePath}.options[${index}]`, rawOptions[index],
++      matrixValid ? { set: optionDefinitions } : { invalid: true })) matrixValid = false;
++  }
+   if (Array.isArray(product.variants)) {
+     for (let index = 0; index < product.variants.length; index += 1) {
+       if (result.variants.length >= LIMITS.variants) {
+         warnOnce(result.warnings, 'variant-limit');
+         markVariantScalars(result);
+         break;
+       }
+       const variant = product.variants[index];
+       if (!isRecord(variant)) continue;
+       const path = `${basePath}.variants[${index}]`;
+       const price = isText(variant.price) || Number.isFinite(variant.price) ? variant.price : null;
+       const currency = isText(variant.currency) ? variant.currency : null;
+       const extracted = {
+         id: isText(variant.id) || Number.isFinite(variant.id) ? variant.id : null,
+         title: isText(variant.title) ? variant.title : null,
+         sku: isText(variant.sku) ? variant.sku : null,
+         price, priceScale: price === null ? null : 'minor', currency,
+-        available: typeof variant.available === 'boolean' ? variant.available : null
++        available: typeof variant.available === 'boolean' ? variant.available : null,
++        options: matrixValid ? variantOptionMaps[index] : {}
+       };
+       if (!addCandidate(result, 'variants', source, path, variant)) {
+         warnOnce(result.warnings, 'variant-limit');
+         markVariantScalars(result);
+         break;
+       }
+       result.variants.push(extracted);
+       if (price !== null) addCandidate(result, 'price', source, `${path}.price`, price, { scale: 'minor' });
+       if (currency !== null) addCandidate(result, 'currency', source, `${path}.currency`, currency);
+     }
+   }
+   const images = Array.isArray(product.images) ? product.images : [];
+   images.forEach((image, index) => addImage(image, pageUrl, source, `${basePath}.images[${index}]`, result));
+ }
+ 
+ function resolveScalars(result) {
+-  for (const field of SCALAR_FIELDS) {
++  for (const field of RESOLVED_FIELDS) {
+     const candidates = result.evidence[field] ?? [];
+     if (result[EVIDENCE_STATE].truncated.has(field)) {
+-      result.fields[field] = null;
++      if (field === 'tags') result.fields.tags = [];
++      else if (field === 'options') {
++        result.options = [];
++        for (const variant of result.variants) variant.options = {};
++      }
++      else result.fields[field] = null;
+       if (field === 'price') result.fields.priceScale = null;
+       continue;
+     }
+-    const identities = new Set(candidates.map(({ value, scale }) => JSON.stringify([typeof value, value, scale ?? null])));
+-    if (identities.size > 1) {
+-      result.fields[field] = null;
++    const identities = new Set(candidates.map(({ value, scale, set }) =>
++      JSON.stringify([typeof (set ?? value), set ?? value, scale ?? null])));
++    if (field === 'options' && candidates.some(({ invalid }) => invalid)) {
++      result.options = [];
++      for (const variant of result.variants) variant.options = {};
++    } else if (identities.size > 1) {
++      if (field === 'tags') result.fields.tags = [];
++      else if (field === 'options') {
++        result.options = [];
++        for (const variant of result.variants) variant.options = {};
++      }
++      else result.fields[field] = null;
+       if (field === 'price') result.fields.priceScale = null;
+       warnOnce(result.warnings, 'conflicting-evidence', { field, message: `Conflicting ${field} evidence remains unresolved.` });
+     } else if (candidates.length > 0) {
+-      result.fields[field] = candidates[0].value;
++      if (field === 'options') result.options = candidates[0].set;
++      else result.fields[field] = candidates[0].value;
+       if (field === 'price') result.fields.priceScale = candidates[0].scale;
+     }
+   }
+ }
+ 
+ export function extractGenericProduct(html, pageUrl) {
+   if (typeof html !== 'string') html = '';
+   if (html.length > LIMITS.html || Buffer.byteLength(html, 'utf8') > LIMITS.html) {
+     return emptyResult([{ code: 'html-too-large' }]);
+   }
+diff --git a/scripts/catalog/crawler/extract-generic.test.mjs b/scripts/catalog/crawler/extract-generic.test.mjs
+index f25f927..eda020e 100644
+--- a/scripts/catalog/crawler/extract-generic.test.mjs
++++ b/scripts/catalog/crawler/extract-generic.test.mjs
+@@ -4,21 +4,22 @@ import test from 'node:test';
+ import { extractGenericProduct } from './extract-generic.mjs';
+ 
+ const fixture = (name) => readFile(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
+ const script = (type, value) => `<script type="${type}">${JSON.stringify(value)}</script>`;
+ 
+ test('extracts typed JSON-LD facts with indexed provenance and major-unit price metadata', async () => {
+   const result = extractGenericProduct(await fixture('product-jsonld.html'), 'https://shop.example/products/notebook');
+   assert.deepEqual(result.fields, {
+     title: 'Archive Notebook', description: 'Thread-bound notebook', sku: 'NB-01',
+     price: '18.00', priceScale: 'major', currency: 'USD',
+-    url: 'https://shop.example/products/archive-notebook'
++    url: 'https://shop.example/products/archive-notebook',
++    supplierProductId: null, productType: null, vendor: null, tags: []
+   });
+   assert.equal(result.evidence.title[0].path, 'scripts[0].$.name');
+   assert.equal(result.evidence.price[0].path, 'scripts[0].$.offers[0].price');
+   assert.equal(result.evidence.price[0].scale, 'major');
+   assert.deepEqual(result.warnings, []);
+ });
+ 
+ test('normalizes image URLs, keeps indexed provenance, and selects highest explicit width first', async () => {
+   const result = extractGenericProduct(await fixture('product-jsonld.html'), 'https://shop.example/products/notebook');
+   assert.equal(result.images[0].url, 'https://shop.example/notebook-1200.jpg');
+@@ -27,26 +28,172 @@ test('normalizes image URLs, keeps indexed provenance, and selects highest expli
+     'scripts[0].$.image[0]', 'scripts[0].$.image[1]'
+   ]);
+ });
+ 
+ test('extracts identified Shopify product variants with minor-unit price metadata', async () => {
+   const result = extractGenericProduct(await fixture('product-variants.html'), 'https://shop.example/products/folio');
+   assert.equal(result.fields.title, 'Canvas Folio');
+   assert.equal(result.fields.sku, null);
+   assert.equal(result.fields.price, null); // variants disagree
+   assert.deepEqual(result.variants[0], {
+-    id: 101, title: 'Natural', sku: null, price: 2400, priceScale: 'minor', currency: 'USD', available: true
++    id: 101, title: 'A5 / Natural', sku: null, price: 2400, priceScale: 'minor', currency: 'USD', available: true,
++    options: { Size: 'A5', Color: 'Natural' }
+   });
+   assert.equal(result.evidence.variants[0].path, 'scripts[0].$.product.variants[0]');
+   assert.equal(result.evidence.price[0].scale, 'minor');
+ });
+ 
++test('extracts public Shopify identity, reviewed metadata, and multi-axis option provenance', async () => {
++  const result = extractGenericProduct(await fixture('product-variants.html'), 'https://shop.example/products/folio');
++  assert.equal(result.fields.supplierProductId, 987654321);
++  assert.equal(result.fields.productType, 'Leather Pen Case');
++  assert.equal(result.fields.vendor, 'Example Works');
++  assert.deepEqual(result.fields.tags, ['folio', 'own-brand']);
++  assert.deepEqual(result.options, [
++    { name: 'Size', position: 1, values: ['A5', 'A4'] },
++    { name: 'Color', position: 2, values: ['Natural', 'Black'] }
++  ]);
++  assert.equal(result.evidence.supplierProductId[0].path, 'scripts[0].$.product.id');
++  assert.equal(result.evidence.productType[0].path, 'scripts[0].$.product.product_type');
++  assert.equal(result.evidence.vendor[0].path, 'scripts[0].$.product.vendor');
++  assert.equal(result.evidence.tags[0].path, 'scripts[0].$.product.tags');
++  assert.equal(result.evidence.options[0].path, 'scripts[0].$.product.options[0]');
++  assert.equal(result.evidence.variantOptions[0].path, 'scripts[0].$.product.variants[0].option1');
++});
++
++test('rejects malformed Shopify metadata and option values instead of coercing them', () => {
++  const product = {
++    id: {}, title: 'Malformed', product_type: ['Pen'], vendor: 7, tags: 'tag',
++    options: [{ name: 'Size', position: 1, values: 'A5' }],
++    variants: [{ id: 1, title: 'Bad', option1: { value: 'A5' } }]
++  };
++  const result = extractGenericProduct(script('application/json', { product }), 'https://shop.example/products/bad');
++  assert.equal(result.fields.supplierProductId, null);
++  assert.equal(result.fields.productType, null);
++  assert.equal(result.fields.vendor, null);
++  assert.deepEqual(result.fields.tags, []);
++  assert.deepEqual(result.options, []);
++  assert.equal(result.variants.every((variant) => Object.keys(variant.options).length === 0), true);
++  assert.deepEqual(result.variants[0].options, {});
++});
++
++test('fails new identity and metadata fields closed on conflict and truncation', () => {
++  const first = { product: { id: 1, title: 'P', product_type: 'Fountain Pen', vendor: 'Own', tags: ['own'], options: [{ name: 'Nib', values: ['Fine'] }], variants: [{ id: 1, option1: 'Fine' }] } };
++  const second = { product: { id: 2, title: 'P', product_type: 'Ink', vendor: 'Other', tags: ['licensed'], options: [{ name: 'Size', values: ['10 ml'] }], variants: [{ id: 2, option1: '10 ml' }] } };
++  const result = extractGenericProduct(script('application/json', first) + script('application/json', second), 'https://shop.example/products/p');
++  for (const field of ['supplierProductId', 'productType', 'vendor']) assert.equal(result.fields[field], null);
++  assert.deepEqual(result.fields.tags, []);
++  assert.deepEqual(result.options, []);
++  assert.equal(result.variants.every((variant) => Object.keys(variant.options).length === 0), true);
++  for (const field of ['supplierProductId', 'productType', 'vendor', 'tags', 'options']) {
++    assert.equal(result.warnings.some((warning) => warning.code === 'conflicting-evidence' && warning.field === field), true);
++  }
++
++  const scripts = Array.from({ length: 65 }, (_, index) => script('application/json', {
++    product: { id: index, title: 'P', product_type: 'Fountain Pen', vendor: 'Own', tags: ['own'], options: [{ name: 'Nib', values: ['Fine'] }] }
++  })).join('');
++  const truncated = extractGenericProduct(scripts, 'https://shop.example/products/p');
++  for (const field of ['supplierProductId', 'productType', 'vendor', 'tags', 'options']) {
++    const value = field === 'options' ? truncated.options : truncated.fields[field];
++    assert.deepEqual(value, ['tags', 'options'].includes(field) ? [] : null);
++    assert.equal(truncated.warnings.some((warning) => warning.code === 'truncated-evidence' && warning.field === field), true);
++  }
++});
++
++test('rejects the entire option matrix when valid and malformed definitions are mixed', () => {
++  const product = {
++    id: 1, title: 'Mixed definitions',
++    options: [{ name: 'Nib', position: 1, values: ['Fine'] }, { name: 'Trim', position: 2, values: 'Gold' }],
++    variants: [{ id: 1, title: 'Fine / Gold', option1: 'Fine', option2: 'Gold' }]
++  };
++  const result = extractGenericProduct(script('application/json', { product }), 'https://shop.example/products/mixed');
++  assert.deepEqual(result.options, []);
++  assert.deepEqual(result.variants[0].options, {});
++  assert.equal(result.warnings.some(({ code }) => code === 'invalid-option-matrix'), true);
++  assert.deepEqual(result.evidence.options.map(({ path }) => path), [
++    'scripts[0].$.product.options[0]', 'scripts[0].$.product.options[1]'
++  ]);
++  assert.deepEqual(result.evidence.variantOptions.map(({ path }) => path), [
++    'scripts[0].$.product.variants[0].option1', 'scripts[0].$.product.variants[0].option2'
++  ]);
++});
++
++test('rejects duplicate normalized option names and duplicate or non-positive positions atomically', () => {
++  for (const options of [
++    [{ name: 'Nib', position: 1, values: ['Fine'] }, { name: ' nib ', position: 2, values: ['Fine'] }],
++    [{ name: 'Nib', position: 1, values: ['Fine'] }, { name: 'Trim', position: 1, values: ['Gold'] }],
++    [{ name: 'Nib', position: 0, values: ['Fine'] }]
++  ]) {
++    const result = extractGenericProduct(script('application/json', {
++      product: { id: 1, title: 'Duplicates', options, variants: [{ id: 1, option1: 'Fine', option2: 'Gold' }] }
++    }), 'https://shop.example/products/duplicates');
++    assert.deepEqual(result.options, []);
++    assert.deepEqual(result.variants[0].options, {});
++    assert.equal(result.warnings.some(({ code }) => code === 'invalid-option-matrix'), true);
++  }
++});
++
++test('rejects undeclared values and missing or extra variant axes without a partial matrix', () => {
++  const options = [{ name: 'Nib', position: 1, values: ['Fine'] }, { name: 'Trim', position: 2, values: ['Gold'] }];
++  for (const variant of [
++    { id: 1, option1: 'Medium', option2: 'Gold' },
++    { id: 1, option1: 'Fine' },
++    { id: 1, option1: 'Fine', option2: 'Gold', option3: 'Extra' }
++  ]) {
++    const result = extractGenericProduct(script('application/json', {
++      product: { id: 1, title: 'Invalid variant', options, variants: [variant] }
++    }), 'https://shop.example/products/invalid-variant');
++    assert.deepEqual(result.options, []);
++    assert.deepEqual(result.variants[0].options, {});
++    assert.equal(result.warnings.some(({ code }) => code === 'invalid-option-matrix'), true);
++  }
++});
++
++test('distinguishes absent options from a present malformed options container', () => {
++  const absent = extractGenericProduct(script('application/json', {
++    product: { id: 1, title: 'No options', variants: [{ id: 1, title: 'Default Title' }] }
++  }), 'https://shop.example/products/no-options');
++  assert.equal(absent.warnings.some(({ code }) => code === 'invalid-option-matrix'), false);
++
++  const malformed = extractGenericProduct(script('application/json', {
++    product: { id: 2, title: 'Bad options', options: 'bad', variants: [{ id: 2, title: 'Default Title' }] }
++  }), 'https://shop.example/products/bad-options');
++  assert.deepEqual(malformed.options, []);
++  assert.deepEqual(malformed.variants[0].options, {});
++  assert.equal(malformed.warnings.some(({ code }) => code === 'invalid-option-matrix'), true);
++});
++
++test('rejects an entire declared matrix when variants contains a non-record member', () => {
++  const result = extractGenericProduct(script('application/json', {
++    product: {
++      id: 1, title: 'Mixed variants', options: [{ name: 'Nib', position: 1, values: ['Fine'] }],
++      variants: [null, { id: 1, title: 'Fine', option1: 'Fine' }]
++    }
++  }), 'https://shop.example/products/mixed-variants');
++  assert.deepEqual(result.options, []);
++  assert.equal(result.variants.every((variant) => Object.keys(variant.options).length === 0), true);
++  assert.equal(result.warnings.some(({ code }) => code === 'invalid-option-matrix'), true);
++});
++
++test('rejects declared options when variants are empty, absent, or malformed', () => {
++  const options = [{ name: 'Nib', position: 1, values: ['Fine'] }];
++  for (const product of [
++    { id: 1, title: 'Empty', options, variants: [] },
++    { id: 2, title: 'Absent', options },
++    { id: 3, title: 'Malformed', options, variants: 'bad' }
++  ]) {
++    const result = extractGenericProduct(script('application/json', { product }), 'https://shop.example/products/incomplete');
++    assert.deepEqual(result.options, []);
++    assert.equal(result.warnings.some(({ code }) => code === 'invalid-option-matrix'), true);
++  }
++});
++
+ test('applies conflict policy to every scalar fact across scripts and graph nodes', () => {
+   const first = { '@graph': [{ '@type': 'Product', name: 'A', description: 'one', sku: 'S1', offers: { price: '20', priceCurrency: 'USD', url: '/a' } }] };
+   const second = { '@type': 'Product', name: 'B', description: 'two', sku: 'S2', offers: { price: '21', priceCurrency: 'CAD', url: '/b' } };
+   const result = extractGenericProduct(script('application/ld+json', first) + script('application/ld+json', second), 'https://shop.example/item');
+   for (const field of ['title', 'description', 'sku', 'price', 'currency', 'url']) assert.equal(result.fields[field], null);
+   assert.deepEqual(result.warnings.filter(({ code }) => code === 'conflicting-evidence').map(({ field }) => field).sort(),
+     ['currency', 'description', 'price', 'sku', 'title', 'url']);
+   assert.equal(result.evidence.title[0].path, 'scripts[0].$.@graph[0].name');
+   assert.equal(result.evidence.title[1].path, 'scripts[1].$.name');
+ });
+diff --git a/scripts/catalog/crawler/fixtures/fwp-licensed-product.html b/scripts/catalog/crawler/fixtures/fwp-licensed-product.html
+new file mode 100644
+index 0000000..01c413c
+--- /dev/null
++++ b/scripts/catalog/crawler/fixtures/fwp-licensed-product.html
+@@ -0,0 +1,2 @@
++<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Harry Potter Carousel Pen and Ink Set - Gryffindor House","description":"A boxed pen and ink set.","sku":"WBHP-CRSL10-2538"}</script>
++<script type="application/json" id="ProductJson-template">{"product":{"id":7472090775646,"title":"Harry Potter Carousel Pen and Ink Set - Gryffindor House","description":"A boxed pen and ink set.","product_type":"Pen and Ink Gift Set","vendor":"Warner Bros. x Ferris Wheel Press","tags":["licensed-collaboration"],"variants":[{"id":201,"title":"Default Title","sku":"WBHP-CRSL10-2538","price":4000,"currency":"USD","available":true}]}}</script>
+diff --git a/scripts/catalog/crawler/fixtures/fwp-own-brand-product.html b/scripts/catalog/crawler/fixtures/fwp-own-brand-product.html
+new file mode 100644
+index 0000000..60ded7b
+--- /dev/null
++++ b/scripts/catalog/crawler/fixtures/fwp-own-brand-product.html
+@@ -0,0 +1,2 @@
++<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"The Carousel Fountain Pen - Malibu Blush","description":"A gloss fountain pen.","sku":"CRSL-F-MB","image":[{"url":"https://cdn.shopify.com/s/files/1/0001/carousel-original-1200.jpg","width":1200}],"offers":{"url":"/products/carousel-fountain-pen"}}</script>
++<script type="application/json" id="ProductJson-template">{"product":{"id":6657699184734,"title":"The Carousel Fountain Pen - Malibu Blush","description":"A gloss fountain pen.","product_type":"Fountain Pen","vendor":"Ferris Wheel Press","tags":["own-brand","carousel"],"sku":"CRSL-F-MB","url":"/products/carousel-fountain-pen","options":[{"name":"Nib Size","position":1,"values":["Fine","Medium"]},{"name":"Trim","position":2,"values":["Gold","Silver"]}],"variants":[{"id":101,"title":"Fine / Gold","sku":"CRSL-F-MB","price":2200,"currency":"USD","available":true,"option1":"Fine","option2":"Gold"},{"id":102,"title":"Medium / Silver","sku":"CRSL-M-MB","price":2200,"currency":"USD","available":false,"option1":"Medium","option2":"Silver"}],"images":[{"src":"https://cdn.shopify.com/s/files/1/0001/carousel-original-2400.jpg","width":2400}]}}</script>
+diff --git a/scripts/catalog/crawler/fixtures/fwp-unmapped-product.html b/scripts/catalog/crawler/fixtures/fwp-unmapped-product.html
+new file mode 100644
+index 0000000..9833a21
+--- /dev/null
++++ b/scripts/catalog/crawler/fixtures/fwp-unmapped-product.html
+@@ -0,0 +1 @@
++<script type="application/json" id="ProductJson-template">{"product":{"id":9001,"title":"The Creative Tool","description":"A creative tool.","product_type":"Creative Tools","vendor":"Ferris Wheel Press","tags":["own-brand"],"variants":[{"id":301,"title":"Default Title","sku":"CT-1","price":1200,"currency":"USD","available":true}]}}</script>
+diff --git a/scripts/catalog/crawler/fixtures/product-variants.html b/scripts/catalog/crawler/fixtures/product-variants.html
+index 553f8c6..9040dd3 100644
+--- a/scripts/catalog/crawler/fixtures/product-variants.html
++++ b/scripts/catalog/crawler/fixtures/product-variants.html
+@@ -1,9 +1,9 @@
+ <!doctype html><html><head>
+ <script type="application/json" id="ProductJson-product">{
+-  "product":{"title":"Canvas Folio","description":"A document folio","images":[
++  "product":{"id":987654321,"title":"Canvas Folio","description":"A document folio","product_type":"Leather Pen Case","vendor":"Example Works","tags":["folio","own-brand"],"options":[{"name":"Size","position":1,"values":["A5","A4"]},{"name":"Color","position":2,"values":["Natural","Black"]}],"images":[
+     {"src":"/folio-400.jpg","width":400},{"src":"//cdn.example.com/folio-1600.jpg","width":1600}
+   ],"variants":[
+-    {"id":101,"title":"Natural","sku":null,"price":2400,"currency":"USD","available":true},
+-    {"id":102,"title":"Black","sku":"FOL-BLK","price":2600,"currency":"USD","available":false}
++    {"id":101,"title":"A5 / Natural","sku":null,"price":2400,"currency":"USD","available":true,"option1":"A5","option2":"Natural"},
++    {"id":102,"title":"A4 / Black","sku":"FOL-BLK","price":2600,"currency":"USD","available":false,"option1":"A4","option2":"Black"}
+   ]}}
+ </script></head><body></body></html>

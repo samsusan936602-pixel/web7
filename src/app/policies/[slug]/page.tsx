@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PolicyPageProps) {
   }
 
   return {
-    title: `${policy.title} | SLOW PAPER`,
+    title: `${policy.title} | COBR FORTEX`,
     description: policy.summary
   };
 }
@@ -39,7 +39,7 @@ export default async function PolicyPage({ params }: PolicyPageProps) {
   return (
     <main className="policy-page">
       <nav className="policy-nav" aria-label="Policy navigation">
-        <Link href="/">SLOW PAPER</Link>
+        <Link href="/">COBR FORTEX</Link>
         <Link href="/#policies">All policies</Link>
       </nav>
 
@@ -62,8 +62,7 @@ export default async function PolicyPage({ params }: PolicyPageProps) {
         </div>
 
         <p className="policy-note">
-          This review draft is not legal advice and does not enable commerce. Merchant identity, operating markets,
-          fulfillment, taxes, payment services, support channels, and applicable law must be approved before launch.
+          Questions? Contact COBR FORTEX INC at <a href="mailto:support@cobrfortex.com">support@cobrfortex.com</a> or <a href="tel:+18543021357">+1 854-302-1357</a>.
         </p>
       </article>
     </main>

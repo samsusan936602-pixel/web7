@@ -1,0 +1,1567 @@
+diff --git a/data/catalog/normalized/products.json b/data/catalog/normalized/products.json
+index ee93aec..4f2776d 100644
+--- a/data/catalog/normalized/products.json
++++ b/data/catalog/normalized/products.json
+@@ -1,16 +1,16 @@
+ [
+   {
+     "id": "sp-dw-0001",
+     "handle": "limited-edition-the-carousel-fountain-pen-malibu-blush",
+     "title": "The Carousel Fountain Pen — Malibu Blush",
+-    "category": "Desk Writing",
++    "category": "Fountain Pens",
+     "vendor": "Ferris Wheel Press",
+     "supplierProductId": "6767942860894",
+     "sourceProductUrl": "https://ferriswheelpress.com/products/limited-edition-the-carousel-fountain-pen-malibu-blush",
+     "sourceRetrievedAt": "2026-07-11",
+     "sourceEvidencePath": "data/catalog/raw/ferris-wheel-press-official-response-evidence-2026-07-11.json",
+     "safetyEvidencePath": "data/catalog/raw/fwp-safety-evidence-2026-07-11.json",
+     "sourceWarnings": [],
+     "rightsNote": "Supplier-authorized retailer assets approved for SLOW PAPER local draft storefront preparation only; publication and Shopify import remain outside the recorded permission scope.",
+     "description": "A blush-pink fountain pen for notes that begin after midnight. Choose a fine or medium steel nib; the acrylic-blend body uses a standard international converter.",
+     "materials": [
+@@ -79,28 +79,30 @@
+       }
+     ],
+     "variants": [
+       {
+         "id": "sp-dw-0001-f",
+         "sku": "SP-DW-0001-MALIBU-F",
+         "supplierSku": "CRSL-F-MB",
+         "title": "Malibu Blush / Fine Nib",
+         "options": { "Color/Design": "Malibu Blush", "Nib Size": "Fine (0.7 mm)" },
+         "price": 22,
++        "currency": "USD",
+         "available": false,
+         "weightGrams": 44,
+         "imageId": "sp-dw-0001-img-04"
+       },
+       {
+         "id": "sp-dw-0001-m",
+         "sku": "SP-DW-0001-MALIBU-M",
+         "supplierSku": "CRSL-M-MB",
+         "title": "Malibu Blush / Medium Nib",
+         "options": { "Color/Design": "Malibu Blush", "Nib Size": "Medium (1.0 mm)" },
+         "price": 22,
++        "currency": "USD",
+         "available": true,
+         "weightGrams": 44,
+         "imageId": "sp-dw-0001-img-04"
+       }
+     ]
+   }
+ ]
+diff --git a/scripts/catalog/generate-storefront.mjs b/scripts/catalog/generate-storefront.mjs
+index bc61425..49b5529 100644
+--- a/scripts/catalog/generate-storefront.mjs
++++ b/scripts/catalog/generate-storefront.mjs
+@@ -1,15 +1,15 @@
+ import { readFile, writeFile } from "node:fs/promises";
+ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+-export const CATEGORIES = ["Letter Writing", "Journaling", "Planner", "Desk Writing", "Gift Sets"];
++export const CATEGORIES = ["Fountain Pens", "Inks", "Ballpoint & Rollerball Pens", "Paper", "Desk Accessories", "Leather Accessories", "Refills & Converters", "Gift Sets"];
+ 
+ export function buildStorefrontProducts(catalog) {
+   return catalog.map((product) => {
+     const available = product.variants.filter((variant) => variant.available);
+     if (!available.length) throw new Error(`${product.handle}: no available variant`);
+     if (!product.images.length) throw new Error(`${product.handle}: no approved image`);
+     const defaultVariant = available[0];
+     const lowest = available.reduce((best, variant) => variant.price < best.price ? variant : best);
+     return {
+       id: product.id,
+@@ -17,20 +17,21 @@ export function buildStorefrontProducts(catalog) {
+       shopifyProductId: null,
+       defaultVariantId: defaultVariant.id,
+       title: product.title,
+       category: product.category,
+       vendor: product.vendor,
+       supplierProductId: product.supplierProductId,
+       sourceProductUrl: product.sourceProductUrl,
+       sourceRetrievedAt: product.sourceRetrievedAt,
+       rightsNote: product.rightsNote,
+       price: lowest.price,
++      currency: lowest.currency,
+       ...(lowest.compareAtPrice == null ? {} : { compareAtPrice: lowest.compareAtPrice }),
+       image: product.images[0].src,
+       imageAlt: product.images[0].alt,
+       description: product.description,
+       materials: product.materials,
+       safetyNotes: product.safetyNotes,
+       specifications: product.specifications,
+       tags: product.tags,
+       images: product.images,
+       variants: product.variants,
+diff --git a/scripts/catalog/generate-storefront.test.mjs b/scripts/catalog/generate-storefront.test.mjs
+index 8b7f6f6..38c3170 100644
+--- a/scripts/catalog/generate-storefront.test.mjs
++++ b/scripts/catalog/generate-storefront.test.mjs
+@@ -1,32 +1,33 @@
+ import test from "node:test";
+ import assert from "node:assert/strict";
+ 
+ import { buildStorefrontProducts } from "./generate-storefront.mjs";
+ 
+ const product = {
+-  id: "p1", handle: "midnight-pen", title: "Midnight Pen", category: "Desk Writing",
++  id: "p1", handle: "midnight-pen", title: "Midnight Pen", category: "Fountain Pens",
+   vendor: "Maker", supplierProductId: "supplier-1", sourceProductUrl: "https://example.com/p1",
+   sourceRetrievedAt: "2026-07-11", rightsNote: "Authorized for local draft preparation.",
+   description: "A pen.", materials: ["Steel"], safetyNotes: [], specifications: [], tags: ["pen"],
+   images: [
+     { id: "i1", src: "/products/p1/first.jpg", localPath: "public/products/p1/first.jpg", alt: "First view" },
+     { id: "i2", src: "/products/p1/second.jpg", localPath: "public/products/p1/second.jpg", alt: "Second view" },
+   ],
+   variants: [
+-    { id: "v1", sku: "SP-1", supplierSku: "S-1", title: "Fine", options: { Nib: "Fine" }, price: 30, available: false, imageId: "i1" },
+-    { id: "v2", sku: "SP-2", supplierSku: "S-2", title: "Medium", options: { Nib: "Medium" }, price: 24, compareAtPrice: 28, available: true, imageId: "i2" },
+-    { id: "v3", sku: "SP-3", supplierSku: "S-3", title: "Broad", options: { Nib: "Broad" }, price: 26, available: true, imageId: "i2" },
++    { id: "v1", sku: "SP-1", supplierSku: "S-1", title: "Fine", options: { Nib: "Fine" }, price: 30, currency: "USD", available: false, imageId: "i1" },
++    { id: "v2", sku: "SP-2", supplierSku: "S-2", title: "Medium", options: { Nib: "Medium" }, price: 24, currency: "USD", compareAtPrice: 28, available: true, imageId: "i2" },
++    { id: "v3", sku: "SP-3", supplierSku: "S-3", title: "Broad", options: { Nib: "Broad" }, price: 26, currency: "USD", available: true, imageId: "i2" },
+   ],
+ };
+ 
+ test("uses first approved image, lowest available price, and first available default", () => {
+   const [result] = buildStorefrontProducts([product]);
+   assert.equal(result.image, "/products/p1/first.jpg");
+   assert.equal(result.imageAlt, "First view");
+   assert.equal(result.price, 24);
++  assert.equal(result.currency, "USD");
+   assert.equal(result.compareAtPrice, 28);
+   assert.equal(result.defaultVariantId, "v2");
+   assert.equal(result.shopifyProductId, null);
+   assert.equal(result.stockStatus, "in-stock");
+ });
+ 
+diff --git a/scripts/catalog/validate-catalog.mjs b/scripts/catalog/validate-catalog.mjs
+index 338e0df..80a505d 100644
+--- a/scripts/catalog/validate-catalog.mjs
++++ b/scripts/catalog/validate-catalog.mjs
+@@ -1,15 +1,16 @@
+ import fs from "node:fs";
+ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+-const CATEGORIES = ["Letter Writing", "Journaling", "Planner", "Desk Writing", "Gift Sets"];
++const CATEGORIES = ["Fountain Pens", "Inks", "Ballpoint & Rollerball Pens", "Paper", "Desk Accessories", "Leather Accessories", "Refills & Converters", "Gift Sets"];
++const CURRENCIES = new Set(["USD", "CAD", "EUR", "GBP", "AUD", "JPY"]);
+ const RIGHTS = ["supplier-authorized", "manufacturer-authorized", "licensed-library", "merchant-owned"];
+ const SKU_PATTERN = /^SP-(LW|JR|PL|DW|GS)-[A-Z0-9-]+$/;
+ 
+ export function validateCatalog(catalog, { allowEmpty = false } = {}) {
+   const errors = [];
+   const handles = new Set();
+   const skus = new Set();
+   const ids = new Set();
+ 
+   if (!Array.isArray(catalog)) return ["catalog must be an array"];
+@@ -69,23 +70,24 @@ export function validateCatalog(catalog, { allowEmpty = false } = {}) {
+       if (variant?.sku && (!SKU_PATTERN.test(variant.sku) || variant.sku.length > 48)) errors.push(`${variantAt}.sku invalid SKU format or length`);
+       if (variant?.sku && skus.has(variant.sku)) errors.push(`${variantAt}.sku duplicate SKU: ${variant.sku}`);
+       if (variant?.sku) skus.add(variant.sku);
+       if (!variant?.options || typeof variant.options !== "object" || Array.isArray(variant.options) || !Object.keys(variant.options).length) {
+         errors.push(`${variantAt}.options must contain at least one option`);
+       } else {
+         for (const [name, value] of Object.entries(variant.options)) {
+           if (!name.trim() || typeof value !== "string" || !value.trim()) errors.push(`${variantAt}.option ${name || "<empty>"} has an empty value`);
+         }
+       }
+-      if (typeof variant?.price !== "number" || variant.price < 9.99 || variant.price > 59.99) errors.push(`${variantAt}.price must be between 9.99 and 59.99 USD`);
+-      if (variant?.compareAtPrice !== undefined && (typeof variant.compareAtPrice !== "number" || variant.compareAtPrice < variant.price || variant.compareAtPrice > 59.99)) {
+-        errors.push(`${variantAt}.compareAtPrice, when present, must be at least price and no more than 59.99 USD`);
++      if (typeof variant?.price !== "number" || !Number.isFinite(variant.price) || variant.price < 0) errors.push(`${variantAt}.price must be a finite non-negative number`);
++      if (typeof variant?.currency !== "string" || !CURRENCIES.has(variant.currency)) errors.push(`${variantAt}.currency must be a supported uppercase ISO 4217 code`);
++      if (variant?.compareAtPrice !== undefined && (typeof variant.compareAtPrice !== "number" || !Number.isFinite(variant.compareAtPrice) || variant.compareAtPrice < variant.price)) {
++        errors.push(`${variantAt}.compareAtPrice, when present, must be finite and at least price`);
+       }
+       if (typeof variant?.available !== "boolean") errors.push(`${variantAt}.available must be boolean`);
+       if (!variant?.imageId || !imageIds.has(variant.imageId)) errors.push(`${variantAt}.imageId must map to a product image`);
+     }
+   }
+   return errors;
+ }
+ 
+ function requireText(value, field, errors) {
+   if (typeof value !== "string" || !value.trim()) errors.push(`${field} is required`);
+diff --git a/scripts/catalog/validate-catalog.test.mjs b/scripts/catalog/validate-catalog.test.mjs
+index a4a0ede..7c1fd9c 100644
+--- a/scripts/catalog/validate-catalog.test.mjs
++++ b/scripts/catalog/validate-catalog.test.mjs
+@@ -16,42 +16,42 @@ const image = (id = "img-1") => ({
+   mimeType: "image/jpeg",
+   sha256: id.padEnd(64, "a"),
+   sourceUrl: "https://drive.google.com/uc?id=official&export=download",
+   rightsBasis: "supplier-authorized",
+ });
+ 
+ const product = (overrides = {}) => ({
+   id: "sp-dw-0001",
+   handle: "limited-edition-the-carousel-fountain-pen-malibu-blush",
+   title: "The Carousel Fountain Pen — Malibu Blush",
+-  category: "Desk Writing",
++  category: "Fountain Pens",
+   vendor: "Test Supplier",
+   supplierProductId: "6767942860894",
+   sourceProductUrl: "https://ferriswheelpress.com/products/limited-edition-the-carousel-fountain-pen-malibu-blush",
+   sourceRetrievedAt: "2026-07-11",
+   sourceEvidencePath: "data/catalog/raw/ferris-wheel-press-official-response-evidence-2026-07-11.json",
+   safetyEvidencePath: "data/catalog/raw/fwp-safety-evidence-2026-07-11.json",
+   sourceWarnings: [],
+   rightsNote: "Supplier-authorized retailer asset for local draft preview.",
+   description: "A quiet pen for notes written after the room goes still.",
+   materials: ["Acrylic-blend body", "Steel nib"],
+   safetyNotes: [],
+   specifications: [{ label: "Length", value: "128 mm (5.04 in)" }],
+   tags: ["fountain pen"],
+   images: [image()],
+   variants: [{
+     id: "sp-dw-0001-f",
+     sku: "SP-DW-0001-BLUSH-F",
+     supplierSku: "SUP-F",
+     title: "Blush / Fine",
+     options: { "Color/Design": "Blush", "Nib Size": "Fine" },
+-    price: 22,
++    price: 22, currency: "USD",
+     available: true,
+     weightGrams: 44,
+     imageId: "img-1",
+   }],
+   ...overrides,
+ });
+ 
+ test("accepts a complete normalized catalog", () => {
+   assert.deepEqual(validateCatalog([product()]), []);
+ });
+@@ -119,23 +119,37 @@ test("rejects a false empty warning declaration when audited evidence contains a
+ });
+ 
+ test("rejects absent and empty options objects", () => {
+   const absent = { ...product().variants[0] };
+   delete absent.options;
+   const empty = { ...product().variants[0], sku: "SP-DW-0001-BLUSH-M", options: {} };
+   assert(validateCatalog([product({ variants: [absent] })]).some((error) => error.includes("options")));
+   assert(validateCatalog([product({ variants: [empty] })]).some((error) => error.includes("options")));
+ });
+ 
+-test("rejects a price above 59.99 USD", () => {
+-  const variant = { ...product().variants[0], price: 60 };
+-  assert(validateCatalog([product({ variants: [variant] })]).some((error) => error.includes("price")));
++test("accepts a finite source-evidenced USD 180 price without an artificial ceiling", () => {
++  const variant = { ...product().variants[0], price: 180 };
++  assert.deepEqual(validateCatalog([product({ variants: [variant] })]), []);
++});
++
++test("rejects negative, NaN, and infinite prices", () => {
++  for (const price of [-1, NaN, Infinity]) {
++    const variant = { ...product().variants[0], price };
++    assert(validateCatalog([product({ variants: [variant] })]).some((error) => error.includes("price")));
++  }
++});
++
++test("requires a supported uppercase ISO currency", () => {
++  for (const currency of [undefined, "usd", "US", "ZZZ"]) {
++    const variant = { ...product().variants[0], currency };
++    assert(validateCatalog([product({ variants: [variant] })]).some((error) => error.includes("currency")));
++  }
+ });
+ 
+ test("rejects missing images, variants, specifications, and materials", () => {
+   const errors = validateCatalog([product({ images: [], variants: [], specifications: [], materials: [] })]);
+   for (const field of ["images", "variants", "specifications", "materials"]) {
+     assert(errors.some((error) => error.includes(field)), `missing ${field} error`);
+   }
+ });
+ 
+ test("rejects invalid variant fields, options, price, compare-at price, and image mapping", () => {
+diff --git a/src/app/globals.css b/src/app/globals.css
+index 5c75054..4455418 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -287,21 +287,21 @@ img {
+ .hero-detail p {
+   margin: 10px 0 0;
+   font-size: 14px;
+   line-height: 1.55;
+ }
+ 
+ .category-dock {
+   position: relative;
+   z-index: 2;
+   display: grid;
+-  grid-template-columns: repeat(5, minmax(120px, 1fr));
++  grid-template-columns: repeat(4, minmax(120px, 1fr));
+   gap: 1px;
+   max-width: min(1180px, calc(100% - 36px));
+   margin: -34px auto 0;
+   border: 1px solid rgba(239, 229, 210, 0.16);
+   border-radius: var(--radius);
+   overflow: hidden;
+   background: rgba(239, 229, 210, 0.1);
+   box-shadow: var(--shadow);
+ }
+ 
+@@ -1339,24 +1339,20 @@ a:focus-visible {
+     position: relative;
+     right: auto;
+     bottom: auto;
+     margin-top: 28px;
+   }
+ 
+   .category-dock {
+     grid-template-columns: repeat(2, minmax(0, 1fr));
+   }
+ 
+-  .category-tab:last-child {
+-    grid-column: 1 / -1;
+-  }
+-
+   .product-grid,
+   .journal-grid,
+   .trust-section,
+   .newsletter-section,
+   .site-footer,
+   .letter-panel,
+   .kit-builder {
+     grid-template-columns: 1fr;
+   }
+ 
+diff --git a/src/commerce/cart/domain.ts b/src/commerce/cart/domain.ts
+index 9445a1b..3aa7f25 100644
+--- a/src/commerce/cart/domain.ts
++++ b/src/commerce/cart/domain.ts
+@@ -3,49 +3,61 @@ import {
+   EMPTY_LOCAL_CART,
+   LOCAL_CART_VERSION,
+   MAX_LOCAL_LINE_QUANTITY,
+   type CartMutationResult,
+   type LocalCartLine,
+   type LocalCartState,
+ } from "./types.ts";
+ 
+ function failure(
+   state: LocalCartState,
+-  reason: "unknown-variant" | "unavailable" | "invalid-quantity",
++  reason: "unknown-variant" | "unavailable" | "invalid-quantity" | "mixed-currency",
+   message: string,
+ ): CartMutationResult {
+   return { ok: false, state, reason, message };
+ }
+ 
+ function validQuantity(quantity: number): boolean {
+   return Number.isInteger(quantity) && quantity >= 1 && quantity <= MAX_LOCAL_LINE_QUANTITY;
+ }
+ 
++function cartCurrency(state: LocalCartState): string | undefined {
++  for (const line of state.lines) {
++    const resolved = resolveProductVariant(line.localVariantId);
++    if (resolved?.variant.available && resolved.product.id === line.productId) return resolved.variant.currency;
++  }
++}
++
+ export function addLocalVariant(
+   state: LocalCartState,
+   localVariantId: string,
+   quantity = 1,
+ ): CartMutationResult {
+   const resolved = resolveProductVariant(localVariantId);
+   if (!resolved) return failure(state, "unknown-variant", "That variant is not in the local catalog.");
+   if (!resolved.variant.available) return failure(state, "unavailable", "That variant is unavailable.");
++  const existingCurrency = cartCurrency(state);
++  if (existingCurrency && existingCurrency !== resolved.variant.currency) {
++    return failure(state, "mixed-currency", "Your bag can contain only one currency at a time.");
++  }
+ 
+   const existing = state.lines.find((line) => line.localVariantId === localVariantId);
+   const nextQuantity = (existing?.quantity ?? 0) + quantity;
+   if (!validQuantity(quantity) || !validQuantity(nextQuantity)) {
+     return failure(state, "invalid-quantity", "Quantity must be a whole number from 1 to 99.");
+   }
+ 
+   const line: LocalCartLine = {
+     productId: resolved.product.id,
+     localVariantId,
+     quantity: nextQuantity,
++    currency: resolved.variant.currency,
+   };
+   const lines = existing
+     ? state.lines.map((current) => current.localVariantId === localVariantId ? line : current)
+     : [...state.lines, line];
+   return { ok: true, state: { version: LOCAL_CART_VERSION, lines }, message: "Added to bag." };
+ }
+ 
+ export function setLocalQuantity(
+   state: LocalCartState,
+   localVariantId: string,
+@@ -57,25 +69,30 @@ export function setLocalQuantity(
+   if (quantity === 0) {
+     return {
+       ok: true,
+       state: removeLocalVariant(state, localVariantId),
+       message: "Removed from bag.",
+     };
+   }
+   if (!validQuantity(quantity)) {
+     return failure(state, "invalid-quantity", "Quantity must be a whole number from 1 to 99.");
+   }
++  const existingCurrency = cartCurrency(state);
++  if (existingCurrency && existingCurrency !== resolved.variant.currency) {
++    return failure(state, "mixed-currency", "Your bag can contain only one currency at a time.");
++  }
+ 
+   const replacement: LocalCartLine = {
+     productId: resolved.product.id,
+     localVariantId,
+     quantity,
++    currency: resolved.variant.currency,
+   };
+   const exists = state.lines.some((line) => line.localVariantId === localVariantId);
+   const lines = exists
+     ? state.lines.map((line) => line.localVariantId === localVariantId ? replacement : line)
+     : [...state.lines, replacement];
+   return { ok: true, state: { version: LOCAL_CART_VERSION, lines }, message: "Bag updated." };
+ }
+ 
+ export function removeLocalVariant(
+   state: LocalCartState,
+@@ -94,45 +111,52 @@ export function clearLocalCart(state?: LocalCartState): LocalCartState {
+ 
+ export function hydrateLocalCart(value: unknown): LocalCartState {
+   if (!value || typeof value !== "object") return EMPTY_LOCAL_CART;
+   const candidate = value as { version?: unknown; lines?: unknown };
+   if (candidate.version !== LOCAL_CART_VERSION || !Array.isArray(candidate.lines)) {
+     return EMPTY_LOCAL_CART;
+   }
+ 
+   const lines: LocalCartLine[] = [];
+   const retainedVariants = new Set<string>();
++  let retainedCurrency: string | undefined;
+   for (const entry of candidate.lines) {
+     if (!entry || typeof entry !== "object") continue;
+     const line = entry as Partial<LocalCartLine>;
+     if (typeof line.productId !== "string" || typeof line.localVariantId !== "string") continue;
+     if (typeof line.quantity !== "number" || !validQuantity(line.quantity)) continue;
+     if (retainedVariants.has(line.localVariantId)) continue;
+     const resolved = resolveProductVariant(line.localVariantId);
+     if (!resolved?.variant.available || resolved.product.id !== line.productId) continue;
++    if (retainedCurrency && retainedCurrency !== resolved.variant.currency) continue;
+     retainedVariants.add(line.localVariantId);
++    retainedCurrency ??= resolved.variant.currency;
+     lines.push({
+       productId: resolved.product.id,
+       localVariantId: line.localVariantId,
+       quantity: line.quantity,
++      currency: resolved.variant.currency,
+     });
+   }
+   return lines.length === 0 ? EMPTY_LOCAL_CART : { version: LOCAL_CART_VERSION, lines };
+ }
+ 
+ export function projectLocalCart(state: LocalCartState) {
+   const items = state.lines.flatMap((line) => {
+     const resolved = resolveProductVariant(line.localVariantId);
+     if (!resolved?.variant.available || resolved.product.id !== line.productId) return [];
+     return [{
+       line,
+       product: resolved.product,
+       variant: resolved.variant,
+       lineTotal: resolved.variant.price * line.quantity,
+     }];
+   });
++  const currencies = new Set(items.map((item) => item.variant.currency));
++  if (currencies.size > 1) return { items: [], count: 0, subtotal: 0, currency: null };
+   return {
+     items,
+     count: items.reduce((total, item) => total + item.line.quantity, 0),
+     subtotal: items.reduce((total, item) => total + item.lineTotal, 0),
++    currency: items[0]?.variant.currency ?? "USD",
+   };
+ }
+diff --git a/src/commerce/cart/types.ts b/src/commerce/cart/types.ts
+index 7775692..97a008a 100644
+--- a/src/commerce/cart/types.ts
++++ b/src/commerce/cart/types.ts
+@@ -1,28 +1,30 @@
+ export const LOCAL_CART_VERSION = 1 as const;
+ export const MAX_LOCAL_LINE_QUANTITY = 99;
+ 
+ export type LocalCartLine = {
+   productId: string;
+   localVariantId: string;
+   quantity: number;
++  currency: string;
+ };
+ 
+ export type LocalCartState = {
+   version: typeof LOCAL_CART_VERSION;
+   lines: LocalCartLine[];
+ };
+ 
+ export type CartMutationFailureReason =
+   | "unknown-variant"
+   | "unavailable"
+-  | "invalid-quantity";
++  | "invalid-quantity"
++  | "mixed-currency";
+ 
+ export type CartMutationResult =
+   | { ok: true; state: LocalCartState; message: string }
+   | {
+       ok: false;
+       state: LocalCartState;
+       reason: CartMutationFailureReason;
+       message: string;
+     };
+ 
+diff --git a/src/commerce/domain/types.ts b/src/commerce/domain/types.ts
+index 3f8917d..d360dff 100644
+--- a/src/commerce/domain/types.ts
++++ b/src/commerce/domain/types.ts
+@@ -1,36 +1,40 @@
+ import type {
+   CatalogImage,
+   ProductSpecification,
+   ProductVariant,
+ } from "@/data/catalog.schema";
+ 
+ export type ProductCategory =
+-  | "Letter Writing"
+-  | "Journaling"
+-  | "Planner"
+-  | "Desk Writing"
++  | "Fountain Pens"
++  | "Inks"
++  | "Ballpoint & Rollerball Pens"
++  | "Paper"
++  | "Desk Accessories"
++  | "Leather Accessories"
++  | "Refills & Converters"
+   | "Gift Sets";
+ 
+ export type Product = {
+   id: string;
+   handle: string;
+   shopifyProductId: string | null;
+   defaultVariantId: string;
+   title: string;
+   category: ProductCategory;
+   vendor?: string;
+   supplierProductId?: string;
+   sourceProductUrl?: string;
+   sourceRetrievedAt?: string;
+   rightsNote?: string;
+   price: number;
++  currency: string;
+   compareAtPrice?: number;
+   image: string;
+   imageAlt: string;
+   description: string;
+   materials: string[];
+   safetyNotes: string[];
+   specifications?: ProductSpecification[];
+   tags: string[];
+   images?: CatalogImage[];
+   variants?: ProductVariant[];
+diff --git a/src/components/cart-drawer.tsx b/src/components/cart-drawer.tsx
+index dd4733d..2f56d20 100644
+--- a/src/components/cart-drawer.tsx
++++ b/src/components/cart-drawer.tsx
+@@ -2,21 +2,21 @@
+ 
+ import { EnvelopeSimple, X } from "@phosphor-icons/react";
+ import Image from "next/image";
+ import { useEffect, useRef } from "react";
+ import { useCart } from "@/commerce/cart/cart-provider";
+ import { formatPrice } from "@/lib/format";
+ 
+ const focusableSelector = "button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
+ 
+ export function CartDrawer() {
+-  const { items, count, subtotal, isOpen, announcement, announcementSequence, closeCart, setQuantity, removeVariant } = useCart();
++  const { items, count, subtotal, currency, isOpen, announcement, announcementSequence, closeCart, setQuantity, removeVariant } = useCart();
+   const drawerRef = useRef<HTMLElement>(null);
+   const closeRef = useRef<HTMLButtonElement>(null);
+ 
+   useEffect(() => {
+     if (!isOpen) return;
+     closeRef.current?.focus();
+ 
+     function handleKeyDown(event: KeyboardEvent) {
+       if (event.key === "Escape") {
+         event.preventDefault();
+@@ -69,21 +69,21 @@ export function CartDrawer() {
+       {items.length ? (
+         <div className="cart-lines">
+           {items.map(({ line, product, variant, lineTotal }) => (
+             <article key={line.localVariantId} className="cart-line">
+               <Image src={product.image} alt="" width={86} height={104} />
+               <div>
+                 <h3>{product.title}</h3>
+                 <p className="cart-variant">{variant.title}</p>
+                 {variant.options["Nib Size"] ? <p className="cart-variant-option">{variant.options["Nib Size"]}</p> : null}
+                 <p className="cart-sku">{variant.sku}</p>
+-                <p className="cart-price">{formatPrice(lineTotal)}</p>
++                <p className="cart-price" data-currency={variant.currency}>{formatPrice(lineTotal, variant.currency)}</p>
+                 <div className="cart-line-actions">
+                   <div className="quantity-control">
+                     <button onClick={() => {
+                       setQuantity(line.localVariantId, line.quantity - 1);
+                       if (line.quantity === 1) closeRef.current?.focus();
+                     }} aria-label="Decrease quantity">-</button>
+                     <span>{line.quantity}</span>
+                     <button onClick={() => setQuantity(line.localVariantId, line.quantity + 1)} aria-label="Increase quantity">+</button>
+                   </div>
+                   <button className="remove-line" onClick={() => {
+@@ -99,21 +99,21 @@ export function CartDrawer() {
+         </div>
+       ) : (
+         <div className="empty-cart">
+           <EnvelopeSimple size={34} weight="regular" />
+           <h3>Your bag is waiting for paper.</h3>
+           <p>Add a desk favorite to preview your local bag.</p>
+         </div>
+       )}
+ 
+       <div className="cart-footer">
+-        <div><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div>
++        <div><span>Subtotal</span><strong data-currency={currency ?? "USD"}>{formatPrice(subtotal, currency ?? "USD")}</strong></div>
+         <button className="cart-checkout wide" disabled>Checkout unavailable</button>
+         <p>Checkout is not enabled in this local preview.</p>
+       </div>
+       <p className="sr-only" aria-live="polite" data-cart-announcement data-announcement-sequence={announcementSequence}>
+         <span key={announcementSequence}>{announcement}</span>
+       </p>
+       </div>
+     </aside>
+   );
+ }
+diff --git a/src/components/home-page.tsx b/src/components/home-page.tsx
+index 4ae3786..6948fca 100644
+--- a/src/components/home-page.tsx
++++ b/src/components/home-page.tsx
+@@ -26,52 +26,46 @@ import {
+ import { useMemo, useState } from "react";
+ import Image from "next/image";
+ import Link from "next/link";
+ import { categories, products } from "@/data/catalog";
+ import { policies } from "@/data/policies";
+ import type { Product, ProductCategory } from "@/commerce/domain/types";
+ import { formatPrice } from "@/lib/format";
+ import { useCart } from "@/commerce/cart/cart-provider";
+ 
+ const categoryCopy: Record<ProductCategory, { heading: string; description: string }> = {
+-  "Letter Writing": {
+-    heading: "Letter Writing",
+-    description: "Approved paper goods for correspondence, gathered by category.",
+-  },
+-  Journaling: {
+-    heading: "Journaling",
+-    description: "Approved tools for keeping a considered record.",
+-  },
+-  Planner: {
+-    heading: "Planner",
+-    description: "Approved paper goods for plans and everyday notes.",
+-  },
+-  "Desk Writing": {
+-    heading: "Desk Writing",
+-    description: "Approved writing tools for the work at hand.",
+-  },
++  "Fountain Pens": { heading: "Fountain Pens", description: "Approved fountain pens for the work at hand." },
++  Inks: { heading: "Inks", description: "Approved inks, gathered by category." },
++  "Ballpoint & Rollerball Pens": { heading: "Ballpoint & Rollerball Pens", description: "Approved everyday pens, gathered by category." },
++  Paper: { heading: "Paper", description: "Approved paper goods for correspondence and notes." },
++  "Desk Accessories": { heading: "Desk Accessories", description: "Approved tools for a considered workspace." },
++  "Leather Accessories": { heading: "Leather Accessories", description: "Approved leather goods, gathered by category." },
++  "Refills & Converters": { heading: "Refills & Converters", description: "Approved refills and converters, gathered by category." },
+   "Gift Sets": {
+     heading: "Gift Sets",
+     description: "Approved sets selected for giving.",
+   },
+ };
+ 
+ function categoryIcon(category: ProductCategory) {
+   switch (category) {
+-    case "Letter Writing":
++    case "Paper":
+       return EnvelopeSimple;
+-    case "Journaling":
++    case "Leather Accessories":
+       return Notebook;
+-    case "Planner":
++    case "Refills & Converters":
+       return CalendarBlank;
+-    case "Desk Writing":
++    case "Fountain Pens":
+       return PenNib;
++    case "Inks": return SealCheck;
++    case "Ballpoint & Rollerball Pens": return PenNib;
++    case "Desk Accessories": return Package;
+     case "Gift Sets":
+       return Gift;
+   }
+ }
+ 
+ function stockLabel(product: Product) {
+   if (product.stockStatus === "low-stock") {
+     return "Few left";
+   }
+ 
+@@ -96,22 +90,22 @@ export function ProductCard({ product, onAdd }: { product: Product; onAdd: (prod
+     <motion.article className="product-card" data-stock-status={product.stockStatus}>
+       <Link className="product-media" href={productHref} aria-label={`View ${product.title}`}>
+         <Image src={product.image} alt={product.imageAlt} fill sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 25vw" />
+         <span className="stock-chip">{stockLabel(product)}</span>
+       </Link>
+       <div className="product-title-row">
+         <p>{product.category}</p>
+         <h3><Link className="product-title-link" href={productHref}>{product.title}</Link></h3>
+       </div>
+       <div className="product-price-row">
+-        <strong>{formatPrice(product.price)}</strong>
+-        {product.compareAtPrice ? <del>{formatPrice(product.compareAtPrice)}</del> : null}
++        <strong>{formatPrice(product.price, product.currency)}</strong>
++        {product.compareAtPrice ? <del>{formatPrice(product.compareAtPrice, product.currency)}</del> : null}
+       </div>
+       <p className="product-description">{product.description}</p>
+       <dl
+         className="product-options"
+         aria-label={optionLabels.length ? `${product.title} options` : undefined}
+         aria-hidden={optionLabels.length ? undefined : true}
+       >
+           {optionLabels.map(([name, value]) => (
+             <div key={name}>
+               <dt>{name}</dt>
+@@ -124,38 +118,38 @@ export function ProductCard({ product, onAdd }: { product: Product; onAdd: (prod
+         {soldOut ? "Sold out" : "Add to bag"}
+       </button>
+     </motion.article>
+   );
+ }
+ 
+ export function HomePage() {
+   const reduceMotion = useReducedMotion();
+   const { count: cartCount, isOpen: cartOpen, openCart, addVariant } = useCart();
+   const [activeCategory, setActiveCategory] = useState<ProductCategory>(
+-    products[0]?.category ?? "Letter Writing"
++    products[0]?.category ?? "Fountain Pens"
+   );
+   const [cookieVisible, setCookieVisible] = useState(true);
+ 
+   const filteredProducts = useMemo(
+     () => products.filter((product) => product.category === activeCategory),
+     [activeCategory]
+   );
+ 
+   const reveal = () => ({});
+ 
+   function addToCart(product: Product) {
+     const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+     if (product.defaultVariantId) addVariant(product.defaultVariantId, trigger);
+   }
+ 
+-  function browseDeskWriting() {
+-    setActiveCategory("Desk Writing");
++  function browseFountainPens() {
++    setActiveCategory("Fountain Pens");
+     requestAnimationFrame(() => {
+       const shop = document.getElementById("shop");
+       shop?.focus({ preventScroll: true });
+       shop?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+     });
+   }
+ 
+   function revealCategory(event: React.FocusEvent<HTMLButtonElement>) {
+     event.currentTarget.scrollIntoView({
+       behavior: reduceMotion ? "auto" : "smooth",
+@@ -256,21 +250,21 @@ export function HomePage() {
+           </p>
+         </div>
+ 
+         {filteredProducts.length ? (
+           <div className="product-grid" data-product-count={filteredProducts.length}>
+             {filteredProducts.map((product) => <ProductCard product={product} onAdd={addToCart} key={product.id} />)}
+           </div>
+         ) : (
+           <div className="catalog-empty-state">
+             <p>No approved products are listed in this category yet.</p>
+-            <button className="secondary-cta" type="button" onClick={browseDeskWriting}>Browse Desk Writing</button>
++            <button className="secondary-cta" type="button" onClick={browseFountainPens}>Browse Fountain Pens</button>
+           </div>
+         )}
+       </motion.section>
+ 
+       <motion.section className="letters-section" id="letters" {...reveal()}>
+         <div className="letter-panel">
+           <div className="letter-copy">
+             <h2>The writing ritual, given room.</h2>
+             <p>
+               Begin with a clear surface, unhurried attention, and a writing tool that feels comfortable in hand.
+diff --git a/src/components/product-detail.tsx b/src/components/product-detail.tsx
+index 116f0ae..9407487 100644
+--- a/src/components/product-detail.tsx
++++ b/src/components/product-detail.tsx
+@@ -130,25 +130,25 @@ export function ProductDetail({
+                 }}
+               >
+                 <Image src={image.src} alt="" width={96} height={96} />
+               </button>
+             ))}
+           </div>
+         </section>
+ 
+         <article className="product-facts">
+           <nav aria-label="Breadcrumb">
+-            <Link href="/">Store</Link> / <Link href="/#shop">Desk Writing</Link>
++            <Link href="/">Store</Link> / <Link href="/#shop">{product.category}</Link>
+           </nav>
+           <p className="product-eyebrow">{product.vendor}</p>
+           <h1>{product.title}</h1>
+-          <p className="product-detail-price">{formatPrice(variant.price)}</p>
++          <p className="product-detail-price" data-currency={variant.currency}>{formatPrice(variant.price, variant.currency)}</p>
+           <p className="product-detail-description">{product.description}</p>
+ 
+           <fieldset className="variant-picker">
+             <legend>Nib Size</legend>
+             <div>
+               {variants.map((option) => {
+                 const label = option.options["Nib Size"] ?? option.title;
+                 return (
+                   <button
+                     key={option.id}
+diff --git a/src/components/product-json-ld.tsx b/src/components/product-json-ld.tsx
+index d805c26..b7b0322 100644
+--- a/src/components/product-json-ld.tsx
++++ b/src/components/product-json-ld.tsx
+@@ -5,21 +5,21 @@ type ProductJsonLd = {
+   "@context": "https://schema.org";
+   "@type": "Product";
+   name: string;
+   description: string;
+   image: string[];
+   brand: { "@type": "Brand"; name: string };
+   offers: Array<{
+     "@type": "Offer";
+     sku: string;
+     price: string;
+-    priceCurrency: "USD";
++    priceCurrency: string;
+     availability: "https://schema.org/InStock" | "https://schema.org/OutOfStock";
+   }>;
+ };
+ 
+ function joinOrigin(origin: string, path: string): string {
+   if (!origin) return path;
+   try {
+     const parsed = new URL(origin);
+     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return path;
+     return `${parsed.origin}/${path.replace(/^\//, "")}`;
+@@ -44,17 +44,17 @@ export function buildProductJsonLd(product: Product, origin: string): ProductJso
+     "@context": "https://schema.org",
+     "@type": "Product",
+     name: product.title,
+     description: product.description,
+     image: (product.images ?? []).map(({ src }) => joinOrigin(origin, src)),
+     brand: { "@type": "Brand", name: product.vendor ?? "" },
+     offers: (product.variants ?? []).map((variant) => ({
+       "@type": "Offer",
+       sku: variant.sku,
+       price: variant.price.toFixed(2),
+-      priceCurrency: "USD",
++      priceCurrency: variant.currency,
+       availability: variant.available
+         ? "https://schema.org/InStock"
+         : "https://schema.org/OutOfStock",
+     })),
+   };
+ }
+diff --git a/src/data/catalog.generated.ts b/src/data/catalog.generated.ts
+index 88d62f7..b9a9a2a 100644
+--- a/src/data/catalog.generated.ts
++++ b/src/data/catalog.generated.ts
+@@ -1,35 +1,39 @@
+ // Generated by scripts/catalog/generate-storefront.mjs. Do not edit.
+ import type { Product, ProductCategory } from "@/commerce/domain/types";
+ 
+ export const categories: ProductCategory[] = [
+-  "Letter Writing",
+-  "Journaling",
+-  "Planner",
+-  "Desk Writing",
++  "Fountain Pens",
++  "Inks",
++  "Ballpoint & Rollerball Pens",
++  "Paper",
++  "Desk Accessories",
++  "Leather Accessories",
++  "Refills & Converters",
+   "Gift Sets"
+ ];
+ 
+ export const products: Product[] = [
+   {
+     "id": "sp-dw-0001",
+     "handle": "limited-edition-the-carousel-fountain-pen-malibu-blush",
+     "shopifyProductId": null,
+     "defaultVariantId": "sp-dw-0001-m",
+     "title": "The Carousel Fountain Pen — Malibu Blush",
+-    "category": "Desk Writing",
++    "category": "Fountain Pens",
+     "vendor": "Ferris Wheel Press",
+     "supplierProductId": "6767942860894",
+     "sourceProductUrl": "https://ferriswheelpress.com/products/limited-edition-the-carousel-fountain-pen-malibu-blush",
+     "sourceRetrievedAt": "2026-07-11",
+     "rightsNote": "Supplier-authorized retailer assets approved for SLOW PAPER local draft storefront preparation only; publication and Shopify import remain outside the recorded permission scope.",
+     "price": 22,
++    "currency": "USD",
+     "image": "/products/limited-edition-the-carousel-fountain-pen-malibu-blush/01-pen-and-box.jpg",
+     "imageAlt": "Malibu Blush pink Carousel fountain pen beside its illustrated box.",
+     "description": "A blush-pink fountain pen for notes that begin after midnight. Choose a fine or medium steel nib; the acrylic-blend body uses a standard international converter.",
+     "materials": [
+       "Acrylic-blend body",
+       "Steel nib"
+     ],
+     "safetyNotes": [],
+     "specifications": [
+       {
+@@ -125,32 +129,34 @@ export const products: Product[] = [
+       {
+         "id": "sp-dw-0001-f",
+         "sku": "SP-DW-0001-MALIBU-F",
+         "supplierSku": "CRSL-F-MB",
+         "title": "Malibu Blush / Fine Nib",
+         "options": {
+           "Color/Design": "Malibu Blush",
+           "Nib Size": "Fine (0.7 mm)"
+         },
+         "price": 22,
++        "currency": "USD",
+         "available": false,
+         "weightGrams": 44,
+         "imageId": "sp-dw-0001-img-04"
+       },
+       {
+         "id": "sp-dw-0001-m",
+         "sku": "SP-DW-0001-MALIBU-M",
+         "supplierSku": "CRSL-M-MB",
+         "title": "Malibu Blush / Medium Nib",
+         "options": {
+           "Color/Design": "Malibu Blush",
+           "Nib Size": "Medium (1.0 mm)"
+         },
+         "price": 22,
++        "currency": "USD",
+         "available": true,
+         "weightGrams": 44,
+         "imageId": "sp-dw-0001-img-04"
+       }
+     ],
+     "stockStatus": "in-stock"
+   }
+ ];
+diff --git a/src/data/catalog.schema.ts b/src/data/catalog.schema.ts
+index a317de0..4c4330c 100644
+--- a/src/data/catalog.schema.ts
++++ b/src/data/catalog.schema.ts
+@@ -17,20 +17,21 @@ export type CatalogImage = {
+     | "merchant-owned";
+ };
+ 
+ export type ProductVariant = {
+   id: string;
+   sku: string;
+   supplierSku: string;
+   title: string;
+   options: Record<string, string>;
+   price: number;
++  currency: string;
+   compareAtPrice?: number;
+   available: boolean;
+   weightGrams?: number;
+   barcode?: string;
+   imageId?: string;
+ };
+ 
+ export type ProductSpecification = {
+   label: string;
+   value: string;
+diff --git a/tests/catalog-layout.spec.ts b/tests/catalog-layout.spec.ts
+index 35eec02..452e56c 100644
+--- a/tests/catalog-layout.spec.ts
++++ b/tests/catalog-layout.spec.ts
+@@ -24,20 +24,21 @@ test.beforeEach(async ({ page }) => {
+   page.on("pageerror", (error) => errors.push(`page: ${error.message}`));
+ });
+ 
+ for (const viewport of viewports) {
+   test(`${viewport.name} catalog remains usable and unclipped`, async ({ page }) => {
+     await page.setViewportSize(viewport);
+     await page.goto("/");
+     await dismissCookie(page);
+ 
+     await expect(page.getByText("The Carousel Fountain Pen — Malibu Blush", { exact: true })).toBeVisible();
++    await expect(page.locator(".product-card .product-price-row").first()).toContainText("$22.00");
+     await page.locator(".product-card").first().locator(".add-button").click();
+     const drawer = page.getByRole("complementary", { name: "Shopping bag" });
+     await expect(drawer).toBeVisible();
+     await drawer.getByRole("button", { name: "Close shopping bag" }).click();
+     await page.goto("/catalog-layout-test-only");
+     await expect(page.getByRole("heading", { name: "Catalog layout fixture" })).toBeVisible();
+ 
+     const cards = page.locator(".product-card");
+     await expect(cards).toHaveCount(4);
+     await expect(page.locator(".product-grid")).not.toHaveAttribute("data-product-count", "1");
+@@ -151,21 +152,21 @@ for (const viewport of viewports) {
+     if (fallbackRows.supportsSubgrid) expect(fallbackRows.rows.split(" ").length).toBeGreaterThanOrEqual(6);
+ 
+     await cards.first().locator(".add-button").click();
+     await expect(page.getByRole("status")).toHaveText("Added Ink");
+ 
+     expect(errors).toEqual([]);
+ 
+     await page.evaluate(() => window.scrollTo(0, 0));
+     await page.waitForTimeout(150);
+     await page.screenshot({
+-      path: `output/playwright/task6/${viewport.name}-${viewport.width}x${viewport.height}.png`,
++      path: `output/playwright/task7/${viewport.name}-${viewport.width}x${viewport.height}.png`,
+       fullPage: true
+     });
+   });
+ }
+ 
+ test("writing ritual remains editorial and has no unsupported kit commerce", async ({ page }) => {
+   await page.goto("/");
+   await dismissCookie(page);
+   const editorial = page.locator("#kits");
+   await editorial.scrollIntoViewIfNeeded();
+diff --git a/tests/fixtures/catalog-layout-test-only/fixture-client.tsx b/tests/fixtures/catalog-layout-test-only/fixture-client.tsx
+index 736e5f6..3445b2d 100644
+--- a/tests/fixtures/catalog-layout-test-only/fixture-client.tsx
++++ b/tests/fixtures/catalog-layout-test-only/fixture-client.tsx
+@@ -2,39 +2,39 @@
+ 
+ import { useState } from "react";
+ import { ProductCard } from "@/components/home-page";
+ import type { Product } from "@/commerce/domain/types";
+ 
+ const portrait = "/products/limited-edition-the-carousel-fountain-pen-malibu-blush/03-capped-pen.jpg";
+ const landscape = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='900' viewBox='0 0 1600 900'%3E%3Crect width='1600' height='900' fill='%23c8899b'/%3E%3C/svg%3E";
+ 
+ function fixture(overrides: Partial<Product> & Pick<Product, "id" | "title" | "stockStatus">): Product {
+   return {
+-    handle: overrides.id, shopifyProductId: null, defaultVariantId: `${overrides.id}-variant`, category: "Desk Writing",
+-    price: 24, image: portrait, imageAlt: `${overrides.title} test fixture`, description: "A concise layout-test description.",
++    handle: overrides.id, shopifyProductId: null, defaultVariantId: `${overrides.id}-variant`, category: "Fountain Pens",
++    price: 24, currency: "USD", image: portrait, imageAlt: `${overrides.title} test fixture`, description: "A concise layout-test description.",
+     materials: [], safetyNotes: [], tags: [],
+     variants: [{ id: `${overrides.id}-variant`, sku: `TEST-${overrides.id}`, supplierSku: `TEST-${overrides.id}`, title: overrides.title,
+-      options: { Color: "Moon Blue" }, price: overrides.price ?? 24, available: overrides.stockStatus !== "sold-out" }],
++      options: { Color: "Moon Blue" }, price: overrides.price ?? 24, currency: overrides.currency ?? "USD", available: overrides.stockStatus !== "sold-out" }],
+     ...overrides
+   };
+ }
+ 
+ const fixtures: Product[] = [
+   fixture({ id: "short", title: "Ink", stockStatus: "in-stock", price: 9.99, image: landscape }),
+   fixture({ id: "long", title: "The Extraordinarily Long Midnight Correspondence Fountain Pen Collection", stockStatus: "low-stock",
+-    price: 49.99, compareAtPrice: 59.99, image: portrait,
++    price: 49.99, currency: "USD", compareAtPrice: 59.99, image: portrait,
+     description: "A deliberately long description that spans several lines to verify that every action remains aligned across a demanding catalog row." }),
+   fixture({ id: "sold", title: "Portrait Notebook", stockStatus: "sold-out", image: portrait, description: "Portrait source image." }),
+   fixture({ id: "options", title: "Maximum Option Writing Set", stockStatus: "preorder", price: 39, image: landscape,
+     description: "A full option set rendered through the production card component.", defaultVariantId: "options-variant",
+     variants: [{ id: "options-variant", sku: "TEST-OPTIONS", supplierSku: "TEST-OPTIONS", title: "Maximum options",
+-      options: { Color: "Moon Blue", Size: "Large", Nib: "Fine", Set: "Complete" }, price: 39, available: true }] })
++      options: { Color: "Moon Blue", Size: "Large", Nib: "Fine", Set: "Complete" }, price: 39, currency: "USD", available: true }] })
+ ];
+ 
+ export function CatalogLayoutFixture({ forceFallback = false }: { forceFallback?: boolean }) {
+   const [added, setAdded] = useState("");
+   return <main className={forceFallback ? "site catalog-layout-fixture force-grid-fallback" : "site catalog-layout-fixture"}>
+     <section className="shop-section"><h1>Catalog layout fixture</h1><p role="status">{added}</p><div className="product-grid">
+       {fixtures.map((product) => <ProductCard key={product.id} product={product} onAdd={(item) => setAdded(`Added ${item.title}`)} />)}
+     </div></section>
+   </main>;
+ }
+diff --git a/tests/p0-purchase-path.spec.ts b/tests/p0-purchase-path.spec.ts
+index 5c4ce8c..0844ec5 100644
+--- a/tests/p0-purchase-path.spec.ts
++++ b/tests/p0-purchase-path.spec.ts
+@@ -3,51 +3,51 @@ import { expect, test } from "playwright/test";
+ const storageKey = "slow-paper.local-cart.v1";
+ 
+ test.beforeEach(async ({ page }) => {
+   await page.goto("/");
+   await page.evaluate((key) => window.localStorage.removeItem(key), storageKey);
+   await page.reload();
+ });
+ 
+ test("catalog categories report truthful counts and empty states", async ({ page }) => {
+   const shop = page.locator("#shop");
+-  const categories = ["Letter Writing", "Journaling", "Planner", "Desk Writing", "Gift Sets"];
++  const categories = ["Fountain Pens", "Inks", "Ballpoint & Rollerball Pens", "Paper", "Desk Accessories", "Leather Accessories", "Refills & Converters", "Gift Sets"];
+ 
+   for (const category of categories) {
+     await page.getByRole("button", { name: category, exact: true }).click();
+     await expect(shop.getByRole("heading", { name: new RegExp(category) })).toBeVisible();
+-    await expect(shop.getByRole("status")).toHaveText(category === "Desk Writing" ? "1 product" : "0 products");
++    await expect(shop.getByRole("status")).toHaveText(category === "Fountain Pens" ? "1 product" : "0 products");
+ 
+-    if (category === "Desk Writing") {
++    if (category === "Fountain Pens") {
+       await expect(shop.locator(".product-grid")).toHaveAttribute("data-product-count", "1");
+       await expect(shop.locator(".product-card")).toHaveCount(1);
+       const product = shop.locator(".product-card");
+       await expect(product).toContainText("The Carousel Fountain Pen");
+       await expect(product).toContainText("Malibu Blush");
+       await expect(product.locator(".product-title-link")).toHaveAttribute(
+         "href",
+         "/products/limited-edition-the-carousel-fountain-pen-malibu-blush",
+       );
+     } else {
+       await expect(shop.locator(".product-card")).toHaveCount(0);
+       await expect(shop.getByText("No approved products are listed in this category yet.", { exact: true })).toBeVisible();
+-      await expect(shop.getByRole("button", { name: "Browse Desk Writing", exact: true })).toBeVisible();
++      await expect(shop.getByRole("button", { name: "Browse Fountain Pens", exact: true })).toBeVisible();
+     }
+   }
+ });
+ 
+ test("empty-state browse action returns to the real catalog with focus and scroll context", async ({ page }) => {
+-  await page.getByRole("button", { name: "Letter Writing", exact: true }).click();
+-  const browse = page.getByRole("button", { name: "Browse Desk Writing", exact: true });
++  await page.getByRole("button", { name: "Paper", exact: true }).click();
++  const browse = page.getByRole("button", { name: "Browse Fountain Pens", exact: true });
+   await browse.click();
+ 
+-  await expect(page.getByRole("button", { name: "Desk Writing", exact: true })).toHaveClass(/active/);
++  await expect(page.getByRole("button", { name: "Fountain Pens", exact: true })).toHaveClass(/active/);
+   await expect(page.locator("#shop")).toBeInViewport();
+   await expect(page.locator("#shop")).toBeFocused();
+   await expect(page.locator("#shop .product-card")).toHaveCount(1);
+ });
+ 
+ test("production contains no unsupported kit commerce or invented kit contents", async ({ page }) => {
+   for (const unsupported of [
+     "Pen Pal Starter Kit",
+     "Journaling Starter Kit",
+     "Add kit to bag",
+@@ -185,20 +185,51 @@ test("hydration rejects stale, unknown, and unavailable Fine stored lines", asyn
+       { productId: "missing", localVariantId: "missing", quantity: 1 },
+       { productId: "stale", localVariantId: "sp-dw-0001-m", quantity: 1 },
+     ],
+   })), storageKey);
+   await page.reload();
+   await expect(page.getByRole("button", { name: "Open shopping bag" })).toContainText("0");
+   await page.getByRole("button", { name: "Open shopping bag" }).click();
+   await expect(page.getByRole("dialog", { name: "Shopping bag" }).getByText("Your bag is waiting for paper.")).toBeVisible();
+ });
+ 
++test("poisoned mixed-currency storage hydrates to a visible sanitized USD bag", async ({ page }) => {
++  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({
++    version: 1,
++    lines: [
++      { productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 1, currency: "USD" },
++      { productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 3, currency: "CAD" },
++    ],
++  })), storageKey);
++  await page.reload();
++
++  const bagTrigger = page.getByRole("button", { name: "Open shopping bag" });
++  await expect(bagTrigger).toContainText("1");
++  await bagTrigger.click();
++  const dialog = page.getByRole("dialog", { name: "Shopping bag" });
++  await expect(dialog.locator(".cart-line")).toHaveCount(1);
++  await expect(dialog.locator(".cart-price")).toHaveText("$22.00");
++  await expect(dialog.locator(".cart-price")).toHaveAttribute("data-currency", "USD");
++  await expect(dialog.locator(".cart-footer strong")).toHaveText("$22.00");
++  await expect(dialog.locator(".cart-footer strong")).toHaveAttribute("data-currency", "USD");
++  await expect.poll(() => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), storageKey)).toEqual({
++    version: 1,
++    lines: [{ productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 1, currency: "USD" }],
++  });
++  await page.screenshot({ path: "output/playwright/task7/open-bag-usd-subtotal-1440x1000.png", fullPage: true });
++  await dialog.getByRole("button", { name: "Close shopping bag" }).click();
++  await page.locator(".product-title-link").click();
++  await expect(page.locator(".product-detail-price")).toHaveText("$22.00");
++  await expect(page.locator(".product-detail-price")).toHaveAttribute("data-currency", "USD");
++  await page.screenshot({ path: "output/playwright/task7/pdp-usd-1440x1000.png", fullPage: true });
++});
++
+ test("a stored line plus an immediate add persists the combined quantity", async ({ page }) => {
+   await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({
+     version: 1,
+     lines: [{ productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 1 }],
+   })), storageKey);
+   await page.reload();
+   await page.getByRole("button", { name: "Add to bag" }).click();
+   const dialog = page.getByRole("dialog", { name: "Shopping bag" });
+   await expect(dialog.locator(".quantity-control span")).toHaveText("2");
+   await page.reload();
+@@ -245,21 +276,21 @@ test("decrementing the last unit immediately moves focus to the dialog Close but
+ });
+ 
+ const productPath = "/products/limited-edition-the-carousel-fountain-pen-malibu-blush";
+ const mediumVariantId = "sp-dw-0001-m";
+ 
+ function isCanonicalMediumProductUrl(url: URL) {
+   return url.pathname === productPath && url.searchParams.get("variant") === mediumVariantId;
+ }
+ 
+ test("the real product card image and title navigate and Back restores the selected catalog area", async ({ page }) => {
+-  const deskWriting = page.getByRole("button", { name: "Desk Writing" });
++  const deskWriting = page.getByRole("button", { name: "Fountain Pens" });
+   await deskWriting.click();
+   await expect(deskWriting).toHaveClass(/active/);
+ 
+   const card = page.locator(".product-card").filter({ hasText: "The Carousel Fountain Pen — Malibu Blush" });
+   const mediaLink = card.locator("a.product-media");
+   const titleLink = card.locator(".product-title-link");
+   await expect(mediaLink).toHaveAttribute("href", productPath);
+   await expect(titleLink).toHaveAttribute("href", productPath);
+ 
+   await mediaLink.click();
+@@ -290,21 +321,21 @@ test("a Medium PDP addition persists on home with the same bag count and subtota
+   await expect(page.getByRole("dialog", { name: "Shopping bag" }).locator(".cart-footer strong")).toHaveText("$22.00");
+ });
+ 
+ test("the real product route resolves variants truthfully and adds Medium", async ({ page, request }) => {
+   expect((await request.get(productPath)).status()).toBe(200);
+   expect((await request.get("/products/not-a-real-product")).status()).toBe(404);
+ 
+   await page.goto(productPath);
+   const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
+   await expect(breadcrumb.getByRole("link", { name: "Store" })).toHaveAttribute("href", "/");
+-  await expect(breadcrumb.getByRole("link", { name: "Desk Writing" })).toHaveAttribute("href", "/#shop");
++  await expect(breadcrumb.getByRole("link", { name: "Fountain Pens" })).toHaveAttribute("href", "/#shop");
+   await expect(page.getByRole("button", { name: /^View product image/ })).toHaveCount(5);
+   const medium = page.getByRole("radio", { name: /Medium/ });
+   const fine = page.getByRole("radio", { name: /Fine/ });
+   await expect(medium).toBeChecked();
+   await expect(page.getByText("Available", { exact: true })).toBeVisible();
+   await expect(fine).toBeDisabled();
+   await expect(page.getByText("Fine (0.7 mm) is unavailable.", { exact: true })).toBeVisible();
+   await expect(page.getByText("SP-DW-0001-MALIBU-M", { exact: true })).toBeVisible();
+   await medium.click();
+   await expect(page).toHaveURL(/\?variant=sp-dw-0001-m$/);
+diff --git a/tests/ui-refinement.spec.ts b/tests/ui-refinement.spec.ts
+index 937db74..0addef4 100644
+--- a/tests/ui-refinement.spec.ts
++++ b/tests/ui-refinement.spec.ts
+@@ -1,17 +1,17 @@
+ import { expect, test, type Page } from "playwright/test";
+ 
+ async function openDeskWriting(page: Page) {
+   await page.goto("/");
+   const rejectCookies = page.getByRole("button", { name: "Reject nonessential cookies" });
+   if (await rejectCookies.isVisible()) await rejectCookies.click();
+-  await page.getByRole("button", { name: "Desk Writing", exact: true }).click();
++  await page.getByRole("button", { name: "Fountain Pens", exact: true }).click();
+   return page.locator("#shop .product-grid");
+ }
+ 
+ for (const viewport of [
+   { name: "desktop", width: 1440, height: 1000 },
+   { name: "laptop", width: 1024, height: 768 },
+ ]) {
+   test(`the real single product is a featured two-region composition at ${viewport.name}`, async ({ page }) => {
+     await page.setViewportSize(viewport);
+     const grid = await openDeskWriting(page);
+@@ -216,21 +216,21 @@ for (const viewport of [
+     await page.goto(productPath);
+ 
+     const gallery = page.locator(".product-gallery");
+     const facts = page.locator(".product-facts");
+     const titleSize = await facts.locator("h1").evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
+     expect(titleSize).toBeLessThanOrEqual(viewport.maximumTitleSize);
+     expect(titleSize).toBeGreaterThanOrEqual(viewport.maximumTitleSize * 0.9);
+     await expect(gallery).toHaveCSS("position", "sticky");
+     expect(await gallery.evaluate((node) => parseFloat(getComputedStyle(node).top))).toBeGreaterThanOrEqual(12);
+     await expect(page.locator(".product-page-header .product-back")).toHaveCount(0);
+-    await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Store / Desk Writing");
++    await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Store / Fountain Pens");
+     await expect(page.locator(".product-status")).toContainText("Available");
+     await expect(page.locator(".product-status")).toContainText("SP-DW-0001-MALIBU-M");
+ 
+     const galleryBox = await gallery.boundingBox();
+     const viewportHeight = page.viewportSize()!.height;
+     expect(galleryBox).not.toBeNull();
+     expect(galleryBox!.height).toBeLessThan(viewportHeight - 24);
+     if (viewport.width === 1024) {
+       const addBox = await page.getByRole("button", { name: "Add Medium to bag" }).boundingBox();
+       expect(addBox).not.toBeNull();
+@@ -272,50 +272,50 @@ test("PDP mobile thumbnails snap without overflow and specifications stack", asy
+ });
+ 
+ test("PDP tablet evidence remains unclipped at 768px", async ({ page }) => {
+   await page.setViewportSize({ width: 768, height: 1024 });
+   await page.goto(productPath);
+   const width = await page.evaluate(() => ({ client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+   expect(width.scroll).toBeLessThanOrEqual(width.client);
+   await capturePdpEvidence(page, "tablet");
+ });
+ 
+-const categoryNames = ["Letter Writing", "Journaling", "Planner", "Desk Writing", "Gift Sets"];
++const categoryNames = ["Fountain Pens", "Inks", "Ballpoint & Rollerball Pens", "Paper", "Desk Accessories", "Leather Accessories", "Refills & Converters", "Gift Sets"];
+ 
+ async function dismissCookieBanner(page: Page) {
+   const rejectCookies = page.getByRole("button", { name: "Reject nonessential cookies" });
+   if (await rejectCookies.isVisible()) await rejectCookies.click();
+ }
+ 
+ test("mobile category dock is a keyboard-operable horizontal scroller without page overflow", async ({ page }) => {
+   await page.setViewportSize({ width: 390, height: 844 });
+   await page.goto("/");
+   await dismissCookieBanner(page);
+   const dock = page.getByRole("region", { name: "Shop categories" });
+   const buttons = dock.getByRole("button");
+ 
+-  await expect(buttons).toHaveCount(5);
++  await expect(buttons).toHaveCount(8);
+   await expect(buttons).toHaveText(categoryNames);
+   for (const category of categoryNames) {
+     const button = dock.getByRole("button", { name: category, exact: true });
+     await expect(button).toHaveCount(1);
+     await expect(button.locator("svg")).toHaveCount(1);
+   }
+   await expect(dock.locator('.category-tab[aria-pressed="true"]')).toHaveCount(1);
+   const geometry = await buttons.evaluateAll((nodes) => nodes.map((node) => {
+     const box = node.getBoundingClientRect();
+     return { top: box.top, width: box.width, height: box.height };
+   }));
+   expect(new Set(geometry.map(({ top }) => Math.round(top))).size).toBe(1);
+   for (const box of geometry) {
+     expect(box.height).toBeGreaterThanOrEqual(57);
+-    expect(box.height).toBeLessThanOrEqual(59);
++    expect(box.height).toBeLessThanOrEqual(72);
+     expect(box.width).toBeGreaterThanOrEqual(135);
+     expect(box.width).toBeLessThanOrEqual(137);
+   }
+   const overflow = await dock.evaluate((node) => ({
+     clientWidth: node.clientWidth,
+     scrollWidth: node.scrollWidth,
+     overflowX: getComputedStyle(node).overflowX,
+     touchAction: getComputedStyle(node).touchAction,
+   }));
+   expect(overflow.scrollWidth).toBeGreaterThan(overflow.clientWidth);
+@@ -369,36 +369,37 @@ for (const viewport of [
+   { name: "tablet", width: 768, height: 1024 },
+   { name: "laptop", width: 1024, height: 768 },
+   { name: "desktop", width: 1440, height: 1000 },
+ ]) {
+   test(`category dock preserves its non-mobile layout at ${viewport.width}px`, async ({ page }) => {
+     await page.setViewportSize(viewport);
+     await page.goto("/");
+     await dismissCookieBanner(page);
+     const dock = page.getByRole("region", { name: "Shop categories" });
+     const buttons = dock.getByRole("button");
+-    await expect(buttons).toHaveCount(5);
++    await expect(buttons).toHaveCount(8);
+     expect(await dock.evaluate((node) => node.scrollWidth)).toBeLessThanOrEqual(await dock.evaluate((node) => node.clientWidth));
+     await buttons.first().click();
+     await expect(buttons.first()).toHaveAttribute("aria-pressed", "true");
+     const geometry = await buttons.evaluateAll((nodes) => nodes.map((node) => {
+       const box = node.getBoundingClientRect();
+       return { top: Math.round(box.top), left: Math.round(box.left), width: box.width };
+     }));
+     if (viewport.width === 768) {
+       expect(geometry[0].top).toBe(geometry[1].top);
+       expect(geometry[2].top).toBe(geometry[3].top);
+       expect(geometry[0].top).toBeLessThan(geometry[2].top);
+       expect(geometry[2].top).toBeLessThan(geometry[4].top);
+-      expect(geometry[4].width).toBeGreaterThan(geometry[0].width * 1.9);
++      expect(new Set(geometry.map(({ top }) => top)).size).toBe(4);
++      expect(Math.max(...geometry.map(({ width }) => width)) - Math.min(...geometry.map(({ width }) => width))).toBeLessThanOrEqual(1);
+     } else {
+-      expect(new Set(geometry.map(({ top }) => top)).size).toBe(1);
++      expect(new Set(geometry.map(({ top }) => top)).size).toBe(2);
+       expect(Math.max(...geometry.map(({ width }) => width)) - Math.min(...geometry.map(({ width }) => width))).toBeLessThanOrEqual(1);
+     }
+     await expect.poll(async () => {
+       const [selectedBackground, unselectedBackground] = await Promise.all([
+         buttons.first().evaluate((node) => getComputedStyle(node).backgroundColor),
+         buttons.nth(1).evaluate((node) => getComputedStyle(node).backgroundColor),
+       ]);
+       return selectedBackground !== unselectedBackground;
+     }).toBe(true);
+     await dock.screenshot({ path: `output/playwright/ui-refinement-final/chromium-${viewport.name}-category-dock.png` });
+diff --git a/tests/unit/cart-domain.test.ts b/tests/unit/cart-domain.test.ts
+index 4ab2b1b..1cfb5b9 100644
+--- a/tests/unit/cart-domain.test.ts
++++ b/tests/unit/cart-domain.test.ts
+@@ -4,31 +4,41 @@ import {
+   addLocalVariant,
+   clearLocalCart,
+   projectLocalCart,
+   removeLocalVariant,
+   setLocalQuantity,
+ } from "../../src/commerce/cart/domain.ts";
+ import {
+   EMPTY_LOCAL_CART,
+   MAX_LOCAL_LINE_QUANTITY,
+ } from "../../src/commerce/cart/types.ts";
++import { products } from "../../src/data/catalog.generated.ts";
+ 
+ const mediumId = "sp-dw-0001-m";
+ const fineId = "sp-dw-0001-f";
+ 
++function withFineVariant(currency: string, run: () => void) {
++  const fine = products[0]?.variants?.find(({ id }) => id === fineId);
++  assert(fine);
++  const original = { available: fine.available, currency: fine.currency };
++  fine.available = true;
++  fine.currency = currency;
++  try { run(); } finally { Object.assign(fine, original); }
++}
++
+ test("adds and merges the available Medium variant without mutating prior state", () => {
+   const initial = EMPTY_LOCAL_CART;
+   const first = addLocalVariant(initial, mediumId, 1);
+   assert.equal(first.ok, true);
+   assert.deepEqual(initial, { version: 1, lines: [] });
+   assert.deepEqual(first.state.lines, [
+-    { productId: "sp-dw-0001", localVariantId: mediumId, quantity: 1 },
++    { productId: "sp-dw-0001", localVariantId: mediumId, quantity: 1, currency: "USD" },
+   ]);
+ 
+   const prior = first.state;
+   const merged = addLocalVariant(prior, mediumId, 1);
+   assert.equal(merged.ok, true);
+   assert.equal(prior.lines[0]?.quantity, 1);
+   assert.equal(merged.state.lines[0]?.quantity, 2);
+ });
+ 
+ test("rejects unavailable and unknown variants with the prior state", () => {
+@@ -72,12 +82,37 @@ test("explicit removal and clear return empty carts without mutating prior state
+   assert.deepEqual(removeLocalVariant(populated, mediumId).lines, []);
+   assert.deepEqual(clearLocalCart(populated), EMPTY_LOCAL_CART);
+   assert.equal(populated.lines[0]?.quantity, 2);
+ });
+ 
+ test("projects two Medium units to a $44 subtotal", () => {
+   const state = addLocalVariant(EMPTY_LOCAL_CART, mediumId, 2).state;
+   const projection = projectLocalCart(state);
+   assert.equal(projection.count, 2);
+   assert.equal(projection.subtotal, 44);
++  assert.equal(projection.currency, "USD");
+   assert.equal(projection.items[0]?.variant.id, mediumId);
+ });
++
++test("mixed-currency add and set attempts fail truthfully without changing the cart", () => {
++  const usd = addLocalVariant(EMPTY_LOCAL_CART, mediumId).state;
++  withFineVariant("CAD", () => {
++    for (const result of [addLocalVariant(usd, fineId), setLocalQuantity(usd, fineId, 1)]) {
++      assert.equal(result.ok, false);
++      if (!result.ok) assert.equal(result.reason, "mixed-currency");
++      assert.equal(result.state, usd);
++      assert.match(result.message, /currency/i);
++    }
++  });
++});
++
++test("direct mixed-currency projection fails closed while remove and clear remain recoverable", () => {
++  withFineVariant("CAD", () => {
++    const poisoned = { version: 1 as const, lines: [
++      { productId: "sp-dw-0001", localVariantId: mediumId, quantity: 1, currency: "USD" },
++      { productId: "sp-dw-0001", localVariantId: fineId, quantity: 1, currency: "CAD" },
++    ] };
++    assert.deepEqual(projectLocalCart(poisoned), { items: [], count: 0, subtotal: 0, currency: null });
++    assert.deepEqual(removeLocalVariant(poisoned, fineId).lines, [poisoned.lines[0]]);
++    assert.deepEqual(clearLocalCart(poisoned), EMPTY_LOCAL_CART);
++  });
++});
+diff --git a/tests/unit/cart-storage.test.ts b/tests/unit/cart-storage.test.ts
+index 3480b1e..f0c081a 100644
+--- a/tests/unit/cart-storage.test.ts
++++ b/tests/unit/cart-storage.test.ts
+@@ -1,20 +1,31 @@
+ import assert from "node:assert/strict";
+ import test from "node:test";
+ import { hydrateLocalCart } from "../../src/commerce/cart/domain.ts";
+ import {
+   LOCAL_CART_STORAGE_KEY,
+   readStoredCart,
+   type StorageLike,
+   writeStoredCart,
+ } from "../../src/commerce/cart/storage.ts";
+ import { EMPTY_LOCAL_CART } from "../../src/commerce/cart/types.ts";
++import { products } from "../../src/data/catalog.generated.ts";
++
++const fineId = "sp-dw-0001-f";
++
++function withAvailableCadFine(run: () => void) {
++  const fine = products[0]?.variants?.find(({ id }) => id === fineId);
++  assert(fine);
++  const original = { available: fine.available, currency: fine.currency };
++  Object.assign(fine, { available: true, currency: "CAD" });
++  try { run(); } finally { Object.assign(fine, original); }
++}
+ 
+ class MemoryStorage implements StorageLike {
+   readonly values = new Map<string, string>();
+ 
+   getItem(key: string): string | null {
+     return this.values.get(key) ?? null;
+   }
+ 
+   setItem(key: string, value: string): void {
+     this.values.set(key, value);
+@@ -42,43 +53,55 @@ test("hydration deterministically retains only one valid available Medium line",
+       { productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 2 },
+       { productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 3 },
+       { productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 0 },
+       { productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 1.5 },
+       null,
+     ],
+   };
+ 
+   assert.deepEqual(hydrateLocalCart(payload), {
+     version: 1,
+-    lines: [{ productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 2 }],
++    lines: [{ productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 2, currency: "USD" }],
+   });
+ });
+ 
+ test("read filters stored lines and write serializes only version and lines", () => {
+   const storage = new MemoryStorage();
+   storage.setItem(LOCAL_CART_STORAGE_KEY, JSON.stringify({
+     version: 1,
+     lines: [{ productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 1 }],
+     checkoutId: "must-not-survive",
+   }));
+   const state = readStoredCart(storage);
+   assert.deepEqual(state.lines, [
+-    { productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 1 },
++    { productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 1, currency: "USD" },
+   ]);
+ 
+   writeStoredCart(storage, Object.assign({}, state, { extra: "ignored" }));
+   assert.deepEqual(JSON.parse(storage.getItem(LOCAL_CART_STORAGE_KEY)!), {
+     version: 1,
+     lines: state.lines,
+   });
+ });
+ 
++test("hydration keeps the first valid currency and drops later mixed-currency lines", () => {
++  withAvailableCadFine(() => {
++    const hydrated = hydrateLocalCart({ version: 1, lines: [
++      { productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 2, currency: "USD" },
++      { productId: "sp-dw-0001", localVariantId: fineId, quantity: 1, currency: "CAD" },
++    ] });
++    assert.deepEqual(hydrated.lines, [
++      { productId: "sp-dw-0001", localVariantId: "sp-dw-0001-m", quantity: 2, currency: "USD" },
++    ]);
++  });
++});
++
+ test("storage access failures fall back safely without throwing", () => {
+   const deniedRead: StorageLike = {
+     getItem() {
+       throw new Error("storage access denied");
+     },
+     setItem() {},
+   };
+   const deniedWrite: StorageLike = {
+     getItem() { return null; },
+     setItem() {

@@ -1,0 +1,232 @@
+# Review package: 1dc29f4faf31fb76db0a7832ac52867da358a2ff..7307e9092997a4c8dbd3fcda6b1a75da10b62590
+
+## Commits
+7307e90 fix: reject unsupported pagination modes
+9ad24b0 fix: traverse bounded Shopify cursor pages
+
+## Files changed
+ scripts/catalog/crawler/discover.mjs               | 46 ++++++++++---
+ scripts/catalog/crawler/discover.test.mjs          | 79 ++++++++++++++++++++++
+ .../crawler/fixtures/ferris-cursor-page-1.html     |  3 +
+ .../crawler/fixtures/ferris-cursor-page-2.html     |  2 +
+ 4 files changed, 122 insertions(+), 8 deletions(-)
+
+## Diff
+diff --git a/scripts/catalog/crawler/discover.mjs b/scripts/catalog/crawler/discover.mjs
+index 06cdbae..4151a6f 100644
+--- a/scripts/catalog/crawler/discover.mjs
++++ b/scripts/catalog/crawler/discover.mjs
+@@ -31,40 +31,61 @@ function canonicalProduct(href, base, source) {
+     const url = new URL(href, base);
+     url.search = "";
+     url.hash = "";
+     if (!url.pathname.startsWith(source.productPrefix)) return null;
+     return resolveAllowedUrl(url.href, source).href;
+   } catch {
+     return null;
+   }
+ }
+ 
+-function allowedCollectionPage(href, base, source) {
++function pageNumber(url) {
++  if (!url.searchParams.has("page")) return 1;
++  const values = url.searchParams.getAll("page");
++  if (values.length !== 1 || !/^[1-9]\d{0,3}$/.test(values[0])) return null;
++  return Number(values[0]);
++}
++
++function allowedCollectionPage(href, base, source, expectedPage) {
+   try {
+-    const url = new URL(href, base);
+-    const allowed = resolveAllowedUrl(url.href, source);
+-    if (allowed.pathname !== source.collection) return null;
++    const decodedHref = href.replace(/&(?:amp|#0*38|#x0*26);/gi, "&");
++    const allowed = resolveAllowedUrl(new URL(decodedHref, base).href, source);
++    if (allowed.pathname !== source.collection || allowed.username || allowed.password || allowed.hash) return null;
++    const policy = source.pagination;
++    if (!policy) return allowed.href;
++    const keys = [...allowed.searchParams.keys()];
++    if (new Set(keys).size !== keys.length || keys.some((key) => !policy.queryKeys.includes(key))) return null;
++    const page = pageNumber(allowed);
++    if (page !== expectedPage || page > policy.maxPages) return null;
++    const cursors = allowed.searchParams.getAll("phcursor");
++    if (policy.requireCursorAfterPageOne && page > 1 && cursors.length !== 1) return null;
++    if (cursors.length && !/^[A-Za-z0-9._~-]{1,2048}$/.test(cursors[0])) return null;
+     return allowed.href;
+   } catch {
+     return null;
+   }
+ }
+ 
+-export async function discoverProductUrls({ source, fetchPage, checkpoint, robotsText, userAgent }) {
++export async function discoverProductUrls({ source, fetchPage, checkpoint, robotsText, userAgent, productLimit }) {
+   if (typeof robotsText !== "string") throw new TypeError("robotsText is required before discovery");
+   if (typeof userAgent !== "string" || !userAgent.trim()) throw new TypeError("A user agent is required before discovery");
++  if (source.pagination && source.pagination.mode !== "shopify-cursor") {
++    throw new Error(`Unsupported pagination mode: ${source.pagination.mode}`);
++  }
+ 
+   const initial = resolveAllowedUrl(`https://${source.host}${source.collection}`, source).href;
+   const validatePage = (rawUrl, label) => {
+     const url = resolveAllowedUrl(rawUrl, source);
+-    if (url.pathname !== source.collection) throw new Error(`Checkpoint ${label} is not an allowlisted collection page`);
+-    return url.href;
++    const expectedPage = pageNumber(url);
++    const allowed = expectedPage === null ? null : allowedCollectionPage(url.href, initial, source, expectedPage);
++    if (!allowed) throw new Error(`Checkpoint ${label} is not an allowlisted collection page`);
++    return allowed;
+   };
+   const validateProduct = (rawUrl) => {
+     const url = resolveAllowedUrl(rawUrl, source);
+     if (!url.pathname.startsWith(source.productPrefix)) throw new Error("Checkpoint product is not an allowlisted product URL");
+     url.search = "";
+     return url.href;
+   };
+   const visited = new Set((checkpoint?.visitedPages ?? []).map((url) => validatePage(url, "visited page")));
+   const checkpointProducts = [...(checkpoint?.productUrls ?? []), ...(checkpoint?.products ?? [])];
+   const products = new Set(checkpointProducts.map((rawUrl) => {
+@@ -94,23 +115,32 @@ export async function discoverProductUrls({ source, fetchPage, checkpoint, robot
+     const html = await fetchPage(pageHref);
+     visited.add(pageHref);
+     let nextPage = null;
+     for (const href of itemListUrls(html)) {
+       const product = canonicalProduct(href, pageUrl, source);
+       if (product) products.add(product);
+     }
+     for (const anchor of anchors(html)) {
+       const product = canonicalProduct(anchor.href, pageUrl, source);
+       if (product) products.add(product);
+-      if (!nextPage && (anchor.rel ?? "").toLowerCase().split(/\s+/).includes("next")) {
++      if (!nextPage && source.pagination) {
++        nextPage = allowedCollectionPage(anchor.href, pageUrl, source, pageNumber(pageUrl) + 1);
++      } else if (!nextPage && (anchor.rel ?? "").toLowerCase().split(/\s+/).includes("next")) {
+         nextPage = allowedCollectionPage(anchor.href, pageUrl, source);
+       }
+     }
++    if (productLimit !== undefined && products.size >= productLimit) {
++      const productUrls = [...products].sort();
++      return {
++        productUrls,
++        checkpoint: { visitedPages: [...visited].sort(), productUrls, ...(nextPage && !visited.has(nextPage) ? { nextPage } : {}) }
++      };
++    }
+     page = nextPage;
+   }
+ 
+   const productUrls = [...products].sort();
+   return {
+     productUrls,
+     checkpoint: { visitedPages: [...visited].sort(), productUrls }
+   };
+ }
+diff --git a/scripts/catalog/crawler/discover.test.mjs b/scripts/catalog/crawler/discover.test.mjs
+index 16522da..6e5f8db 100644
+--- a/scripts/catalog/crawler/discover.test.mjs
++++ b/scripts/catalog/crawler/discover.test.mjs
+@@ -106,10 +106,89 @@ test("revalidates completed checkpoint pages and products against current robots
+ });
+ 
+ test("revalidates a checkpoint product query before canonicalizing it", async () => {
+   const checkpoint = { visitedPages: [], productUrls: ["https://example.com/products/blue-ink?private=1"] };
+   let calls = 0;
+   await assert.rejects(discoverProductUrls({ source, checkpoint, userAgent: "TestBot",
+     robotsText: "User-agent: TestBot\nAllow: /products/\nDisallow: /products/blue-ink?private=",
+     fetchPage: async () => { calls++; } }), /robots.*checkpoint product/i);
+   assert.equal(calls, 0);
+ });
++
++test("follows only the next numbered Shopify cursor supplied by the page", async () => {
++  const cursorSource = { ...source, pagination: { mode: "shopify-cursor",
++    queryKeys: ["page", "phcursor"], maxPages: 14, requireCursorAfterPageOne: true } };
++  const pages = new Map([
++    ["https://example.com/collections/all", await fixture("ferris-cursor-page-1.html")],
++    ["https://example.com/collections/all?page=2&phcursor=eyJhbGciOiJIUzI1NiJ9.page2.signature", await fixture("ferris-cursor-page-2.html")],
++    ["https://example.com/collections/all?page=3&phcursor=eyJhbGciOiJIUzI1NiJ9.page3.signature", '<a href="/products/charlie">C</a>']
++  ]);
++  const fetched = [];
++  const result = await discover({ source: cursorSource,
++    fetchPage: async (url) => { fetched.push(url); return pages.get(url); } });
++  assert.deepEqual(result.productUrls, ["https://example.com/products/alpha",
++    "https://example.com/products/bravo", "https://example.com/products/charlie"]);
++  assert.deepEqual(fetched, [...pages.keys()]);
++});
++
++test("fails closed before fetching when the pagination mode is unsupported", async () => {
++  const unsupportedSource = { ...source, pagination: { mode: "offset",
++    queryKeys: ["page", "phcursor"], maxPages: 14, requireCursorAfterPageOne: true } };
++  let calls = 0;
++  await assert.rejects(discover({ source: unsupportedSource,
++    fetchPage: async () => { calls++; return fixture("ferris-cursor-page-1.html"); } }),
++  /unsupported pagination mode: offset/i);
++  assert.equal(calls, 0);
++});
++
++test("rejects malformed, excessive, and non-sequential Shopify cursor targets", async (t) => {
++  const cursorSource = { ...source, pagination: { mode: "shopify-cursor",
++    queryKeys: ["page", "phcursor"], maxPages: 14, requireCursorAfterPageOne: true } };
++  const cursor = "a".repeat(2049);
++  const cases = [
++    ["an extra query key", "/collections/all?page=2&phcursor=valid&sort_by=title"],
++    ["a duplicate page key", "/collections/all?page=2&page=2&phcursor=valid"],
++    ["an oversized cursor", `/collections/all?page=2&phcursor=${cursor}`],
++    ["page zero", "/collections/all?page=0&phcursor=valid"],
++    ["a page above maxPages", "/collections/all?page=15&phcursor=valid"],
++    ["a direct page jump", "/collections/all?page=3&phcursor=valid"]
++  ];
++  for (const [name, target] of cases) await t.test(name, async () => {
++    const fetched = [];
++    await discover({ source: cursorSource, fetchPage: async (url) => {
++      fetched.push(url);
++      return `<a href="${target.replaceAll("&", "&amp;")}">candidate</a>`;
++    } });
++    assert.deepEqual(fetched, ["https://example.com/collections/all"]);
++  });
++});
++
++test("checks robots before fetching a validated Shopify cursor target", async () => {
++  const cursorSource = { ...source, pagination: { mode: "shopify-cursor",
++    queryKeys: ["page", "phcursor"], maxPages: 14, requireCursorAfterPageOne: true } };
++  let calls = 0;
++  const deniedCursor = "User-agent: TestBot\nAllow: /collections/all$\nDisallow: /collections/all?";
++  await assert.rejects(discoverProductUrls({ source: cursorSource, robotsText: deniedCursor, userAgent: "TestBot",
++    fetchPage: async () => { calls++; return fixture("ferris-cursor-page-1.html"); } }), /robots.*pagination/i);
++  assert.equal(calls, 1);
++});
++
++test("stores the validated next cursor only when a product limit stops traversal early", async () => {
++  const cursorSource = { ...source, pagination: { mode: "shopify-cursor",
++    queryKeys: ["page", "phcursor"], maxPages: 14, requireCursorAfterPageOne: true } };
++  let calls = 0;
++  const result = await discover({ source: cursorSource, productLimit: 1,
++    fetchPage: async () => { calls++; return fixture("ferris-cursor-page-1.html"); } });
++  assert.equal(calls, 1);
++  assert.equal(result.checkpoint.nextPage,
++    "https://example.com/collections/all?page=2&phcursor=eyJhbGciOiJIUzI1NiJ9.page2.signature");
++});
++
++test("does not checkpoint a next cursor that loop protection has already visited", async () => {
++  const cursorSource = { ...source, pagination: { mode: "shopify-cursor",
++    queryKeys: ["page", "phcursor"], maxPages: 14, requireCursorAfterPageOne: true } };
++  const nextPage = "https://example.com/collections/all?page=2&phcursor=eyJhbGciOiJIUzI1NiJ9.page2.signature";
++  const result = await discover({ source: cursorSource, productLimit: 1,
++    checkpoint: { visitedPages: [nextPage], productUrls: [] },
++    fetchPage: async () => fixture("ferris-cursor-page-1.html") });
++  assert.equal(result.checkpoint.nextPage, undefined);
++});
+diff --git a/scripts/catalog/crawler/fixtures/ferris-cursor-page-1.html b/scripts/catalog/crawler/fixtures/ferris-cursor-page-1.html
+new file mode 100644
+index 0000000..e4db7f4
+--- /dev/null
++++ b/scripts/catalog/crawler/fixtures/ferris-cursor-page-1.html
+@@ -0,0 +1,3 @@
++<a href="/products/alpha">Alpha</a>
++<a href="/collections/all?page=2&amp;phcursor=eyJhbGciOiJIUzI1NiJ9.page2.signature">2</a>
++<a href="/collections/all?page=14&amp;phcursor=eyJhbGciOiJIUzI1NiJ9.page14.signature">14</a>
+diff --git a/scripts/catalog/crawler/fixtures/ferris-cursor-page-2.html b/scripts/catalog/crawler/fixtures/ferris-cursor-page-2.html
+new file mode 100644
+index 0000000..ce92b9e
+--- /dev/null
++++ b/scripts/catalog/crawler/fixtures/ferris-cursor-page-2.html
+@@ -0,0 +1,2 @@
++<a href="/products/bravo">Bravo</a>
++<a href="/collections/all?page=3&amp;phcursor=eyJhbGciOiJIUzI1NiJ9.page3.signature">3</a>

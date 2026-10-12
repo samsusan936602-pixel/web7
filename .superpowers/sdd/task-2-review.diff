@@ -1,0 +1,494 @@
+diff --git a/scripts/catalog/crawler/discover.mjs b/scripts/catalog/crawler/discover.mjs
+new file mode 100644
+index 0000000..3c11cab
+--- /dev/null
++++ b/scripts/catalog/crawler/discover.mjs
+@@ -0,0 +1,97 @@
++import { resolveAllowedUrl } from "./source-registry.mjs";
++import { isRobotsAllowed } from "./robots.mjs";
++
++function anchors(html) {
++  const found = [];
++  for (const match of html.matchAll(/<a\b([^>]*)>/gi)) {
++    const attributes = Object.fromEntries([...match[1].matchAll(/([\w-]+)\s*=\s*(["'])(.*?)\2/gi)]
++      .map((attribute) => [attribute[1].toLowerCase(), attribute[3]]));
++    if (attributes.href) found.push(attributes);
++  }
++  return found;
++}
++
++function canonicalProduct(href, base, source) {
++  try {
++    const url = new URL(href, base);
++    url.search = "";
++    url.hash = "";
++    if (!url.pathname.startsWith(source.productPrefix)) return null;
++    return resolveAllowedUrl(url.href, source).href;
++  } catch {
++    return null;
++  }
++}
++
++function allowedCollectionPage(href, base, source) {
++  try {
++    const url = new URL(href, base);
++    const allowed = resolveAllowedUrl(url.href, source);
++    if (allowed.pathname !== source.collection) return null;
++    return allowed.href;
++  } catch {
++    return null;
++  }
++}
++
++export async function discoverProductUrls({ source, fetchPage, checkpoint, robotsText, userAgent }) {
++  if (typeof robotsText !== "string") throw new TypeError("robotsText is required before discovery");
++  if (typeof userAgent !== "string" || !userAgent.trim()) throw new TypeError("A user agent is required before discovery");
++
++  const initial = resolveAllowedUrl(`https://${source.host}${source.collection}`, source).href;
++  const validatePage = (rawUrl, label) => {
++    const url = resolveAllowedUrl(rawUrl, source);
++    if (url.pathname !== source.collection) throw new Error(`Checkpoint ${label} is not an allowlisted collection page`);
++    return url.href;
++  };
++  const validateProduct = (rawUrl) => {
++    const url = resolveAllowedUrl(rawUrl, source);
++    if (!url.pathname.startsWith(source.productPrefix)) throw new Error("Checkpoint product is not an allowlisted product URL");
++    url.search = "";
++    return url.href;
++  };
++  const visited = new Set((checkpoint?.visitedPages ?? []).map((url) => validatePage(url, "visited page")));
++  const checkpointProducts = [...(checkpoint?.productUrls ?? []), ...(checkpoint?.products ?? [])];
++  const products = new Set(checkpointProducts.map((rawUrl) => {
++    const allowed = resolveAllowedUrl(rawUrl, source);
++    if (!allowed.pathname.startsWith(source.productPrefix)) throw new Error("Checkpoint product is not an allowlisted product URL");
++    if (!isRobotsAllowed(robotsText, userAgent, `${allowed.pathname}${allowed.search}`)) {
++      throw new Error(`Robots denied checkpoint product: ${allowed.href}`);
++    }
++    return validateProduct(allowed.href);
++  }));
++  let page = checkpoint?.nextPage ? validatePage(checkpoint.nextPage, "next page") : initial;
++
++  for (const visitedPage of visited) {
++    const url = new URL(visitedPage);
++    if (!isRobotsAllowed(robotsText, userAgent, `${url.pathname}${url.search}`)) {
++      throw new Error(`Robots denied checkpoint page: ${url.href}`);
++    }
++  }
++  while (page && !visited.has(page)) {
++    const pageHref = validatePage(page, "page");
++    const pageUrl = new URL(pageHref);
++    const robotsPath = `${pageUrl.pathname}${pageUrl.search}`;
++    if (!isRobotsAllowed(robotsText, userAgent, robotsPath)) {
++      const kind = pageHref === initial ? "collection" : "pagination";
++      throw new Error(`Robots denied ${kind} page: ${pageUrl.href}`);
++    }
++    const html = await fetchPage(pageHref);
++    visited.add(pageHref);
++    let nextPage = null;
++    for (const anchor of anchors(html)) {
++      const product = canonicalProduct(anchor.href, pageUrl, source);
++      if (product) products.add(product);
++      if (!nextPage && (anchor.rel ?? "").toLowerCase().split(/\s+/).includes("next")) {
++        nextPage = allowedCollectionPage(anchor.href, pageUrl, source);
++      }
++    }
++    page = nextPage;
++  }
++
++  const productUrls = [...products].sort();
++  return {
++    productUrls,
++    checkpoint: { visitedPages: [...visited].sort(), productUrls }
++  };
++}
+diff --git a/scripts/catalog/crawler/discover.test.mjs b/scripts/catalog/crawler/discover.test.mjs
+new file mode 100644
+index 0000000..c1cb37c
+--- /dev/null
++++ b/scripts/catalog/crawler/discover.test.mjs
+@@ -0,0 +1,106 @@
++import assert from "node:assert/strict";
++import { readFile } from "node:fs/promises";
++import test from "node:test";
++
++import { discoverProductUrls } from "./discover.mjs";
++
++const source = { host: "example.com", collection: "/collections/all", productPrefix: "/products/" };
++const fixture = (name) => readFile(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
++const robotsText = "User-agent: TestBot\nAllow: /collections/\nAllow: /products/";
++const discover = (options) => discoverProductUrls({ robotsText, userAgent: "TestBot", ...options });
++
++test("canonicalizes and deduplicates products while filtering other hosts", async () => {
++  const pages = new Map([
++    ["https://example.com/collections/all", await fixture("collection-page-1.html")],
++    ["https://example.com/collections/all?page=2", await fixture("collection-page-2.html")]
++  ]);
++  const fetched = [];
++  const result = await discover({ source, fetchPage: async (url) => { fetched.push(url); return pages.get(url); } });
++  assert.deepEqual(result.productUrls, [
++    "https://example.com/products/amber-ink",
++    "https://example.com/products/blue-ink"
++  ]);
++  assert.deepEqual(fetched, ["https://example.com/collections/all", "https://example.com/collections/all?page=2"]);
++});
++
++test("terminates a pagination loop and returns a deterministic checkpoint", async () => {
++  const pages = [await fixture("collection-page-1.html"), await fixture("collection-page-2.html")];
++  let calls = 0;
++  const result = await discover({ source, fetchPage: async () => pages[calls++] });
++  assert.equal(calls, 2);
++  assert.deepEqual(result.checkpoint, {
++    visitedPages: ["https://example.com/collections/all", "https://example.com/collections/all?page=2"],
++    productUrls: ["https://example.com/products/amber-ink", "https://example.com/products/blue-ink"]
++  });
++});
++
++test("resumes from a checkpoint without refetching completed pages", async () => {
++  const original = { visitedPages: ["https://example.com/collections/all"], productUrls: ["https://example.com/products/blue-ink"],
++    nextPage: "https://example.com/collections/all?page=2" };
++  const fetched = [];
++  const result = await discover({ source, checkpoint: original,
++    fetchPage: async (url) => { fetched.push(url); return fixture("collection-page-2.html"); } });
++  assert.deepEqual(fetched, ["https://example.com/collections/all?page=2"]);
++  assert.deepEqual(result.productUrls, ["https://example.com/products/amber-ink", "https://example.com/products/blue-ink"]);
++  assert.deepEqual(original.visitedPages, ["https://example.com/collections/all"]);
++});
++
++test("rejects missing robots input before fetching", async () => {
++  let calls = 0;
++  await assert.rejects(discoverProductUrls({ source, userAgent: "TestBot", fetchPage: async () => { calls++; } }), /robots/i);
++  await assert.rejects(discoverProductUrls({ source, robotsText, fetchPage: async () => { calls++; } }), /user agent/i);
++  assert.equal(calls, 0);
++});
++
++test("checks robots for the initial collection and every pagination target", async () => {
++  let calls = 0;
++  const deniedPagination = "User-agent: TestBot\nAllow: /collections/all$\nDisallow: /collections/all?";
++  await assert.rejects(discoverProductUrls({ source, robotsText: deniedPagination, userAgent: "TestBot",
++    fetchPage: async () => { calls++; return fixture("collection-page-1.html"); } }), /robots.*pagination/i);
++  assert.equal(calls, 1);
++
++  calls = 0;
++  await assert.rejects(discoverProductUrls({ source, robotsText: "User-agent: TestBot\nDisallow: /collections/", userAgent: "TestBot",
++    fetchPage: async () => { calls++; } }), /robots.*collection/i);
++  assert.equal(calls, 0);
++});
++
++test("rejects malicious checkpoint URLs before fetching or accepting state", async () => {
++  for (const checkpoint of [
++    { nextPage: "https://evil.example/collections/all", visitedPages: [], productUrls: [] },
++    { nextPage: "https://example.com/private", visitedPages: [], productUrls: [] },
++    { visitedPages: ["https://evil.example/collections/all"], productUrls: [] },
++    { visitedPages: [], productUrls: ["https://evil.example/products/a"] },
++    { visitedPages: [], products: ["https://evil.example/products/a"] }
++  ]) {
++    let calls = 0;
++    await assert.rejects(discover({ source, checkpoint, fetchPage: async () => { calls++; } }), /allowlisted|checkpoint/i);
++    assert.equal(calls, 0);
++  }
++});
++
++test("revalidates completed checkpoint pages and products against current robots policy", async () => {
++  const completed = {
++    visitedPages: ["https://example.com/collections/all"],
++    productUrls: ["https://example.com/products/blue-ink"]
++  };
++  let calls = 0;
++  await assert.rejects(discoverProductUrls({ source, checkpoint: completed, userAgent: "TestBot",
++    robotsText: "User-agent: TestBot\nAllow: /collections/\nDisallow: /products/",
++    fetchPage: async () => { calls++; } }), /robots.*checkpoint product/i);
++  assert.equal(calls, 0);
++
++  await assert.rejects(discoverProductUrls({ source, checkpoint: completed, userAgent: "TestBot",
++    robotsText: "User-agent: TestBot\nDisallow: /collections/\nAllow: /products/",
++    fetchPage: async () => { calls++; } }), /robots.*checkpoint page/i);
++  assert.equal(calls, 0);
++});
++
++test("revalidates a checkpoint product query before canonicalizing it", async () => {
++  const checkpoint = { visitedPages: [], productUrls: ["https://example.com/products/blue-ink?private=1"] };
++  let calls = 0;
++  await assert.rejects(discoverProductUrls({ source, checkpoint, userAgent: "TestBot",
++    robotsText: "User-agent: TestBot\nAllow: /products/\nDisallow: /products/blue-ink?private=",
++    fetchPage: async () => { calls++; } }), /robots.*checkpoint product/i);
++  assert.equal(calls, 0);
++});
+diff --git a/scripts/catalog/crawler/fetcher.mjs b/scripts/catalog/crawler/fetcher.mjs
+new file mode 100644
+index 0000000..1ea20d5
+--- /dev/null
++++ b/scripts/catalog/crawler/fetcher.mjs
+@@ -0,0 +1,90 @@
++import { resolveAllowedUrl } from "./source-registry.mjs";
++
++export function createFetcher({ fetchImpl, delayMs, maxAttempts = 3, maxBytes, sleep, timeoutMs = 10_000 }) {
++  if (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 3) {
++    throw new RangeError("maxAttempts must be an integer from 1 to 3");
++  }
++  if (!Number.isInteger(maxBytes) || maxBytes < 1 || !Number.isFinite(maxBytes)) {
++    throw new RangeError("maxBytes must be a finite positive integer");
++  }
++  if (!Number.isInteger(delayMs) || delayMs < 0 || delayMs > 60_000) {
++    throw new RangeError("delayMs must be an integer from 0 to 60000");
++  }
++  if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 60_000) {
++    throw new RangeError("timeoutMs must be an integer from 1 to 60000");
++  }
++  let queue = Promise.resolve();
++  let hasCompletedRequest = false;
++
++  async function readLimited(response) {
++    const declared = Number(response.headers.get("content-length"));
++    if (Number.isFinite(declared) && declared > maxBytes) {
++      await response.body?.cancel("Response is too large");
++      throw new Error("Response is too large");
++    }
++    if (!response.body) return "";
++
++    const reader = response.body.getReader();
++    const chunks = [];
++    let size = 0;
++    try {
++      while (true) {
++        const { done, value } = await reader.read();
++        if (done) break;
++        size += value.byteLength;
++        if (size > maxBytes) {
++          await reader.cancel("Response is too large");
++          throw new Error("Response is too large");
++        }
++        chunks.push(value);
++      }
++    } finally {
++      reader.releaseLock();
++    }
++    const bytes = new Uint8Array(size);
++    let offset = 0;
++    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
++    return new TextDecoder().decode(bytes);
++  }
++
++  async function request(rawUrl, source) {
++    const url = resolveAllowedUrl(rawUrl, source);
++    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
++      const wait = attempt === 1
++        ? (hasCompletedRequest ? delayMs : 0)
++        : Math.min(delayMs * 2 ** (attempt - 2), 60_000);
++      if (wait > 0) await sleep(wait);
++
++      const controller = new AbortController();
++      const timer = setTimeout(() => controller.abort(new Error("Request timed out")), timeoutMs);
++      let response;
++      try {
++        response = await fetchImpl(url.href, { redirect: "manual", signal: controller.signal });
++        hasCompletedRequest = true;
++        if (response.status >= 300 && response.status < 400) {
++          const location = response.headers.get("location");
++          if (!location) throw new Error(`Redirect ${response.status} has no location`);
++          resolveAllowedUrl(new URL(location, url).href, source);
++          throw new Error(`Redirect ${response.status} is not followed`);
++        }
++        if (response.url) resolveAllowedUrl(response.url, source);
++        if ((response.status === 429 || response.status === 503) && attempt < maxAttempts) {
++          await response.body?.cancel("Retrying response");
++          continue;
++        }
++        if (!response.ok) throw new Error(`Request failed with HTTP ${response.status}`);
++        return await readLimited(response);
++      } finally {
++        clearTimeout(timer);
++        hasCompletedRequest = true;
++      }
++    }
++    throw new Error(`Request failed after ${maxAttempts} attempts`);
++  }
++
++  return function fetchQueued(rawUrl, source) {
++    const result = queue.then(() => request(rawUrl, source));
++    queue = result.catch(() => {});
++    return result;
++  };
++}
+diff --git a/scripts/catalog/crawler/fetcher.test.mjs b/scripts/catalog/crawler/fetcher.test.mjs
+new file mode 100644
+index 0000000..082e3be
+--- /dev/null
++++ b/scripts/catalog/crawler/fetcher.test.mjs
+@@ -0,0 +1,154 @@
++import assert from "node:assert/strict";
++import test from "node:test";
++
++import { createFetcher } from "./fetcher.mjs";
++
++const source = { host: "example.com", collection: "/collections/all", productPrefix: "/products/" };
++const response = (body = "ok", init = {}) => new Response(body, { status: 200, ...init });
++
++test("runs only one active request and preserves queue order", async () => {
++  let active = 0;
++  let peak = 0;
++  const releases = [];
++  const fetcher = createFetcher({
++    fetchImpl: async (url) => {
++      active++;
++      peak = Math.max(peak, active);
++      await new Promise((resolve) => releases.push(resolve));
++      active--;
++      return response(url);
++    }, delayMs: 0, maxAttempts: 3, maxBytes: 100, sleep: async () => {}
++  });
++  const first = fetcher("https://example.com/products/a", source);
++  const second = fetcher("https://example.com/products/b", source);
++  await new Promise(setImmediate);
++  assert.equal(peak, 1);
++  releases.shift()();
++  await new Promise(setImmediate);
++  assert.equal(peak, 1);
++  releases.shift()();
++  assert.deepEqual(await Promise.all([first, second]), ["https://example.com/products/a", "https://example.com/products/b"]);
++});
++
++test("sleeps for the minimum delay between requests", async () => {
++  const sleeps = [];
++  const fetcher = createFetcher({ fetchImpl: async () => response(), delayMs: 750, maxAttempts: 3,
++    maxBytes: 100, sleep: async (ms) => sleeps.push(ms) });
++  await fetcher("https://example.com/products/a", source);
++  await fetcher("https://example.com/products/b", source);
++  assert.deepEqual(sleeps, [750]);
++});
++
++test("retries 429 and 503 with bounded backoff", async () => {
++  const statuses = [429, 503, 200];
++  const sleeps = [];
++  const fetcher = createFetcher({ fetchImpl: async () => response("", { status: statuses.shift() }), delayMs: 10,
++    maxAttempts: 3, maxBytes: 100, sleep: async (ms) => sleeps.push(ms) });
++  assert.equal(await fetcher("https://example.com/products/a", source), "");
++  assert.deepEqual(sleeps, [10, 20]);
++});
++
++test("does not retry 404", async () => {
++  let calls = 0;
++  const fetcher = createFetcher({ fetchImpl: async () => { calls++; return response("missing", { status: 404 }); },
++    delayMs: 0, maxAttempts: 3, maxBytes: 100, sleep: async () => {} });
++  await assert.rejects(fetcher("https://example.com/products/a", source), /404/);
++  assert.equal(calls, 1);
++});
++
++test("aborts a request after the timeout", async () => {
++  const fetcher = createFetcher({ fetchImpl: async (_url, { signal }) => new Promise((_resolve, reject) => {
++    signal.addEventListener("abort", () => reject(signal.reason));
++  }), delayMs: 0, maxAttempts: 1, maxBytes: 100, timeoutMs: 5, sleep: async () => {} });
++  await assert.rejects(fetcher("https://example.com/products/a", source), /timed out/i);
++});
++
++test("rejects bodies over the byte limit", async () => {
++  const fetcher = createFetcher({ fetchImpl: async () => response("123456"), delayMs: 0, maxAttempts: 1,
++    maxBytes: 5, sleep: async () => {} });
++  await assert.rejects(fetcher("https://example.com/products/a", source), /response.*large/i);
++});
++
++test("rejects a redirect outside the source allowlist", async () => {
++  const fetcher = createFetcher({ fetchImpl: async () => response("bad", { headers: { location: "https://evil.example/products/a" }, status: 302 }),
++    delayMs: 0, maxAttempts: 1, maxBytes: 100, sleep: async () => {} });
++  await assert.rejects(fetcher("https://example.com/products/a", source), /Host is not allowlisted/);
++});
++
++test("rejects a cross-host final response URL even when fetch returns 200", async () => {
++  const redirected = response("bad");
++  Object.defineProperty(redirected, "url", { value: "https://evil.example/products/a" });
++  const fetcher = createFetcher({ fetchImpl: async () => redirected, delayMs: 0, maxAttempts: 1,
++    maxBytes: 100, sleep: async () => {} });
++  await assert.rejects(fetcher("https://example.com/products/a", source), /Host is not allowlisted/);
++});
++
++test("keeps the timeout active while the response body stalls", async () => {
++  const fetcher = createFetcher({ fetchImpl: async (_url, { signal }) => {
++    const body = new ReadableStream({ start(controller) {
++      controller.enqueue(new TextEncoder().encode("start"));
++      signal.addEventListener("abort", () => controller.error(signal.reason));
++      setTimeout(() => controller.error(new Error("Body remained stalled")), 30);
++    } });
++    return response(body);
++  }, delayMs: 0, maxAttempts: 1,
++    maxBytes: 100, timeoutMs: 5, sleep: async () => {} });
++  await assert.rejects(fetcher("https://example.com/products/a", source), /timed out/i);
++});
++
++test("validates bounded numeric limits and caps retry waits", async () => {
++  for (const maxAttempts of [0, -1, 1.5, 4, Infinity, NaN]) {
++    assert.throws(() => createFetcher({ fetchImpl: async () => response(), delayMs: 0, maxAttempts,
++      maxBytes: 100, sleep: async () => {} }), /maxAttempts/);
++  }
++  for (const maxBytes of [0, -1, 1.5, Infinity, NaN]) {
++    assert.throws(() => createFetcher({ fetchImpl: async () => response(), delayMs: 0, maxAttempts: 1,
++      maxBytes, sleep: async () => {} }), /maxBytes/);
++  }
++  for (const delayMs of [-1, 1.5, 60_001, Infinity, NaN]) {
++    assert.throws(() => createFetcher({ fetchImpl: async () => response(), delayMs, maxAttempts: 1,
++      maxBytes: 100, sleep: async () => {} }), /delayMs/);
++  }
++  for (const timeoutMs of [0, -1, 1.5, 60_001, Infinity, NaN]) {
++    assert.throws(() => createFetcher({ fetchImpl: async () => response(), delayMs: 0, maxAttempts: 1,
++      maxBytes: 100, timeoutMs, sleep: async () => {} }), /timeoutMs/);
++  }
++  const sleeps = [];
++  const fetcher = createFetcher({ fetchImpl: async () => response("", { status: 503 }), delayMs: 60_000,
++    maxAttempts: 3, maxBytes: 100, sleep: async (ms) => sleeps.push(ms) });
++  await assert.rejects(fetcher("https://example.com/products/a", source), /503|attempts/);
++  assert.deepEqual(sleeps, [60_000, 60_000]);
++});
++
++test("honors the configured base delay exactly between queued requests", async () => {
++  const sleeps = [];
++  const fetcher = createFetcher({ fetchImpl: async () => response(), delayMs: 60_000, maxAttempts: 1,
++    maxBytes: 100, sleep: async (ms) => sleeps.push(ms) });
++  await fetcher("https://example.com/products/a", source);
++  await fetcher("https://example.com/products/b", source);
++  assert.deepEqual(sleeps, [60_000]);
++});
++
++test("cancels retryable response bodies before another attempt", async () => {
++  let attempts = 0;
++  let cancellations = 0;
++  const fetcher = createFetcher({ fetchImpl: async () => {
++    attempts++;
++    if (attempts === 3) return response("ok");
++    return response(new ReadableStream({ cancel() { cancellations++; } }), { status: attempts === 1 ? 429 : 503 });
++  }, delayMs: 0, maxAttempts: 3, maxBytes: 100, sleep: async () => {} });
++  assert.equal(await fetcher("https://example.com/products/a", source), "ok");
++  assert.equal(cancellations, 2);
++});
++
++test("cancels the response body when the byte limit is exceeded", async () => {
++  let cancelled = false;
++  const body = new ReadableStream({
++    start(controller) { controller.enqueue(new TextEncoder().encode("123456")); },
++    cancel() { cancelled = true; }
++  });
++  const fetcher = createFetcher({ fetchImpl: async () => response(body), delayMs: 0, maxAttempts: 1,
++    maxBytes: 5, sleep: async () => {} });
++  await assert.rejects(fetcher("https://example.com/products/a", source), /response.*large/i);
++  assert.equal(cancelled, true);
++});
+diff --git a/scripts/catalog/crawler/fixtures/collection-page-1.html b/scripts/catalog/crawler/fixtures/collection-page-1.html
+new file mode 100644
+index 0000000..8f9a6d6
+--- /dev/null
++++ b/scripts/catalog/crawler/fixtures/collection-page-1.html
+@@ -0,0 +1,6 @@
++<!doctype html><html><body>
++  <a href="/products/blue-ink?variant=1">Blue ink variant</a>
++  <a href="https://example.com/products/blue-ink#details">Blue ink duplicate</a>
++  <a href="https://other.example/products/stolen">Other host</a>
++  <a rel="next" href="/collections/all?page=2">Next</a>
++</body></html>
+diff --git a/scripts/catalog/crawler/fixtures/collection-page-2.html b/scripts/catalog/crawler/fixtures/collection-page-2.html
+new file mode 100644
+index 0000000..a47d8cd
+--- /dev/null
++++ b/scripts/catalog/crawler/fixtures/collection-page-2.html
+@@ -0,0 +1,5 @@
++<!doctype html><html><body>
++  <a href="/products/amber-ink">Amber ink</a>
++  <a href="/products/blue-ink">Blue ink again</a>
++  <a rel="next" href="/collections/all">Loop to first page</a>
++</body></html>

@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { useCart, type LocalOrderDetails, type LocalOrderSnapshot } from "@/commerce/cart/cart-provider";
+import { useCart, type LocalOrderDetails } from "@/commerce/cart/cart-provider";
 import { formatPrice } from "@/lib/format";
+import { DELIVERY_DAYS, shippingFee } from "@/lib/shipping";
+import { siVisa, siMastercard } from "simple-icons";
 
 type CheckoutErrors = Partial<Record<keyof LocalOrderDetails, string>>;
 
@@ -32,10 +34,13 @@ function labelFor(field: keyof LocalOrderDetails) {
 }
 
 export function CheckoutPage() {
-  const { items, count, subtotal, currency, completeLocalOrder } = useCart();
+  const { items, count, subtotal, currency } = useCart();
+  const shipping = shippingFee(subtotal);
   const [details, setDetails] = useState<LocalOrderDetails>(initialDetails);
   const [errors, setErrors] = useState<CheckoutErrors>({});
-  const [order, setOrder] = useState<LocalOrderSnapshot | null>(null);
+  const [billingSame, setBillingSame] = useState(true);
+  const [billing, setBilling] = useState({ fullName: "", address: "", city: "", region: "", postalCode: "", country: "" });
+  const [billingError, setBillingError] = useState("");
 
   function updateDetail(field: keyof LocalOrderDetails, value: string) {
     setDetails((current) => ({ ...current, [field]: value }));
@@ -44,6 +49,12 @@ export function CheckoutPage() {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // Do not create an order or clear the bag until a payment provider is connected.
+    if (!billingSame && Object.values(billing).some((value) => !value.trim())) {
+      setBillingError("Complete all billing address fields.");
+      return;
+    }
+    setBillingError("");
     const nextErrors: CheckoutErrors = {};
     for (const field of requiredFields) {
       if (!details[field].trim()) nextErrors[field] = `${labelFor(field)} is required.`;
@@ -54,32 +65,7 @@ export function CheckoutPage() {
       return;
     }
 
-    const orderDetails = { ...details };
-    setOrder(completeLocalOrder(orderDetails));
-  }
-
-  if (order) {
-    return (
-      <main className="checkout-page checkout-confirmation" aria-labelledby="confirmation-heading">
-        <p className="checkout-kicker">Order confirmation</p>
-        <h1 id="confirmation-heading">Your order details are recorded.</h1>
-        <p className="checkout-lead">Order number <strong>{order.orderNumber}</strong></p>
-        <p>Keep this order number for your records. No payment or fulfillment status is included.</p>
-        <section className="checkout-summary" aria-label="Order summary">
-          <h2>Order summary</h2>
-          <div className="checkout-summary-lines">
-            {order.items.map(({ line, product, variant, lineTotal }) => (
-              <div key={line.localVariantId}>
-                <span>{product.title} · {variant.title} × {line.quantity}</span>
-                <strong>{formatPrice(lineTotal, order.currency)}</strong>
-              </div>
-            ))}
-          </div>
-          <div className="checkout-total"><span>Subtotal</span><strong>{formatPrice(order.subtotal, order.currency)}</strong></div>
-        </section>
-        <Link className="primary-cta checkout-return" href="/">Return to shop</Link>
-      </main>
-    );
+    // Address validation never submits payment or creates an accepted order.
   }
 
   if (!count) {
@@ -98,7 +84,7 @@ export function CheckoutPage() {
       <div className="checkout-intro">
         <p className="checkout-kicker">Checkout</p>
         <h1 id="checkout-heading">A few details for your order.</h1>
-        <p>Enter your contact and delivery details to create a browser-local order record.</p>
+        <p>Review your contact, shipping, and billing details. Online payments are not yet available.</p>
       </div>
       <div className="checkout-layout">
         <form className="checkout-form" onSubmit={submit} noValidate>
@@ -116,7 +102,7 @@ export function CheckoutPage() {
             </label>
           </fieldset>
           <fieldset>
-            <legend>Delivery</legend>
+            <legend>Delivery / Shipping address</legend>
             <label>
               Address
               <input name="address" autoComplete="street-address" value={details.address} onChange={(event) => updateDetail("address", event.target.value)} aria-invalid={Boolean(errors.address)} aria-describedby={errors.address ? "address-error" : undefined} />
@@ -135,22 +121,42 @@ export function CheckoutPage() {
               </label>
             </div>
             <label>
+              State / province / region
+              <input name="shippingRegion" autoComplete="shipping address-level1" />
+            </label>
+            <label>
               Country
               <input name="country" autoComplete="country-name" value={details.country} onChange={(event) => updateDetail("country", event.target.value)} aria-invalid={Boolean(errors.country)} aria-describedby={errors.country ? "country-error" : undefined} />
               {errors.country ? <span id="country-error" className="checkout-error">{errors.country}</span> : null}
             </label>
           </fieldset>
           <fieldset>
+            <legend>Billing address</legend>
+            <label className="checkout-choice" style={{ display: "flex", alignItems: "center", gap: 12 }}><input style={{ width: 18, height: 18, minHeight: 18, flex: "0 0 18px", padding: 0 }} type="checkbox" checked={billingSame} onChange={(event) => { setBillingSame(event.target.checked); setBillingError(""); }} /> Same as shipping address</label>
+            {!billingSame ? Object.entries(billing).map(([field, value]) => (
+              <label key={field}>
+                {({ fullName: "Full name", address: "Street address", city: "City", region: "State / province / region", postalCode: "Postal code", country: "Country" })[field as keyof typeof billing]}
+                <input name={`billing-${field}`} value={value} autoComplete={`billing ${{ fullName: "name", address: "street-address", city: "address-level2", region: "address-level1", postalCode: "postal-code", country: "country-name" }[field as keyof typeof billing]}`} onChange={(event) => setBilling((current) => ({ ...current, [field]: event.target.value }))} required aria-describedby={billingError ? "billing-error" : undefined} />
+              </label>
+            )) : null}
+            {billingError ? <p id="billing-error" className="checkout-error" role="alert">{billingError}</p> : null}
+          </fieldset>
+          <fieldset>
             <legend>Shipping method</legend>
             <label className="checkout-choice"><input name="shippingMethod" type="radio" value="Standard shipping" checked={details.shippingMethod === "Standard shipping"} onChange={(event) => updateDetail("shippingMethod", event.target.value)} /> Standard shipping</label>
-            <p className="checkout-note">A shipping method is recorded with your order details. No delivery timing or cost is promised.</p>
+            <p className="checkout-note">Estimated delivery: {DELIVERY_DAYS} calendar days from order confirmation, including processing. Standard shipping is $5.00 USD; free on merchandise subtotals of $70.00 USD or more. See our <Link href="/policies/shipping">Shipping Policy</Link>.</p>
           </fieldset>
           <fieldset>
             <legend>Payment</legend>
-            <label className="checkout-choice"><input name="paymentMethod" type="radio" checked readOnly /> No payment details collected</label>
-            <p className="checkout-note">This checkout does not collect card details or submit a payment.</p>
+            <label className="checkout-choice"><input name="paymentMethod" type="radio" disabled /> Credit or debit card — not yet available</label>
+            <div style={{ display: "flex", gap: 16 }} aria-label="Card brands — activation pending">
+              {[siVisa, siMastercard].map((icon) => <svg key={icon.title} role="img" aria-label={`${icon.title} — activation pending`} width="48" height="32" viewBox="0 0 24 24" fill="currentColor"><path d={icon.path} /></svg>)}
+            </div>
+            <p className="checkout-note">Card payments will be available after payment setup is complete. No real payment is collected or submitted. Your bag will be kept until you are ready to return.</p>
           </fieldset>
-          <button className="primary-cta checkout-submit" type="submit">Complete order</button>
+          <p className="checkout-note"><Link href="/policies/terms">Terms and conditions</Link> · <Link href="/policies/privacy">Privacy policy</Link> · <Link href="/policies/returns">Returns and refunds</Link> · <Link href="/policies/shipping">Shipping policy</Link></p>
+          <button className="primary-cta checkout-submit" type="submit" disabled>Card payments coming soon</button>
+          <a href="mailto:support@cobrfortex.com">Contact support@cobrfortex.com</a>
         </form>
         <aside className="checkout-summary" aria-label="Order summary">
           <h2>Order summary</h2>
@@ -163,6 +169,9 @@ export function CheckoutPage() {
             ))}
           </div>
           <div className="checkout-total"><span>Subtotal</span><strong>{formatPrice(subtotal, currency ?? "USD")}</strong></div>
+          <div className="checkout-total"><span>Shipping</span><strong>{shipping === 0 ? "Free" : formatPrice(shipping, "USD")}</strong></div>
+          <div className="checkout-total"><span>Total before tax</span><strong>{formatPrice(subtotal + shipping, "USD")}</strong></div>
+          <p className="checkout-note">Any applicable tax will be shown before payment when checkout is enabled.</p>
         </aside>
       </div>
     </main>

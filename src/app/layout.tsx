@@ -18,12 +18,12 @@ const sans = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "SLOW PAPER | Stationery for letters, journals and everyday notes",
+  title: "COBR FORTEX | Stationery for letters, journals and everyday notes",
   description:
     "Premium stationery, pen-pal kits, journals, planners, pens, seals, and paper goods for slow correspondence.",
-  metadataBase: new URL("https://slow-paper.example"),
+  metadataBase: new URL("https://cobr-fortex.example"),
   openGraph: {
-    title: "SLOW PAPER",
+    title: "COBR FORTEX",
     description: "Stationery for letters, journals and everyday notes.",
     images: [
       {

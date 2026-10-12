@@ -1,0 +1,1052 @@
+# Review package: f04aca06dd064360bdf94bdf96f38eaa5db704ec..255677c363346fe18c20537da17e8c283faabf51
+
+## Commits
+255677c fix: reject unsafe product source bytes
+c940164 fix: harden Shopify retail source evidence
+c4c1f97 fix: adapt crawler to current Shopify source shapes
+
+## Files changed
+ data/catalog/crawler-sources.json                  |  14 +-
+ scripts/catalog/crawler/cli.mjs                    |  76 +++++-
+ scripts/catalog/crawler/cli.test.mjs               | 287 ++++++++++++++++++++-
+ scripts/catalog/crawler/discover.mjs               |  18 +-
+ scripts/catalog/crawler/discover.test.mjs          |  60 +++++
+ scripts/catalog/crawler/fetcher.mjs                |  23 +-
+ .../crawler/fixtures/ferris-numbered-page-1.html   |   9 +
+ .../crawler/fixtures/ferris-numbered-page-2.html   |   6 +
+ scripts/catalog/crawler/shopify-product-url.mjs    |  13 +
+ scripts/catalog/crawler/source-registry.test.mjs   |  14 +-
+ 10 files changed, 484 insertions(+), 36 deletions(-)
+
+## Diff
+diff --git a/data/catalog/crawler-sources.json b/data/catalog/crawler-sources.json
+index c4613fe..e06077a 100644
+--- a/data/catalog/crawler-sources.json
++++ b/data/catalog/crawler-sources.json
+@@ -4,46 +4,46 @@
+       "id": "ferris-wheel-press",
+       "host": "ferriswheelpress.com",
+       "sourceType": "retail",
+       "adapter": "ferris-wheel-press",
+       "robots": "/robots.txt",
+       "collection": "/collections/all",
+       "productPrefix": "/products/",
+       "delay": 750,
+       "concurrency": 1,
+       "genericFallback": true,
+-      "discoveryVersion": 2,
++      "discoveryVersion": 3,
+       "completionPolicy": "complete-catalog",
+       "pagination": {
+-        "mode": "shopify-cursor",
+-        "queryKeys": ["page", "phcursor"],
+-        "maxPages": 14,
+-        "requireCursorAfterPageOne": true
++        "mode": "page",
++        "queryKeys": ["page"],
++        "maxPages": 17,
++        "requireCursorAfterPageOne": false
+       },
+       "media": [
+         { "host": "cdn.shopify.com", "pathPrefix": "/s/files/" },
+         { "host": "ferriswheelpress.com", "pathPrefix": "/cdn/shop/files/" },
+         { "host": "ferriswheelpress.com", "pathPrefix": "/cdn/shop/products/" }
+       ]
+     },
+     {
+       "id": "atlas-stationers",
+       "host": "www.atlasstationers.com",
+       "sourceType": "retail",
+       "adapter": "shopify-retailer",
+       "robots": "/robots.txt",
+       "collection": "/collections/all",
+       "productPrefix": "/products/",
+       "delay": 1000,
+       "concurrency": 1,
+       "genericFallback": true,
+-      "discoveryVersion": 1,
++      "discoveryVersion": 2,
+       "completionPolicy": "target-bounded",
+       "pagination": {
+         "mode": "page",
+         "queryKeys": ["page"],
+         "maxPages": 276,
+         "requireCursorAfterPageOne": false
+       },
+       "media": [
+         { "host": "cdn.shopify.com", "pathPrefix": "/s/files/" },
+         { "host": "www.atlasstationers.com", "pathPrefix": "/cdn/shop/files/" },
+@@ -54,21 +54,21 @@
+       "id": "truphae",
+       "host": "www.truphaeinc.com",
+       "sourceType": "retail",
+       "adapter": "shopify-retailer",
+       "robots": "/robots.txt",
+       "collection": "/collections/all",
+       "productPrefix": "/products/",
+       "delay": 1000,
+       "concurrency": 1,
+       "genericFallback": true,
+-      "discoveryVersion": 1,
++      "discoveryVersion": 2,
+       "completionPolicy": "target-bounded",
+       "pagination": {
+         "mode": "page",
+         "queryKeys": ["page"],
+         "maxPages": 108,
+         "requireCursorAfterPageOne": false
+       },
+       "media": [
+         { "host": "cdn.shopify.com", "pathPrefix": "/s/files/" },
+         { "host": "www.truphaeinc.com", "pathPrefix": "/cdn/shop/files/" },
+diff --git a/scripts/catalog/crawler/cli.mjs b/scripts/catalog/crawler/cli.mjs
+index 5af5bab..4ed2755 100644
+--- a/scripts/catalog/crawler/cli.mjs
++++ b/scripts/catalog/crawler/cli.mjs
+@@ -11,26 +11,80 @@ import { parseShopifyRetailProduct } from "./adapters/shopify-retailer.mjs";
+ import { downloadCandidateImage } from "./media.mjs";
+ import { assertSafeCandidateIdentity, readCurrentCandidate, writeCandidateRevision, canonicalJson } from "./candidate-store.mjs";
+ import { buildReviewManifest } from "./review.mjs";
+ import { buildDuplicateGroups } from "./duplicate-groups.mjs";
+ import { importApprovedCandidates } from "./import-local.mjs";
+ import { validateCatalog } from "../validate-catalog.mjs";
+ import { validateImageManifest } from "../validate-images.mjs";
+ import { buildStorefrontProducts, renderStorefrontModule } from "../generate-storefront.mjs";
+ import { checkpointPathFor, loadCrawlerCheckpoint, saveCrawlerCheckpoint } from "./checkpoint.mjs";
+ import { assertPlainData } from "./plain-data.mjs";
++import { decodeSafeProductHandle } from "./shopify-product-url.mjs";
+ 
+ const SOURCE_NAMES = new Set(["ferris-wheel-press", "atlas-stationers", "truphae"]);
+ const ADAPTERS = new Map([
+   ["ferris-wheel-press", parseFerrisWheelPressProduct],
+   ["shopify-retailer", parseShopifyRetailProduct]
+ ]);
++const MAX_SHOPIFY_PRODUCT_JSON_BYTES = 1024 * 1024;
++
++function canonicalPositiveId(value) {
++  if (typeof value === "number") return Number.isSafeInteger(value) && value > 0 ? String(value) : null;
++  return typeof value === "string" && /^[1-9]\d*$/.test(value) ? value : null;
++}
++
++function shopifyProductPageBinding(pageUrl) {
++  const requested = new URL(pageUrl);
++  const prefix = "/products/";
++  const encodedHandle = requested.pathname.startsWith(prefix) ? requested.pathname.slice(prefix.length) : "";
++  if (!encodedHandle || encodedHandle.includes("/") || requested.search || requested.hash || requested.username || requested.password) {
++    throw new Error("Shopify product page URL is not canonical");
++  }
++  const handle = decodeSafeProductHandle(encodedHandle);
++  if (handle === null) throw new Error("Shopify product page handle is malformed");
++  return { requested, handle };
++}
++
++export function shopifyProductEndpointHtml({ text, pageUrl, contentType }) {
++  if (typeof contentType !== "string" ||
++      !/^application\/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?\s*$/i.test(contentType)) {
++    throw new Error("Shopify product endpoint Content-Type must be application/json");
++  }
++  if (typeof text !== "string" || Buffer.byteLength(text, "utf8") > MAX_SHOPIFY_PRODUCT_JSON_BYTES) {
++    throw new Error("Shopify product JSON is missing or too large");
++  }
++  let product;
++  try { product = JSON.parse(text); }
++  catch { throw new Error("Shopify product endpoint returned malformed JSON"); }
++  assertPlainData(product, "Shopify product endpoint");
++  canonicalJson(product);
++  if (!product || typeof product !== "object" || Array.isArray(product)) {
++    throw new Error("Shopify product endpoint must return a product record");
++  }
++  const { requested, handle } = shopifyProductPageBinding(pageUrl);
++  let declared;
++  try { declared = new URL(product.url, requested); }
++  catch { throw new Error("Shopify product endpoint URL is malformed"); }
++  const productId = canonicalPositiveId(product.id);
++  if (product.handle !== handle || declared.origin !== requested.origin || declared.pathname !== requested.pathname ||
++      declared.search || declared.hash || declared.username || declared.password || productId === null) {
++    throw new Error("Shopify product endpoint identity does not match the product page");
++  }
++  for (const variant of Array.isArray(product.variants) ? product.variants : []) {
++    if (variant && typeof variant === "object" && !Array.isArray(variant) &&
++        Object.prototype.hasOwnProperty.call(variant, "product_id") && canonicalPositiveId(variant.product_id) !== productId) {
++      throw new Error("Shopify variant ownership identity does not match the parent product");
++    }
++  }
++  const json = JSON.stringify({ product }).replaceAll("<", "\\u003c");
++  return `<script type="application/json">${json}</script>`;
++}
+ 
+ export function parseAdapterProduct({ adapter, html, pageUrl, retrievedAt }) {
+   const parser = ADAPTERS.get(adapter);
+   if (!parser) throw new Error(`unknown source adapter: ${adapter}`);
+   return parser({ html, pageUrl, retrievedAt });
+ }
+ 
+ function clean(message) {
+   return String(message).replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim();
+ }
+@@ -303,40 +357,50 @@ async function defaultCrawl({ source: sourceName }, root = ROOT, runtime = {}) {
+     userAgent: USER_AGENT, onRequest: (event) => requests.push(event) });
+   const robotsText = await fetchPage(`https://${source.host}${source.robots}`, source);
+   if (!isRobotsAllowed(robotsText, USER_AGENT, source.collection)) throw new Error("robots denied collection path");
+   const candidateRoot = path.join(root, "data/catalog/candidates");
+   const remainingTarget = source.completionPolicy === "target-bounded"
+     ? Math.max(0, 200 - await verifiedCandidateCount(candidateRoot))
+     : undefined;
+   const productLimit = remainingTarget === undefined
+     ? undefined
+     : resumedProductCount(loaded.discovery, source) + remainingTarget;
+-  const discoverySource = source.pagination?.mode === "page"
+-    ? { ...source, pagination: { ...source.pagination, mode: "shopify-cursor" } }
+-    : source;
+-  const discovery = await discoverProductUrls({ source: discoverySource, robotsText, userAgent: USER_AGENT,
++  const discover = runtime.discoverProductUrls ?? discoverProductUrls;
++  const discovery = await discover({ source, robotsText, userAgent: USER_AGENT,
+     fetchPage: (url) => fetchPage(url, source), checkpoint: loaded.discovery, productLimit });
+   const persist = (crawl) => saveCrawlerCheckpoint({ path: checkpointPath,
+     value: crawlerCheckpointValue({ passthrough: loaded.passthrough, discovery: discovery.checkpoint,
+       discoveryVersion, crawl, requests }) });
+   if (!discovery.productUrls.length) {
+     await persist(loaded.crawl);
+     throw new Error("collection structure yielded no product links");
+   }
+   return orchestrateCrawl({ sourceName, deps: {
+     mediaPolicy: source.media,
+     loadCheckpoint: async () => loaded.crawl,
+     saveCheckpoint: persist,
+     discover: async () => discovery.productUrls,
+-    fetchProduct: async (url) => { const pathname = new URL(url).pathname;
++    fetchProduct: async (url) => { const productUrl = new URL(url); const pathname = productUrl.pathname;
+       if (!isRobotsAllowed(robotsText, USER_AGENT, pathname)) throw new Error(`robots denied product path: ${pathname}`);
+-      return fetchPage(url, source); },
++      let endpointUrl = null;
++      if (source.adapter === "shopify-retailer") {
++        endpointUrl = shopifyProductPageBinding(url).requested;
++        endpointUrl.pathname = `${endpointUrl.pathname}.js`;
++      }
++      const html = await fetchPage(url, source);
++      if (source.adapter !== "shopify-retailer") return html;
++      const endpointPath = `${endpointUrl.pathname}${endpointUrl.search}`;
++      if (!isRobotsAllowed(robotsText, USER_AGENT, endpointPath)) {
++        throw new Error(`robots denied product JSON path: ${endpointPath}`);
++      }
++      const { text, contentType } = await fetchPage.withMetadata(endpointUrl.href, source);
++      return shopifyProductEndpointHtml({ text, pageUrl: url, contentType }); },
+     parseProduct: (html, url) => { const parsed = parseAdapterProduct({ adapter: source.adapter, html, pageUrl: url,
+       retrievedAt: new Date().toISOString() });
+       if (!parsed.product.title || !parsed.supplier.productId) throw new Error("unexpected product structure");
+       return { ...parsed, id: String(parsed.supplier.productId), images: parsed.product.images }; },
+     downloadMedia: async (image, id, binding) => {
+       await new Promise((resolve) => setTimeout(resolve, source.delay));
+       const sourceUrl = typeof image === "string" ? image : image.url;
+       const revisionRoot = path.join(candidateRoot, sourceName, String(id), "revisions");
+       await mkdir(revisionRoot, { recursive: true });
+       const downloaded = await downloadCandidateImage({
+diff --git a/scripts/catalog/crawler/cli.test.mjs b/scripts/catalog/crawler/cli.test.mjs
+index 58a709d..4a9874f 100644
+--- a/scripts/catalog/crawler/cli.test.mjs
++++ b/scripts/catalog/crawler/cli.test.mjs
+@@ -239,72 +239,297 @@ test("default Truphae wiring stays target-bounded and source-scoped offline", as
+   await saveCrawlerCheckpoint({ path: atlasCheckpointPath, value: {
+     discovery: { version: 1, visitedPages: [], productUrls: [] },
+     crawl: { completed: [], failures: [], mediaRequests: [] }, requests: [{ source: "atlas-sentinel" }],
+   } });
+   const atlasCheckpointBytes = await readFile(atlasCheckpointPath);
+   const fixture = await readFile(new URL("./fixtures/truphae-product.html", import.meta.url), "utf8");
+   const match = fixture.match(/<script type="application\/json">\s*([\s\S]*?)\s*<\/script>/);
+   assert.ok(match, "Truphae fixture has product JSON");
+   const value = JSON.parse(match[1]);
+   value.product.images = [];
++  value.product.handle = "test-fountain-pen";
+   const noise = '<aside>Rated 4.9 by 812 reviewers. Free shipping in two days.</aside>';
+-  const productHtml = `<html><body>${noise}<script type="application/json">${JSON.stringify(value)}</script></body></html>`;
++  const productHtml = `<html><body>${noise}<script type="application/ld+json">${JSON.stringify({
++    '@type': 'Product', name: value.product.title, url: value.product.url,
++    offers: value.product.variants.map((variant) => ({ '@type': 'Offer',
++      url: `${value.product.url}?variant=${variant.id}`, sku: variant.sku, price: '32.00', priceCurrency: 'USD' })),
++  })}</script></body></html>`;
+   const requested = [];
++  let endpointMode = "wrong-handle";
+   const fetchImpl = async (url) => {
+     requested.push(url);
+     if (url === "https://www.truphaeinc.com/robots.txt") {
+-      return new Response("User-agent: *\nAllow: /", { status: 200 });
++      return new Response(endpointMode === "robots-denied"
++        ? "User-agent: *\nAllow: /products/\nDisallow: /products/test-fountain-pen.js"
++        : "User-agent: *\nAllow: /", { status: 200 });
+     }
+     if (url === "https://www.truphaeinc.com/collections/all") {
+       return new Response([
+         '<a href="/products/test-fountain-pen">Test Fountain Pen</a>',
+         '<a href="/collections/all?page=2">2</a>',
+       ].join("\n"), { status: 200 });
+     }
++    if (url === "https://www.truphaeinc.com/collections/all?page=2") {
++      return new Response("<p>No additional offline products</p>", { status: 200 });
++    }
+     if (url === "https://www.truphaeinc.com/products/test-fountain-pen") {
+       return new Response(productHtml, { status: 200 });
+     }
++    if (url === "https://www.truphaeinc.com/products/test-fountain-pen.js") {
++      if (endpointMode === "non-json") return new Response("not json", { status: 200,
++        headers: { "content-type": "application/json" } });
++      if (endpointMode === "redirect") return new Response(null, { status: 302,
++        headers: { location: "https://evil.example/products/stolen.js" } });
++      if (endpointMode === "request-failure") return new Response("unavailable", { status: 503 });
++      const endpointProduct = endpointMode === "wrong-handle"
++        ? { ...value.product, handle: "wrong-product" } : value.product;
++      return new Response(JSON.stringify(endpointProduct), { status: 200,
++        headers: { "content-type": "application/json" } });
++    }
+     assert.fail(`unexpected offline request: ${url}`);
+   };
++  const rejected = await runCli(["crawl", "--source", "truphae"],
++    createDefaultDependencies(root, { fetchImpl, sleep: async () => {} }));
++  assert.equal(rejected.exitCode, 0, rejected.summary);
++  assert.match(rejected.summary, /source=truphae discovered=1 written=0/);
++  const firstAttemptEnd = requested.length;
++  let truphaeCheckpoint = await loadCrawlerCheckpoint({ path: checkpointPathFor(root, "truphae"),
++    source: { id: "truphae", discoveryVersion: 1 },
++    backupRoot: path.join(root, "data/catalog/crawler-checkpoints/backups") });
++  assert.match(truphaeCheckpoint.crawl.failures[0].error, /identity.*match/i);
++
++  for (const [mode, expected] of [
++    ["non-json", /malformed json/i],
++    ["redirect", /host.*allowlisted|redirect/i],
++    ["request-failure", /http 503|attempt/i],
++    ["robots-denied", /robots denied.*json/i],
++  ]) {
++    endpointMode = mode;
++    const failed = await runCli(["crawl", "--source", "truphae"],
++      createDefaultDependencies(root, { fetchImpl, sleep: async () => {} }));
++    assert.equal(failed.exitCode, 0, `${mode}: ${failed.summary}`);
++    assert.match(failed.summary, /source=truphae discovered=1 written=0/);
++    truphaeCheckpoint = await loadCrawlerCheckpoint({ path: checkpointPathFor(root, "truphae"),
++      source: { id: "truphae", discoveryVersion: 1 },
++      backupRoot: path.join(root, "data/catalog/crawler-checkpoints/backups") });
++    assert.match(truphaeCheckpoint.crawl.failures[0].error, expected, mode);
++  }
++
++  endpointMode = "valid";
++  const retryStart = requested.length;
+   const result = await runCli(["crawl", "--source", "truphae"],
+     createDefaultDependencies(root, { fetchImpl, sleep: async () => {} }));
+   assert.equal(result.exitCode, 0, result.summary);
+   assert.match(result.summary, /source=truphae discovered=1 written=1/);
+-  assert.deepEqual(requested, [
++  assert.deepEqual(requested.slice(0, firstAttemptEnd), [
+     "https://www.truphaeinc.com/robots.txt",
+     "https://www.truphaeinc.com/collections/all",
+     "https://www.truphaeinc.com/products/test-fountain-pen",
++    "https://www.truphaeinc.com/products/test-fountain-pen.js",
++  ]);
++  assert.deepEqual(requested.slice(retryStart), [
++    "https://www.truphaeinc.com/robots.txt",
++    "https://www.truphaeinc.com/products/test-fountain-pen",
++    "https://www.truphaeinc.com/products/test-fountain-pen.js",
+   ]);
+   const truphae = await readCurrentCandidate("truphae", "930001", candidateRoot);
+   assert.equal(truphae.candidate.sourceAdapter, "shopify-retailer");
+   assert.equal(truphae.candidate.product.sourceProductUrl,
+     "https://www.truphaeinc.com/products/test-fountain-pen");
+   assert.equal(JSON.stringify(truphae.candidate).includes("Rated 4.9"), false);
+   assert.equal(JSON.stringify(truphae.candidate).includes("Free shipping"), false);
+   assert.equal((await readCurrentCandidate("atlas-stationers", "930001", candidateRoot)).revision,
+     atlasBefore.revision);
+   assert.deepEqual(await readFile(atlasCheckpointPath), atlasCheckpointBytes);
+   const truphaeCheckpointPath = checkpointPathFor(root, "truphae");
+   assert.equal(truphaeCheckpointPath, path.join(root, "data/catalog/crawler-checkpoints/truphae.json"));
+-  const truphaeCheckpoint = await loadCrawlerCheckpoint({ path: truphaeCheckpointPath,
++  truphaeCheckpoint = await loadCrawlerCheckpoint({ path: truphaeCheckpointPath,
+     source: { id: "truphae", discoveryVersion: 1 },
+     backupRoot: path.join(root, "data/catalog/crawler-checkpoints/backups") });
+   assert.deepEqual(truphaeCheckpoint.discovery.productUrls,
+     ["https://www.truphaeinc.com/products/test-fountain-pen"]);
+-  assert.equal(truphaeCheckpoint.discovery.nextPage,
+-    "https://www.truphaeinc.com/collections/all?page=2");
++  assert.equal(truphaeCheckpoint.discovery.nextPage, undefined);
+   assert.deepEqual(truphaeCheckpoint.crawl.completed,
+     ["https://www.truphaeinc.com/products/test-fountain-pen"]);
++  assert.deepEqual(truphaeCheckpoint.crawl.failures, []);
++  assert.equal(truphaeCheckpoint.requests.filter(({ path: requestPath }) =>
++    requestPath === "/products/test-fountain-pen").length, 6);
++  assert.equal(truphaeCheckpoint.requests.filter(({ path: requestPath }) =>
++    requestPath === "/products/test-fountain-pen.js").length, 6);
++
++  const resumeStart = requested.length;
++  const resumed = await runCli(["crawl", "--source", "truphae"],
++    createDefaultDependencies(root, { fetchImpl, sleep: async () => {} }));
++  assert.equal(resumed.exitCode, 0, resumed.summary);
++  assert.match(resumed.summary, /source=truphae discovered=1 written=0/);
++  assert.deepEqual(requested.slice(resumeStart), ["https://www.truphaeinc.com/robots.txt"]);
+   const manifest = JSON.parse(await readFile(path.join(root, "data/catalog/review-manifest.json"), "utf8"));
+   assert.equal(manifest.records.some(({ source, id }) => source === "truphae" && id === "930001"), true);
+ });
+ 
++test("default retail endpoint rejects a non-JSON content type and records the product failure", async (t) => {
++  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-retail-content-type-"));
++  t.after(() => rm(root, { recursive: true, force: true }));
++  await mkdir(path.join(root, "data/catalog"), { recursive: true });
++  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [truphaeSource] }));
++  const fixture = await readFile(new URL("./fixtures/truphae-product.html", import.meta.url), "utf8");
++  const product = JSON.parse(fixture.match(/<script type="application\/json">\s*([\s\S]*?)\s*<\/script>/)[1]).product;
++  product.handle = "test-fountain-pen";
++  product.images = [];
++  const requested = [];
++  const fetchImpl = async (url) => {
++    requested.push(url);
++    if (url.endsWith("/robots.txt")) return new Response("User-agent: *\nAllow: /", { status: 200 });
++    if (url.endsWith("/collections/all")) return new Response('<a href="/products/test-fountain-pen">Test</a>', { status: 200 });
++    if (url.endsWith("/products/test-fountain-pen")) return new Response("<html>canonical page</html>", { status: 200 });
++    if (url.endsWith("/products/test-fountain-pen.js")) return new Response(JSON.stringify(product), { status: 200,
++      headers: { "content-type": "text/html; charset=utf-8" } });
++    assert.fail(`unexpected request: ${url}`);
++  };
++  const result = await runCli(["crawl", "--source", "truphae"],
++    createDefaultDependencies(root, { fetchImpl, sleep: async () => {} }));
++  assert.equal(result.exitCode, 0, result.summary);
++  assert.match(result.summary, /written=0/);
++  const checkpoint = await loadCrawlerCheckpoint({ path: checkpointPathFor(root, "truphae"),
++    source: { id: "truphae", discoveryVersion: 1 },
++    backupRoot: path.join(root, "data/catalog/crawler-checkpoints/backups") });
++  assert.match(checkpoint.crawl.failures[0].error, /content.?type.*json/i);
++  assert.deepEqual(requested, [
++    "https://www.truphaeinc.com/robots.txt",
++    "https://www.truphaeinc.com/collections/all",
++    "https://www.truphaeinc.com/products/test-fountain-pen",
++    "https://www.truphaeinc.com/products/test-fountain-pen.js",
++  ]);
++});
++
++test("default retail endpoint rejects malformed UTF-8 JSON bytes before candidate write", async (t) => {
++  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-retail-invalid-utf8-"));
++  t.after(() => rm(root, { recursive: true, force: true }));
++  await mkdir(path.join(root, "data/catalog"), { recursive: true });
++  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [truphaeSource] }));
++  const fixture = await readFile(new URL("./fixtures/truphae-product.html", import.meta.url), "utf8");
++  const product = JSON.parse(fixture.match(/<script type="application\/json">\s*([\s\S]*?)\s*<\/script>/)[1]).product;
++  product.handle = "test-fountain-pen";
++  product.title = "INVALID_UTF8_SENTINEL";
++  product.images = [];
++  const json = JSON.stringify(product);
++  const [prefix, suffix] = json.split("INVALID_UTF8_SENTINEL");
++  const before = new TextEncoder().encode(prefix);
++  const after = new TextEncoder().encode(suffix);
++  const malformed = new Uint8Array(before.length + 2 + after.length);
++  malformed.set(before);
++  malformed.set([0xc3, 0x28], before.length);
++  malformed.set(after, before.length + 2);
++  const requested = [];
++  const fetchImpl = async (url) => {
++    requested.push(url);
++    if (url.endsWith("/robots.txt")) return new Response("User-agent: *\nAllow: /", { status: 200 });
++    if (url.endsWith("/collections/all")) return new Response('<a href="/products/test-fountain-pen">Test</a>', { status: 200 });
++    if (url.endsWith("/products/test-fountain-pen")) return new Response("<html>canonical page</html>", { status: 200 });
++    if (url.endsWith("/products/test-fountain-pen.js")) return new Response(malformed, { status: 200,
++      headers: { "content-type": "application/json; charset=utf-8" } });
++    assert.fail(`unexpected request: ${url}`);
++  };
++  const result = await runCli(["crawl", "--source", "truphae"],
++    createDefaultDependencies(root, { fetchImpl, sleep: async () => {} }));
++  assert.equal(result.exitCode, 0, result.summary);
++  assert.match(result.summary, /written=0/);
++  const checkpoint = await loadCrawlerCheckpoint({ path: checkpointPathFor(root, "truphae"),
++    source: { id: "truphae", discoveryVersion: 1 },
++    backupRoot: path.join(root, "data/catalog/crawler-checkpoints/backups") });
++  assert.match(checkpoint.crawl.failures[0].error, /utf-8/i);
++  await assert.rejects(readCurrentCandidate("truphae", String(product.id),
++    path.join(root, "data/catalog/candidates")), /no candidate revisions/i);
++  assert.deepEqual(requested, [
++    "https://www.truphaeinc.com/robots.txt",
++    "https://www.truphaeinc.com/collections/all",
++    "https://www.truphaeinc.com/products/test-fountain-pen",
++    "https://www.truphaeinc.com/products/test-fountain-pen.js",
++  ]);
++});
++
++test("default discovery passes the reviewed registry pagination mode unchanged", async (t) => {
++  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-pagination-mode-"));
++  t.after(() => rm(root, { recursive: true, force: true }));
++  await mkdir(path.join(root, "data/catalog"), { recursive: true });
++  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [atlasSource] }));
++  let observedMode = null;
++  const result = await runCli(["crawl", "--source", "atlas-stationers"], createDefaultDependencies(root, {
++    fetchImpl: async (url) => url.endsWith("/robots.txt")
++      ? new Response("User-agent: *\nAllow: /", { status: 200 })
++      : new Response("<p>No products</p>", { status: 200 }),
++    sleep: async () => {},
++    discoverProductUrls: async (options) => {
++      observedMode = options.source.pagination.mode;
++      return { productUrls: [], checkpoint: { visitedPages: [], productUrls: [] } };
++    },
++  }));
++  assert.equal(result.exitCode, 1);
++  assert.match(result.summary, /no product links/i);
++  assert.equal(observedMode, "page");
++});
++
++test("default retail crawl rejects an encoded product separator before product or JSON contact", async (t) => {
++  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-retail-encoded-handle-"));
++  t.after(() => rm(root, { recursive: true, force: true }));
++  await mkdir(path.join(root, "data/catalog"), { recursive: true });
++  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [truphaeSource] }));
++  const requested = [];
++  const fetchImpl = async (url) => {
++    requested.push(url);
++    if (url.endsWith("/robots.txt")) return new Response("User-agent: *\nAllow: /", { status: 200 });
++    if (url.endsWith("/collections/all")) return new Response('<a href="/products/bad%252Fhandle">Bad</a>', { status: 200 });
++    assert.fail(`encoded handle must fail before product contact: ${url}`);
++  };
++  const result = await runCli(["crawl", "--source", "truphae"],
++    createDefaultDependencies(root, { fetchImpl, sleep: async () => {} }));
++  assert.equal(result.exitCode, 1, result.summary);
++  assert.match(result.summary, /no product links/i);
++  assert.deepEqual(requested, [
++    "https://www.truphaeinc.com/robots.txt",
++    "https://www.truphaeinc.com/collections/all",
++  ]);
++});
++
++test("every default source rejects unsafe direct product handles before product contact", async (t) => {
++  for (const source of [ferrisSource, atlasSource, truphaeSource]) {
++    const root = await mkdtemp(path.join(os.tmpdir(), `crawler-direct-handle-${source.id}-`));
++    t.after(() => rm(root, { recursive: true, force: true }));
++    await mkdir(path.join(root, "data/catalog"), { recursive: true });
++    await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [source] }));
++    const requested = [];
++    const fetchImpl = async (url) => {
++      requested.push(url);
++      if (url.endsWith("/robots.txt")) return new Response("User-agent: *\nAllow: /", { status: 200 });
++      if (url.endsWith("/collections/all")) return new Response([
++        '<a href="/products/single%2Fslash">single slash</a>',
++        '<a href="/products/double%252Fslash">double slash</a>',
++        '<a href="/products/single%5Cbackslash">single backslash</a>',
++        '<a href="/products/double%255Cbackslash">double backslash</a>',
++        '<a href="/products/mixed%25255Cseparator">mixed separator</a>',
++        '<a href="/products/encoded%2520space">unsafe whitespace</a>',
++        '<a href="/products/c1%C2%85control">C1 control</a>',
++        '<a href="/products/zero%E2%80%8Bwidth">formatting character</a>',
++      ].join(""), { status: 200 });
++      assert.fail(`unsafe direct handle must fail before product contact: ${url}`);
++    };
++    const result = await runCli(["crawl", "--source", source.id],
++      createDefaultDependencies(root, { fetchImpl, sleep: async () => {} }));
++    assert.equal(result.exitCode, 1, `${source.id}: ${result.summary}`);
++    assert.match(result.summary, /no product links/i);
++    assert.deepEqual(requested, [
++      `https://${source.host}/robots.txt`,
++      `https://${source.host}/collections/all`,
++    ], source.id);
++  }
++});
++
+ test("target-bounded Atlas fetches one complete page even when 205 candidates are already verified", async (t) => {
+   const products = ["page-one-a", "page-one-b"];
+   const { result, requested, checkpoint } = await runBoundedAtlasCrawl(t, { verifiedCount: 205, products });
+   assert.equal(result.exitCode, 0, result.summary);
+   assert.match(result.summary, /discovered=2/);
+   assert.deepEqual(requested, [
+     "https://www.atlasstationers.com/robots.txt",
+     "https://www.atlasstationers.com/collections/all",
+   ]);
+   assert.deepEqual(checkpoint.discovery.productUrls, products.map((id) => `https://www.atlasstationers.com/products/${id}`));
+@@ -630,20 +855,70 @@ test("candidate builder rejects a missing or non-string supplier brand", () => {
+ 
+ test("CLI adapter lookup selects the source-neutral Shopify parser", async () => {
+   const parsed = cliModule.parseAdapterProduct({ adapter: "shopify-retailer",
+     html: await readFile(new URL("./fixtures/truphae-product.html", import.meta.url), "utf8"),
+     pageUrl: "https://www.truphaeinc.com/products/test-fountain-pen", retrievedAt: "2026-07-14T04:00:00.000Z" });
+   assert.equal(parsed.supplier.name, "LAMY");
+   assert.throws(() => cliModule.parseAdapterProduct({ adapter: "unknown", html: "", pageUrl: "https://example.test/products/x",
+     retrievedAt: "2026-07-14T04:00:00.000Z" }), /unknown.*adapter/i);
+ });
+ 
++test("Shopify product endpoint evidence is bounded and exactly bound to the requested product", async () => {
++  const fixture = await readFile(new URL("./fixtures/truphae-product.html", import.meta.url), "utf8");
++  const product = JSON.parse(fixture.match(/<script type="application\/json">\s*([\s\S]*?)\s*<\/script>/)[1]).product;
++  product.handle = "test-fountain-pen";
++  const pageUrl = "https://www.truphaeinc.com/products/test-fountain-pen";
++  const contentType = "application/json; charset=utf-8";
++  const html = cliModule.shopifyProductEndpointHtml({ text: JSON.stringify(product), pageUrl, contentType });
++  const parsed = cliModule.parseAdapterProduct({ adapter: "shopify-retailer", html, pageUrl,
++    retrievedAt: "2026-07-14T04:00:00.000Z" });
++  assert.equal(parsed.supplier.productId, 930001);
++  assert.equal(parsed.supplier.name, "LAMY");
++  assert.equal(parsed.product.variants.length, 1);
++  const matchingOwnership = structuredClone(product);
++  matchingOwnership.variants = matchingOwnership.variants.map((variant) => ({ ...variant, product_id: product.id }));
++  assert.doesNotThrow(() => cliModule.shopifyProductEndpointHtml({
++    text: JSON.stringify(matchingOwnership), pageUrl, contentType }));
++
++  for (const [name, text, requested = pageUrl] of [
++    ["malformed JSON", "{"],
++    ["non-record JSON", "[]"],
++    ["non-positive identity", JSON.stringify({ ...product, id: 0 })],
++    ["wrong handle", JSON.stringify({ ...product, handle: "other" })],
++    ["wrong page URL", JSON.stringify({ ...product, url: "/products/other" })],
++    ["prototype key", `{"__proto__":{},"id":930001,"handle":"test-fountain-pen","url":"${pageUrl}"}`],
++    ["oversized JSON", JSON.stringify({ ...product, description: "x".repeat(1024 * 1024) })],
++    ["noncanonical requested URL", JSON.stringify(product), `${pageUrl}?variant=940001`],
++    ["contradictory variant ownership", JSON.stringify({ ...product,
++      variants: product.variants.map((variant) => ({ ...variant, product_id: 999 })) })],
++    ["malformed variant ownership", JSON.stringify({ ...product,
++      variants: product.variants.map((variant) => ({ ...variant, product_id: "not-an-id" })) })],
++    ["single encoded slash", JSON.stringify({ ...product, handle: "bad/handle",
++      url: "/products/bad%2Fhandle" }), "https://www.truphaeinc.com/products/bad%2Fhandle"],
++    ["double encoded slash", JSON.stringify({ ...product, handle: "bad%2Fhandle",
++      url: "/products/bad%252Fhandle" }), "https://www.truphaeinc.com/products/bad%252Fhandle"],
++    ["single encoded backslash", JSON.stringify({ ...product, handle: "bad\\handle",
++      url: "/products/bad%5Chandle" }), "https://www.truphaeinc.com/products/bad%5Chandle"],
++    ["double encoded backslash", JSON.stringify({ ...product, handle: "bad%5Chandle",
++      url: "/products/bad%255Chandle" }), "https://www.truphaeinc.com/products/bad%255Chandle"],
++    ["mixed encoded separator", JSON.stringify({ ...product, handle: "bad%255Cother",
++      url: "/products/bad%25255Cother" }), "https://www.truphaeinc.com/products/bad%25255Cother"],
++  ]) {
++    assert.throws(() => cliModule.shopifyProductEndpointHtml({ text, pageUrl: requested, contentType }),
++      /json|record|identity|match|plain|large|canonical|prototype|malformed|handle/i, name);
++  }
++  for (const rejectedContentType of [undefined, "", "text/html", "application/javascript", "application/jsonp"]) {
++    assert.throws(() => cliModule.shopifyProductEndpointHtml({ text: JSON.stringify(product), pageUrl,
++      contentType: rejectedContentType }), /content.?type.*json/i);
++  }
++});
++
+ function completeParsedProduct() {
+   const variant = { id: 101, title: "Fine", sku: "PEN-F", options: { Nib: "Fine" },
+     price: 2200, priceScale: "minor", currency: "USD", available: true };
+   return {
+     id: "SUP-1", status: "reviewable", reasons: [], category: "Fountain Pens",
+     supplier: { name: "Ferris Wheel Press", productId: "SUP-1" }, source: { retrievedAt: "2026-07-14T00:00:00.000Z" },
+     product: { title: "Source Backed Pen", description: null, variants: [variant],
+       specifications: [{ name: "Material", value: "Resin" }], images: [] },
+     specificationEvidence: [{ source: "product-page", value: "Resin" }],
+     genericEvidence: { evidence: {
+diff --git a/scripts/catalog/crawler/discover.mjs b/scripts/catalog/crawler/discover.mjs
+index 4151a6f..98876e3 100644
+--- a/scripts/catalog/crawler/discover.mjs
++++ b/scripts/catalog/crawler/discover.mjs
+@@ -1,12 +1,13 @@
+ import { resolveAllowedUrl } from "./source-registry.mjs";
+ import { isRobotsAllowed } from "./robots.mjs";
++import { decodeSafeProductHandle } from "./shopify-product-url.mjs";
+ 
+ function anchors(html) {
+   const found = [];
+   for (const match of html.matchAll(/<a\b([^>]*)>/gi)) {
+     const attributes = Object.fromEntries([...match[1].matchAll(/([\w-]+)\s*=\s*(["'])(.*?)\2/gi)]
+       .map((attribute) => [attribute[1].toLowerCase(), attribute[3]]));
+     if (attributes.href) found.push(attributes);
+   }
+   return found;
+ }
+@@ -21,24 +22,32 @@ function itemListUrls(html) {
+     for (const node of nodes) {
+       if (node?.["@type"] !== "ItemList" || !Array.isArray(node.itemListElement) || node.itemListElement.length > 100) continue;
+       for (const item of node.itemListElement) if (item?.["@type"] === "ListItem" && typeof item.url === "string") urls.push(item.url);
+     }
+   }
+   return urls;
+ }
+ 
+ function canonicalProduct(href, base, source) {
+   try {
+-    const url = new URL(href, base);
++    let url = new URL(href, base);
++    const collectionProductPrefix = `${source.collection}${source.productPrefix}`;
++    if (url.pathname.startsWith(collectionProductPrefix)) {
++      const handle = url.pathname.slice(collectionProductPrefix.length);
++      if (decodeSafeProductHandle(handle) === null || url.username || url.password || url.hash || url.search) return null;
++      url = new URL(`${source.productPrefix}${handle}`, url.origin);
++    }
+     url.search = "";
+     url.hash = "";
+     if (!url.pathname.startsWith(source.productPrefix)) return null;
++    const handle = url.pathname.slice(source.productPrefix.length);
++    if (decodeSafeProductHandle(handle) === null) return null;
+     return resolveAllowedUrl(url.href, source).href;
+   } catch {
+     return null;
+   }
+ }
+ 
+ function pageNumber(url) {
+   if (!url.searchParams.has("page")) return 1;
+   const values = url.searchParams.getAll("page");
+   if (values.length !== 1 || !/^[1-9]\d{0,3}$/.test(values[0])) return null;
+@@ -61,47 +70,50 @@ function allowedCollectionPage(href, base, source, expectedPage) {
+     if (cursors.length && !/^[A-Za-z0-9._~-]{1,2048}$/.test(cursors[0])) return null;
+     return allowed.href;
+   } catch {
+     return null;
+   }
+ }
+ 
+ export async function discoverProductUrls({ source, fetchPage, checkpoint, robotsText, userAgent, productLimit }) {
+   if (typeof robotsText !== "string") throw new TypeError("robotsText is required before discovery");
+   if (typeof userAgent !== "string" || !userAgent.trim()) throw new TypeError("A user agent is required before discovery");
+-  if (source.pagination && source.pagination.mode !== "shopify-cursor") {
++  if (source.pagination && !new Set(["page", "shopify-cursor"]).has(source.pagination.mode)) {
+     throw new Error(`Unsupported pagination mode: ${source.pagination.mode}`);
+   }
+ 
+   const initial = resolveAllowedUrl(`https://${source.host}${source.collection}`, source).href;
+   const validatePage = (rawUrl, label) => {
+     const url = resolveAllowedUrl(rawUrl, source);
+     const expectedPage = pageNumber(url);
+     const allowed = expectedPage === null ? null : allowedCollectionPage(url.href, initial, source, expectedPage);
+     if (!allowed) throw new Error(`Checkpoint ${label} is not an allowlisted collection page`);
+     return allowed;
+   };
+   const validateProduct = (rawUrl) => {
+     const url = resolveAllowedUrl(rawUrl, source);
+     if (!url.pathname.startsWith(source.productPrefix)) throw new Error("Checkpoint product is not an allowlisted product URL");
++    const handle = url.pathname.slice(source.productPrefix.length);
++    if (decodeSafeProductHandle(handle) === null) throw new Error("Checkpoint product handle is malformed");
+     url.search = "";
+     return url.href;
+   };
+   const visited = new Set((checkpoint?.visitedPages ?? []).map((url) => validatePage(url, "visited page")));
+   const checkpointProducts = [...(checkpoint?.productUrls ?? []), ...(checkpoint?.products ?? [])];
+   const products = new Set(checkpointProducts.map((rawUrl) => {
+     const allowed = resolveAllowedUrl(rawUrl, source);
+     if (!allowed.pathname.startsWith(source.productPrefix)) throw new Error("Checkpoint product is not an allowlisted product URL");
++    const validated = validateProduct(allowed.href);
+     if (!isRobotsAllowed(robotsText, userAgent, `${allowed.pathname}${allowed.search}`)) {
+       throw new Error(`Robots denied checkpoint product: ${allowed.href}`);
+     }
+-    return validateProduct(allowed.href);
++    return validated;
+   }));
+   let page = checkpoint?.nextPage ? validatePage(checkpoint.nextPage, "next page") : initial;
+ 
+   for (const visitedPage of visited) {
+     const url = new URL(visitedPage);
+     if (!isRobotsAllowed(robotsText, userAgent, `${url.pathname}${url.search}`)) {
+       throw new Error(`Robots denied checkpoint page: ${url.href}`);
+     }
+   }
+   while (page && !visited.has(page)) {
+diff --git a/scripts/catalog/crawler/discover.test.mjs b/scripts/catalog/crawler/discover.test.mjs
+index 6e5f8db..6eacb97 100644
+--- a/scripts/catalog/crawler/discover.test.mjs
++++ b/scripts/catalog/crawler/discover.test.mjs
+@@ -16,20 +16,66 @@ test("canonicalizes and deduplicates products while filtering other hosts", asyn
+   ]);
+   const fetched = [];
+   const result = await discover({ source, fetchPage: async (url) => { fetched.push(url); return pages.get(url); } });
+   assert.deepEqual(result.productUrls, [
+     "https://example.com/products/amber-ink",
+     "https://example.com/products/blue-ink"
+   ]);
+   assert.deepEqual(fetched, ["https://example.com/collections/all", "https://example.com/collections/all?page=2"]);
+ });
+ 
++test("canonicalizes only exact collection-scoped product aliases and deduplicates direct links", async () => {
++  const html = [
++    '<a href="/products/alpha">direct</a>',
++    '<a href="/collections/all/products/alpha">duplicate alias</a>',
++    '<a href="/collections/all/products/bravo">valid alias</a>',
++    '<a href="/collections/other/products/wrong">other collection</a>',
++    '<a href="/collections/all/products/nested/extra">extra segment</a>',
++    '<a href="https://user@example.com/collections/all/products/credentialed">credentials</a>',
++    '<a href="/collections/all/products/fragmented#details">fragment</a>',
++    '<a href="/collections/all/products/queried?private=1">query</a>',
++    '<a href="/collections/all/products/single%2Fslash">single encoded slash</a>',
++    '<a href="/collections/all/products/double%252Fslash">double encoded slash</a>',
++    '<a href="/collections/all/products/single%5Cbackslash">single encoded backslash</a>',
++    '<a href="/collections/all/products/double%255Cbackslash">double encoded backslash</a>',
++    '<a href="/collections/all/products/mixed%25255Cseparator">mixed encoded separator</a>',
++    '<a href="/collections/all/products/encoded%2520space">recursively encoded whitespace</a>',
++    '<a href="/collections/all/products/c1%C2%85control">decoded C1 control</a>',
++    '<a href="/collections/all/products/zero%E2%80%8Bwidth">decoded formatting character</a>',
++  ].join("");
++  const result = await discover({ source, fetchPage: async () => html });
++  assert.deepEqual(result.productUrls, [
++    "https://example.com/products/alpha",
++    "https://example.com/products/bravo",
++  ]);
++});
++
++test("rejects unsafe direct product handles while preserving exact safe direct URLs", async () => {
++  const html = [
++    '<a href="/products/safe-unicode-%E4%B8%87%E5%B9%B4%E7%AC%94">safe Unicode</a>',
++    '<a href="/products/single%2Fslash">single encoded slash</a>',
++    '<a href="/products/double%252Fslash">double encoded slash</a>',
++    '<a href="/products/single%5Cbackslash">single encoded backslash</a>',
++    '<a href="/products/double%255Cbackslash">double encoded backslash</a>',
++    '<a href="/products/mixed%25255Cseparator">mixed encoded separator</a>',
++    '<a href="/products/encoded%2520space">recursively encoded whitespace</a>',
++    '<a href="/products/c1%C2%85control">decoded C1 control</a>',
++    '<a href="/products/zero%E2%80%8Bwidth">decoded formatting character</a>',
++    '<a href="/products/dot">ordinary handle</a>',
++  ].join("");
++  const result = await discover({ source, fetchPage: async () => html });
++  assert.deepEqual(result.productUrls, [
++    "https://example.com/products/dot",
++    "https://example.com/products/safe-unicode-%E4%B8%87%E5%B9%B4%E7%AC%94",
++  ]);
++});
++
+ test("discovers bounded public JSON-LD ItemList product URLs from the current collection shape", async () => {
+   const html = `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList',
+     itemListElement: [{ '@type': 'ListItem', position: 1, url: 'https://example.com/products/a' },
+       { '@type': 'ListItem', position: 2, url: 'https://example.com/products/b' }] })}</script>`;
+   const result = await discoverProductUrls({ source, robotsText: 'User-agent: *\nAllow: /', userAgent: 'crawler',
+     fetchPage: async () => html });
+   assert.deepEqual(result.productUrls, ['https://example.com/products/a', 'https://example.com/products/b']);
+ });
+ 
+ test("terminates a pagination loop and returns a deterministic checkpoint", async () => {
+@@ -123,20 +169,34 @@ test("follows only the next numbered Shopify cursor supplied by the page", async
+     ["https://example.com/collections/all?page=3&phcursor=eyJhbGciOiJIUzI1NiJ9.page3.signature", '<a href="/products/charlie">C</a>']
+   ]);
+   const fetched = [];
+   const result = await discover({ source: cursorSource,
+     fetchPage: async (url) => { fetched.push(url); return pages.get(url); } });
+   assert.deepEqual(result.productUrls, ["https://example.com/products/alpha",
+     "https://example.com/products/bravo", "https://example.com/products/charlie"]);
+   assert.deepEqual(fetched, [...pages.keys()]);
+ });
+ 
++test("follows the current bounded Ferris numbered pagination without a cursor", async () => {
++  const numberedSource = { ...source, pagination: { mode: "page",
++    queryKeys: ["page"], maxPages: 17, requireCursorAfterPageOne: false } };
++  const pages = new Map([
++    ["https://example.com/collections/all", await fixture("ferris-numbered-page-1.html")],
++    ["https://example.com/collections/all?page=2", await fixture("ferris-numbered-page-2.html")],
++  ]);
++  const fetched = [];
++  const result = await discover({ source: numberedSource,
++    fetchPage: async (url) => { fetched.push(url); return pages.get(url); } });
++  assert.deepEqual(result.productUrls, ["https://example.com/products/alpha", "https://example.com/products/bravo"]);
++  assert.deepEqual(fetched, [...pages.keys()]);
++});
++
+ test("fails closed before fetching when the pagination mode is unsupported", async () => {
+   const unsupportedSource = { ...source, pagination: { mode: "offset",
+     queryKeys: ["page", "phcursor"], maxPages: 14, requireCursorAfterPageOne: true } };
+   let calls = 0;
+   await assert.rejects(discover({ source: unsupportedSource,
+     fetchPage: async () => { calls++; return fixture("ferris-cursor-page-1.html"); } }),
+   /unsupported pagination mode: offset/i);
+   assert.equal(calls, 0);
+ });
+ 
+diff --git a/scripts/catalog/crawler/fetcher.mjs b/scripts/catalog/crawler/fetcher.mjs
+index 436b8e8..2025587 100644
+--- a/scripts/catalog/crawler/fetcher.mjs
++++ b/scripts/catalog/crawler/fetcher.mjs
+@@ -10,21 +10,21 @@ export function createFetcher({ fetchImpl, delayMs, maxAttempts = 3, maxBytes, s
+   }
+   if (!Number.isInteger(delayMs) || delayMs < 0 || delayMs > 60_000) {
+     throw new RangeError("delayMs must be an integer from 0 to 60000");
+   }
+   if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 60_000) {
+     throw new RangeError("timeoutMs must be an integer from 1 to 60000");
+   }
+   let queue = Promise.resolve();
+   let hasCompletedRequest = false;
+ 
+-  async function readLimited(response) {
++  async function readLimited(response, fatalUtf8 = false) {
+     const declared = Number(response.headers.get("content-length"));
+     if (Number.isFinite(declared) && declared > maxBytes) {
+       await response.body?.cancel("Response is too large");
+       throw new Error("Response is too large");
+     }
+     if (!response.body) return "";
+ 
+     const reader = response.body.getReader();
+     const chunks = [];
+     let size = 0;
+@@ -38,24 +38,28 @@ export function createFetcher({ fetchImpl, delayMs, maxAttempts = 3, maxBytes, s
+           throw new Error("Response is too large");
+         }
+         chunks.push(value);
+       }
+     } finally {
+       reader.releaseLock();
+     }
+     const bytes = new Uint8Array(size);
+     let offset = 0;
+     for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+-    return new TextDecoder().decode(bytes);
++    try {
++      return new TextDecoder("utf-8", { fatal: fatalUtf8 }).decode(bytes);
++    } catch {
++      throw new Error("Response body is not valid UTF-8");
++    }
+   }
+ 
+-  async function request(rawUrl, source) {
++  async function request(rawUrl, source, includeMetadata = false) {
+     const url = resolveAllowedUrl(rawUrl, source);
+     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+       const wait = attempt === 1
+         ? (hasCompletedRequest ? delayMs : 0)
+         : Math.min(delayMs * 2 ** (attempt - 2), 60_000);
+       if (wait > 0) await sleep(wait);
+ 
+       const controller = new AbortController();
+       const timer = setTimeout(() => controller.abort(new Error("Request timed out")), timeoutMs);
+       let response;
+@@ -69,25 +73,30 @@ export function createFetcher({ fetchImpl, delayMs, maxAttempts = 3, maxBytes, s
+           if (!location) throw new Error(`Redirect ${response.status} has no location`);
+           resolveAllowedUrl(new URL(location, url).href, source);
+           throw new Error(`Redirect ${response.status} is not followed`);
+         }
+         if (response.url) resolveAllowedUrl(response.url, source);
+         if ((response.status === 429 || response.status === 503) && attempt < maxAttempts) {
+           await response.body?.cancel("Retrying response");
+           continue;
+         }
+         if (!response.ok) throw new Error(`Request failed with HTTP ${response.status}`);
+-        return await readLimited(response);
++        const text = await readLimited(response, includeMetadata);
++        return includeMetadata ? { text, contentType: response.headers.get("content-type") } : text;
+       } finally {
+         clearTimeout(timer);
+         hasCompletedRequest = true;
+       }
+     }
+     throw new Error(`Request failed after ${maxAttempts} attempts`);
+   }
+ 
+-  return function fetchQueued(rawUrl, source) {
+-    const result = queue.then(() => request(rawUrl, source));
++  function enqueue(rawUrl, source, includeMetadata) {
++    const result = queue.then(() => request(rawUrl, source, includeMetadata));
+     queue = result.catch(() => {});
+     return result;
+-  };
++  }
++
++  const fetchQueued = (rawUrl, source) => enqueue(rawUrl, source, false);
++  fetchQueued.withMetadata = (rawUrl, source) => enqueue(rawUrl, source, true);
++  return fetchQueued;
+ }
+diff --git a/scripts/catalog/crawler/fixtures/ferris-numbered-page-1.html b/scripts/catalog/crawler/fixtures/ferris-numbered-page-1.html
+new file mode 100644
+index 0000000..decab3d
+--- /dev/null
++++ b/scripts/catalog/crawler/fixtures/ferris-numbered-page-1.html
+@@ -0,0 +1,9 @@
++<!doctype html>
++<html lang="en">
++<body>
++<a href="/products/alpha">Alpha</a>
++<a href="/collections/all?page=2">2</a>
++<a href="/collections/all?page=3">3</a>
++<a href="/collections/all?page=17">17</a>
++</body>
++</html>
+diff --git a/scripts/catalog/crawler/fixtures/ferris-numbered-page-2.html b/scripts/catalog/crawler/fixtures/ferris-numbered-page-2.html
+new file mode 100644
+index 0000000..1c90c83
+--- /dev/null
++++ b/scripts/catalog/crawler/fixtures/ferris-numbered-page-2.html
+@@ -0,0 +1,6 @@
++<!doctype html>
++<html lang="en">
++<body>
++<a href="/products/bravo">Bravo</a>
++</body>
++</html>
+diff --git a/scripts/catalog/crawler/shopify-product-url.mjs b/scripts/catalog/crawler/shopify-product-url.mjs
+new file mode 100644
+index 0000000..ac42940
+--- /dev/null
++++ b/scripts/catalog/crawler/shopify-product-url.mjs
+@@ -0,0 +1,13 @@
++export function decodeSafeProductHandle(encoded) {
++  if (typeof encoded !== "string" || !encoded || encoded.includes("/") || encoded.includes("\\")) return null;
++  let value = encoded;
++  for (let depth = 0; depth < 8; depth += 1) {
++    let decoded;
++    try { decoded = decodeURIComponent(value); }
++    catch { return null; }
++    if (decoded === value) break;
++    value = decoded;
++  }
++  if (!value || value === "." || value === ".." || /[/\\%?#\s\p{Cc}\p{Cf}]/u.test(value)) return null;
++  return value;
++}
+diff --git a/scripts/catalog/crawler/source-registry.test.mjs b/scripts/catalog/crawler/source-registry.test.mjs
+index 43fb2db..c4bbe1a 100644
+--- a/scripts/catalog/crawler/source-registry.test.mjs
++++ b/scripts/catalog/crawler/source-registry.test.mjs
+@@ -19,46 +19,46 @@ test("loads the configured Ferris Wheel Press collection", async () => {
+       id: "ferris-wheel-press",
+       host: "ferriswheelpress.com",
+       sourceType: "retail",
+       adapter: "ferris-wheel-press",
+       robots: "/robots.txt",
+       collection: "/collections/all",
+       productPrefix: "/products/",
+       delay: 750,
+       concurrency: 1,
+       genericFallback: true,
+-      discoveryVersion: 2,
++      discoveryVersion: 3,
+       completionPolicy: "complete-catalog",
+       pagination: {
+-        mode: "shopify-cursor",
+-        queryKeys: ["page", "phcursor"],
+-        maxPages: 14,
+-        requireCursorAfterPageOne: true,
++        mode: "page",
++        queryKeys: ["page"],
++        maxPages: 17,
++        requireCursorAfterPageOne: false,
+       },
+       media: [
+         { host: "cdn.shopify.com", pathPrefix: "/s/files/" },
+         { host: "ferriswheelpress.com", pathPrefix: "/cdn/shop/files/" },
+         { host: "ferriswheelpress.com", pathPrefix: "/cdn/shop/products/" },
+       ],
+     },
+     {
+       id: "atlas-stationers",
+       host: "www.atlasstationers.com",
+       sourceType: "retail",
+       adapter: "shopify-retailer",
+       robots: "/robots.txt",
+       collection: "/collections/all",
+       productPrefix: "/products/",
+       delay: 1000,
+       concurrency: 1,
+       genericFallback: true,
+-      discoveryVersion: 1,
++      discoveryVersion: 2,
+       completionPolicy: "target-bounded",
+       pagination: {
+         mode: "page",
+         queryKeys: ["page"],
+         maxPages: 276,
+         requireCursorAfterPageOne: false,
+       },
+       media: [
+         { host: "cdn.shopify.com", pathPrefix: "/s/files/" },
+         { host: "www.atlasstationers.com", pathPrefix: "/cdn/shop/files/" },
+@@ -69,21 +69,21 @@ test("loads the configured Ferris Wheel Press collection", async () => {
+       id: "truphae",
+       host: "www.truphaeinc.com",
+       sourceType: "retail",
+       adapter: "shopify-retailer",
+       robots: "/robots.txt",
+       collection: "/collections/all",
+       productPrefix: "/products/",
+       delay: 1000,
+       concurrency: 1,
+       genericFallback: true,
+-      discoveryVersion: 1,
++      discoveryVersion: 2,
+       completionPolicy: "target-bounded",
+       pagination: {
+         mode: "page",
+         queryKeys: ["page"],
+         maxPages: 108,
+         requireCursorAfterPageOne: false,
+       },
+       media: [
+         { host: "cdn.shopify.com", pathPrefix: "/s/files/" },
+         { host: "www.truphaeinc.com", pathPrefix: "/cdn/shop/files/" },

@@ -1,0 +1,51 @@
+- generic [active] [ref=e1]:
+  - main [ref=e801]:
+    - generic [ref=e802]:
+      - paragraph [ref=e803]: Checkout
+      - heading "A few details for your order." [level=1] [ref=e804]
+      - paragraph [ref=e805]: Enter your contact and delivery details to create a browser-local order record.
+    - generic [ref=e806]:
+      - generic [ref=e807]:
+        - group "Contact" [ref=e808]:
+          - generic [ref=e810]:
+            - text: Email
+            - textbox "Email" [ref=e811]
+          - generic [ref=e812]:
+            - text: Full name
+            - textbox "Full name" [ref=e813]
+        - group "Delivery" [ref=e814]:
+          - generic [ref=e816]:
+            - text: Address
+            - textbox "Address" [ref=e817]
+          - generic [ref=e818]:
+            - generic [ref=e819]:
+              - text: City
+              - textbox "City" [ref=e820]
+            - generic [ref=e821]:
+              - text: Postal code
+              - textbox "Postal code" [ref=e822]
+          - generic [ref=e823]:
+            - text: Country
+            - textbox "Country" [ref=e824]
+        - group "Shipping method" [ref=e825]:
+          - generic [ref=e827]:
+            - radio "Standard shipping" [checked] [ref=e828]
+            - text: Standard shipping
+          - paragraph [ref=e829]: A shipping method is recorded with your order details. No delivery timing or cost is promised.
+        - group "Payment" [ref=e830]:
+          - generic [ref=e832]:
+            - radio "No payment details collected" [checked] [ref=e833]
+            - text: No payment details collected
+          - paragraph [ref=e834]: This checkout does not collect card details or submit a payment.
+        - button "Complete order" [ref=e835] [cursor=pointer]
+      - complementary "Order summary" [ref=e836]:
+        - heading "Order summary" [level=2] [ref=e837]
+        - generic [ref=e839]:
+          - generic [ref=e840]: The Carousel Fountain Pen - French Vanilla · Default selection × 1
+          - strong [ref=e841]: CA$95.00
+        - generic [ref=e842]:
+          - generic [ref=e843]: Subtotal
+          - strong [ref=e844]: CA$95.00
+  - paragraph [ref=e7]: Added to bag.
+  - button "Open Next.js Dev Tools" [ref=e13] [cursor=pointer]
+  - alert [ref=e17]

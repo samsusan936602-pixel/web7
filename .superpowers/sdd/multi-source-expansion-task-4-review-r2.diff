@@ -1,0 +1,691 @@
+# Review package: 0fad6f6af4edd582bc3cdf3c844fff5eb6002d8d..0295addc66ace3b6826471e509a9e7e896e8f0fd
+
+## Commits
+0295add fix: preserve resumed Atlas discovery budget
+01e45ac feat: onboard Atlas catalog discovery
+
+## Files changed
+ data/catalog/crawler-sources.json                |  33 ++++++
+ scripts/catalog/crawler/cli.mjs                  |  43 ++++++--
+ scripts/catalog/crawler/cli.test.mjs             | 133 +++++++++++++++++++++--
+ scripts/catalog/crawler/source-registry.mjs      |  42 ++++++-
+ scripts/catalog/crawler/source-registry.test.mjs |  73 ++++++++++++-
+ 5 files changed, 299 insertions(+), 25 deletions(-)
+
+## Diff
+diff --git a/data/catalog/crawler-sources.json b/data/catalog/crawler-sources.json
+index 348dd79..62fc7d1 100644
+--- a/data/catalog/crawler-sources.json
++++ b/data/catalog/crawler-sources.json
+@@ -4,18 +4,51 @@
+       "id": "ferris-wheel-press",
+       "host": "ferriswheelpress.com",
+       "sourceType": "retail",
+       "adapter": "ferris-wheel-press",
+       "robots": "/robots.txt",
+       "collection": "/collections/all",
+       "productPrefix": "/products/",
+       "delay": 750,
+       "concurrency": 1,
+       "genericFallback": true,
++      "discoveryVersion": 2,
++      "completionPolicy": "complete-catalog",
++      "pagination": {
++        "mode": "shopify-cursor",
++        "queryKeys": ["page", "phcursor"],
++        "maxPages": 14,
++        "requireCursorAfterPageOne": true
++      },
+       "media": [
+         { "host": "cdn.shopify.com", "pathPrefix": "/s/files/" },
+         { "host": "ferriswheelpress.com", "pathPrefix": "/cdn/shop/files/" },
+         { "host": "ferriswheelpress.com", "pathPrefix": "/cdn/shop/products/" }
+       ]
++    },
++    {
++      "id": "atlas-stationers",
++      "host": "www.atlasstationers.com",
++      "sourceType": "retail",
++      "adapter": "shopify-retailer",
++      "robots": "/robots.txt",
++      "collection": "/collections/all",
++      "productPrefix": "/products/",
++      "delay": 1000,
++      "concurrency": 1,
++      "genericFallback": true,
++      "discoveryVersion": 1,
++      "completionPolicy": "target-bounded",
++      "pagination": {
++        "mode": "page",
++        "queryKeys": ["page"],
++        "maxPages": 276,
++        "requireCursorAfterPageOne": false
++      },
++      "media": [
++        { "host": "cdn.shopify.com", "pathPrefix": "/s/files/" },
++        { "host": "www.atlasstationers.com", "pathPrefix": "/cdn/shop/files/" },
++        { "host": "www.atlasstationers.com", "pathPrefix": "/cdn/shop/products/" }
++      ]
+     }
+   ]
+ }
+diff --git a/scripts/catalog/crawler/cli.mjs b/scripts/catalog/crawler/cli.mjs
+index f00c37f..63b58b6 100644
+--- a/scripts/catalog/crawler/cli.mjs
++++ b/scripts/catalog/crawler/cli.mjs
+@@ -1,31 +1,31 @@
+ #!/usr/bin/env node
+ import { pathToFileURL } from "node:url";
+ import path from "node:path";
+ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+-import { createSourcePolicySnapshot, loadSourceRegistry } from "./source-registry.mjs";
++import { createSourcePolicySnapshot, loadSourceRegistry, resolveAllowedUrl } from "./source-registry.mjs";
+ import { isRobotsAllowed } from "./robots.mjs";
+ import { createFetcher } from "./fetcher.mjs";
+ import { discoverProductUrls } from "./discover.mjs";
+ import { parseFerrisWheelPressProduct } from "./adapters/ferris-wheel-press.mjs";
+ import { parseShopifyRetailProduct } from "./adapters/shopify-retailer.mjs";
+ import { downloadCandidateImage } from "./media.mjs";
+ import { assertSafeCandidateIdentity, readCurrentCandidate, writeCandidateRevision, canonicalJson } from "./candidate-store.mjs";
+ import { buildReviewManifest } from "./review.mjs";
+ import { importApprovedCandidates } from "./import-local.mjs";
+ import { validateCatalog } from "../validate-catalog.mjs";
+ import { validateImageManifest } from "../validate-images.mjs";
+ import { buildStorefrontProducts, renderStorefrontModule } from "../generate-storefront.mjs";
+ import { checkpointPathFor, loadCrawlerCheckpoint, saveCrawlerCheckpoint } from "./checkpoint.mjs";
+ import { assertPlainData } from "./plain-data.mjs";
+ 
+-const SOURCE_NAMES = new Set(["ferris-wheel-press"]);
++const SOURCE_NAMES = new Set(["ferris-wheel-press", "atlas-stationers"]);
+ const ADAPTERS = new Map([
+   ["ferris-wheel-press", parseFerrisWheelPressProduct],
+   ["shopify-retailer", parseShopifyRetailProduct]
+ ]);
+ 
+ export function parseAdapterProduct({ adapter, html, pageUrl, retrievedAt }) {
+   const parser = ADAPTERS.get(adapter);
+   if (!parser) throw new Error(`unknown source adapter: ${adapter}`);
+   return parser({ html, pageUrl, retrievedAt });
+ }
+@@ -168,20 +168,30 @@ export function crawlerCheckpointValue({ passthrough = {}, discovery, discoveryV
+   }
+   canonicalJson(passthrough);
+   return {
+     ...structuredClone(passthrough),
+     discovery: versionDiscoveryCheckpoint(discovery, discoveryVersion),
+     crawl,
+     requests,
+   };
+ }
+ 
++function resumedProductCount(checkpoint, source) {
++  const products = [...(checkpoint?.productUrls ?? []), ...(checkpoint?.products ?? [])].map((rawUrl) => {
++    const url = resolveAllowedUrl(rawUrl, source);
++    if (!url.pathname.startsWith(source.productPrefix)) throw new Error("Checkpoint product is not an allowlisted product URL");
++    url.search = "";
++    return url.href;
++  });
++  return new Set(products).size;
++}
++
+ function normalizeMediaAuditEvent(event) {
+   if (!event || typeof event !== "object" || Array.isArray(event) || Object.getPrototypeOf(event) !== Object.prototype ||
+       !["attempt", "response", "rejected"].includes(event.phase) || typeof event.host !== "string" || !event.host ||
+       typeof event.path !== "string" || !event.path.startsWith("/") || event.path.includes("?") || event.path.includes("#")) {
+     throw new TypeError("media audit event is malformed or may contain secrets");
+   }
+   const normalized = { phase: event.phase, host: event.host, path: event.path };
+   if (event.phase === "response") {
+     if (!Number.isInteger(event.status) || event.status < 100 || event.status > 599) throw new TypeError("media response audit status is malformed");
+     normalized.status = event.status;
+@@ -268,40 +278,49 @@ export function buildCandidateArtifact({ parsed, media, url, sourceName, sourceP
+   return {
+     source: sourceName, id: parsed.id, status, reasons,
+     sourceRevisionTimestamp,
+     sourceAdapter: sourcePolicy.adapter, sourceType: sourcePolicy.sourceType, retrievedAt: parsed.source?.retrievedAt,
+     evidence,
+     product: { ...structuredClone(parsed.product), category: parsed.category, vendor: supplierName,
+       supplierProductId: productId, sourceProductUrl: url, variants, specifications, images }
+   };
+ }
+ 
+-async function defaultCrawl({ source: sourceName }, root = ROOT) {
++async function defaultCrawl({ source: sourceName }, root = ROOT, runtime = {}) {
+   const registry = await loadSourceRegistry(path.join(root, "data/catalog/crawler-sources.json"));
+   const policy = createSourcePolicySnapshot(registry);
+   const source = registry.sources.find(({ id }) => id === sourceName);
+   const sourcePolicy = policy.sources.find(({ id }) => id === sourceName);
+   if (!source || source.concurrency !== 1 || source.delay < 750) throw new Error("source policy is missing or unsafe");
+   const discoveryVersion = source.discoveryVersion ?? (source.id === "ferris-wheel-press" ? 2 : null);
+   if (!Number.isSafeInteger(discoveryVersion) || discoveryVersion < 1) throw new Error("source discovery version is missing or unsafe");
+   const checkpointPath = checkpointPathFor(root, sourceName);
+   const loaded = await loadCrawlerCheckpoint({ path: checkpointPath, source: { id: source.id, discoveryVersion },
+     backupRoot: path.join(path.dirname(checkpointPath), "backups") });
+   const requests = [...loaded.requests];
+-  const fetchPage = createFetcher({ fetchImpl: fetch, delayMs: source.delay, maxAttempts: 2, maxBytes: 3 * 1024 * 1024,
+-    sleep: (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)), timeoutMs: 20_000,
++  const fetchPage = createFetcher({ fetchImpl: runtime.fetchImpl ?? fetch, delayMs: source.delay, maxAttempts: 2, maxBytes: 3 * 1024 * 1024,
++    sleep: runtime.sleep ?? ((milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds))), timeoutMs: 20_000,
+     userAgent: USER_AGENT, onRequest: (event) => requests.push(event) });
+   const robotsText = await fetchPage(`https://${source.host}${source.robots}`, source);
+   if (!isRobotsAllowed(robotsText, USER_AGENT, source.collection)) throw new Error("robots denied collection path");
+   const candidateRoot = path.join(root, "data/catalog/candidates");
+-  const discovery = await discoverProductUrls({ source, robotsText, userAgent: USER_AGENT,
+-    fetchPage: (url) => fetchPage(url, source), checkpoint: loaded.discovery });
++  const remainingTarget = source.completionPolicy === "target-bounded"
++    ? Math.max(0, 200 - await verifiedCandidateCount(candidateRoot))
++    : undefined;
++  const productLimit = remainingTarget === undefined
++    ? undefined
++    : resumedProductCount(loaded.discovery, source) + remainingTarget;
++  const discoverySource = source.pagination?.mode === "page"
++    ? { ...source, pagination: { ...source.pagination, mode: "shopify-cursor" } }
++    : source;
++  const discovery = await discoverProductUrls({ source: discoverySource, robotsText, userAgent: USER_AGENT,
++    fetchPage: (url) => fetchPage(url, source), checkpoint: loaded.discovery, productLimit });
+   const persist = (crawl) => saveCrawlerCheckpoint({ path: checkpointPath,
+     value: crawlerCheckpointValue({ passthrough: loaded.passthrough, discovery: discovery.checkpoint,
+       discoveryVersion, crawl, requests }) });
+   if (!discovery.productUrls.length) {
+     await persist(loaded.crawl);
+     throw new Error("collection structure yielded no product links");
+   }
+   return orchestrateCrawl({ sourceName, deps: {
+     mediaPolicy: source.media,
+     loadCheckpoint: async () => loaded.crawl,
+@@ -340,56 +359,60 @@ async function defaultCrawl({ source: sourceName }, root = ROOT) {
+         semanticMatch: "pending",
+         watermark: null
+       };
+     },
+     buildCandidate: (context) => buildCandidateArtifact({ ...context, sourceName, sourcePolicy }),
+     writeRevision: (candidate) => writeCandidateRevision(candidate, candidateRoot),
+     writeManifest: async () => defaultManifest(),
+   } });
+ }
+ 
+-async function candidateRecords(candidateRoot) {
++export async function candidateRecords(candidateRoot) {
+   const records = [];
+   for (const source of await readdir(candidateRoot, { withFileTypes: true }).catch((error) => error.code === "ENOENT" ? [] : Promise.reject(error))) {
+     if (!source.isDirectory()) continue;
+     for (const id of await readdir(path.join(candidateRoot, source.name), { withFileTypes: true })) {
+       if (!id.isDirectory()) continue;
+       let current;
+       try { current = await readCurrentCandidate(source.name, id.name, candidateRoot); }
+       catch (error) {
+         if (error.message === `no verified candidate revisions for ${source.name}/${id.name}`) continue;
+         throw error;
+       }
+       records.push({ source: source.name, id: id.name, revision: current.revision, status: current.candidate.status,
+         reasons: current.candidate.reasons, evidence: current.candidate.evidence, candidate: current.candidate });
+     }
+   }
+   return records;
+ }
+ 
++export async function verifiedCandidateCount(candidateRoot) {
++  return (await candidateRecords(candidateRoot)).length;
++}
++
+ async function sourcePolicyFor(root) {
+   return createSourcePolicySnapshot(await loadSourceRegistry(path.join(root, "data/catalog/crawler-sources.json")));
+ }
+ 
+ async function defaultManifest(root = ROOT) {
+   const manifest = buildReviewManifest(await candidateRecords(path.join(root, "data/catalog/candidates")), await sourcePolicyFor(root));
+   const jsonPath = path.join(root, "data/catalog/review-manifest.json");
+   const markdownPath = path.join(root, "data/catalog/review-manifest.md");
+   await mkdir(path.dirname(jsonPath), { recursive: true });
+   await writeFile(jsonPath, canonicalJson(manifest));
+   const rows = manifest.records.map((r) => `| ${r.source} | ${r.id} | ${r.status} | ${r.reasons.join("; ")} |`).join("\n");
+   await writeFile(markdownPath, `# Candidate review manifest\n\nRevision: \`${manifest.revision}\`\n\n| Source | ID | Status | Reasons |\n|---|---|---|---|\n${rows}\n`);
+   return manifest.summary;
+ }
+ 
+-export function createDefaultDependencies(root = ROOT) {
+-  return { crawl: (options) => defaultCrawl(options, root), manifest: () => defaultManifest(root), importApproved: async ({ approvalPath, dryRun }) =>
++export function createDefaultDependencies(root = ROOT, runtime = {}) {
++  return { crawl: (options) => defaultCrawl(options, root, runtime), manifest: () => defaultManifest(root), importApproved: async ({ approvalPath, dryRun }) =>
+     importApprovedCandidates({ approvalPath: path.resolve(approvalPath), candidateRoot: path.join(root, "data/catalog/candidates"),
+     catalogPath: path.join(root, "data/catalog/normalized/products.json"), publicRoot: path.join(root, "public"),
+     generatedPath: path.join(root, "src/data/catalog.generated.ts"), dryRun, sourcePolicy: await sourcePolicyFor(root),
+     runValidation: async ({ catalog, publicRoot, generatedPath }) => {
+       const catalogErrors = validateCatalog(catalog);
+       const audited = JSON.parse(await readFile(path.join(ROOT, "data/catalog/raw/fwp-image-inspection-manifest-2026-07-11.json"), "utf8"));
+       const provenance = new Map((audited.products ?? []).flatMap((product) =>
+         (product.images ?? []).map((image) => [image.sourceUrl, image])));
+       const validationCatalog = structuredClone(catalog);
+       for (const product of validationCatalog) {
+diff --git a/scripts/catalog/crawler/cli.test.mjs b/scripts/catalog/crawler/cli.test.mjs
+index 8d88135..2e208f2 100644
+--- a/scripts/catalog/crawler/cli.test.mjs
++++ b/scripts/catalog/crawler/cli.test.mjs
+@@ -16,46 +16,161 @@ function harness(overrides = {}) {
+   const calls = [];
+   const deps = {
+     crawl: async (options) => { calls.push(["crawl", options]); return { discovered: 2, written: 2, blocked: 1 }; },
+     manifest: async () => { calls.push(["manifest"]); return { reviewable: 1, "needs-input": 0, blocked: 1 }; },
+     importApproved: async (options) => { calls.push(["import", options]); return { added: 0, updated: 0, unchanged: 1 }; },
+     ...overrides,
+   };
+   return { deps, calls };
+ }
+ 
++const atlasSource = {
++  id: "atlas-stationers", host: "www.atlasstationers.com", sourceType: "retail", adapter: "shopify-retailer",
++  robots: "/robots.txt", collection: "/collections/all", productPrefix: "/products/", delay: 1000, concurrency: 1,
++  genericFallback: true, discoveryVersion: 1, completionPolicy: "target-bounded",
++  pagination: { mode: "page", queryKeys: ["page"], maxPages: 276, requireCursorAfterPageOne: false },
++  media: [
++    { host: "cdn.shopify.com", pathPrefix: "/s/files/" },
++    { host: "www.atlasstationers.com", pathPrefix: "/cdn/shop/files/" },
++    { host: "www.atlasstationers.com", pathPrefix: "/cdn/shop/products/" },
++  ],
++};
++
++const ferrisSource = {
++  id: "ferris-wheel-press", host: "ferriswheelpress.com", sourceType: "retail", adapter: "ferris-wheel-press",
++  robots: "/robots.txt", collection: "/collections/all", productPrefix: "/products/", delay: 750, concurrency: 1,
++  genericFallback: true, discoveryVersion: 2, completionPolicy: "complete-catalog",
++  pagination: { mode: "shopify-cursor", queryKeys: ["page", "phcursor"], maxPages: 14, requireCursorAfterPageOne: true },
++  media: [
++    { host: "cdn.shopify.com", pathPrefix: "/s/files/" },
++    { host: "ferriswheelpress.com", pathPrefix: "/cdn/shop/files/" },
++    { host: "ferriswheelpress.com", pathPrefix: "/cdn/shop/products/" },
++  ],
++};
++
++async function seedVerifiedCandidates(root, count) {
++  const candidateRoot = path.join(root, "data/catalog/candidates");
++  await Promise.all(Array.from({ length: count }, (_, index) => writeCandidateRevision({
++    source: "atlas-stationers", id: `existing-${String(index).padStart(3, "0")}`,
++    status: "needs-input", reasons: [], evidence: [], product: {},
++  }, candidateRoot)));
++}
++
++async function runBoundedAtlasCrawl(t, { verifiedCount, products, checkpointProducts = [], secondPageProducts = [] }) {
++  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-atlas-budget-"));
++  t.after(() => rm(root, { recursive: true, force: true }));
++  await mkdir(path.join(root, "data/catalog"), { recursive: true });
++  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [atlasSource] }));
++  await seedVerifiedCandidates(root, verifiedCount);
++  const productUrls = [...checkpointProducts, ...products, ...secondPageProducts]
++    .map((id) => `https://www.atlasstationers.com/products/${id}`);
++  const checkpointPath = path.join(root, "data/catalog/crawler-checkpoints/atlas-stationers.json");
++  await saveCrawlerCheckpoint({ path: checkpointPath, value: {
++    discovery: { version: 1, visitedPages: [], productUrls: checkpointProducts
++      .map((id) => `https://www.atlasstationers.com/products/${id}`) },
++    crawl: { completed: productUrls, failures: [], mediaRequests: [] }, requests: [],
++  } });
++  const requested = [];
++  const fetchImpl = async (url) => {
++    requested.push(url);
++    if (url.endsWith("/robots.txt")) return new Response("User-agent: *\nAllow: /", { status: 200 });
++    if (url.endsWith("/collections/all")) return new Response([
++      ...products.map((id) => `<a href="/products/${id}">${id}</a>`),
++      '<a href="/collections/all?page=2">2</a>',
++    ].join("\n"), { status: 200 });
++    if (url.endsWith("/collections/all?page=2")) return new Response([
++      ...secondPageProducts.map((id) => `<a href="/products/${id}">${id}</a>`),
++      '<a href="/collections/all?page=3">3</a>',
++    ].join("\n"), { status: 200 });
++    assert.fail(`unexpected request: ${url}`);
++  };
++  const result = await runCli(["crawl", "--source", "atlas-stationers"],
++    createDefaultDependencies(root, { fetchImpl, sleep: async () => {} }));
++  return { root, result, requested, checkpoint: await loadCrawlerCheckpoint({
++    path: checkpointPath, source: { id: "atlas-stationers", discoveryVersion: 1 },
++    backupRoot: path.join(root, "data/catalog/crawler-checkpoints/backups"),
++  }) };
++}
++
+ test("crawl invokes only the crawl pipeline and prints a deterministic summary", async () => {
+   const { deps, calls } = harness();
+   const result = await runCli(["crawl", "--source", "ferris-wheel-press"], deps);
+   assert.equal(result.exitCode, 0);
+   assert.equal(result.summary, "crawl ok source=ferris-wheel-press discovered=2 written=2 blocked=1");
+   assert.deepEqual(calls, [["crawl", { source: "ferris-wheel-press" }]]);
+ });
+ 
++test("target-bounded Atlas fetches one complete page even when 205 candidates are already verified", async (t) => {
++  const products = ["page-one-a", "page-one-b"];
++  const { result, requested, checkpoint } = await runBoundedAtlasCrawl(t, { verifiedCount: 205, products });
++  assert.equal(result.exitCode, 0, result.summary);
++  assert.match(result.summary, /discovered=2/);
++  assert.deepEqual(requested, [
++    "https://www.atlasstationers.com/robots.txt",
++    "https://www.atlasstationers.com/collections/all",
++  ]);
++  assert.deepEqual(checkpoint.discovery.productUrls, products.map((id) => `https://www.atlasstationers.com/products/${id}`));
++  assert.equal(checkpoint.discovery.nextPage, "https://www.atlasstationers.com/collections/all?page=2");
++});
++
++test("target-bounded Atlas stops after the completed page that reaches 200 aggregate candidates", async (t) => {
++  const products = Array.from({ length: 50 }, (_, index) => `page-one-${String(index).padStart(2, "0")}`);
++  const { result, requested, checkpoint } = await runBoundedAtlasCrawl(t, { verifiedCount: 150, products });
++  assert.equal(result.exitCode, 0, result.summary);
++  assert.match(result.summary, /discovered=50/);
++  assert.equal(requested.includes("https://www.atlasstationers.com/collections/all?page=2"), false);
++  assert.equal(checkpoint.discovery.productUrls.length, 50);
++  assert.equal(checkpoint.discovery.nextPage, "https://www.atlasstationers.com/collections/all?page=2");
++});
++
++test("resumed discovered-only URLs do not consume the verified-candidate discovery budget", async (t) => {
++  const checkpointProducts = Array.from({ length: 49 }, (_, index) => `resumed-${String(index).padStart(2, "0")}`);
++  const secondPageProducts = ["page-one-new", ...Array.from({ length: 49 }, (_, index) => `page-two-${String(index).padStart(2, "0")}`)];
++  const { result, requested, checkpoint } = await runBoundedAtlasCrawl(t, {
++    verifiedCount: 150,
++    checkpointProducts,
++    products: ["page-one-new", "resumed-00"],
++    secondPageProducts,
++  });
++  assert.equal(result.exitCode, 0, result.summary);
++  assert.deepEqual(requested, [
++    "https://www.atlasstationers.com/robots.txt",
++    "https://www.atlasstationers.com/collections/all",
++    "https://www.atlasstationers.com/collections/all?page=2",
++  ]);
++  assert.equal(checkpoint.discovery.productUrls.length, 99);
++  assert.equal(checkpoint.discovery.nextPage, "https://www.atlasstationers.com/collections/all?page=3");
++});
++
++test("candidate budgets count only revisions verified by readCurrentCandidate", async (t) => {
++  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-verified-budget-"));
++  t.after(() => rm(root, { recursive: true, force: true }));
++  await seedVerifiedCandidates(root, 2);
++  await mkdir(path.join(root, "data/catalog/candidates/atlas-stationers/discovered-only/revisions/media"), { recursive: true });
++  assert.equal(await cliModule.verifiedCandidateCount(path.join(root, "data/catalog/candidates")), 2);
++});
++
+ test("manifest cannot crawl, approve, or import", async () => {
+   const { deps, calls } = harness();
+   const result = await runCli(["manifest"], deps);
+   assert.equal(result.exitCode, 0);
+   assert.equal(result.summary, "manifest ok reviewable=1 needs-input=0 blocked=1");
+   assert.deepEqual(calls, [["manifest"]]);
+ });
+ 
+ test("default manifest skips only empty media-created candidate directories", async (t) => {
+   const root = await mkdtemp(path.join(os.tmpdir(), "crawler-empty-candidate-"));
+   t.after(() => rm(root, { recursive: true, force: true }));
+   const revisions = path.join(root, "data/catalog/candidates/ferris-wheel-press/42/revisions");
+   await mkdir(path.join(revisions, "media"), { recursive: true });
+   await mkdir(path.join(root, "data/catalog"), { recursive: true });
+-  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [{
+-    id: "ferris-wheel-press", host: "ferriswheelpress.com", sourceType: "retail", adapter: "ferris-wheel-press",
+-    media: [{ host: "cdn.shopify.com", pathPrefix: "/s/files/" }]
+-  }] }));
++  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [ferrisSource] }));
+ 
+   const empty = await runCli(["manifest"], createDefaultDependencies(root));
+   assert.equal(empty.exitCode, 0, empty.summary);
+   assert.equal(empty.summary, "manifest ok reviewable=0 needs-input=0 blocked=0");
+ 
+   const foreign = path.join(revisions, "not-a-valid-revision.json");
+   await writeFile(foreign, "{}");
+   const unexpected = await runCli(["manifest"], createDefaultDependencies(root));
+   assert.equal(unexpected.exitCode, 1);
+   assert.match(unexpected.summary, /unrecognized.*revision/i);
+@@ -524,24 +639,21 @@ async function treeDigest(root) {
+   await visit(root); return hash.digest("hex");
+ }
+ 
+ test("default import wiring dry-runs a valid approval with actual validators and writes zero temp production bytes", async (t) => {
+   const root = await mkdtemp(path.join(os.tmpdir(), "crawler-cli-import-"));
+   t.after(() => rm(root, { recursive: true, force: true }));
+   const catalogPath = path.join(root, "data/catalog/normalized/products.json");
+   const generatedPath = path.join(root, "src/data/catalog.generated.ts");
+   const publicRoot = path.join(root, "public");
+   await mkdir(path.dirname(catalogPath), { recursive: true }); await mkdir(path.dirname(generatedPath), { recursive: true }); await mkdir(publicRoot);
+-  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [{
+-    id: "ferris-wheel-press", host: "ferriswheelpress.com", sourceType: "retail", adapter: "ferris-wheel-press",
+-    media: [{ host: "cdn.shopify.com", pathPrefix: "/s/files/" }]
+-  }] }));
++  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [ferrisSource] }));
+   await writeFile(catalogPath, "[]\n"); await writeFile(generatedPath, "// unchanged\n");
+   const [template] = JSON.parse(await readFile(new URL("../../../data/catalog/normalized/products.json", import.meta.url), "utf8"));
+   const product = structuredClone(template); delete product.id; delete product.shopifyProductId;
+   const candidateMedia = [];
+   product.images = [];
+   for (const [index, templateImage] of template.images.entries()) {
+     const media = await readFile(new URL(`../../../${templateImage.localPath}`, import.meta.url));
+     const mediaHash = createHash("sha256").update(media).digest("hex");
+     const image = structuredClone(templateImage);
+     for (const key of ["id", "src", "localPath", "shopifyImageId", "sha256"]) delete image[key];
+@@ -590,24 +702,21 @@ test("default import wiring dry-runs a valid approval with actual validators and
+   assert.equal(omitted.exitCode, 2); assert.equal(await treeDigest(root), before);
+ });
+ 
+ test("local dry-run accepts three distinct decoded unverified images through catalog, image, and storefront validators", async (t) => {
+   const root = await mkdtemp(path.join(os.tmpdir(), "crawler-cli-unverified-import-"));
+   t.after(() => rm(root, { recursive: true, force: true }));
+   const catalogPath = path.join(root, "data/catalog/normalized/products.json");
+   const generatedPath = path.join(root, "src/data/catalog.generated.ts");
+   const publicRoot = path.join(root, "public");
+   await mkdir(path.dirname(catalogPath), { recursive: true }); await mkdir(path.dirname(generatedPath), { recursive: true }); await mkdir(publicRoot);
+-  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [{
+-    id: "ferris-wheel-press", host: "ferriswheelpress.com", sourceType: "retail", adapter: "ferris-wheel-press",
+-    media: [{ host: "cdn.shopify.com", pathPrefix: "/s/files/" }]
+-  }] }));
++  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [ferrisSource] }));
+   await writeFile(catalogPath, "[]\n"); await writeFile(generatedPath, "// unchanged\n");
+ 
+   const [template] = JSON.parse(await readFile(new URL("../../../data/catalog/normalized/products.json", import.meta.url), "utf8"));
+   const product = structuredClone(template);
+   delete product.id; delete product.shopifyProductId;
+   product.rightsNote = "Image reuse authorization is unverified.";
+   product.images = [];
+   const candidateMedia = [];
+   for (let index = 0; index < 3; index++) {
+     const bytes = await sharp({ create: { width: 1_600, height: 1_200, channels: 3,
+diff --git a/scripts/catalog/crawler/source-registry.mjs b/scripts/catalog/crawler/source-registry.mjs
+index ef60ea3..4354fa3 100644
+--- a/scripts/catalog/crawler/source-registry.mjs
++++ b/scripts/catalog/crawler/source-registry.mjs
+@@ -1,35 +1,73 @@
+ import { readFile } from "node:fs/promises";
+ import { assertPlainData } from "./plain-data.mjs";
+ 
++const SOURCE_FIELDS = ["adapter", "collection", "completionPolicy", "concurrency", "delay", "discoveryVersion",
++  "genericFallback", "host", "id", "media", "pagination", "productPrefix", "robots", "sourceType"];
++const PAGINATION_FIELDS = ["maxPages", "mode", "queryKeys", "requireCursorAfterPageOne"];
++const SOURCE_TYPES = new Set(["official", "retail", "aggregator", "archive"]);
++
++function isPlainRecord(value) {
++  return value && typeof value === "object" && !Array.isArray(value) && Object.getPrototypeOf(value) === Object.prototype;
++}
++
++function validateDiscoverySource(source) {
++  if (!isPlainRecord(source) || Object.keys(source).sort().join(",") !== SOURCE_FIELDS.join(",")) {
++    throw new TypeError("Source policy entries must be plain closed records");
++  }
++  const requiredStrings = ["id", "host", "adapter", "robots", "collection", "productPrefix"];
++  if (requiredStrings.some((key) => typeof source[key] !== "string" || !source[key].trim()) ||
++      !SOURCE_TYPES.has(source.sourceType)) throw new TypeError("Source policy metadata is malformed");
++  if (!Number.isInteger(source.delay) || source.delay < 750 || source.delay > 60_000 || source.concurrency !== 1 ||
++      typeof source.genericFallback !== "boolean" || !Number.isSafeInteger(source.discoveryVersion) || source.discoveryVersion < 1 ||
++      !new Set(["complete-catalog", "target-bounded"]).has(source.completionPolicy)) {
++    throw new TypeError("Source discovery policy is malformed");
++  }
++  if (!isPlainRecord(source.pagination) || Object.keys(source.pagination).sort().join(",") !== PAGINATION_FIELDS.join(",")) {
++    throw new TypeError("Source pagination policy must be a plain closed record");
++  }
++  const { mode, queryKeys, maxPages, requireCursorAfterPageOne } = source.pagination;
++  if (!new Set(["page", "shopify-cursor"]).has(mode) || !Array.isArray(queryKeys) || queryKeys.length === 0 ||
++      queryKeys.some((key) => typeof key !== "string" || !key) || new Set(queryKeys).size !== queryKeys.length ||
++      !Number.isSafeInteger(maxPages) || maxPages < 1 || maxPages > 1000 || typeof requireCursorAfterPageOne !== "boolean") {
++    throw new TypeError("Source pagination query/maxPages policy is malformed");
++  }
++  validateMediaPolicy(source.media);
++}
++
+ export async function loadSourceRegistry(path) {
+   const registry = JSON.parse(await readFile(path, "utf8"));
+-  if (!Array.isArray(registry.sources)) {
++  assertPlainData(registry, "source registry");
++  if (!isPlainRecord(registry) || Object.keys(registry).join(",") !== "sources" || !Array.isArray(registry.sources)) {
+     throw new TypeError("Source registry must contain a sources array");
+   }
++  for (const source of registry.sources) validateDiscoverySource(source);
++  if (new Set(registry.sources.map(({ id }) => id)).size !== registry.sources.length) {
++    throw new Error("Source policy IDs must be unique");
++  }
+   return registry;
+ }
+ 
+ export function createSourcePolicySnapshot(registry) {
+   assertPlainData(registry, "source registry");
+   if (!registry || typeof registry !== "object" || !Array.isArray(registry.sources)) {
+     throw new TypeError("Source registry must contain a sources array");
+   }
+   const sources = registry.sources.map((source) => {
+     if (!source || typeof source !== "object" || Array.isArray(source) || Object.getPrototypeOf(source) !== Object.prototype ||
+         ["id", "adapter", "sourceType", "host"].some((key) => {
+           const descriptor = Object.getOwnPropertyDescriptor(source, key);
+           return !descriptor?.enumerable || !("value" in descriptor);
+         })) throw new TypeError("Source policy metadata must use plain own-property records");
+     const { id, adapter, sourceType, host } = source;
+     if (![id, adapter, sourceType, host].every((value) => typeof value === "string" && value.trim()) ||
+-        !["retail", "archive"].includes(sourceType)) throw new TypeError("Source policy metadata is malformed");
++        !SOURCE_TYPES.has(sourceType)) throw new TypeError("Source policy metadata is malformed");
+     validateMediaPolicy(source.media);
+     return { id, adapter, sourceType, host };
+   }).sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
+   if (new Set(sources.map(({ id }) => id)).size !== sources.length) throw new Error("Source policy IDs must be unique");
+   return { schemaVersion: 1, sources };
+ }
+ 
+ function validateMediaPolicy(policy) {
+   if (!Array.isArray(policy) || policy.length === 0) throw new TypeError("Source media policy must be a non-empty array");
+   const normalized = policy.map((entry) => {
+diff --git a/scripts/catalog/crawler/source-registry.test.mjs b/scripts/catalog/crawler/source-registry.test.mjs
+index 507ad42..33e325d 100644
+--- a/scripts/catalog/crawler/source-registry.test.mjs
++++ b/scripts/catalog/crawler/source-registry.test.mjs
+@@ -1,11 +1,14 @@
+ import assert from "node:assert/strict";
++import { mkdtemp, rm, writeFile } from "node:fs/promises";
++import os from "node:os";
++import path from "node:path";
+ import test from "node:test";
+ import { fileURLToPath } from "node:url";
+ 
+ import { loadSourceRegistry, resolveAllowedUrl } from "./source-registry.mjs";
+ import * as registryModule from "./source-registry.mjs";
+ 
+ const registryPath = fileURLToPath(
+   new URL("../../../data/catalog/crawler-sources.json", import.meta.url),
+ );
+ 
+@@ -16,41 +19,109 @@ test("loads the configured Ferris Wheel Press collection", async () => {
+       id: "ferris-wheel-press",
+       host: "ferriswheelpress.com",
+       sourceType: "retail",
+       adapter: "ferris-wheel-press",
+       robots: "/robots.txt",
+       collection: "/collections/all",
+       productPrefix: "/products/",
+       delay: 750,
+       concurrency: 1,
+       genericFallback: true,
++      discoveryVersion: 2,
++      completionPolicy: "complete-catalog",
++      pagination: {
++        mode: "shopify-cursor",
++        queryKeys: ["page", "phcursor"],
++        maxPages: 14,
++        requireCursorAfterPageOne: true,
++      },
+       media: [
+         { host: "cdn.shopify.com", pathPrefix: "/s/files/" },
+         { host: "ferriswheelpress.com", pathPrefix: "/cdn/shop/files/" },
+         { host: "ferriswheelpress.com", pathPrefix: "/cdn/shop/products/" },
+       ],
+     },
++    {
++      id: "atlas-stationers",
++      host: "www.atlasstationers.com",
++      sourceType: "retail",
++      adapter: "shopify-retailer",
++      robots: "/robots.txt",
++      collection: "/collections/all",
++      productPrefix: "/products/",
++      delay: 1000,
++      concurrency: 1,
++      genericFallback: true,
++      discoveryVersion: 1,
++      completionPolicy: "target-bounded",
++      pagination: {
++        mode: "page",
++        queryKeys: ["page"],
++        maxPages: 276,
++        requireCursorAfterPageOne: false,
++      },
++      media: [
++        { host: "cdn.shopify.com", pathPrefix: "/s/files/" },
++        { host: "www.atlasstationers.com", pathPrefix: "/cdn/shop/files/" },
++        { host: "www.atlasstationers.com", pathPrefix: "/cdn/shop/products/" },
++      ],
++    },
+   ]);
+ });
+ 
++test("rejects unsafe discovery policies and accepts all reviewed source types", async (t) => {
++  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-source-policy-"));
++  t.after(() => rm(root, { recursive: true, force: true }));
++  const file = path.join(root, "sources.json");
++  const source = {
++    id: "example", host: "example.com", sourceType: "official", adapter: "example",
++    robots: "/robots.txt", collection: "/collections/all", productPrefix: "/products/",
++    delay: 750, concurrency: 1, genericFallback: true, discoveryVersion: 1,
++    completionPolicy: "complete-catalog",
++    pagination: { mode: "page", queryKeys: ["page"], maxPages: 1, requireCursorAfterPageOne: false },
++    media: [{ host: "cdn.example.com", pathPrefix: "/files/" }],
++  };
++  for (const sourceType of ["official", "retail", "aggregator", "archive"]) {
++    await writeFile(file, JSON.stringify({ sources: [{ ...source, sourceType }] }));
++    assert.equal((await loadSourceRegistry(file)).sources[0].sourceType, sourceType);
++  }
++  for (const mutate of [
++    (value) => { value.extra = true; },
++    (value) => { value.pagination.extra = true; },
++    (value) => { value.pagination.queryKeys = ["page", "page"]; },
++    (value) => { value.pagination.maxPages = 0; },
++    (value) => { value.pagination.maxPages = 1001; },
++    (value) => { value.delay = 749; },
++    (value) => { value.sourceType = "marketplace"; },
++  ]) {
++    const invalid = structuredClone(source);
++    mutate(invalid);
++    await writeFile(file, JSON.stringify({ sources: [invalid] }));
++    await assert.rejects(loadSourceRegistry(file), /source|policy|record|query|maxPages|delay|type/i);
++  }
++});
++
+ test("labels the reviewed source as retail and binds its source adapter", async () => {
+   const { sources: [source] } = await loadSourceRegistry(registryPath);
+   assert.equal(source.sourceType, "retail");
+   assert.equal(source.adapter, "ferris-wheel-press");
+ });
+ 
+ test("creates a minimal deterministic reviewed source-policy snapshot", async () => {
+   assert.equal(typeof registryModule.createSourcePolicySnapshot, "function");
+   const registry = await loadSourceRegistry(registryPath);
+   assert.deepEqual(registryModule.createSourcePolicySnapshot(registry), {
+     schemaVersion: 1,
+-    sources: [{ id: "ferris-wheel-press", adapter: "ferris-wheel-press", sourceType: "retail", host: "ferriswheelpress.com" }]
++    sources: [
++      { id: "atlas-stationers", adapter: "shopify-retailer", sourceType: "retail", host: "www.atlasstationers.com" },
++      { id: "ferris-wheel-press", adapter: "ferris-wheel-press", sourceType: "retail", host: "ferriswheelpress.com" },
++    ]
+   });
+ });
+ 
+ test("source-policy snapshots reject inherited registry metadata", () => {
+   const inherited = Object.create({ id: "archive", adapter: "archive", sourceType: "retail", host: "archive.example" });
+   assert.throws(() => registryModule.createSourcePolicySnapshot({ sources: [inherited] }), /plain|own|metadata|record/i);
+ });
+ 
+ test("source-policy snapshots reject a top-level accessor without invoking it", () => {
+   let reads = 0;

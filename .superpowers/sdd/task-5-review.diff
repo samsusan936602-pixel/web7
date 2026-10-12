@@ -1,0 +1,526 @@
+diff --git a/scripts/catalog/crawler/fixtures/media/clear-product.jpg b/scripts/catalog/crawler/fixtures/media/clear-product.jpg
+new file mode 100644
+index 0000000..00d0d13
+Binary files /dev/null and b/scripts/catalog/crawler/fixtures/media/clear-product.jpg differ
+diff --git a/scripts/catalog/crawler/fixtures/media/tiny-product.jpg b/scripts/catalog/crawler/fixtures/media/tiny-product.jpg
+new file mode 100644
+index 0000000..c5b7cb7
+Binary files /dev/null and b/scripts/catalog/crawler/fixtures/media/tiny-product.jpg differ
+diff --git a/scripts/catalog/crawler/media.mjs b/scripts/catalog/crawler/media.mjs
+new file mode 100644
+index 0000000..4d21b25
+--- /dev/null
++++ b/scripts/catalog/crawler/media.mjs
+@@ -0,0 +1,280 @@
++import { createHash, randomUUID } from "node:crypto";
++import { lookup as dnsLookup } from "node:dns/promises";
++import { lstat, link, mkdir, open, realpath, rm } from "node:fs/promises";
++import http from "node:http";
++import https from "node:https";
++import { isIP } from "node:net";
++import path from "node:path";
++import { Readable } from "node:stream";
++
++import sharp from "sharp";
++
++const DEFAULT_MAX_BYTES = 25 * 1024 * 1024;
++const LONGEST_EDGE_MINIMUM = 1_600;
++const FORMATS = new Map([
++  ["jpeg", { mime: "image/jpeg", extension: "jpg" }], ["png", { mime: "image/png", extension: "png" }],
++  ["webp", { mime: "image/webp", extension: "webp" }], ["gif", { mime: "image/gif", extension: "gif" }],
++  ["avif", { mime: "image/avif", extension: "avif" }], ["tiff", { mime: "image/tiff", extension: "tif" }]
++]);
++
++function positiveInteger(value, name, maximum = Infinity) {
++  if (!Number.isInteger(value) || value < 1 || value > maximum) {
++    throw new RangeError(`${name} must be a positive integer${maximum < Infinity ? ` no greater than ${maximum}` : ""}`);
++  }
++}
++
++function parsePublicUrl(rawUrl) {
++  let url;
++  try { url = new URL(rawUrl); } catch { throw new TypeError("Image URL must be a valid public HTTP(S) URL"); }
++  if (!["http:", "https:"].includes(url.protocol)) throw new TypeError("Image URL must be a public HTTP(S) URL");
++  if (url.username || url.password) throw new TypeError("Image URL must not contain credentials");
++  return url;
++}
++
++function isPublicAddress(address) {
++  const family = isIP(address);
++  if (family === 4) {
++    const [a, b, c] = address.split(".").map(Number);
++    return !(a === 0 || a === 10 || a === 127 || a >= 224 || (a === 100 && b >= 64 && b <= 127)
++      || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)
++      || (a === 192 && b === 0 && c === 0) || (a === 192 && b === 0 && c === 2)
++      || (a === 198 && (b === 18 || b === 19)) || (a === 198 && b === 51 && c === 100)
++      || (a === 203 && b === 0 && c === 113));
++  }
++  if (family === 6) {
++    const normalized = address.toLowerCase();
++    if (normalized.startsWith("::ffff:")) return isPublicAddress(normalized.slice(7));
++    const first = Number.parseInt(normalized.split(":", 1)[0], 16);
++    return first >= 0x2000 && first <= 0x3fff && !normalized.startsWith("2001:db8:")
++      && !normalized.startsWith("2001:2:") && !normalized.startsWith("2001:10:");
++  }
++  return false;
++}
++
++function abortable(promise, signal) {
++  if (signal.aborted) return Promise.reject(signal.reason);
++  return new Promise((resolve, reject) => {
++    const aborted = () => reject(signal.reason);
++    signal.addEventListener("abort", aborted, { once: true });
++    Promise.resolve(promise).then(resolve, reject).finally(() => signal.removeEventListener("abort", aborted));
++  });
++}
++
++async function defaultResolver(hostname) {
++  return dnsLookup(hostname, { all: true, verbatim: true });
++}
++
++async function defaultTransport({ url, address, family, signal }) {
++  const client = url.protocol === "https:" ? https : http;
++  return new Promise((resolve, reject) => {
++    const request = client.get(url, {
++      signal,
++      family,
++      autoSelectFamily: false,
++      lookup: (_hostname, options, callback) => options.all
++        ? callback(null, [{ address, family }]) : callback(null, address, family),
++      ...(url.protocol === "https:" ? { servername: url.hostname } : {})
++    }, (incoming) => {
++      const headers = new Headers();
++      for (const [name, value] of Object.entries(incoming.headers)) {
++        if (Array.isArray(value)) value.forEach((item) => headers.append(name, item));
++        else if (value !== undefined) headers.set(name, value);
++      }
++      const body = [204, 205, 304].includes(incoming.statusCode) ? null : Readable.toWeb(incoming);
++      resolve(new Response(body, { status: incoming.statusCode, headers }));
++    });
++    request.on("error", reject);
++  });
++}
++
++async function resolvePublic(url, resolver, signal) {
++  const hostname = url.hostname.replace(/^\[|\]$/g, "");
++  const literalFamily = isIP(hostname);
++  const answers = literalFamily ? [{ address: hostname, family: literalFamily }]
++    : await abortable(Promise.resolve(resolver(hostname, { signal })), signal);
++  if (!Array.isArray(answers) || answers.length === 0) throw new Error("DNS returned no addresses");
++  if (answers.some(({ address }) => !isPublicAddress(address))) throw new Error("DNS must resolve only to public addresses");
++  const selected = answers[0];
++  return { address: selected.address, family: Number(selected.family) || isIP(selected.address) };
++}
++
++async function requestWithRedirects({ url, resolver, transport, signal, maxRedirects }) {
++  let current = url;
++  for (let redirects = 0; ; redirects++) {
++    const pinned = await resolvePublic(current, resolver, signal);
++    const response = await abortable(Promise.resolve(transport({ url: current, ...pinned, signal })), signal);
++    if (![301, 302, 303, 307, 308].includes(response.status)) return response;
++    const location = response.headers?.get("location");
++    await response.body?.cancel("Following validated redirect");
++    if (!location) throw new Error(`Redirect ${response.status} has no location`);
++    if (redirects >= maxRedirects) throw new Error("Too many redirects");
++    current = parsePublicUrl(new URL(location, current).href);
++  }
++}
++
++function contained(root, target) {
++  const relative = path.relative(root, target);
++  return relative === "" || (!relative.startsWith(`..${path.sep}`) && relative !== ".." && !path.isAbsolute(relative));
++}
++
++async function safeDestination(candidateRoot, destination) {
++  if (typeof candidateRoot !== "string" || !candidateRoot || typeof destination !== "string" || !destination
++      || path.isAbsolute(destination) || destination.includes("\0")) {
++    throw new TypeError("candidateRoot must be trusted and destination must be a non-empty relative path");
++  }
++  const lexicalRoot = path.resolve(candidateRoot);
++  await rejectSymlinkAncestors(lexicalRoot);
++  const rootStats = await lstat(lexicalRoot);
++  if (!rootStats.isDirectory() || rootStats.isSymbolicLink()) throw new Error("Candidate root must be a real directory, not a symbolic link or junction");
++  const root = await realpath(lexicalRoot);
++  const components = destination.split(/[\\/]+/);
++  if (components.some((component) => !component || component === "." || component === "..")) {
++    throw new Error("Destination must remain contained in candidate root");
++  }
++  let cursor = root;
++  for (const component of components) {
++    cursor = path.join(cursor, component);
++    if (!contained(root, cursor)) throw new Error("Destination must remain contained in candidate root");
++    try { await mkdir(cursor); } catch (error) { if (error.code !== "EEXIST") throw error; }
++    const stats = await lstat(cursor);
++    if (!stats.isDirectory() || stats.isSymbolicLink()) throw new Error("Destination ancestor must not be a symbolic link or junction");
++  }
++  const resolved = await realpath(cursor);
++  if (!contained(root, resolved)) throw new Error("Destination escapes candidate root");
++  return { root, lexicalRoot, directory: resolved, components };
++}
++
++async function rejectSymlinkAncestors(target) {
++  const parsed = path.parse(target);
++  let cursor = parsed.root;
++  for (const component of target.slice(parsed.root.length).split(path.sep).filter(Boolean)) {
++    cursor = path.join(cursor, component);
++    const stats = await lstat(cursor);
++    if (stats.isSymbolicLink()) throw new Error("Candidate root ancestor must not be a symbolic link, junction, or reparse point");
++  }
++}
++
++async function recheckDestination(root, lexicalRoot, components, expected) {
++  await rejectSymlinkAncestors(lexicalRoot);
++  let cursor = root;
++  for (const component of components) {
++    cursor = path.join(cursor, component);
++    const stats = await lstat(cursor);
++    if (!stats.isDirectory() || stats.isSymbolicLink()) throw new Error("Destination changed to a symbolic link or junction");
++  }
++  if (await realpath(cursor) !== expected || !contained(root, cursor)) throw new Error("Destination containment changed before publication");
++}
++
++async function writeAll(handle, bytes) {
++  let offset = 0;
++  while (offset < bytes.byteLength) {
++    const { bytesWritten } = await handle.write(bytes, offset, bytes.byteLength - offset);
++    if (!Number.isInteger(bytesWritten) || bytesWritten < 1) throw new Error("Candidate writer made no progress");
++    offset += bytesWritten;
++  }
++}
++
++async function hashFile(file) {
++  const hash = createHash("sha256");
++  let bytes = 0;
++  const handle = await open(file, "r");
++  try {
++    const stats = await handle.stat();
++    if (!stats.isFile()) throw new Error("Candidate hash entry must be a regular file");
++    const buffer = Buffer.allocUnsafe(64 * 1024);
++    while (true) {
++      const { bytesRead } = await handle.read(buffer, 0, buffer.length, bytes);
++      if (bytesRead === 0) break;
++      bytes += bytesRead;
++      hash.update(buffer.subarray(0, bytesRead));
++    }
++    return { sha256: hash.digest("hex"), bytes };
++  } finally { await handle.close(); }
++}
++
++async function validateWinner(file, root) {
++  if (!contained(root, file)) throw new Error("Candidate hash entry escapes candidate root");
++  const stats = await lstat(file);
++  if (stats.isSymbolicLink() || !stats.isFile()) {
++    throw new Error("Candidate hash entry must be a regular non-symbolic, non-reparse file");
++  }
++}
++
++export async function downloadCandidateImage({
++  url: rawUrl, candidateRoot, destination, resolver = defaultResolver, transport = defaultTransport,
++  minWidth = 1, minHeight = 1, maxBytes = DEFAULT_MAX_BYTES, timeoutMs = 10_000, maxRedirects = 3,
++  writerFactory = (file) => open(file, "wx")
++}) {
++  const url = parsePublicUrl(rawUrl);
++  positiveInteger(minWidth, "minWidth"); positiveInteger(minHeight, "minHeight"); positiveInteger(maxBytes, "maxBytes");
++  positiveInteger(timeoutMs, "timeoutMs", 60_000);
++  if (!Number.isInteger(maxRedirects) || maxRedirects < 0 || maxRedirects > 10) throw new RangeError("maxRedirects must be from 0 to 10");
++  if (typeof resolver !== "function" || typeof transport !== "function" || typeof writerFactory !== "function") {
++    throw new TypeError("resolver, transport, and writerFactory must be functions");
++  }
++  const safe = await safeDestination(candidateRoot, destination);
++  const temporaryPath = path.join(safe.directory, `.download-${randomUUID()}.tmp`);
++  const controller = new AbortController();
++  const timer = setTimeout(() => controller.abort(new Error("Image request timed out")), timeoutMs);
++  let handle;
++  let reader;
++  try {
++    const response = await requestWithRedirects({ url, resolver, transport, signal: controller.signal, maxRedirects });
++    if (!response?.ok) {
++      await response?.body?.cancel("Image request was not successful");
++      throw new Error(`Image request failed with HTTP ${response?.status ?? "unknown"}`);
++    }
++    const declaredLength = Number(response.headers?.get("content-length"));
++    if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
++      await response.body?.cancel("Image response is too large"); throw new Error("Image response is too large");
++    }
++    if (!response.body) throw new Error("Image response has no body");
++    handle = await writerFactory(temporaryPath);
++    reader = response.body.getReader();
++    const responseHash = createHash("sha256");
++    let byteSize = 0;
++    while (true) {
++      const { done, value } = await abortable(reader.read(), controller.signal);
++      if (done) break;
++      byteSize += value.byteLength;
++      if (byteSize > maxBytes) { await reader.cancel("Image response is too large"); reader = undefined; throw new Error("Image response is too large"); }
++      responseHash.update(value);
++      await writeAll(handle, value);
++    }
++    reader.releaseLock(); reader = undefined;
++    await handle.sync(); await handle.close(); handle = undefined;
++    const sha256 = responseHash.digest("hex");
++    const stored = await hashFile(temporaryPath);
++    if (stored.bytes !== byteSize || stored.sha256 !== sha256) throw new Error("Stored candidate bytes do not match the response");
++
++    let metadata;
++    try {
++      const image = sharp(temporaryPath, { limitInputPixels: 40_000_000, sequentialRead: true, failOn: "warning" });
++      metadata = await image.metadata();
++      if ((metadata.pages ?? 1) > 1) throw new Error("Animated or multi-page images are not eligible candidate evidence");
++      await sharp(temporaryPath, { limitInputPixels: 40_000_000, sequentialRead: true, failOn: "warning" }).raw().toBuffer();
++    } catch (error) { throw new Error(`Image failed full decode verification: ${error.message}`); }
++    const detected = FORMATS.get(metadata.format);
++    if (!detected || !metadata.width || !metadata.height) throw new Error("Response is not a supported raster image");
++    await recheckDestination(safe.root, safe.lexicalRoot, safe.components, safe.directory);
++    const finalPath = path.join(safe.directory, `${sha256}.${detected.extension}`);
++    try { await link(temporaryPath, finalPath); } catch (error) {
++      if (error.code !== "EEXIST") throw error;
++      await validateWinner(finalPath, safe.root);
++      const winner = await hashFile(finalPath);
++      if (winner.sha256 !== sha256 || winner.bytes !== byteSize) throw new Error("Existing candidate does not match its content hash");
++    }
++    await rm(temporaryPath, { force: true });
++    const warnings = [];
++    if (Math.max(metadata.width, metadata.height) < LONGEST_EDGE_MINIMUM) warnings.push(`Longest edge is below ${LONGEST_EDGE_MINIMUM}px`);
++    if (metadata.width < minWidth) warnings.push(`Width is below ${minWidth}px`);
++    if (metadata.height < minHeight) warnings.push(`Height is below ${minHeight}px`);
++    return { mime: detected.mime, bytes: byteSize, width: metadata.width, height: metadata.height, sha256,
++      candidatePath: finalPath, status: warnings.length ? "blocked" : "eligible", warnings };
++  } finally {
++    clearTimeout(timer);
++    if (reader) { try { await reader.cancel("Candidate download failed"); } catch {} try { reader.releaseLock(); } catch {} }
++    if (handle) await handle.close().catch(() => {});
++    await rm(temporaryPath, { force: true }).catch(() => {});
++  }
++}
+diff --git a/scripts/catalog/crawler/media.test.mjs b/scripts/catalog/crawler/media.test.mjs
+new file mode 100644
+index 0000000..17eff6c
+--- /dev/null
++++ b/scripts/catalog/crawler/media.test.mjs
+@@ -0,0 +1,226 @@
++import assert from "node:assert/strict";
++import { createHash } from "node:crypto";
++import { lstat, mkdir, mkdtemp, open, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
++import { tmpdir } from "node:os";
++import path from "node:path";
++import test from "node:test";
++
++import sharp from "sharp";
++
++import { downloadCandidateImage } from "./media.mjs";
++
++const fixtures = path.join(import.meta.dirname, "fixtures", "media");
++const clearBytes = await readFile(path.join(fixtures, "clear-product.jpg"));
++const tinyBytes = await readFile(path.join(fixtures, "tiny-product.jpg"));
++const publicResolution = async () => [{ address: "93.184.216.34", family: 4 }];
++
++function response(bytes, init = {}) {
++  return new Response(bytes, { status: 200, headers: { "content-type": "application/octet-stream", ...init.headers }, ...init });
++}
++
++async function sandbox(t) {
++  const parent = await mkdtemp(path.join(tmpdir(), "crawler-media-"));
++  t.after(() => rm(parent, { recursive: true, force: true }));
++  const candidateRoot = path.join(parent, "candidates");
++  await import("node:fs/promises").then(({ mkdir }) => mkdir(candidateRoot));
++  return { parent, candidateRoot, destination: "incoming" };
++}
++
++function options(paths, bytes = clearBytes) {
++  return { ...paths, url: "https://cdn.example/product.bin", resolver: publicResolution,
++    transport: async () => response(bytes), minWidth: 1_600, minHeight: 1, timeoutMs: 5_000 };
++}
++
++test("preserves decoded original bytes and records sniffed quality evidence", async (t) => {
++  const paths = await sandbox(t);
++  const result = await downloadCandidateImage(options(paths));
++  const expectedHash = createHash("sha256").update(clearBytes).digest("hex");
++  assert.deepEqual({ mime: result.mime, bytes: result.bytes, width: result.width, height: result.height,
++    sha256: result.sha256, status: result.status, warnings: result.warnings },
++  { mime: "image/jpeg", bytes: clearBytes.length, width: 1_600, height: 1_200,
++    sha256: expectedHash, status: "eligible", warnings: [] });
++  assert.deepEqual(await readFile(result.candidatePath), clearBytes);
++  assert.equal(path.dirname(result.candidatePath), path.join(paths.candidateRoot, paths.destination));
++});
++
++test("keeps low-resolution originals as blocked candidate evidence", async (t) => {
++  const paths = await sandbox(t);
++  const result = await downloadCandidateImage({ ...options(paths, tinyBytes), minWidth: 1, minHeight: 1 });
++  assert.equal(result.status, "blocked");
++  assert.match(result.warnings.join(" "), /longest edge.*1600/i);
++  assert.deepEqual(await readFile(result.candidatePath), tinyBytes);
++});
++
++test("validates DNS before contact and pins the validated address", async (t) => {
++  const paths = await sandbox(t);
++  let contacts = 0;
++  await assert.rejects(downloadCandidateImage({ ...options(paths),
++    resolver: async () => [{ address: "10.0.0.7", family: 4 }],
++    transport: async () => { contacts++; return response(clearBytes); }
++  }), /public.*address/i);
++  assert.equal(contacts, 0);
++  const seen = [];
++  await downloadCandidateImage({ ...options(paths), transport: async (request) => {
++    seen.push(request); return response(clearBytes);
++  } });
++  assert.equal(seen[0].address, "93.184.216.34");
++  assert.equal(seen[0].family, 4);
++});
++
++test("rejects reserved IPv4 and IPv6 DNS answers before contact", async (t) => {
++  const paths = await sandbox(t);
++  let contacts = 0;
++  for (const address of ["192.0.2.1", "198.51.100.2", "203.0.113.3", "2001:db8::1", "2001:2::1", "fe80::1"]) {
++    await assert.rejects(downloadCandidateImage({ ...options(paths),
++      resolver: async () => [{ address, family: address.includes(":") ? 6 : 4 }],
++      transport: async () => { contacts++; return response(clearBytes); }
++    }), /public.*address/i);
++  }
++  assert.equal(contacts, 0);
++});
++
++test("validates every manual redirect before contacting its target", async (t) => {
++  const paths = await sandbox(t);
++  let contacts = 0;
++  await assert.rejects(downloadCandidateImage({ ...options(paths),
++    resolver: async (hostname) => hostname === "private.example"
++      ? [{ address: "127.0.0.1", family: 4 }] : publicResolution(),
++    transport: async () => {
++      contacts++;
++      return new Response(null, { status: 302, headers: { location: "http://private.example/image.jpg" } });
++    }
++  }), /public.*address/i);
++  assert.equal(contacts, 1);
++});
++
++test("bounds redirect hops", async (t) => {
++  const paths = await sandbox(t);
++  let contacts = 0;
++  await assert.rejects(downloadCandidateImage({ ...options(paths), maxRedirects: 2,
++    transport: async ({ url }) => {
++      contacts++;
++      return new Response(null, { status: 302, headers: { location: new URL(`/hop-${contacts}`, url) } });
++    }
++  }), /too many redirects/i);
++  assert.equal(contacts, 3);
++});
++
++test("timeout aborts stalled headers and stalled bodies and cleans partial files", async (t) => {
++  const paths = await sandbox(t);
++  let headerAborted = false;
++  await assert.rejects(downloadCandidateImage({ ...options(paths), timeoutMs: 10,
++    transport: async ({ signal }) => new Promise((_resolve, reject) => signal.addEventListener("abort", () => {
++      headerAborted = true; reject(signal.reason);
++    }))
++  }), /timed out/i);
++  assert.equal(headerAborted, true);
++  let bodyCancelled = false;
++  await assert.rejects(downloadCandidateImage({ ...options(paths), timeoutMs: 10,
++    transport: async () => response(new ReadableStream({ start(controller) {
++      controller.enqueue(clearBytes.subarray(0, 20));
++    }, cancel() { bodyCancelled = true; } }))
++  }), /timed out/i);
++  assert.equal(bodyCancelled, true);
++  assert.deepEqual(await readdir(path.join(paths.candidateRoot, paths.destination)), []);
++});
++
++test("rejects traversal, absolute production destinations, and junction ancestors", async (t) => {
++  const paths = await sandbox(t);
++  const production = path.join(paths.parent, "production");
++  await import("node:fs/promises").then(({ mkdir }) => mkdir(production));
++  for (const destination of ["../production", production]) {
++    await assert.rejects(downloadCandidateImage({ ...options(paths), destination }), /relative|candidate root|contain/i);
++  }
++  const outside = path.join(paths.parent, "outside");
++  await import("node:fs/promises").then(({ mkdir }) => mkdir(outside));
++  const junction = path.join(paths.candidateRoot, "junction");
++  await symlink(outside, junction, process.platform === "win32" ? "junction" : "dir");
++  await assert.rejects(downloadCandidateImage({ ...options(paths), destination: "junction/nested" }), /symbolic link|junction|reparse/i);
++  assert.equal((await lstat(junction)).isSymbolicLink(), true);
++});
++
++test("rejects a candidate root beneath a junction ancestor", async (t) => {
++  const paths = await sandbox(t);
++  const outside = path.join(paths.parent, "outside-root");
++  await import("node:fs/promises").then(({ mkdir }) => mkdir(path.join(outside, "candidates"), { recursive: true }));
++  const junction = path.join(paths.parent, "root-junction");
++  await symlink(outside, junction, process.platform === "win32" ? "junction" : "dir");
++  await assert.rejects(downloadCandidateImage({ ...options(paths), candidateRoot: path.join(junction, "candidates") }),
++    /ancestor.*symbolic link|junction|reparse/i);
++});
++
++test("loops on partial writes and verifies the stored temporary bytes", async (t) => {
++  const paths = await sandbox(t);
++  let writes = 0;
++  const writerFactory = async (file) => {
++    const handle = await open(file, "wx");
++    return { sync: () => handle.sync(), close: () => handle.close(),
++      write: async (bytes, offset, length) => { writes++; return handle.write(bytes, offset, Math.min(length, 7)); } };
++  };
++  const result = await downloadCandidateImage({ ...options(paths), timeoutMs: 10_000, writerFactory });
++  assert.ok(writes > 1);
++  assert.deepEqual(await readFile(result.candidatePath), clearBytes);
++});
++
++test("fully decodes corrupt image bytes and cleans them up", async (t) => {
++  const paths = await sandbox(t);
++  const corrupt = clearBytes.subarray(0, Math.floor(clearBytes.length / 2));
++  await assert.rejects(downloadCandidateImage(options(paths, corrupt)), /decode|corrupt|image/i);
++  assert.deepEqual(await readdir(path.join(paths.candidateRoot, paths.destination)), []);
++});
++
++test("publishes concurrent identical downloads without replacement", async (t) => {
++  const paths = await sandbox(t);
++  const run = (url) => downloadCandidateImage({ ...options(paths), url });
++  const [first, second] = await Promise.all([run("https://one.example/a"), run("https://two.example/b")]);
++  assert.equal(first.candidatePath, second.candidatePath);
++  assert.deepEqual(await readFile(first.candidatePath), clearBytes);
++  assert.deepEqual((await readdir(path.dirname(first.candidatePath))).filter((name) => !name.startsWith(".")), [path.basename(first.candidatePath)]);
++});
++
++test("rejects a pre-planted hash-name symlink or junction without touching its target", async (t) => {
++  const paths = await sandbox(t);
++  const directory = path.join(paths.candidateRoot, paths.destination);
++  await mkdir(directory);
++  const outside = path.join(paths.parent, "reviewed");
++  await mkdir(outside);
++  const marker = path.join(outside, "marker.jpg");
++  await writeFile(marker, clearBytes);
++  const hash = createHash("sha256").update(clearBytes).digest("hex");
++  const planted = path.join(directory, `${hash}.jpg`);
++  await symlink(outside, planted, process.platform === "win32" ? "junction" : "dir");
++  await assert.rejects(downloadCandidateImage(options(paths)), /regular.*file|symbolic link|reparse/i);
++  assert.deepEqual(await readFile(marker), clearBytes);
++  assert.equal((await lstat(planted)).isSymbolicLink(), true);
++});
++
++test("cancels non-success response bodies before rejecting", async (t) => {
++  const paths = await sandbox(t);
++  let cancelled = false;
++  const body = new ReadableStream({ cancel() { cancelled = true; } });
++  await assert.rejects(downloadCandidateImage({ ...options(paths), transport: async () => response(body, { status: 503 }) }), /HTTP 503/);
++  assert.equal(cancelled, true);
++});
++
++test("rejects multi-page images and removes candidate residue", async (t) => {
++  const paths = await sandbox(t);
++  const pixels = Buffer.alloc(2 * 4 * 4);
++  for (let offset = 0; offset < 16; offset += 4) pixels.set([255, 0, 0, 255], offset);
++  for (let offset = 16; offset < 32; offset += 4) pixels.set([0, 0, 255, 255], offset);
++  const animated = await sharp(pixels, { raw: { width: 2, height: 4, channels: 4, pageHeight: 2 } })
++    .gif({ loop: 0, delay: [100, 100] }).toBuffer();
++  assert.ok((await sharp(animated, { animated: true }).metadata()).pages > 1);
++  await assert.rejects(downloadCandidateImage(options(paths, animated)), /multi-page|animated/i);
++  assert.deepEqual(await readdir(path.join(paths.candidateRoot, paths.destination)), []);
++});
++
++test("bounds declared and streamed bytes and cancels overflow", async (t) => {
++  const paths = await sandbox(t);
++  let cancelled = false;
++  const body = new ReadableStream({ start(controller) { controller.enqueue(new Uint8Array(6)); }, cancel() { cancelled = true; } });
++  await assert.rejects(downloadCandidateImage({ ...options(paths), maxBytes: 5, transport: async () => response(body) }), /too large/i);
++  assert.equal(cancelled, true);
++  await assert.rejects(downloadCandidateImage({ ...options(paths), maxBytes: 5,
++    transport: async () => response(tinyBytes, { headers: { "content-length": "999" } }) }), /too large/i);
++  assert.deepEqual(await readdir(path.join(paths.candidateRoot, paths.destination)), []);
++});

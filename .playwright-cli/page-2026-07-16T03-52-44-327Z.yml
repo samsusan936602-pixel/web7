@@ -1,0 +1,56 @@
+- generic [active] [ref=e1]:
+  - main [ref=e2]:
+    - generic [ref=e3]:
+      - link "SLOW PAPER" [ref=e4] [cursor=pointer]:
+        - /url: /
+        - text: SLOWPAPER
+      - button "Open shopping bag" [ref=e5] [cursor=pointer]:
+        - text: Bag
+        - generic [ref=e6]: "0"
+    - generic [ref=e7]:
+      - region "Product gallery" [ref=e8]:
+        - img "The Roundabout Rollerball Pen - French Vanilla" [ref=e10]
+        - generic "Choose product image" [ref=e11]:
+          - button "View product image 1" [pressed] [ref=e12] [cursor=pointer]
+          - button "View product image 2" [ref=e13] [cursor=pointer]
+      - article [ref=e14]:
+        - navigation "Breadcrumb" [ref=e15]:
+          - link "Store" [ref=e16] [cursor=pointer]:
+            - /url: /
+          - text: /
+          - link "Ballpoint & Rollerball Pens" [ref=e17] [cursor=pointer]:
+            - /url: /#shop
+        - paragraph [ref=e18]: Ferris Wheel Press
+        - heading "The Roundabout Rollerball Pen - French Vanilla" [level=1] [ref=e19]
+        - paragraph [ref=e20]: CA$35.00
+        - paragraph [ref=e21]: The Roundabout Rollerball Pen - French Vanilla by Ferris Wheel Press. A writing instrument for the steady rhythm of daily notes and correspondence.
+        - generic "Product availability and order limit" [ref=e22]:
+          - paragraph [ref=e23]: In stock
+          - paragraph [ref=e24]:
+            - text: "Order limit:"
+            - strong [ref=e25]: 12 per order
+        - button "Add The Roundabout Rollerball Pen - French Vanilla to bag" [ref=e26] [cursor=pointer]: Add to bag
+        - region [ref=e27]:
+          - heading "Details" [level=2] [ref=e28]
+          - generic [ref=e29]:
+            - generic [ref=e30]:
+              - term [ref=e31]: Category
+              - definition [ref=e32]: Ballpoint & Rollerball Pens
+            - generic [ref=e33]:
+              - term [ref=e34]: Maker
+              - definition [ref=e35]: Ferris Wheel Press
+            - generic [ref=e36]:
+              - term [ref=e37]: Image views
+              - definition [ref=e38]: "2"
+            - generic [ref=e39]:
+              - term [ref=e40]: Availability
+              - definition [ref=e41]: In stock
+            - generic [ref=e42]:
+              - term [ref=e43]: Order limit
+              - definition [ref=e44]: 12 per order
+            - generic [ref=e45]:
+              - term [ref=e46]: Selection
+              - definition [ref=e47]: One default selection
+  - paragraph [ref=e48]
+  - button "Open Next.js Dev Tools" [ref=e54] [cursor=pointer]
+  - alert [ref=e58]

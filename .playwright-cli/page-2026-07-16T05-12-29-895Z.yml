@@ -1,0 +1,21 @@
+- generic [active] [ref=e1]:
+  - main [ref=e845]:
+    - paragraph [ref=e846]: Order confirmation
+    - heading "Your order details are recorded." [level=1] [ref=e847]
+    - paragraph [ref=e848]:
+      - text: Order number
+      - strong [ref=e849]: LOCAL-MRN1YLR0
+    - paragraph [ref=e850]: Keep this order number for your records. No payment or fulfillment status is included.
+    - region "Order summary" [ref=e851]:
+      - heading "Order summary" [level=2] [ref=e852]
+      - generic [ref=e854]:
+        - generic [ref=e855]: The Carousel Fountain Pen - French Vanilla · Default selection × 1
+        - strong [ref=e856]: CA$95.00
+      - generic [ref=e857]:
+        - generic [ref=e858]: Subtotal
+        - strong [ref=e859]: CA$95.00
+    - link "Return to shop" [ref=e860] [cursor=pointer]:
+      - /url: /
+  - paragraph [ref=e7]: Local order details saved in this browser.
+  - button "Open Next.js Dev Tools" [ref=e13] [cursor=pointer]
+  - alert [ref=e17]

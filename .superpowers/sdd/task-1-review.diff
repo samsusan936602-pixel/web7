@@ -1,0 +1,316 @@
+diff --git a/data/catalog/crawler-sources.json b/data/catalog/crawler-sources.json
+new file mode 100644
+index 0000000..0a68e7f
+--- /dev/null
++++ b/data/catalog/crawler-sources.json
+@@ -0,0 +1,12 @@
++{
++  "sources": [
++    {
++      "host": "ferriswheelpress.com",
++      "collection": "/collections/all",
++      "productPrefix": "/products/",
++      "delay": 750,
++      "concurrency": 1,
++      "genericFallback": true
++    }
++  ]
++}
+diff --git a/scripts/catalog/crawler/robots.mjs b/scripts/catalog/crawler/robots.mjs
+new file mode 100644
+index 0000000..f317c8a
+--- /dev/null
++++ b/scripts/catalog/crawler/robots.mjs
+@@ -0,0 +1,94 @@
++export function isRobotsAllowed(text, userAgent, pathname) {
++  const groups = parseGroups(text);
++  const requestedAgent = userAgent.toLowerCase();
++  const specific = groups.filter((group) =>
++    group.agents.some((agent) => agent && agent !== "*" && requestedAgent.includes(agent)),
++  );
++  const candidates = specific.length
++    ? mostSpecificGroups(specific, requestedAgent)
++    : groups.filter((group) => group.agents.includes("*"));
++
++  const matches = candidates
++    .flatMap((group) => group.rules)
++    .filter((rule) => rule.path && ruleMatches(rule.path, pathname))
++    .sort((left, right) =>
++      ruleSpecificity(right.path) - ruleSpecificity(left.path)
++        || Number(right.allow) - Number(left.allow),
++    );
++
++  return matches[0]?.allow ?? true;
++}
++
++function parseGroups(text) {
++  const groups = [];
++  let group;
++  let rulesStarted = false;
++
++  for (const rawLine of text.split(/\r?\n/)) {
++    const line = rawLine.replace(/#.*$/, "").trim();
++    const separator = line.indexOf(":");
++    if (separator < 0) continue;
++    const field = line.slice(0, separator).trim().toLowerCase();
++    const value = line.slice(separator + 1).trim();
++
++    if (field === "user-agent") {
++      if (!group || rulesStarted) {
++        group = { agents: [], rules: [] };
++        groups.push(group);
++        rulesStarted = false;
++      }
++      if (value) group.agents.push(value.toLowerCase());
++    } else if (group && (field === "allow" || field === "disallow")) {
++      rulesStarted = true;
++      group.rules.push({ allow: field === "allow", path: value });
++    }
++  }
++
++  return groups;
++}
++
++function ruleSpecificity(pattern) {
++  const withoutTerminalAnchor = pattern.endsWith("$") ? pattern.slice(0, -1) : pattern;
++  return withoutTerminalAnchor.replaceAll("*", "").length;
++}
++
++function ruleMatches(pattern, pathname) {
++  const terminal = pattern.endsWith("$");
++  const body = terminal ? pattern.slice(0, -1) : pattern;
++  let patternIndex = 0;
++  let pathIndex = 0;
++  let wildcardIndex = -1;
++  let wildcardPathIndex = 0;
++
++  while (pathIndex < pathname.length) {
++    if (patternIndex === body.length) return !terminal;
++    if (body[patternIndex] === pathname[pathIndex]) {
++      patternIndex += 1;
++      pathIndex += 1;
++    } else if (body[patternIndex] === "*") {
++      wildcardIndex = patternIndex;
++      wildcardPathIndex = pathIndex;
++      patternIndex += 1;
++    } else if (wildcardIndex >= 0) {
++      patternIndex = wildcardIndex + 1;
++      wildcardPathIndex += 1;
++      pathIndex = wildcardPathIndex;
++    } else {
++      return false;
++    }
++  }
++
++  while (body[patternIndex] === "*") patternIndex += 1;
++  return patternIndex === body.length;
++}
++
++function mostSpecificGroups(groups, requestedAgent) {
++  const specificity = Math.max(...groups.flatMap((group) =>
++    group.agents
++      .filter((agent) => agent !== "*" && requestedAgent.includes(agent))
++      .map((agent) => agent.length),
++  ));
++  return groups.filter((group) => group.agents.some((agent) =>
++    agent !== "*" && agent.length === specificity && requestedAgent.includes(agent),
++  ));
++}
+diff --git a/scripts/catalog/crawler/robots.test.mjs b/scripts/catalog/crawler/robots.test.mjs
+new file mode 100644
+index 0000000..b140fdf
+--- /dev/null
++++ b/scripts/catalog/crawler/robots.test.mjs
+@@ -0,0 +1,91 @@
++import assert from "node:assert/strict";
++import test from "node:test";
++
++import { isRobotsAllowed } from "./robots.mjs";
++
++test("uses the longest matching rule", () => {
++  const robots = `
++User-agent: SlowPaperBot
++Allow: /products/public/
++Disallow: /products/
++`;
++  assert.equal(isRobotsAllowed(robots, "SlowPaperBot", "/products/public/blue-ink"), true);
++  assert.equal(isRobotsAllowed(robots, "SlowPaperBot", "/products/private/blue-ink"), false);
++});
++
++test("Allow wins over a shorter Disallow", () => {
++  const robots = `
++User-agent: SlowPaperBot
++Disallow: /
++Allow: /collections/all
++`;
++  assert.equal(isRobotsAllowed(robots, "SlowPaperBot", "/collections/all"), true);
++});
++
++test("uses the wildcard user-agent group as fallback", () => {
++  const robots = `
++User-agent: OtherBot
++Allow: /
++
++User-agent: *
++Disallow: /private/
++`;
++  assert.equal(isRobotsAllowed(robots, "SlowPaperBot", "/private/catalog"), false);
++  assert.equal(isRobotsAllowed(robots, "SlowPaperBot", "/collections/all"), true);
++});
++
++test("denies product discovery when /products/ is disallowed", () => {
++  const robots = `
++User-agent: *
++Disallow: /products/
++`;
++  assert.equal(isRobotsAllowed(robots, "SlowPaperBot", "/products/blue-ink"), false);
++});
++
++test("matches wildcard rules within a path", () => {
++  const robots = `
++User-agent: *
++Disallow: /products/*?variant=
++`;
++  assert.equal(isRobotsAllowed(robots, "SlowPaperBot", "/products/blue-ink?variant=123"), false);
++  assert.equal(isRobotsAllowed(robots, "SlowPaperBot", "/products/blue-ink"), true);
++});
++
++test("honors terminal anchors in rules", () => {
++  const robots = `
++User-agent: *
++Disallow: /*.json$
++`;
++  assert.equal(isRobotsAllowed(robots, "SlowPaperBot", "/products.json"), false);
++  assert.equal(isRobotsAllowed(robots, "SlowPaperBot", "/products.json?view=public"), true);
++});
++
++test("ignores empty user-agent records and falls back to wildcard", () => {
++  const robots = `
++User-agent:
++Disallow: /
++
++User-agent: *
++Disallow: /private/
++`;
++  assert.equal(isRobotsAllowed(robots, "SlowPaperBot", "/collections/all"), true);
++  assert.equal(isRobotsAllowed(robots, "SlowPaperBot", "/private/catalog"), false);
++});
++
++test("does not count a terminal anchor toward rule specificity", () => {
++  const robots = `
++User-agent: *
++Allow: /foo
++Disallow: /foo$
++`;
++  assert.equal(isRobotsAllowed(robots, "SlowPaperBot", "/foo"), true);
++});
++
++test("does not count repeated wildcards toward rule specificity", () => {
++  const robots = `
++User-agent: *
++Allow: /foo*
++Disallow: /foo**
++`;
++  assert.equal(isRobotsAllowed(robots, "SlowPaperBot", "/foobar"), true);
++});
+diff --git a/scripts/catalog/crawler/source-registry.mjs b/scripts/catalog/crawler/source-registry.mjs
+new file mode 100644
+index 0000000..21e0abd
+--- /dev/null
++++ b/scripts/catalog/crawler/source-registry.mjs
+@@ -0,0 +1,32 @@
++import { readFile } from "node:fs/promises";
++
++export async function loadSourceRegistry(path) {
++  const registry = JSON.parse(await readFile(path, "utf8"));
++  if (!Array.isArray(registry.sources)) {
++    throw new TypeError("Source registry must contain a sources array");
++  }
++  return registry;
++}
++
++export function resolveAllowedUrl(rawUrl, source) {
++  const url = new URL(rawUrl);
++
++  if (url.protocol !== "http:" && url.protocol !== "https:") {
++    throw new Error("Only HTTP(S) source URLs are supported");
++  }
++  if (url.host !== source.host) {
++    throw new Error(`Host is not allowlisted: ${url.host}`);
++  }
++  if (url.username || url.password) {
++    throw new Error("Credentials are not allowed in source URLs");
++  }
++  if (url.hash) {
++    throw new Error("Fragments are not allowed in source URLs");
++  }
++  if (url.pathname !== source.collection && !url.pathname.startsWith(source.productPrefix)) {
++    throw new Error(`Path is not allowlisted: ${url.pathname}`);
++  }
++
++  url.protocol = "https:";
++  return url;
++}
+diff --git a/scripts/catalog/crawler/source-registry.test.mjs b/scripts/catalog/crawler/source-registry.test.mjs
+new file mode 100644
+index 0000000..6ff5ea5
+--- /dev/null
++++ b/scripts/catalog/crawler/source-registry.test.mjs
+@@ -0,0 +1,57 @@
++import assert from "node:assert/strict";
++import test from "node:test";
++import { fileURLToPath } from "node:url";
++
++import { loadSourceRegistry, resolveAllowedUrl } from "./source-registry.mjs";
++
++const registryPath = fileURLToPath(
++  new URL("../../../data/catalog/crawler-sources.json", import.meta.url),
++);
++
++test("loads the configured Ferris Wheel Press collection", async () => {
++  const registry = await loadSourceRegistry(registryPath);
++  assert.deepEqual(registry.sources, [
++    {
++      host: "ferriswheelpress.com",
++      collection: "/collections/all",
++      productPrefix: "/products/",
++      delay: 750,
++      concurrency: 1,
++      genericFallback: true,
++    },
++  ]);
++});
++
++test("accepts the configured collection and same-host product paths", async () => {
++  const { sources: [source] } = await loadSourceRegistry(registryPath);
++  assert.equal(resolveAllowedUrl("https://ferriswheelpress.com/collections/all", source).href,
++    "https://ferriswheelpress.com/collections/all");
++  assert.equal(resolveAllowedUrl("https://ferriswheelpress.com/products/blue-ink", source).href,
++    "https://ferriswheelpress.com/products/blue-ink");
++});
++
++test("rejects unknown and lookalike hosts", async () => {
++  const { sources: [source] } = await loadSourceRegistry(registryPath);
++  assert.throws(() => resolveAllowedUrl("https://example.com/products/blue-ink", source));
++  assert.throws(() => resolveAllowedUrl("https://shop.ferriswheelpress.com/products/blue-ink", source));
++});
++
++test("normalizes HTTP to HTTPS only on the configured host", async () => {
++  const { sources: [source] } = await loadSourceRegistry(registryPath);
++  assert.equal(resolveAllowedUrl("http://ferriswheelpress.com/products/blue-ink", source).href,
++    "https://ferriswheelpress.com/products/blue-ink");
++  assert.throws(() => resolveAllowedUrl("http://example.com/products/blue-ink", source));
++});
++
++test("rejects credentials, fragments, and paths outside configured boundaries", async () => {
++  const { sources: [source] } = await loadSourceRegistry(registryPath);
++  assert.throws(() => resolveAllowedUrl("https://user:pass@ferriswheelpress.com/products/blue-ink", source));
++  assert.throws(() => resolveAllowedUrl("https://ferriswheelpress.com/products/blue-ink#details", source));
++  assert.throws(() => resolveAllowedUrl("https://ferriswheelpress.com/products-archive/blue-ink", source));
++});
++
++test("rejects a cross-host redirect target", async () => {
++  const { sources: [source] } = await loadSourceRegistry(registryPath);
++  const redirectLocation = new URL("https://example.com/products/blue-ink");
++  assert.throws(() => resolveAllowedUrl(redirectLocation, source));
++});

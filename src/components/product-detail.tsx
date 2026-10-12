@@ -85,7 +85,7 @@ export function ProductDetail({
   return (
     <main className="product-page" data-catalog-status={product.catalogStatus ?? "audited"}>
       <header className="product-page-header">
-        <Link className="brand-mark" href="/">SLOW<br />PAPER</Link>
+        <Link className="brand-mark" href="/" aria-label="COBR FORTEX home"><span>COBR</span><span>FORTEX</span></Link>
         <button className="bag-button" type="button" aria-label="Open shopping bag" onClick={openCart}>
           Bag <span>{count}</span>
         </button>

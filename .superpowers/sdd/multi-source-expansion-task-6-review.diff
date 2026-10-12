@@ -1,0 +1,378 @@
+# Review package: 357c55ba07f108a036a9bbe53483e706ce0ca4d8..f04aca06dd064360bdf94bdf96f38eaa5db704ec
+
+## Commits
+f04aca0 feat: report cross-source duplicate suggestions
+
+## Files changed
+ scripts/catalog/crawler/cli.mjs                   |   7 +-
+ scripts/catalog/crawler/cli.test.mjs              |  52 +++++++-
+ scripts/catalog/crawler/duplicate-groups.mjs      |  71 +++++++++++
+ scripts/catalog/crawler/duplicate-groups.test.mjs | 142 ++++++++++++++++++++++
+ 4 files changed, 269 insertions(+), 3 deletions(-)
+
+## Diff
+diff --git a/scripts/catalog/crawler/cli.mjs b/scripts/catalog/crawler/cli.mjs
+index 2a376ff..5af5bab 100644
+--- a/scripts/catalog/crawler/cli.mjs
++++ b/scripts/catalog/crawler/cli.mjs
+@@ -4,20 +4,21 @@ import path from "node:path";
+ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+ import { createSourcePolicySnapshot, loadSourceRegistry, resolveAllowedUrl } from "./source-registry.mjs";
+ import { isRobotsAllowed } from "./robots.mjs";
+ import { createFetcher } from "./fetcher.mjs";
+ import { discoverProductUrls } from "./discover.mjs";
+ import { parseFerrisWheelPressProduct } from "./adapters/ferris-wheel-press.mjs";
+ import { parseShopifyRetailProduct } from "./adapters/shopify-retailer.mjs";
+ import { downloadCandidateImage } from "./media.mjs";
+ import { assertSafeCandidateIdentity, readCurrentCandidate, writeCandidateRevision, canonicalJson } from "./candidate-store.mjs";
+ import { buildReviewManifest } from "./review.mjs";
++import { buildDuplicateGroups } from "./duplicate-groups.mjs";
+ import { importApprovedCandidates } from "./import-local.mjs";
+ import { validateCatalog } from "../validate-catalog.mjs";
+ import { validateImageManifest } from "../validate-images.mjs";
+ import { buildStorefrontProducts, renderStorefrontModule } from "../generate-storefront.mjs";
+ import { checkpointPathFor, loadCrawlerCheckpoint, saveCrawlerCheckpoint } from "./checkpoint.mjs";
+ import { assertPlainData } from "./plain-data.mjs";
+ 
+ const SOURCE_NAMES = new Set(["ferris-wheel-press", "atlas-stationers", "truphae"]);
+ const ADAPTERS = new Map([
+   ["ferris-wheel-press", parseFerrisWheelPressProduct],
+@@ -387,25 +388,29 @@ export async function candidateRecords(candidateRoot) {
+ 
+ export async function verifiedCandidateCount(candidateRoot) {
+   return (await candidateRecords(candidateRoot)).length;
+ }
+ 
+ async function sourcePolicyFor(root) {
+   return createSourcePolicySnapshot(await loadSourceRegistry(path.join(root, "data/catalog/crawler-sources.json")));
+ }
+ 
+ async function defaultManifest(root = ROOT) {
+-  const manifest = buildReviewManifest(await candidateRecords(path.join(root, "data/catalog/candidates")), await sourcePolicyFor(root));
++  const records = await candidateRecords(path.join(root, "data/catalog/candidates"));
++  const manifest = buildReviewManifest(records, await sourcePolicyFor(root));
++  const duplicateGroups = buildDuplicateGroups(records);
+   const jsonPath = path.join(root, "data/catalog/review-manifest.json");
+   const markdownPath = path.join(root, "data/catalog/review-manifest.md");
++  const duplicatePath = path.join(root, "data/catalog/duplicate-groups.json");
+   await mkdir(path.dirname(jsonPath), { recursive: true });
+   await writeFile(jsonPath, canonicalJson(manifest));
++  await writeFile(duplicatePath, canonicalJson(duplicateGroups));
+   const rows = manifest.records.map((r) => `| ${r.source} | ${r.id} | ${r.status} | ${r.reasons.join("; ")} |`).join("\n");
+   await writeFile(markdownPath, `# Candidate review manifest\n\nRevision: \`${manifest.revision}\`\n\n| Source | ID | Status | Reasons |\n|---|---|---|---|\n${rows}\n`);
+   return manifest.summary;
+ }
+ 
+ export function createDefaultDependencies(root = ROOT, runtime = {}) {
+   return { crawl: (options) => defaultCrawl(options, root, runtime), manifest: () => defaultManifest(root), importApproved: async ({ approvalPath, dryRun }) =>
+     importApprovedCandidates({ approvalPath: path.resolve(approvalPath), candidateRoot: path.join(root, "data/catalog/candidates"),
+     catalogPath: path.join(root, "data/catalog/normalized/products.json"), publicRoot: path.join(root, "public"),
+     generatedPath: path.join(root, "src/data/catalog.generated.ts"), dryRun, sourcePolicy: await sourcePolicyFor(root),
+diff --git a/scripts/catalog/crawler/cli.test.mjs b/scripts/catalog/crawler/cli.test.mjs
+index a7312ca..58a709d 100644
+--- a/scripts/catalog/crawler/cli.test.mjs
++++ b/scripts/catalog/crawler/cli.test.mjs
+@@ -341,28 +341,76 @@ test("resumed discovered-only URLs do not consume the verified-candidate discove
+ });
+ 
+ test("candidate budgets count only revisions verified by readCurrentCandidate", async (t) => {
+   const root = await mkdtemp(path.join(os.tmpdir(), "crawler-verified-budget-"));
+   t.after(() => rm(root, { recursive: true, force: true }));
+   await seedVerifiedCandidates(root, 2);
+   await mkdir(path.join(root, "data/catalog/candidates/atlas-stationers/discovered-only/revisions/media"), { recursive: true });
+   assert.equal(await cliModule.verifiedCandidateCount(path.join(root, "data/catalog/candidates")), 2);
+ });
+ 
+-test("manifest cannot crawl, approve, or import", async () => {
+-  const { deps, calls } = harness();
++test("manifest cannot crawl, approve, import, generate storefront data, or call Shopify", async () => {
++  const { deps, calls } = harness({
++    approve: async () => assert.fail("manifest must not approve"),
++    buildStorefront: async () => assert.fail("manifest must not generate storefront data"),
++    shopify: async () => assert.fail("manifest must not call Shopify"),
++  });
+   const result = await runCli(["manifest"], deps);
+   assert.equal(result.exitCode, 0);
+   assert.equal(result.summary, "manifest ok reviewable=1 needs-input=0 blocked=1");
+   assert.deepEqual(calls, [["manifest"]]);
+ });
+ 
++test("default manifest writes canonical root-scoped duplicate suggestions from its verified records", async (t) => {
++  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-duplicate-manifest-"));
++  t.after(() => rm(root, { recursive: true, force: true }));
++  await mkdir(path.join(root, "data/catalog"), { recursive: true });
++  await writeFile(path.join(root, "data/catalog/crawler-sources.json"),
++    JSON.stringify({ sources: [atlasSource, truphaeSource] }));
++  const candidateRoot = path.join(root, "data/catalog/candidates");
++  const candidate = (source, id, vendor, sku) => {
++    const host = source === "atlas-stationers" ? "www.atlasstationers.com" : "www.truphaeinc.com";
++    const productUrl = `https://${host}/products/${id}`;
++    return {
++      source, id, status: "needs-input", reasons: ["offline-test"],
++      sourceAdapter: "shopify-retailer", sourceType: "retail", retrievedAt: "2026-07-14T04:00:00.000Z",
++      evidence: [
++        { field: "identity", url: productUrl, productId: id },
++        { field: "title", url: productUrl, value: `Original ${id}` },
++      ],
++      product: { supplierProductId: id, sourceProductUrl: productUrl, title: `Original ${id}`,
++        vendor, sku, variants: [] },
++    };
++  };
++  const atlas = await writeCandidateRevision(candidate("atlas-stationers", "a", "LAMY", "L17EF"), candidateRoot);
++  const truphae = await writeCandidateRevision(candidate("truphae", "b", " lamy ", "l17ef"), candidateRoot);
++
++  const result = await runCli(["manifest"], createDefaultDependencies(root));
++  assert.equal(result.exitCode, 0, result.summary);
++  const reviewPath = path.join(root, "data/catalog/review-manifest.json");
++  const duplicatePath = path.join(root, "data/catalog/duplicate-groups.json");
++  const review = JSON.parse(await readFile(reviewPath, "utf8"));
++  const duplicateBytes = await readFile(duplicatePath, "utf8");
++  const duplicates = JSON.parse(duplicateBytes);
++  assert.equal(Object.hasOwn(review, "groups"), false, "review-manifest schema must remain unchanged");
++  assert.deepEqual(duplicates, { schemaVersion: 1, groups: [{
++    key: "lamy\u0000L17EF",
++    members: [
++      { source: "atlas-stationers", id: "a", revision: atlas.revision },
++      { source: "truphae", id: "b", revision: truphae.revision },
++    ],
++  }] });
++  assert.equal(duplicateBytes, canonicalJson(duplicates));
++  assert.deepEqual(duplicates.groups[0].members,
++    review.records.map(({ source, id, revision }) => ({ source, id, revision })));
++});
++
+ test("default manifest skips only empty media-created candidate directories", async (t) => {
+   const root = await mkdtemp(path.join(os.tmpdir(), "crawler-empty-candidate-"));
+   t.after(() => rm(root, { recursive: true, force: true }));
+   const revisions = path.join(root, "data/catalog/candidates/ferris-wheel-press/42/revisions");
+   await mkdir(path.join(revisions, "media"), { recursive: true });
+   await mkdir(path.join(root, "data/catalog"), { recursive: true });
+   await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [ferrisSource] }));
+ 
+   const empty = await runCli(["manifest"], createDefaultDependencies(root));
+   assert.equal(empty.exitCode, 0, empty.summary);
+diff --git a/scripts/catalog/crawler/duplicate-groups.mjs b/scripts/catalog/crawler/duplicate-groups.mjs
+new file mode 100644
+index 0000000..27e42c0
+--- /dev/null
++++ b/scripts/catalog/crawler/duplicate-groups.mjs
+@@ -0,0 +1,71 @@
++import { compareCodeUnits } from "./candidate-store.mjs";
++import { assertPlainData } from "./plain-data.mjs";
++
++const SKU_PATTERN = /^[A-Z0-9][A-Z0-9._/-]{1,127}$/;
++const GENERIC_SKUS = new Set(["N/A", "NA", "NONE", "UNKNOWN", "SKU"]);
++
++function own(value, field) {
++  return value && typeof value === "object" && Object.hasOwn(value, field) ? value[field] : undefined;
++}
++
++function normalizedVendor(value) {
++  if (typeof value !== "string") return null;
++  const normalized = value.normalize("NFKC").trim().toLowerCase();
++  return normalized || null;
++}
++
++function normalizedSku(value) {
++  if (typeof value !== "string") return null;
++  const normalized = value.normalize("NFKC").trim().toUpperCase();
++  if (GENERIC_SKUS.has(normalized) || !SKU_PATTERN.test(normalized)) return null;
++  return normalized;
++}
++
++function compareMembers(left, right) {
++  return compareCodeUnits(left.source, right.source)
++    || compareCodeUnits(left.id, right.id)
++    || compareCodeUnits(left.revision, right.revision);
++}
++
++export function buildDuplicateGroups(records) {
++  if (!Array.isArray(records)) throw new TypeError("duplicate records must be an array");
++  assertPlainData(records, "duplicate records", { maxDepth: 64, maxNodes: 5_000_000 });
++  const byKey = new Map();
++
++  for (const record of records) {
++    const source = own(record, "source");
++    const id = own(record, "id");
++    const revision = own(record, "revision");
++    const candidate = own(record, "candidate");
++    const product = own(candidate, "product");
++    const vendor = normalizedVendor(own(product, "vendor"));
++    if ([source, id, revision].some((value) => typeof value !== "string") || !vendor) continue;
++
++    const skus = new Set();
++    const productSku = normalizedSku(own(product, "sku"));
++    if (productSku) skus.add(productSku);
++    const variants = own(product, "variants");
++    if (Array.isArray(variants)) {
++      for (const variant of variants) {
++        const sku = normalizedSku(own(variant, "supplierSku"));
++        if (sku) skus.add(sku);
++      }
++    }
++
++    const member = { source, id, revision };
++    for (const sku of skus) {
++      const key = `${vendor}\u0000${sku}`;
++      if (!byKey.has(key)) byKey.set(key, new Map());
++      byKey.get(key).set(JSON.stringify([source, id, revision]), member);
++    }
++  }
++
++  const groups = [];
++  for (const [key, indexedMembers] of byKey) {
++    const members = [...indexedMembers.values()].sort(compareMembers);
++    if (new Set(members.map(({ source }) => source)).size < 2) continue;
++    groups.push({ key, members });
++  }
++  groups.sort((left, right) => compareCodeUnits(left.key, right.key));
++  return { schemaVersion: 1, groups };
++}
+diff --git a/scripts/catalog/crawler/duplicate-groups.test.mjs b/scripts/catalog/crawler/duplicate-groups.test.mjs
+new file mode 100644
+index 0000000..c9c7595
+--- /dev/null
++++ b/scripts/catalog/crawler/duplicate-groups.test.mjs
+@@ -0,0 +1,142 @@
++import assert from "node:assert/strict";
++import test from "node:test";
++
++import { buildDuplicateGroups } from "./duplicate-groups.mjs";
++
++function record(source, id, vendor, sku, { variants = [], revisionCharacter = id[0] } = {}) {
++  return {
++    source,
++    id,
++    revision: revisionCharacter.repeat(64),
++    candidate: {
++      product: {
++        title: `Original ${id}`,
++        vendor,
++        sku,
++        variants,
++      },
++    },
++  };
++}
++
++test("groups only exact normalized vendor and SKU across sources without mutation", () => {
++  const records = [
++    record("atlas-stationers", "a", "LAMY", "L17EF"),
++    record("truphae", "b", " lamy ", "l17ef"),
++    record("atlas-stationers", "c", "LAMY", "OTHER"),
++  ];
++  const before = structuredClone(records);
++
++  assert.deepEqual(buildDuplicateGroups(records).groups, [{
++    key: "lamy\u0000L17EF",
++    members: [
++      { source: "atlas-stationers", id: "a", revision: "a".repeat(64) },
++      { source: "truphae", id: "b", revision: "b".repeat(64) },
++    ],
++  }]);
++  assert.deepEqual(records, before);
++  assert.equal(records[0].candidate.product.title, "Original a");
++});
++
++test("uses exact NFKC normalization and accepts exact variant supplier SKUs", () => {
++  const records = [
++    record("atlas-stationers", "a", "ＬＡＭＹ", null, {
++      variants: [{ supplierSku: " Ｌ１７ＥＦ " }],
++    }),
++    record("truphae", "b", "lamy", "OTHER", {
++      variants: [{ supplierSku: "l17ef" }],
++    }),
++  ];
++
++  assert.deepEqual(buildDuplicateGroups(records), {
++    schemaVersion: 1,
++    groups: [{
++      key: "lamy\u0000L17EF",
++      members: [
++        { source: "atlas-stationers", id: "a", revision: "a".repeat(64) },
++        { source: "truphae", id: "b", revision: "b".repeat(64) },
++      ],
++    }],
++  });
++});
++
++test("excludes empty, generic, and syntactically invalid SKUs", () => {
++  const excluded = [null, "", " ", "N/A", "NA", "NONE", "UNKNOWN", "SKU", "A", "-BAD", "A B", "A+BAD"];
++  for (const [index, sku] of excluded.entries()) {
++    const records = [
++      record("atlas-stationers", `a${index}`, "LAMY", sku, { revisionCharacter: "a" }),
++      record("truphae", `b${index}`, "lamy", sku, { revisionCharacter: "b" }),
++    ];
++    assert.deepEqual(buildDuplicateGroups(records).groups, [], `excluded SKU ${JSON.stringify(sku)}`);
++  }
++  const tooLong = `A${"B".repeat(128)}`;
++  assert.deepEqual(buildDuplicateGroups([
++    record("atlas-stationers", "long-a", "LAMY", tooLong, { revisionCharacter: "a" }),
++    record("truphae", "long-b", "LAMY", tooLong, { revisionCharacter: "b" }),
++  ]).groups, []);
++});
++
++test("requires at least two distinct sources and exact normalized vendors", () => {
++  const records = [
++    record("atlas-stationers", "a", "LAMY", "L17EF"),
++    record("atlas-stationers", "b", " lamy ", "l17ef"),
++    record("truphae", "c", "Pilot", "L17EF"),
++  ];
++
++  assert.deepEqual(buildDuplicateGroups(records).groups, []);
++});
++
++test("rejects inherited and accessor-bearing input without invoking accessors", () => {
++  let arrayInvoked = 0;
++  const accessorArray = [];
++  Object.defineProperty(accessorArray, "0", {
++    enumerable: true,
++    get() { arrayInvoked++; return record("atlas-stationers", "a", "LAMY", "L17EF"); },
++  });
++  accessorArray.length = 1;
++  assert.throws(() => buildDuplicateGroups(accessorArray), /plain|own|data|accessor/i);
++  assert.equal(arrayInvoked, 0);
++
++  const inherited = Object.create({ source: "atlas-stationers" });
++  Object.assign(inherited, {
++    id: "a",
++    revision: "a".repeat(64),
++    candidate: { product: { vendor: "LAMY", sku: "L17EF", variants: [] } },
++  });
++  assert.throws(() => buildDuplicateGroups([inherited]), /plain|own|record/i);
++
++  let invoked = 0;
++  const accessor = record("truphae", "b", "LAMY", "L17EF");
++  Object.defineProperty(accessor.candidate.product, "sku", {
++    enumerable: true,
++    get() { invoked++; return "L17EF"; },
++  });
++  assert.throws(() => buildDuplicateGroups([accessor]), /plain|own|data|accessor/i);
++  assert.equal(invoked, 0);
++});
++
++test("orders group keys and member references by Unicode code units", () => {
++  const records = [
++    record("ä-source", "b", "Äther", "SKU-2", { revisionCharacter: "d" }),
++    record("z-source", "b", "Zeta", "SKU-1", { revisionCharacter: "b" }),
++    record("a-source", "a", "Zeta", "SKU-1", { revisionCharacter: "a" }),
++    record("other", "a", "Äther", "SKU-2", { revisionCharacter: "c" }),
++  ];
++
++  assert.deepEqual(buildDuplicateGroups(records).groups, [
++    {
++      key: "zeta\u0000SKU-1",
++      members: [
++        { source: "a-source", id: "a", revision: "a".repeat(64) },
++        { source: "z-source", id: "b", revision: "b".repeat(64) },
++      ],
++    },
++    {
++      key: "äther\u0000SKU-2",
++      members: [
++        { source: "other", id: "a", revision: "c".repeat(64) },
++        { source: "ä-source", id: "b", revision: "d".repeat(64) },
++      ],
++    },
++  ]);
++});

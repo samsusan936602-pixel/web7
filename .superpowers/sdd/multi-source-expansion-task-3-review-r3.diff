@@ -1,0 +1,523 @@
+# Review package: 711896c19b844913423a50feec14cce7f6197438..0fad6f6af4edd582bc3cdf3c844fff5eb6002d8d
+
+## Commits
+0fad6f6 fix: require variants from every Shopify product root
+d512a95 fix: reject conflicting Shopify variant evidence
+b70d342 feat: add source-neutral Shopify retail parsing
+
+## Files changed
+ .../catalog/crawler/adapters/shopify-retailer.mjs  | 109 +++++++++++++++
+ .../crawler/adapters/shopify-retailer.test.mjs     | 154 +++++++++++++++++++++
+ scripts/catalog/crawler/cli.mjs                    |  20 ++-
+ scripts/catalog/crawler/cli.test.mjs               |  32 ++++-
+ .../catalog/crawler/fixtures/atlas-product.html    |   9 ++
+ .../catalog/crawler/fixtures/truphae-product.html  |   9 ++
+ 6 files changed, 329 insertions(+), 4 deletions(-)
+
+## Diff
+diff --git a/scripts/catalog/crawler/adapters/shopify-retailer.mjs b/scripts/catalog/crawler/adapters/shopify-retailer.mjs
+new file mode 100644
+index 0000000..891cd0b
+--- /dev/null
++++ b/scripts/catalog/crawler/adapters/shopify-retailer.mjs
+@@ -0,0 +1,109 @@
++import { extractGenericProduct } from '../extract-generic.mjs';
++
++const TYPE_MAP = new Map([
++  ['Fountain Pen', 'Fountain Pens'], ['Rollerball Pen', 'Ballpoint & Rollerball Pens'],
++  ['Ballpoint Pen', 'Ballpoint & Rollerball Pens'], ['Fountain Pen Ink', 'Inks'], ['Ink', 'Inks'],
++  ['Notebook', 'Paper'], ['Paper Goods', 'Paper'], ['Inkwell', 'Desk Accessories'],
++  ['Leather Pen Case', 'Leather Accessories'], ['Leather Product', 'Leather Accessories'],
++  ['Fountain Pen Converter', 'Refills & Converters'], ['Refill', 'Refills & Converters'],
++  ['Pen and Ink Gift Set', 'Gift Sets'], ['Gift Set', 'Gift Sets'], ['Pen & Ink Set', 'Gift Sets']
++]);
++
++function canonicalSupplierProductId(value) {
++  if (typeof value === 'number') return Number.isSafeInteger(value) && value > 0 ? String(value) : null;
++  return typeof value === 'string' && /^[1-9]\d*$/.test(value) ? value : null;
++}
++
++function unresolved(generic) {
++  return generic.warnings.some(({ code }) => code === 'conflicting-evidence' || code === 'invalid-option-matrix'
++    || code.includes('limit') || code.includes('truncated') || code === 'html-too-large');
++}
++
++function unresolvedMediaIdentity(generic) {
++  return generic.warnings.some(({ code, field }) =>
++    code === 'html-too-large' || code === 'invalid-product-page-url' || code === 'product-page-mismatch' ||
++    code.includes('limit') || code.includes('truncated') ||
++    (code === 'conflicting-evidence' && ['title', 'supplierProductId', 'url', 'vendor'].includes(field))
++  );
++}
++
++function variantFingerprint(value) {
++  if (value === null || typeof value !== 'object' || Array.isArray(value)) return null;
++  const optionValues = Object.entries(value).filter(([key]) => /^option\d+$/.test(key))
++    .sort(([left], [right]) => Number(left.slice(6)) - Number(right.slice(6)));
++  return JSON.stringify([
++    canonicalSupplierProductId(value.id), value.title ?? null, value.sku ?? null,
++    [typeof value.price, value.price ?? null], value.currency ?? null, value.available ?? null, optionValues
++  ]);
++}
++
++function hasInvalidVariantCollections(generic, productId) {
++  if (productId === null) return true;
++  const roots = new Set();
++  for (const item of generic.evidence?.supplierProductId ?? []) {
++    const root = typeof item.path === 'string' && canonicalSupplierProductId(item.value) === productId
++      ? item.path.replace(/\.id$/, '') : null;
++    if (root !== null) roots.add(root);
++  }
++  if (roots.size === 0) return true;
++  const collections = new Map();
++  for (const root of roots) collections.set(root, []);
++  for (const item of generic.evidence?.variants ?? []) {
++    const root = typeof item.path === 'string' ? item.path.replace(/\.variants\[\d+\]$/, '') : null;
++    const fingerprint = variantFingerprint(item.value);
++    if (root === null || fingerprint === null || !collections.has(root)) return true;
++    const collection = collections.get(root);
++    collection.push(fingerprint);
++  }
++  if ([...collections.values()].some((collection) => collection.length === 0)) return true;
++  const identities = new Set([...collections.values()].map((collection) => JSON.stringify([...collection].sort())));
++  return identities.size > 1;
++}
++
++export function parseShopifyRetailProduct({ html, pageUrl, retrievedAt }) {
++  const genericEvidence = extractGenericProduct(html, pageUrl);
++  const productType = genericEvidence.fields.productType;
++  const productId = genericEvidence.fields.supplierProductId;
++  const canonicalProductId = canonicalSupplierProductId(productId);
++  const supplierName = typeof genericEvidence.fields.vendor === 'string' && genericEvidence.fields.vendor.trim()
++    ? genericEvidence.fields.vendor : null;
++  const variantIds = new Set();
++  const variantsMalformed = genericEvidence.variants.length === 0 || genericEvidence.variants.some((variant) => {
++    const id = canonicalSupplierProductId(variant.id);
++    if (id === null || variantIds.has(id) || typeof variant.title !== 'string' || !variant.title.trim()) return true;
++    variantIds.add(id);
++    return false;
++  }) || hasInvalidVariantCollections(genericEvidence, canonicalProductId);
++  const canonicalPageUrl = new URL(pageUrl).href;
++  const boundImages = genericEvidence.images.filter((image) => image.productUrl === canonicalPageUrl ||
++    (canonicalProductId !== null && canonicalSupplierProductId(image.supplierProductId) === canonicalProductId));
++  const category = TYPE_MAP.get(productType) ?? null;
++  let decision = category
++    ? { status: 'reviewable', category, sourceType: productType, reason: null, observations: [] }
++    : { status: 'needs-input', category: null, sourceType: productType, reason: 'unmapped-source-type', observations: [] };
++  if (unresolved(genericEvidence) || variantsMalformed || !genericEvidence.fields.title || canonicalProductId === null || supplierName === null) {
++    decision = { status: 'needs-input', category: null, sourceType: productType,
++      reason: 'unresolved-generic-evidence', observations: [] };
++  }
++  const variants = genericEvidence.variants.map((variant) => ({
++    id: variant.id, title: variant.title, sku: variant.sku, options: { ...variant.options },
++    price: variant.price, priceScale: variant.priceScale, currency: variant.currency, available: variant.available
++  }));
++  return {
++    status: decision.status,
++    category: decision.category,
++    mediaEligible: Boolean(genericEvidence.fields.title && canonicalProductId !== null && supplierName !== null &&
++      !variantsMalformed && boundImages.length > 0 && !unresolvedMediaIdentity(genericEvidence)),
++    decision,
++    supplier: { name: supplierName, productId },
++    source: { url: pageUrl, retrievedAt },
++    product: {
++      title: genericEvidence.fields.title, description: genericEvidence.fields.description,
++      sku: genericEvidence.fields.sku, price: genericEvidence.fields.price,
++      priceScale: genericEvidence.fields.priceScale, currency: genericEvidence.fields.currency,
++      variants, images: boundImages.map((image) => ({ ...image })), specifications: []
++    },
++    evidence: genericEvidence,
++    genericEvidence
++  };
++}
+diff --git a/scripts/catalog/crawler/adapters/shopify-retailer.test.mjs b/scripts/catalog/crawler/adapters/shopify-retailer.test.mjs
+new file mode 100644
+index 0000000..efdd8cb
+--- /dev/null
++++ b/scripts/catalog/crawler/adapters/shopify-retailer.test.mjs
+@@ -0,0 +1,154 @@
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import test from 'node:test';
++import { parseShopifyRetailProduct } from './shopify-retailer.mjs';
++
++const fixture = (name) => readFile(new URL(`../fixtures/${name}`, import.meta.url), 'utf8');
++const shopify = (product) => `<script type="application/json">${JSON.stringify({ product })}</script>`;
++const pageUrl = 'https://retailer.example/products/test-product';
++const retrievedAt = '2026-07-14T04:00:00.000Z';
++
++function product(overrides = {}) {
++  return {
++    id: 950001, title: 'Test Retail Product', vendor: 'Test Supplier', product_type: 'Notebook', url: pageUrl,
++    options: [{ name: 'Style', position: 1, values: ['Default'] }],
++    variants: [{ id: 950002, title: 'Default', sku: 'TEST-RETAIL-001', option1: 'Default', price: 1200,
++      currency: 'USD', available: true }],
++    images: [{ src: 'https://retailer.example/cdn/shop/files/test-product-front.jpg' },
++      { src: 'https://retailer.example/cdn/shop/files/test-product-back.jpg' }],
++    ...overrides
++  };
++}
++
++test('parses stable retail identity without approving images', async () => {
++  const result = parseShopifyRetailProduct({ html: await fixture('atlas-product.html'),
++    pageUrl: 'https://www.atlasstationers.com/products/test-notebook', retrievedAt });
++  assert.equal(result.supplier.name, 'Imperfect Concepts');
++  assert.equal(result.category, 'Paper');
++  assert.equal(result.mediaEligible, true);
++  assert.equal(result.product.images.length, 2);
++  assert.deepEqual(result.product.specifications, []);
++  assert.equal(result.product.variants[0].sku, 'TEST-ATLAS-NOTEBOOK');
++});
++
++test('parses a second retailer without using the retailer as the supplier', async () => {
++  const result = parseShopifyRetailProduct({ html: await fixture('truphae-product.html'),
++    pageUrl: 'https://www.truphaeinc.com/products/test-fountain-pen', retrievedAt });
++  assert.equal(result.supplier.name, 'LAMY');
++  assert.equal(result.category, 'Fountain Pens');
++  assert.equal(result.status, 'reviewable');
++  assert.equal(result.product.images.length, 2);
++});
++
++test('fails closed on conflicting product roots', () => {
++  const html = shopify(product()) + shopify(product({ id: 950003, title: 'Different Test Product' }));
++  const result = parseShopifyRetailProduct({ html, pageUrl, retrievedAt });
++  assert.equal(result.status, 'needs-input');
++  assert.equal(result.decision.reason, 'unresolved-generic-evidence');
++  assert.equal(result.mediaEligible, false);
++});
++
++test('rejects a noncanonical supplier identity', () => {
++  const result = parseShopifyRetailProduct({ html: shopify(product({ id: '0950001' })), pageUrl, retrievedAt });
++  assert.equal(result.status, 'needs-input');
++  assert.equal(result.mediaEligible, false);
++});
++
++test('requires a parsed supplier brand', () => {
++  const result = parseShopifyRetailProduct({ html: shopify(product({ vendor: undefined })), pageUrl, retrievedAt });
++  assert.equal(result.supplier.name, null);
++  assert.equal(result.status, 'needs-input');
++  assert.equal(result.mediaEligible, false);
++});
++
++test('leaves an unknown product type in needs-input', () => {
++  const result = parseShopifyRetailProduct({ html: shopify(product({ product_type: 'Mystery Object' })), pageUrl, retrievedAt });
++  assert.equal(result.status, 'needs-input');
++  assert.equal(result.category, null);
++  assert.equal(result.decision.reason, 'unmapped-source-type');
++  assert.equal(result.mediaEligible, true);
++});
++
++test('fails closed on a malformed variant option matrix', () => {
++  const result = parseShopifyRetailProduct({ html: shopify(product({
++    options: [{ name: 'Style', position: 1, values: ['Default'] }],
++    variants: [{ id: 950002, title: 'Other', sku: 'TEST-MALFORMED', option1: 'Other' }]
++  })), pageUrl, retrievedAt });
++  assert.equal(result.status, 'needs-input');
++  assert.equal(result.decision.reason, 'unresolved-generic-evidence');
++  assert.deepEqual(result.product.variants[0].options, {});
++});
++
++test('fails closed when the variants collection is structurally malformed', () => {
++  const result = parseShopifyRetailProduct({ html: shopify(product({ options: [], variants: 'malformed' })),
++    pageUrl, retrievedAt });
++  assert.equal(result.status, 'needs-input');
++  assert.equal(result.decision.reason, 'unresolved-generic-evidence');
++  assert.deepEqual(result.product.variants, []);
++  assert.equal(result.mediaEligible, false);
++});
++
++test('fails closed on duplicate canonical variant IDs with conflicting facts', () => {
++  const result = parseShopifyRetailProduct({ html: shopify(product({ options: [], variants: [
++    { id: 950002, title: 'Default', sku: 'TEST-DUPLICATE-A' },
++    { id: 950002, title: 'Conflicting', sku: 'TEST-DUPLICATE-B' }
++  ] })), pageUrl, retrievedAt });
++  assert.equal(result.status, 'needs-input');
++  assert.equal(result.decision.reason, 'unresolved-generic-evidence');
++  assert.equal(result.mediaEligible, false);
++});
++
++test('fails closed on inconsistent variant collections across repeated product roots', () => {
++  const first = product({ options: [], variants: [
++    { id: 950002, title: 'First', sku: 'TEST-ROOT-FIRST' }
++  ] });
++  const second = product({ options: [], variants: [
++    { id: 950003, title: 'Second', sku: 'TEST-ROOT-SECOND' }
++  ] });
++  const result = parseShopifyRetailProduct({ html: shopify(first) + shopify(second), pageUrl, retrievedAt });
++  assert.equal(result.status, 'needs-input');
++  assert.equal(result.decision.reason, 'unresolved-generic-evidence');
++  assert.equal(result.mediaEligible, false);
++});
++
++test('fails closed when a repeated matching product root has an empty variant collection', () => {
++  const complete = product({ options: [], variants: [
++    { id: 950002, title: 'Complete', sku: 'TEST-ROOT-COMPLETE' }
++  ] });
++  const empty = product({ options: [], variants: [] });
++  const result = parseShopifyRetailProduct({ html: shopify(complete) + shopify(empty), pageUrl, retrievedAt });
++  assert.equal(result.status, 'needs-input');
++  assert.equal(result.decision.reason, 'unresolved-generic-evidence');
++  assert.equal(result.mediaEligible, false);
++});
++
++test('fails closed when a repeated matching product root has a malformed variant collection', () => {
++  const complete = product({ options: [], variants: [
++    { id: 950002, title: 'Complete', sku: 'TEST-ROOT-COMPLETE' }
++  ] });
++  const malformed = product({ options: [], variants: 'malformed' });
++  const result = parseShopifyRetailProduct({ html: shopify(complete) + shopify(malformed), pageUrl, retrievedAt });
++  assert.equal(result.status, 'needs-input');
++  assert.equal(result.decision.reason, 'unresolved-generic-evidence');
++  assert.equal(result.mediaEligible, false);
++});
++
++test('keeps only images individually bound to the requested product', () => {
++  const unrelated = `<script type="application/ld+json">${JSON.stringify({ '@type': 'Product', name: 'Other Product',
++    image: 'https://retailer.example/cdn/shop/files/other-product.jpg' })}</script>`;
++  const result = parseShopifyRetailProduct({ html: shopify(product()) + unrelated, pageUrl, retrievedAt });
++  assert.deepEqual(result.product.images.map(({ url }) => url), [
++    'https://retailer.example/cdn/shop/files/test-product-front.jpg',
++    'https://retailer.example/cdn/shop/files/test-product-back.jpg'
++  ]);
++});
++
++test('fails closed when generic extraction reaches an image limit', () => {
++  const images = Array.from({ length: 257 }, (_, index) => ({
++    src: `https://retailer.example/cdn/shop/files/test-product-${index}.jpg`
++  }));
++  const result = parseShopifyRetailProduct({ html: shopify(product({ images })), pageUrl, retrievedAt });
++  assert.equal(result.status, 'needs-input');
++  assert.equal(result.mediaEligible, false);
++  assert.equal(result.genericEvidence.warnings.some(({ code }) => code === 'image-limit'), true);
++});
+diff --git a/scripts/catalog/crawler/cli.mjs b/scripts/catalog/crawler/cli.mjs
+index f82bafc..f00c37f 100644
+--- a/scripts/catalog/crawler/cli.mjs
++++ b/scripts/catalog/crawler/cli.mjs
+@@ -1,30 +1,41 @@
+ #!/usr/bin/env node
+ import { pathToFileURL } from "node:url";
+ import path from "node:path";
+ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+ import { createSourcePolicySnapshot, loadSourceRegistry } from "./source-registry.mjs";
+ import { isRobotsAllowed } from "./robots.mjs";
+ import { createFetcher } from "./fetcher.mjs";
+ import { discoverProductUrls } from "./discover.mjs";
+ import { parseFerrisWheelPressProduct } from "./adapters/ferris-wheel-press.mjs";
++import { parseShopifyRetailProduct } from "./adapters/shopify-retailer.mjs";
+ import { downloadCandidateImage } from "./media.mjs";
+ import { assertSafeCandidateIdentity, readCurrentCandidate, writeCandidateRevision, canonicalJson } from "./candidate-store.mjs";
+ import { buildReviewManifest } from "./review.mjs";
+ import { importApprovedCandidates } from "./import-local.mjs";
+ import { validateCatalog } from "../validate-catalog.mjs";
+ import { validateImageManifest } from "../validate-images.mjs";
+ import { buildStorefrontProducts, renderStorefrontModule } from "../generate-storefront.mjs";
+ import { checkpointPathFor, loadCrawlerCheckpoint, saveCrawlerCheckpoint } from "./checkpoint.mjs";
+ import { assertPlainData } from "./plain-data.mjs";
+ 
+ const SOURCE_NAMES = new Set(["ferris-wheel-press"]);
++const ADAPTERS = new Map([
++  ["ferris-wheel-press", parseFerrisWheelPressProduct],
++  ["shopify-retailer", parseShopifyRetailProduct]
++]);
++
++export function parseAdapterProduct({ adapter, html, pageUrl, retrievedAt }) {
++  const parser = ADAPTERS.get(adapter);
++  if (!parser) throw new Error(`unknown source adapter: ${adapter}`);
++  return parser({ html, pageUrl, retrievedAt });
++}
+ 
+ function clean(message) {
+   return String(message).replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim();
+ }
+ 
+ function parse(argv) {
+   if (!Array.isArray(argv) || argv.some((value) => typeof value !== "string")) throw new Error("arguments must be strings");
+   const [command, ...rest] = argv;
+   if (!new Set(["crawl", "manifest", "import"]).has(command)) throw new Error("unknown command");
+   const values = new Map();
+@@ -183,20 +194,24 @@ function normalizeMediaAuditEvent(event) {
+ 
+ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(?:([A-Za-z]:))/, "$1")), "../../..");
+ const USER_AGENT = "SlowPaperCatalogCrawler/1.0";
+ 
+ export function buildCandidateArtifact({ parsed, media, url, sourceName, sourcePolicy }) {
+   const sourceRevisionTimestamp = parsed.source?.retrievedAt;
+   const sourceMilliseconds = typeof sourceRevisionTimestamp === "string" ? Date.parse(sourceRevisionTimestamp) : NaN;
+   if (!Number.isFinite(sourceMilliseconds) || new Date(sourceMilliseconds).toISOString() !== sourceRevisionTimestamp) {
+     throw new TypeError("candidate source retrieval time must be a canonical ISO timestamp");
+   }
++  const supplierName = parsed.supplier?.name;
++  if (typeof supplierName !== "string" || !supplierName.trim()) {
++    throw new TypeError("candidate supplier name must be a non-empty string");
++  }
+   const generic = parsed.genericEvidence?.evidence ?? {};
+   const variants = (parsed.product?.variants ?? []).map((variant) => ({
+     supplierVariantId: variant.id, title: variant.title, supplierSku: variant.sku,
+     options: structuredClone(variant.options), price: variant.price, priceScale: variant.priceScale,
+     currency: variant.currency, available: variant.available
+   }));
+   const specifications = structuredClone(parsed.product?.specifications ?? []);
+   const images = (media ?? []).map((image) => structuredClone(image));
+   const evidence = [];
+   const productId = parsed.supplier?.productId;
+@@ -248,21 +263,21 @@ export function buildCandidateArtifact({ parsed, media, url, sourceName, sourceP
+   if (invalidRights) missing.push("rights");
+   const status = parsed.status === "blocked" ? "blocked" : parsed.status === "reviewable" && missing.length === 0 ? "reviewable" : "needs-input";
+   const reasons = status === "blocked" ? [...new Set(parsed.reasons ?? [parsed.decision?.reason].filter(Boolean))]
+     : status === "needs-input" ? [...new Set([...(parsed.reasons ?? []), ...missing.map((field) => `missing-source-${field}-evidence`)])]
+     : [];
+   return {
+     source: sourceName, id: parsed.id, status, reasons,
+     sourceRevisionTimestamp,
+     sourceAdapter: sourcePolicy.adapter, sourceType: sourcePolicy.sourceType, retrievedAt: parsed.source?.retrievedAt,
+     evidence,
+-    product: { ...structuredClone(parsed.product), category: parsed.category, vendor: "Ferris Wheel Press",
++    product: { ...structuredClone(parsed.product), category: parsed.category, vendor: supplierName,
+       supplierProductId: productId, sourceProductUrl: url, variants, specifications, images }
+   };
+ }
+ 
+ async function defaultCrawl({ source: sourceName }, root = ROOT) {
+   const registry = await loadSourceRegistry(path.join(root, "data/catalog/crawler-sources.json"));
+   const policy = createSourcePolicySnapshot(registry);
+   const source = registry.sources.find(({ id }) => id === sourceName);
+   const sourcePolicy = policy.sources.find(({ id }) => id === sourceName);
+   if (!source || source.concurrency !== 1 || source.delay < 750) throw new Error("source policy is missing or unsafe");
+@@ -288,21 +303,22 @@ async function defaultCrawl({ source: sourceName }, root = ROOT) {
+     throw new Error("collection structure yielded no product links");
+   }
+   return orchestrateCrawl({ sourceName, deps: {
+     mediaPolicy: source.media,
+     loadCheckpoint: async () => loaded.crawl,
+     saveCheckpoint: persist,
+     discover: async () => discovery.productUrls,
+     fetchProduct: async (url) => { const pathname = new URL(url).pathname;
+       if (!isRobotsAllowed(robotsText, USER_AGENT, pathname)) throw new Error(`robots denied product path: ${pathname}`);
+       return fetchPage(url, source); },
+-    parseProduct: (html, url) => { const parsed = parseFerrisWheelPressProduct({ html, pageUrl: url, retrievedAt: new Date().toISOString() });
++    parseProduct: (html, url) => { const parsed = parseAdapterProduct({ adapter: source.adapter, html, pageUrl: url,
++      retrievedAt: new Date().toISOString() });
+       if (!parsed.product.title || !parsed.supplier.productId) throw new Error("unexpected product structure");
+       return { ...parsed, id: String(parsed.supplier.productId), images: parsed.product.images }; },
+     downloadMedia: async (image, id, binding) => {
+       await new Promise((resolve) => setTimeout(resolve, source.delay));
+       const sourceUrl = typeof image === "string" ? image : image.url;
+       const revisionRoot = path.join(candidateRoot, sourceName, String(id), "revisions");
+       await mkdir(revisionRoot, { recursive: true });
+       const downloaded = await downloadCandidateImage({
+         url: sourceUrl,
+         productUrl: binding.productUrl,
+diff --git a/scripts/catalog/crawler/cli.test.mjs b/scripts/catalog/crawler/cli.test.mjs
+index 4e964d5..8d88135 100644
+--- a/scripts/catalog/crawler/cli.test.mjs
++++ b/scripts/catalog/crawler/cli.test.mjs
+@@ -214,21 +214,21 @@ test("checkpoint passthrough cannot override reserved state and rejects non-plai
+   assert.throws(() => cliModule.crawlerCheckpointValue({ ...context, passthrough: Object.create({ inherited: true }) }), /plain/i);
+ });
+ 
+ test("real candidate builder retains source facts and fails absent specifications and media closed", () => {
+   assert.equal(typeof cliModule.buildCandidateArtifact, "function");
+   const url = "https://ferriswheelpress.com/products/source-backed";
+   const variant = { id: 101, title: "Fine", sku: "PEN-F", options: { Nib: "Fine" },
+     price: 2200, priceScale: "minor", currency: "USD", available: true };
+   const parsed = {
+     id: "SUP-1", status: "reviewable", reasons: [], category: "Fountain Pens",
+-    supplier: { productId: "SUP-1" }, source: { retrievedAt: "2026-07-13T00:00:00.000Z" },
++    supplier: { name: "Ferris Wheel Press", productId: "SUP-1" }, source: { retrievedAt: "2026-07-13T00:00:00.000Z" },
+     product: { title: "Source Backed Pen", description: null, variants: [variant], specifications: [], images: [] },
+     genericEvidence: { evidence: {
+       supplierProductId: [{ source: "embedded-json", path: "scripts[0].$.product.id", value: "SUP-1" }],
+       title: [{ source: "embedded-json", path: "scripts[0].$.product.title", value: "Source Backed Pen" }],
+       variants: [{ source: "embedded-json", path: "scripts[0].$.product.variants[0]", value: variant }],
+       options: [{ source: "embedded-json", path: "scripts[0].$.product.options[0]", value: { name: "Nib", values: ["Fine"] } }]
+     } }
+   };
+   const policy = { id: "ferris-wheel-press", adapter: "ferris-wheel-press", sourceType: "retail", host: "ferriswheelpress.com" };
+   const candidate = cliModule.buildCandidateArtifact({ parsed, media: [], url, sourceName: policy.id, sourcePolicy: policy });
+@@ -240,26 +240,54 @@ test("real candidate builder retains source facts and fails absent specification
+   assert.deepEqual(candidate.product.specifications, []);
+   assert.deepEqual(candidate.product.images, []);
+   assert.equal(candidate.product.variants[0].supplierVariantId, 101);
+   assert.equal(candidate.evidence.some(({ field }) => field === "title"), true);
+   assert.equal(candidate.evidence.some(({ field }) => field === "variants"), true);
+   assert.equal(candidate.evidence.some(({ field }) => field === "rights"), false);
+   assert.match(candidate.reasons.join(" "), /specification|media/i);
+   assert.equal(candidate.reasons.some((reason) => reason.includes("rights")), false);
+ });
+ 
++test("candidate vendor comes from the parsed supplier brand", () => {
++  const parsed = completeParsedProduct();
++  parsed.supplier.name = "LAMY";
++  const candidate = cliModule.buildCandidateArtifact({ parsed, media: [reviewedUnverifiedImage],
++    url: "https://retailer.example/products/test-pen", sourceName: "test-retailer",
++    sourcePolicy: { adapter: "shopify-retailer", sourceType: "retail" } });
++  assert.equal(candidate.product.vendor, "LAMY");
++});
++
++test("candidate builder rejects a missing or non-string supplier brand", () => {
++  for (const name of [undefined, null, "", "   ", 42]) {
++    const parsed = completeParsedProduct();
++    parsed.supplier.name = name;
++    assert.throws(() => cliModule.buildCandidateArtifact({ parsed, media: [],
++      url: "https://retailer.example/products/test-pen", sourceName: "test-retailer",
++      sourcePolicy: { adapter: "shopify-retailer", sourceType: "retail" } }), /supplier.*name/i);
++  }
++});
++
++test("CLI adapter lookup selects the source-neutral Shopify parser", async () => {
++  const parsed = cliModule.parseAdapterProduct({ adapter: "shopify-retailer",
++    html: await readFile(new URL("./fixtures/truphae-product.html", import.meta.url), "utf8"),
++    pageUrl: "https://www.truphaeinc.com/products/test-fountain-pen", retrievedAt: "2026-07-14T04:00:00.000Z" });
++  assert.equal(parsed.supplier.name, "LAMY");
++  assert.throws(() => cliModule.parseAdapterProduct({ adapter: "unknown", html: "", pageUrl: "https://example.test/products/x",
++    retrievedAt: "2026-07-14T04:00:00.000Z" }), /unknown.*adapter/i);
++});
++
+ function completeParsedProduct() {
+   const variant = { id: 101, title: "Fine", sku: "PEN-F", options: { Nib: "Fine" },
+     price: 2200, priceScale: "minor", currency: "USD", available: true };
+   return {
+     id: "SUP-1", status: "reviewable", reasons: [], category: "Fountain Pens",
+-    supplier: { productId: "SUP-1" }, source: { retrievedAt: "2026-07-14T00:00:00.000Z" },
++    supplier: { name: "Ferris Wheel Press", productId: "SUP-1" }, source: { retrievedAt: "2026-07-14T00:00:00.000Z" },
+     product: { title: "Source Backed Pen", description: null, variants: [variant],
+       specifications: [{ name: "Material", value: "Resin" }], images: [] },
+     specificationEvidence: [{ source: "product-page", value: "Resin" }],
+     genericEvidence: { evidence: {
+       supplierProductId: [{ source: "embedded-json", value: "SUP-1" }],
+       title: [{ source: "embedded-json", value: "Source Backed Pen" }],
+       variants: [{ source: "embedded-json", value: variant }],
+       options: [{ source: "embedded-json", value: { name: "Nib", values: ["Fine"] } }]
+     } }
+   };
+diff --git a/scripts/catalog/crawler/fixtures/atlas-product.html b/scripts/catalog/crawler/fixtures/atlas-product.html
+new file mode 100644
+index 0000000..36af6fa
+--- /dev/null
++++ b/scripts/catalog/crawler/fixtures/atlas-product.html
+@@ -0,0 +1,9 @@
++<!doctype html>
++<html lang="en">
++<head><title>Test Bound Notebook</title></head>
++<body>
++<script type="application/json">
++{"product":{"id":910001,"title":"Test Bound Notebook","description":"A sanitized fixture product.","vendor":"Imperfect Concepts","product_type":"Notebook","url":"https://www.atlasstationers.com/products/test-notebook","options":[{"name":"Style","position":1,"values":["Default"]}],"variants":[{"id":920001,"title":"Default","sku":"TEST-ATLAS-NOTEBOOK","option1":"Default","price":2400,"currency":"USD","available":true}],"images":[{"src":"https://www.atlasstationers.com/cdn/shop/files/test-notebook-front.jpg","width":1800},{"src":"https://www.atlasstationers.com/cdn/shop/files/test-notebook-back.jpg","width":1600}]}}
++</script>
++</body>
++</html>
+diff --git a/scripts/catalog/crawler/fixtures/truphae-product.html b/scripts/catalog/crawler/fixtures/truphae-product.html
+new file mode 100644
+index 0000000..7f016e0
+--- /dev/null
++++ b/scripts/catalog/crawler/fixtures/truphae-product.html
+@@ -0,0 +1,9 @@
++<!doctype html>
++<html lang="en">
++<head><title>Test Fountain Pen</title></head>
++<body>
++<script type="application/json">
++{"product":{"id":930001,"title":"Test Fountain Pen","description":"A sanitized fixture product.","vendor":"LAMY","product_type":"Fountain Pen","url":"https://www.truphaeinc.com/products/test-fountain-pen","options":[{"name":"Nib","position":1,"values":["Test Fine"]}],"variants":[{"id":940001,"title":"Test Fine","sku":"TEST-TRUPHAE-PEN","option1":"Test Fine","price":3200,"currency":"USD","available":true}],"images":[{"src":"https://www.truphaeinc.com/cdn/shop/files/test-fountain-pen-capped.jpg","width":1900},{"src":"https://www.truphaeinc.com/cdn/shop/files/test-fountain-pen-open.jpg","width":1700}]}}
++</script>
++</body>
++</html>

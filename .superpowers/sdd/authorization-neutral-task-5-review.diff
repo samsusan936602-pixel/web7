@@ -1,0 +1,72 @@
+# Task 5 review package
+
+Base: 8b0e5a47ba1e1c228f8f1a580176a72886b011f7
+Head: 06b75269326b5e9f3f30aadf744c851b16f6d30c
+
+06b7526 docs: audit authorization neutral image workflow
+ docs/catalog/product-crawler.md                    |  2 +-
+ ...6-07-14-authorization-neutral-product-images.md | 35 ++++++++++++++++++++++
+ 2 files changed, 36 insertions(+), 1 deletion(-)
+diff --git a/docs/catalog/product-crawler.md b/docs/catalog/product-crawler.md
+index bd3815e..de90ea5 100644
+--- a/docs/catalog/product-crawler.md
++++ b/docs/catalog/product-crawler.md
+@@ -7,15 +7,15 @@ The crawler creates review candidates only. It does not approve products, call S
+ - `npm run catalog:crawl -- --source ferris-wheel-press` fetches current robots rules first, then performs the controlled Ferris crawl.
+ - `npm run catalog:manifest` reads verified candidate revisions and writes `data/catalog/review-manifest.json` and `data/catalog/review-manifest.md`.
+ - `npm run catalog:import -- --approval <path> --dry-run` is the required preview form. Omit `--dry-run` only after separately creating and reviewing an explicit approval bundle.
+ 
+ Candidate revisions are under `data/catalog/candidates/`; resumable state belongs under `data/catalog/crawler-checkpoints/`. These paths, downloaded candidate media, manifests, and approvals are ignored and must remain uncommitted.
+ 
+ ## Safety and review
+ 
+ Ferris is fixed at concurrency 1 with at least 750 ms between every robots, collection, product HTML, and candidate request, two bounded attempts, 20-second request timeouts, and an explicit 3 MiB HTML limit. Every request uses `SlowPaperCatalogCrawler/1.0`; timestamp, path, status, and attempt are auditable. Robots denial, unavailable robots, redirects, unknown hosts, unknown flags, and unexpected markup fail closed. Only same-host allowlisted robots, collection, and product paths are eligible. Product data is read only from public HTML; the crawler never uses `/products/*.js`, Ajax endpoints, or Shopify APIs.
+ 
+-Every licensed or third-party-IP match remains visible as `blocked`; uncertain facts remain `needs-input`; only complete own-brand candidates may be `reviewable`. Review the manifest for missing facts, duplicate IDs/SKUs, currencies, image dimensions, unusually high volume, and licensed exclusions. A manifest is not approval.
++Licensed-product and collaboration signals are informational. An `unverified` rights value does not prevent collection or local storefront use. Image approval still requires exact product identity, at least 1600 pixels on the longest edge, no visible watermark, distinct decoded files, provenance, and recorded human review. Review the manifest for missing facts, duplicate IDs/SKUs, currencies, image dimensions, unusually high volume, and rights signals. A crawl or manifest is not approval. Shopify import or publication remains prohibited without separate explicit approval.
+ 
+ Recovery is rerunning the crawl from its ignored checkpoint, then regenerating the manifest. Never edit a hashed candidate revision. Adding a source requires a reviewed registry entry, exact host/path policy, robots tests, adapter fixtures, rate limits, and CLI allowlisting. No command in this workflow uses Shopify APIs.
+ 
+ Discovery accepts ordinary product anchors and a bounded public JSON-LD `ItemList` (at most 64 scripts, 256 KiB per script, and 100 list entries). The crawl checkpoint records discovery state, completed product URLs, per-product failures, and the request audit. Re-running is idempotent: completed URLs are not fetched again, while failures remain explicit for recovery.
+diff --git a/docs/qa/2026-07-14-authorization-neutral-product-images.md b/docs/qa/2026-07-14-authorization-neutral-product-images.md
+new file mode 100644
+index 0000000..a5f953a
+--- /dev/null
++++ b/docs/qa/2026-07-14-authorization-neutral-product-images.md
+@@ -0,0 +1,35 @@
++# Authorization-neutral product image QA
++
++Date: 2026-07-14
++
++## Scope and policy assertions
++
++This audit covers the authorization-neutral image-policy change from base commit `8b0e5a47ba1e1c228f8f1a580176a72886b011f7`. The reproducible Task 5 change range is `8b0e5a47ba1e1c228f8f1a580176a72886b011f7..HEAD` after the Task 5 documentation commit.
++
++Licensed-product and collaboration signals are informational. An `unverified` rights value does not prevent collection or local storefront use. Image approval still requires all of the following: exact product identity, at least 1600 pixels on the longest edge, no visible watermark, distinct decoded files, provenance, and recorded human review. A crawl or manifest is not approval. Shopify import or publication remains prohibited without separate explicit approval.
++
++No live crawl, actual import, Shopify or other API call, publication, or deployment occurred during this audit. The existing 160 semantic decisions were validated but were not regenerated or manually re-audited.
++
++## Reproducible verification evidence
++
++All commands were run from the repository root in PowerShell.
++
++| Command | Exit code | Result |
++| --- | ---: | --- |
++| `npm run test:catalog-crawler` | 0 | 258 tests passed; 0 failed, skipped, cancelled, or todo. |
++| `node --test scripts/catalog/*.test.mjs scripts/catalog/concepts/*.test.mjs` | 0 | 122 tests discovered: 121 passed, 1 skipped, 0 failed, cancelled, or todo. |
++| `node scripts/catalog/concepts/validate-semantic-review.mjs` | 0 | `PASS reviews=160 approved=0 rejected=160`; the recorded review counts are unchanged. |
++| `node scripts/catalog/concepts/validate-concepts.mjs --allow-empty` | 1 | The specified command did not validate the catalog: `--allow-empty` was treated as an input path and produced `ENOENT`. The validator requires a catalog path and does not implement this flag. |
++| `node scripts/catalog/concepts/validate-concepts.mjs data/catalog/concepts/products.json` | 0 | Correct documented invocation: `PASS products=0`; all eight category counts are 0, confirming generated concept products remain empty. |
++| `npm run test:unit` | 0 | 30 tests passed; 0 failed, skipped, cancelled, or todo. Node emitted existing module-type warnings. |
++| `npm run lint` | 0 | ESLint completed with no reported errors or warnings. |
++| `npx tsc --noEmit` | 0 | TypeScript completed with no diagnostics. |
++| `npm run build` | 0 | Next.js compiled, typechecked, and generated 13/13 static pages. It emitted the existing multiple-lockfile workspace-root warning. |
++| `npx playwright test` (first attempt) | 1 | Tests did not start because a 90-minute-old Next development server for this worktree held the project development lock. The server process tree (PIDs 37452, 18084, and 39228) was stopped after its worktree command lines and start time were verified. |
++| `npx playwright test` (clean retry) | 0 | 63 tests passed in 3.6 minutes. The suite covered English-only footer and policy pages and truthful empty storefront states. Next.js emitted the existing multiple-lockfile warning; Node emitted `NO_COLOR`/`FORCE_COLOR` warnings. |
++
++The exact mandated `--allow-empty` concept-validator command is therefore a documentation/plan invocation defect, not a hidden passing result. The path-based validator run supplies the requested empty-catalog evidence without changing production code.
++
++## Audit conclusion
++
++Crawler, catalog/concept, unit, lint, typecheck, build, and browser regressions passed with zero test failures on their valid invocations. The unchanged semantic review contains 160 decisions: 0 approved and 160 rejected. The storefront regression remains English-only and preserves truthful empty states. The only command-level concern is the unsupported `--allow-empty` invocation recorded above.
+

@@ -1,0 +1,482 @@
+﻿diff --git a/src/app/checkout/page.tsx b/src/app/checkout/page.tsx
+new file mode 100644
+index 0000000..765bb75
+--- /dev/null
++++ b/src/app/checkout/page.tsx
+@@ -0,0 +1,5 @@
++import { CheckoutPage } from "@/components/checkout-page";
++
++export default function CheckoutRoute() {
++  return <CheckoutPage />;
++}
+diff --git a/src/app/globals.css b/src/app/globals.css
+index ce907e0..c5c325c 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -1126,14 +1126,59 @@ a:focus-visible {
+ }
+ 
+ .cart-checkout {
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
+   min-height: 46px;
+   border: 1px solid rgba(239, 229, 210, 0.18);
+   border-radius: 999px;
+-  color: rgba(239, 229, 210, 0.48);
+-  background: rgba(239, 229, 210, 0.04);
++  color: var(--paper);
++  background: var(--oxblood);
+   font-weight: 800;
+ }
+ 
++.checkout-page {
++  width: min(1160px, calc(100% - 40px));
++  min-height: 100dvh;
++  margin: 0 auto;
++  padding: clamp(56px, 9vw, 120px) 0;
++}
++
++.checkout-intro { max-width: 660px; margin-bottom: clamp(28px, 5vw, 56px); }
++.checkout-kicker { margin: 0 0 10px; color: var(--moon); font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
++.checkout-page h1 { margin: 0; font-family: var(--font-display), Georgia, serif; color: var(--paper); font-size: clamp(42px, 6vw, 74px); font-weight: 600; line-height: 0.95; }
++.checkout-intro > p:last-child, .checkout-empty > p, .checkout-confirmation > p { max-width: 600px; margin: 18px 0 0; color: rgba(239, 229, 210, 0.72); line-height: 1.65; }
++.checkout-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 0.7fr); gap: clamp(24px, 5vw, 72px); align-items: start; }
++.checkout-form { display: grid; gap: 18px; }
++.checkout-form fieldset { display: grid; gap: 14px; margin: 0; padding: clamp(20px, 3vw, 28px); border: 1px solid rgba(239, 229, 210, 0.16); border-radius: var(--radius); background: rgba(239, 229, 210, 0.045); }
++.checkout-form legend, .checkout-summary h2 { padding: 0; color: var(--paper); font-family: var(--font-display), Georgia, serif; font-size: 28px; font-weight: 600; }
++.checkout-form label { display: grid; gap: 7px; color: rgba(239, 229, 210, 0.82); font-size: 13px; font-weight: 800; }
++.checkout-form input:not([type="radio"]) { width: 100%; min-height: 44px; box-sizing: border-box; border: 1px solid rgba(239, 229, 210, 0.22); border-radius: 8px; padding: 10px 12px; color: var(--paper); background: rgba(13, 20, 36, 0.78); font: inherit; }
++.checkout-form input[aria-invalid="true"] { border-color: #e58a9a; }
++.checkout-fields-two-up { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
++.checkout-choice { display: flex !important; align-items: center; gap: 10px !important; min-height: 38px; padding: 0 12px; border: 1px solid rgba(239, 229, 210, 0.16); border-radius: 8px; background: rgba(13, 20, 36, 0.44); }
++.checkout-choice input { accent-color: var(--oxblood-bright); }
++.checkout-error { color: #f3b4bf; font-size: 12px; line-height: 1.35; }
++.checkout-note { margin: 0; color: rgba(239, 229, 210, 0.62); font-size: 13px; line-height: 1.55; }
++.checkout-submit, .checkout-return { width: fit-content; min-height: 48px; border: 0; cursor: pointer; }
++.checkout-summary { display: grid; gap: 18px; padding: clamp(20px, 3vw, 30px); border: 1px solid rgba(239, 229, 210, 0.16); border-radius: var(--radius); background: var(--surface); }
++.checkout-summary h2 { margin: 0; }
++.checkout-summary-lines { display: grid; gap: 14px; }
++.checkout-summary-lines > div, .checkout-total { display: flex; justify-content: space-between; gap: 18px; }
++.checkout-summary-lines span { color: rgba(239, 229, 210, 0.72); line-height: 1.45; }
++.checkout-summary-lines strong, .checkout-total strong { color: var(--paper); white-space: nowrap; }
++.checkout-total { padding-top: 16px; border-top: 1px solid rgba(239, 229, 210, 0.14); color: var(--paper); }
++.checkout-confirmation, .checkout-empty { display: grid; align-content: center; justify-items: start; gap: 18px; max-width: 760px; }
++.checkout-confirmation .checkout-summary { width: min(100%, 620px); margin-top: 20px; }
++.checkout-confirmation .checkout-lead { color: var(--paper); }
++
++@media (max-width: 760px) {
++  .checkout-page { width: min(100% - 28px, 620px); padding: 44px 0 72px; }
++  .checkout-layout { grid-template-columns: 1fr; }
++  .checkout-fields-two-up { grid-template-columns: 1fr; }
++  .checkout-summary { order: -1; }
++}
++
+ .cookie-banner {
+   position: fixed;
+   right: 18px;
+diff --git a/src/commerce/cart/cart-provider.tsx b/src/commerce/cart/cart-provider.tsx
+index e37066c..345325a 100644
+--- a/src/commerce/cart/cart-provider.tsx
++++ b/src/commerce/cart/cart-provider.tsx
+@@ -38,6 +38,24 @@ function reconcileCartHydration(
+ 
+ type CartProjection = ReturnType<typeof projectLocalCart>;
+ 
++export type LocalOrderDetails = {
++  email: string;
++  fullName: string;
++  address: string;
++  city: string;
++  postalCode: string;
++  country: string;
++  shippingMethod: string;
++};
++
++export type LocalOrderSnapshot = LocalOrderDetails & {
++  orderNumber: string;
++  createdAt: string;
++  items: CartProjection["items"];
++  subtotal: number;
++  currency: string;
++};
++
+ type CartContextValue = CartProjection & {
+   state: LocalCartState;
+   isOpen: boolean;
+@@ -49,6 +67,7 @@ type CartContextValue = CartProjection & {
+   setQuantity: (localVariantId: string, quantity: number) => void;
+   removeVariant: (localVariantId: string) => void;
+   clearCart: () => void;
++  completeLocalOrder: (details: LocalOrderDetails) => LocalOrderSnapshot;
+ };
+ 
+ const CartContext = createContext<CartContextValue | null>(null);
+@@ -130,6 +149,24 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
+   }, [announce]);
+ 
+   const projection = useMemo(() => projectLocalCart(state), [state]);
++  const completeLocalOrder = useCallback((details: LocalOrderDetails): LocalOrderSnapshot => {
++    const snapshot = projectLocalCart(state);
++    const orderNumber = `LOCAL-${Date.now().toString(36).toUpperCase()}`;
++    const order: LocalOrderSnapshot = {
++      ...details,
++      orderNumber,
++      createdAt: new Date().toISOString(),
++      items: snapshot.items,
++      subtotal: snapshot.subtotal,
++      currency: snapshot.currency ?? "USD",
++    };
++
++    if (!hydratedRef.current) pendingMutationsRef.current.push({ type: "clear" });
++    setState(clearLocalCart());
++    setIsOpen(false);
++    announce("Local order details saved in this browser.");
++    return order;
++  }, [announce, state]);
+   const value = useMemo<CartContextValue>(() => ({
+     state,
+     ...projection,
+@@ -142,7 +179,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
+     setQuantity,
+     removeVariant,
+     clearCart,
+-  }), [state, projection, isOpen, announcement, announcementSequence, openCart, closeCart, addVariant, setQuantity, removeVariant, clearCart]);
++    completeLocalOrder,
++  }), [state, projection, isOpen, announcement, announcementSequence, openCart, closeCart, addVariant, setQuantity, removeVariant, clearCart, completeLocalOrder]);
+ 
+   return (
+     <CartContext.Provider value={value}>
+diff --git a/src/components/cart-drawer.tsx b/src/components/cart-drawer.tsx
+index e19fdee..a5e299e 100644
+--- a/src/components/cart-drawer.tsx
++++ b/src/components/cart-drawer.tsx
+@@ -2,10 +2,10 @@
+ 
+ import { EnvelopeSimple, X } from "@phosphor-icons/react";
+ import Image from "next/image";
++import Link from "next/link";
+ import { useEffect, useRef } from "react";
+ import { useCart } from "@/commerce/cart/cart-provider";
+ import { formatPrice } from "@/lib/format";
+-import { CHECKOUT_PREVIEW_LABEL, CHECKOUT_PREVIEW_MESSAGE } from "@/commerce/catalog/presentation";
+ 
+ const focusableSelector = "button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
+ 
+@@ -104,15 +104,14 @@ export function CartDrawer() {
+         <div className="empty-cart">
+           <EnvelopeSimple size={34} weight="regular" />
+           <h3>Your bag is waiting for paper.</h3>
+-          <p>Add a desk favorite to preview your local bag.</p>
++          <p>Add a desk favorite to your bag.</p>
+         </div>
+       )}
+ 
+-      <div className="cart-footer">
++      {items.length ? <div className="cart-footer">
+         <div><span>Subtotal</span><strong data-currency={currency ?? "USD"}>{formatPrice(subtotal, currency ?? "USD")}</strong></div>
+-        <button className="cart-checkout wide" disabled>{CHECKOUT_PREVIEW_LABEL}</button>
+-        <p>{CHECKOUT_PREVIEW_MESSAGE}</p>
+-      </div>
++        <Link className="cart-checkout wide" href="/checkout" onClick={closeCart}>Checkout</Link>
++      </div> : null}
+       <p className="sr-only" aria-live="polite" data-cart-announcement data-announcement-sequence={announcementSequence}>
+         <span key={announcementSequence}>{announcement}</span>
+       </p>
+diff --git a/src/components/checkout-page.tsx b/src/components/checkout-page.tsx
+new file mode 100644
+index 0000000..cce61c2
+--- /dev/null
++++ b/src/components/checkout-page.tsx
+@@ -0,0 +1,170 @@
++"use client";
++
++import Link from "next/link";
++import { FormEvent, useState } from "react";
++import { useCart, type LocalOrderDetails, type LocalOrderSnapshot } from "@/commerce/cart/cart-provider";
++import { formatPrice } from "@/lib/format";
++
++type CheckoutErrors = Partial<Record<keyof LocalOrderDetails, string>>;
++
++const initialDetails: LocalOrderDetails = {
++  email: "",
++  fullName: "",
++  address: "",
++  city: "",
++  postalCode: "",
++  country: "",
++  shippingMethod: "Standard shipping",
++};
++
++const requiredFields: Array<keyof LocalOrderDetails> = ["email", "fullName", "address", "city", "postalCode", "country"];
++
++function labelFor(field: keyof LocalOrderDetails) {
++  return ({
++    email: "Email",
++    fullName: "Full name",
++    address: "Address",
++    city: "City",
++    postalCode: "Postal code",
++    country: "Country",
++    shippingMethod: "Shipping method",
++  })[field];
++}
++
++export function CheckoutPage() {
++  const { items, count, subtotal, currency, completeLocalOrder } = useCart();
++  const [details, setDetails] = useState<LocalOrderDetails>(initialDetails);
++  const [errors, setErrors] = useState<CheckoutErrors>({});
++  const [order, setOrder] = useState<LocalOrderSnapshot | null>(null);
++
++  function updateDetail(field: keyof LocalOrderDetails, value: string) {
++    setDetails((current) => ({ ...current, [field]: value }));
++    setErrors((current) => ({ ...current, [field]: undefined }));
++  }
++
++  function submit(event: FormEvent<HTMLFormElement>) {
++    event.preventDefault();
++    const nextErrors: CheckoutErrors = {};
++    for (const field of requiredFields) {
++      if (!details[field].trim()) nextErrors[field] = `${labelFor(field)} is required.`;
++    }
++    if (details.email && !/^\S+@\S+\.\S+$/.test(details.email)) nextErrors.email = "Enter a valid email address.";
++    if (Object.keys(nextErrors).length) {
++      setErrors(nextErrors);
++      return;
++    }
++
++    const orderDetails = { ...details };
++    setOrder(completeLocalOrder(orderDetails));
++  }
++
++  if (order) {
++    return (
++      <main className="checkout-page checkout-confirmation" aria-labelledby="confirmation-heading">
++        <p className="checkout-kicker">Order confirmation</p>
++        <h1 id="confirmation-heading">Your order details are recorded.</h1>
++        <p className="checkout-lead">Order number <strong>{order.orderNumber}</strong></p>
++        <p>Keep this order number for your records. No payment or fulfillment status is included.</p>
++        <section className="checkout-summary" aria-label="Order summary">
++          <h2>Order summary</h2>
++          <div className="checkout-summary-lines">
++            {order.items.map(({ line, product, variant, lineTotal }) => (
++              <div key={line.localVariantId}>
++                <span>{product.title} 路 {variant.title} 脳 {line.quantity}</span>
++                <strong>{formatPrice(lineTotal, order.currency)}</strong>
++              </div>
++            ))}
++          </div>
++          <div className="checkout-total"><span>Subtotal</span><strong>{formatPrice(order.subtotal, order.currency)}</strong></div>
++        </section>
++        <Link className="primary-cta checkout-return" href="/">Return to shop</Link>
++      </main>
++    );
++  }
++
++  if (!count) {
++    return (
++      <main className="checkout-page checkout-empty" aria-labelledby="checkout-heading">
++        <p className="checkout-kicker">Checkout</p>
++        <h1 id="checkout-heading">Your bag is empty.</h1>
++        <p>Add something from the collection before continuing.</p>
++        <Link className="primary-cta checkout-return" href="/">Browse the collection</Link>
++      </main>
++    );
++  }
++
++  return (
++    <main className="checkout-page" aria-labelledby="checkout-heading">
++      <div className="checkout-intro">
++        <p className="checkout-kicker">Checkout</p>
++        <h1 id="checkout-heading">A few details for your order.</h1>
++        <p>Enter your contact and delivery details to create a browser-local order record.</p>
++      </div>
++      <div className="checkout-layout">
++        <form className="checkout-form" onSubmit={submit} noValidate>
++          <fieldset>
++            <legend>Contact</legend>
++            <label>
++              Email
++              <input name="email" type="email" autoComplete="email" value={details.email} onChange={(event) => updateDetail("email", event.target.value)} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined} />
++              {errors.email ? <span id="email-error" className="checkout-error">{errors.email}</span> : null}
++            </label>
++            <label>
++              Full name
++              <input name="fullName" autoComplete="name" value={details.fullName} onChange={(event) => updateDetail("fullName", event.target.value)} aria-invalid={Boolean(errors.fullName)} aria-describedby={errors.fullName ? "fullName-error" : undefined} />
++              {errors.fullName ? <span id="fullName-error" className="checkout-error">{errors.fullName}</span> : null}
++            </label>
++          </fieldset>
++          <fieldset>
++            <legend>Delivery</legend>
++            <label>
++              Address
++              <input name="address" autoComplete="street-address" value={details.address} onChange={(event) => updateDetail("address", event.target.value)} aria-invalid={Boolean(errors.address)} aria-describedby={errors.address ? "address-error" : undefined} />
++              {errors.address ? <span id="address-error" className="checkout-error">{errors.address}</span> : null}
++            </label>
++            <div className="checkout-fields-two-up">
++              <label>
++                City
++                <input name="city" autoComplete="address-level2" value={details.city} onChange={(event) => updateDetail("city", event.target.value)} aria-invalid={Boolean(errors.city)} aria-describedby={errors.city ? "city-error" : undefined} />
++                {errors.city ? <span id="city-error" className="checkout-error">{errors.city}</span> : null}
++              </label>
++              <label>
++                Postal code
++                <input name="postalCode" autoComplete="postal-code" value={details.postalCode} onChange={(event) => updateDetail("postalCode", event.target.value)} aria-invalid={Boolean(errors.postalCode)} aria-describedby={errors.postalCode ? "postalCode-error" : undefined} />
++                {errors.postalCode ? <span id="postalCode-error" className="checkout-error">{errors.postalCode}</span> : null}
++              </label>
++            </div>
++            <label>
++              Country
++              <input name="country" autoComplete="country-name" value={details.country} onChange={(event) => updateDetail("country", event.target.value)} aria-invalid={Boolean(errors.country)} aria-describedby={errors.country ? "country-error" : undefined} />
++              {errors.country ? <span id="country-error" className="checkout-error">{errors.country}</span> : null}
++            </label>
++          </fieldset>
++          <fieldset>
++            <legend>Shipping method</legend>
++            <label className="checkout-choice"><input name="shippingMethod" type="radio" value="Standard shipping" checked={details.shippingMethod === "Standard shipping"} onChange={(event) => updateDetail("shippingMethod", event.target.value)} /> Standard shipping</label>
++            <p className="checkout-note">A shipping method is recorded with your order details. No delivery timing or cost is promised.</p>
++          </fieldset>
++          <fieldset>
++            <legend>Payment</legend>
++            <label className="checkout-choice"><input name="paymentMethod" type="radio" checked readOnly /> No payment details collected</label>
++            <p className="checkout-note">This checkout does not collect card details or submit a payment.</p>
++          </fieldset>
++          <button className="primary-cta checkout-submit" type="submit">Complete order</button>
++        </form>
++        <aside className="checkout-summary" aria-label="Order summary">
++          <h2>Order summary</h2>
++          <div className="checkout-summary-lines">
++            {items.map(({ line, product, variant, lineTotal }) => (
++              <div key={line.localVariantId}>
++                <span>{product.title} 路 {variant.title} 脳 {line.quantity}</span>
++                <strong>{formatPrice(lineTotal, currency ?? "USD")}</strong>
++              </div>
++            ))}
++          </div>
++          <div className="checkout-total"><span>Subtotal</span><strong>{formatPrice(subtotal, currency ?? "USD")}</strong></div>
++        </aside>
++      </div>
++    </main>
++  );
++}
+diff --git a/tests/p0-purchase-path.spec.ts b/tests/p0-purchase-path.spec.ts
+index 67faadf..5be2e2e 100644
+--- a/tests/p0-purchase-path.spec.ts
++++ b/tests/p0-purchase-path.spec.ts
+@@ -95,11 +95,13 @@ test("the shopping bag is an accessible persistent variant-aware local preview",
+   await expect(dialog.getByText("Malibu Blush / Medium Nib", { exact: true })).toBeVisible();
+   await expect(dialog.getByText("SP-DW-0001-MALIBU-M", { exact: true })).toBeVisible();
+   await expect(dialog.locator(".cart-footer strong")).toHaveText("$22.00");
+-  const checkout = dialog.getByRole("button", {
+-    name: "Preview checkout unavailable",
+-  });
+-  await expect(checkout).toBeDisabled();
+-  await expect(dialog.getByText("Preview only 鈥?checkout is not active.", { exact: true })).toBeVisible();
++  const checkout = dialog.getByRole("link", { name: "Checkout" });
++  await expect(checkout).toHaveAttribute("href", "/checkout");
++  await checkout.click();
++  await expect(page).toHaveURL(/\/checkout$/);
++  await expect(dialog).toBeHidden();
++  await page.goBack();
++  await bagTrigger.click();
+ 
+   await dialog.getByRole("button", { name: "Increase quantity" }).click();
+   await expect(dialog.getByText("2", { exact: true })).toBeVisible();
+@@ -108,6 +110,7 @@ test("the shopping bag is an accessible persistent variant-aware local preview",
+   await expect(dialog.getByText("1", { exact: true })).toBeVisible();
+   await dialog.getByRole("button", { name: /Remove The Carousel Fountain Pen/ }).click();
+   await expect(dialog.getByText("Your bag is waiting for paper.")).toBeVisible();
++  await expect(dialog.getByRole("link", { name: "Checkout" })).toHaveCount(0);
+ 
+   await page.keyboard.press("Escape");
+   await page.getByRole("button", { name: "Add to bag" }).click();
+diff --git a/tests/p0-visual.spec.ts b/tests/p0-visual.spec.ts
+index d4af8c8..cc358a5 100644
+--- a/tests/p0-visual.spec.ts
++++ b/tests/p0-visual.spec.ts
+@@ -193,7 +193,7 @@ for (const viewport of viewports) {
+     await page.getByRole("button", { name: "Fountain Pens", exact: true }).click();
+     await page.getByRole("button", { name: "Add to bag" }).click();
+     await expectDrawerOnscreen(page);
+-    await expectUnclipped(page.getByRole("button", { name: "Preview checkout unavailable" }), "bag unavailable action");
++    await expectUnclipped(page.getByRole("link", { name: "Checkout" }), "bag checkout action");
+     await expectImageUndistorted(page.getByRole("dialog", { name: "Shopping bag" }).locator("img"), "bag product image");
+     await expectNoDocumentOverflow(page);
+     await capture(page, browserName, viewport.name, "populated-bag");
+diff --git a/tests/ui-refinement.spec.ts b/tests/ui-refinement.spec.ts
+index 5068363..109ece6 100644
+--- a/tests/ui-refinement.spec.ts
++++ b/tests/ui-refinement.spec.ts
+@@ -92,8 +92,7 @@ for (const viewport of [
+     await expect(line.locator(".cart-variant")).toHaveText("Malibu Blush / Medium Nib");
+     await expect(line.locator(".cart-price")).toHaveText("$22.00");
+     await expect(line.locator(".cart-sku")).toHaveText("SP-DW-0001-MALIBU-M");
+-    await expect(dialog.getByRole("button", { name: "Preview checkout unavailable" })).toBeDisabled();
+-    await expect(dialog.getByText("Preview only 鈥?checkout is not active.", { exact: true })).toBeVisible();
++    await expect(dialog.getByRole("link", { name: "Checkout" })).toHaveAttribute("href", "/checkout");
+ 
+     const geometry = await dialog.evaluate((node) => {
+       const box = node.getBoundingClientRect();
+diff --git a/tests/unit/checkout-page.test.ts b/tests/unit/checkout-page.test.ts
+new file mode 100644
+index 0000000..5a96b1f
+--- /dev/null
++++ b/tests/unit/checkout-page.test.ts
+@@ -0,0 +1,57 @@
++import assert from "node:assert/strict";
++import { readFile } from "node:fs/promises";
++import path from "node:path";
++import { test } from "node:test";
++
++const checkoutPagePath = path.join(process.cwd(), "src/components/checkout-page.tsx");
++const checkoutRoutePath = path.join(process.cwd(), "src/app/checkout/page.tsx");
++const cartProviderPath = path.join(process.cwd(), "src/commerce/cart/cart-provider.tsx");
++const cartDrawerPath = path.join(process.cwd(), "src/components/cart-drawer.tsx");
++
++async function sourceAt(filePath: string) {
++  try {
++    return await readFile(filePath, "utf8");
++  } catch (error) {
++    assert.fail(`${filePath} must exist: ${String(error)}`);
++  }
++}
++
++test("checkout requires contact and delivery details before completing a local order", async () => {
++  const source = await sourceAt(checkoutPagePath);
++
++  for (const field of ["email", "fullName", "address", "city", "postalCode", "country"]) {
++    assert.match(source, new RegExp(`name=["']${field}["']`));
++  }
++  assert.match(source, /setErrors\(/);
++  assert.match(source, /if \(Object\.keys\(nextErrors\)\.length\)/);
++  assert.match(source, /completeLocalOrder\(orderDetails\)/);
++});
++
++test("a completed local checkout confirms the order without collecting card data", async () => {
++  const source = await sourceAt(checkoutPagePath);
++
++  assert.match(source, /Contact/);
++  assert.match(source, /Delivery/);
++  assert.match(source, /Shipping method/);
++  assert.match(source, /Payment/);
++  assert.match(source, /Order summary/);
++  assert.match(source, /Order number/);
++  assert.match(source, /confirmation/iu);
++  assert.doesNotMatch(source, /card number|CVC|CVV|expiry|expiration/i);
++  assert.doesNotMatch(source, /fetch\s*\(|axios|XMLHttpRequest/);
++});
++
++test("checkout route, drawer, and provider keep completion browser-local", async () => {
++  const [route, drawer, provider] = await Promise.all([
++    sourceAt(checkoutRoutePath),
++    sourceAt(cartDrawerPath),
++    sourceAt(cartProviderPath),
++  ]);
++
++  assert.match(route, /<CheckoutPage\s*\/>/);
++  assert.match(drawer, /href=["']\/checkout["']/);
++  assert.match(drawer, /onClick=\{closeCart\}/);
++  assert.match(provider, /completeLocalOrder/);
++  assert.match(provider, /clearLocalCart/);
++  assert.doesNotMatch(provider, /fetch\s*\(|axios|XMLHttpRequest/);
++});

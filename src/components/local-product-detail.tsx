@@ -30,7 +30,7 @@ export function LocalProductDetail({ product }: { product: LocalPreviewProduct }
   return (
     <main className="product-page" data-catalog-status="local-generated">
       <header className="product-page-header">
-        <Link className="brand-mark" href="/">SLOW<br />PAPER</Link>
+        <Link className="brand-mark" href="/" aria-label="COBR FORTEX home"><span>COBR</span><span>FORTEX</span></Link>
         <button className="bag-button" type="button" aria-label="Open shopping bag" onClick={openCart}>
           Bag <span>{count}</span>
         </button>
@@ -82,7 +82,7 @@ export function LocalProductDetail({ product }: { product: LocalPreviewProduct }
           <nav aria-label="Breadcrumb">
             <Link href="/">Store</Link> / <Link href="/#shop">{product.category}</Link>
           </nav>
-          <p className="product-eyebrow">{product.vendor}</p>
+          <p className="product-eyebrow">{product.category}</p>
           <h1>{product.title}</h1>
           <p className="product-detail-price" data-currency={product.currency}>{formatPrice(product.price, product.currency)}</p>
           <p className="product-detail-description">{localProductCopy.description}</p>

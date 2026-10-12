@@ -1,0 +1,1130 @@
+diff --git a/package-lock.json b/package-lock.json
+index c403dce..9b2487a 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -13,20 +13,21 @@
+         "motion": "^12.42.2",
+         "next": "^16.2.10",
+         "react": "^19.2.7",
+         "react-dom": "^19.2.7",
+         "simple-icons": "^16.25.0"
+       },
+       "devDependencies": {
+         "@types/node": "^26.1.1",
+         "@types/react": "^19.2.17",
+         "@types/react-dom": "^19.2.3",
++        "cheerio": "^1.2.0",
+         "eslint": "^9.39.4",
+         "eslint-config-next": "^16.2.10",
+         "playwright": "^1.61.1",
+         "typescript": "^6.0.3"
+       }
+     },
+     "node_modules/@babel/code-frame": {
+       "version": "7.29.7",
+       "resolved": "https://registry.npmjs.org/@babel/code-frame/-/code-frame-7.29.7.tgz",
+       "integrity": "sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==",
+@@ -2354,20 +2355,27 @@
+       "resolved": "https://registry.npmjs.org/baseline-browser-mapping/-/baseline-browser-mapping-2.10.42.tgz",
+       "integrity": "sha512-c/jurFrDLyui7o1J86yLkRu4LMsTYcBohveus7/I2Hzdn9KIP2bdJPTue/lR1KH46enoPbD77GKeSYNdyPoD3Q==",
+       "license": "Apache-2.0",
+       "bin": {
+         "baseline-browser-mapping": "dist/cli.cjs"
+       },
+       "engines": {
+         "node": ">=6.0.0"
+       }
+     },
++    "node_modules/boolbase": {
++      "version": "1.0.0",
++      "resolved": "https://registry.npmjs.org/boolbase/-/boolbase-1.0.0.tgz",
++      "integrity": "sha512-JZOSA7Mo9sNGB8+UjSgzdLtokWAky1zbztM3WRLCbZ70/3cTANmQmOdR7y2g+J0e2WXywy1yS468tY+IruqEww==",
++      "dev": true,
++      "license": "ISC"
++    },
+     "node_modules/brace-expansion": {
+       "version": "1.1.16",
+       "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-1.1.16.tgz",
+       "integrity": "sha512-IDw48K2/2kRkg9LdJxurvq3lV3aBgq0REY89duEqFRthjlPdXHKMj7EnQOXVckxzgisinf3nHfrcE2FufFLXMw==",
+       "dev": true,
+       "license": "MIT",
+       "dependencies": {
+         "balanced-match": "^1.0.0",
+         "concat-map": "0.0.1"
+       }
+@@ -2509,20 +2517,64 @@
+         "ansi-styles": "^4.1.0",
+         "supports-color": "^7.1.0"
+       },
+       "engines": {
+         "node": ">=10"
+       },
+       "funding": {
+         "url": "https://github.com/chalk/chalk?sponsor=1"
+       }
+     },
++    "node_modules/cheerio": {
++      "version": "1.2.0",
++      "resolved": "https://registry.npmjs.org/cheerio/-/cheerio-1.2.0.tgz",
++      "integrity": "sha512-WDrybc/gKFpTYQutKIK6UvfcuxijIZfMfXaYm8NMsPQxSYvf+13fXUJ4rztGGbJcBQ/GF55gvrZ0Bc0bj/mqvg==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "cheerio-select": "^2.1.0",
++        "dom-serializer": "^2.0.0",
++        "domhandler": "^5.0.3",
++        "domutils": "^3.2.2",
++        "encoding-sniffer": "^0.2.1",
++        "htmlparser2": "^10.1.0",
++        "parse5": "^7.3.0",
++        "parse5-htmlparser2-tree-adapter": "^7.1.0",
++        "parse5-parser-stream": "^7.1.2",
++        "undici": "^7.19.0",
++        "whatwg-mimetype": "^4.0.0"
++      },
++      "engines": {
++        "node": ">=20.18.1"
++      },
++      "funding": {
++        "url": "https://github.com/cheeriojs/cheerio?sponsor=1"
++      }
++    },
++    "node_modules/cheerio-select": {
++      "version": "2.1.0",
++      "resolved": "https://registry.npmjs.org/cheerio-select/-/cheerio-select-2.1.0.tgz",
++      "integrity": "sha512-9v9kG0LvzrlcungtnJtpGNxY+fzECQKhK4EGJX2vByejiMX84MFNQw4UxPJl3bFbTMw+Dfs37XaIkCwTZfLh4g==",
++      "dev": true,
++      "license": "BSD-2-Clause",
++      "dependencies": {
++        "boolbase": "^1.0.0",
++        "css-select": "^5.1.0",
++        "css-what": "^6.1.0",
++        "domelementtype": "^2.3.0",
++        "domhandler": "^5.0.3",
++        "domutils": "^3.0.1"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/fb55"
++      }
++    },
+     "node_modules/client-only": {
+       "version": "0.0.1",
+       "resolved": "https://registry.npmjs.org/client-only/-/client-only-0.0.1.tgz",
+       "integrity": "sha512-IV3Ou0jSMzZrd3pZ48nLkT9DA7Ag1pnPzaiQhpW7c3RbcqqzvzzVu+L8gfqMp/8IM2MQtSiqaCxrrcfu8I8rMA==",
+       "license": "MIT"
+     },
+     "node_modules/color-convert": {
+       "version": "2.0.1",
+       "resolved": "https://registry.npmjs.org/color-convert/-/color-convert-2.0.1.tgz",
+       "integrity": "sha512-RRECPsj7iu/xb5oKYcsFHSppFNnsj/52OVTRKb4zP5onXwVF3zVmmToNcOfGC+CRDpfK/U584fMg38ZHCaElKQ==",
+@@ -2564,20 +2616,50 @@
+       "license": "MIT",
+       "dependencies": {
+         "path-key": "^3.1.0",
+         "shebang-command": "^2.0.0",
+         "which": "^2.0.1"
+       },
+       "engines": {
+         "node": ">= 8"
+       }
+     },
++    "node_modules/css-select": {
++      "version": "5.2.2",
++      "resolved": "https://registry.npmjs.org/css-select/-/css-select-5.2.2.tgz",
++      "integrity": "sha512-TizTzUddG/xYLA3NXodFM0fSbNizXjOKhqiQQwvhlspadZokn1KDy0NZFS0wuEubIYAV5/c1/lAr0TaaFXEXzw==",
++      "dev": true,
++      "license": "BSD-2-Clause",
++      "dependencies": {
++        "boolbase": "^1.0.0",
++        "css-what": "^6.1.0",
++        "domhandler": "^5.0.2",
++        "domutils": "^3.0.1",
++        "nth-check": "^2.0.1"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/fb55"
++      }
++    },
++    "node_modules/css-what": {
++      "version": "6.2.2",
++      "resolved": "https://registry.npmjs.org/css-what/-/css-what-6.2.2.tgz",
++      "integrity": "sha512-u/O3vwbptzhMs3L1fQE82ZSLHQQfto5gyZzwteVIEyeaY5Fc7R4dapF/BvRoSYFeqfBk4m0V1Vafq5Pjv25wvA==",
++      "dev": true,
++      "license": "BSD-2-Clause",
++      "engines": {
++        "node": ">= 6"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/fb55"
++      }
++    },
+     "node_modules/csstype": {
+       "version": "3.2.3",
+       "resolved": "https://registry.npmjs.org/csstype/-/csstype-3.2.3.tgz",
+       "integrity": "sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==",
+       "dev": true,
+       "license": "MIT"
+     },
+     "node_modules/damerau-levenshtein": {
+       "version": "1.0.8",
+       "resolved": "https://registry.npmjs.org/damerau-levenshtein/-/damerau-levenshtein-1.0.8.tgz",
+@@ -2716,20 +2798,79 @@
+       "integrity": "sha512-35mSku4ZXK0vfCuHEDAwt55dg2jNajHZ1odvF+8SSr82EsZY4QmXfuWso8oEd8zRhVObSN18aM0CjSdoBX7zIw==",
+       "dev": true,
+       "license": "Apache-2.0",
+       "dependencies": {
+         "esutils": "^2.0.2"
+       },
+       "engines": {
+         "node": ">=0.10.0"
+       }
+     },
++    "node_modules/dom-serializer": {
++      "version": "2.0.0",
++      "resolved": "https://registry.npmjs.org/dom-serializer/-/dom-serializer-2.0.0.tgz",
++      "integrity": "sha512-wIkAryiqt/nV5EQKqQpo3SToSOV9J0DnbJqwK7Wv/Trc92zIAYZ4FlMu+JPFW1DfGFt81ZTCGgDEabffXeLyJg==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "domelementtype": "^2.3.0",
++        "domhandler": "^5.0.2",
++        "entities": "^4.2.0"
++      },
++      "funding": {
++        "url": "https://github.com/cheeriojs/dom-serializer?sponsor=1"
++      }
++    },
++    "node_modules/domelementtype": {
++      "version": "2.3.0",
++      "resolved": "https://registry.npmjs.org/domelementtype/-/domelementtype-2.3.0.tgz",
++      "integrity": "sha512-OLETBj6w0OsagBwdXnPdN0cnMfF9opN69co+7ZrbfPGrdpPVNBUj02spi6B1N7wChLQiPn4CSH/zJvXw56gmHw==",
++      "dev": true,
++      "funding": [
++        {
++          "type": "github",
++          "url": "https://github.com/sponsors/fb55"
++        }
++      ],
++      "license": "BSD-2-Clause"
++    },
++    "node_modules/domhandler": {
++      "version": "5.0.3",
++      "resolved": "https://registry.npmjs.org/domhandler/-/domhandler-5.0.3.tgz",
++      "integrity": "sha512-cgwlv/1iFQiFnU96XXgROh8xTeetsnJiDsTc7TYCLFd9+/WNkIqPTxiM/8pSd8VIrhXGTf1Ny1q1hquVqDJB5w==",
++      "dev": true,
++      "license": "BSD-2-Clause",
++      "dependencies": {
++        "domelementtype": "^2.3.0"
++      },
++      "engines": {
++        "node": ">= 4"
++      },
++      "funding": {
++        "url": "https://github.com/fb55/domhandler?sponsor=1"
++      }
++    },
++    "node_modules/domutils": {
++      "version": "3.2.2",
++      "resolved": "https://registry.npmjs.org/domutils/-/domutils-3.2.2.tgz",
++      "integrity": "sha512-6kZKyUajlDuqlHKVX1w7gyslj9MPIXzIFiz/rGu35uC1wMi+kMhQwGhl4lt9unC9Vb9INnY9Z3/ZA3+FhASLaw==",
++      "dev": true,
++      "license": "BSD-2-Clause",
++      "dependencies": {
++        "dom-serializer": "^2.0.0",
++        "domelementtype": "^2.3.0",
++        "domhandler": "^5.0.3"
++      },
++      "funding": {
++        "url": "https://github.com/fb55/domutils?sponsor=1"
++      }
++    },
+     "node_modules/dunder-proto": {
+       "version": "1.0.1",
+       "resolved": "https://registry.npmjs.org/dunder-proto/-/dunder-proto-1.0.1.tgz",
+       "integrity": "sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==",
+       "dev": true,
+       "license": "MIT",
+       "dependencies": {
+         "call-bind-apply-helpers": "^1.0.1",
+         "es-errors": "^1.3.0",
+         "gopd": "^1.2.0"
+@@ -2745,20 +2886,47 @@
+       "dev": true,
+       "license": "ISC"
+     },
+     "node_modules/emoji-regex": {
+       "version": "9.2.2",
+       "resolved": "https://registry.npmjs.org/emoji-regex/-/emoji-regex-9.2.2.tgz",
+       "integrity": "sha512-L18DaJsXSUk2+42pv8mLs5jJT2hqFkFE4j21wOmgbUqsZ2hL72NsUU785g9RXgo3s0ZNgVl42TiHp3ZtOv/Vyg==",
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/encoding-sniffer": {
++      "version": "0.2.1",
++      "resolved": "https://registry.npmjs.org/encoding-sniffer/-/encoding-sniffer-0.2.1.tgz",
++      "integrity": "sha512-5gvq20T6vfpekVtqrYQsSCFZ1wEg5+wW0/QaZMWkFr6BqD3NfKs0rLCx4rrVlSWJeZb5NBJgVLswK/w2MWU+Gw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "iconv-lite": "^0.6.3",
++        "whatwg-encoding": "^3.1.1"
++      },
++      "funding": {
++        "url": "https://github.com/fb55/encoding-sniffer?sponsor=1"
++      }
++    },
++    "node_modules/entities": {
++      "version": "4.5.0",
++      "resolved": "https://registry.npmjs.org/entities/-/entities-4.5.0.tgz",
++      "integrity": "sha512-V0hjH4dGPh9Ao5p0MoRY6BVqtwCjhz6vI5LT8AJ55H+4g9/4vbHx1I54fS0XuclLhDHArPQCiMjDxjaL8fPxhw==",
++      "dev": true,
++      "license": "BSD-2-Clause",
++      "engines": {
++        "node": ">=0.12"
++      },
++      "funding": {
++        "url": "https://github.com/fb55/entities?sponsor=1"
++      }
++    },
+     "node_modules/es-abstract": {
+       "version": "1.24.2",
+       "resolved": "https://registry.npmjs.org/es-abstract/-/es-abstract-1.24.2.tgz",
+       "integrity": "sha512-2FpH9Q5i2RRwyEP1AylXe6nYLR5OhaJTZwmlcP0dL/+JCbgg7yyEo/sEK6HeGZRf3dFpWwThaRHVApXSkW3xeg==",
+       "dev": true,
+       "license": "MIT",
+       "dependencies": {
+         "array-buffer-byte-length": "^1.0.2",
+         "arraybuffer.prototype.slice": "^1.0.4",
+         "available-typed-arrays": "^1.0.7",
+@@ -3864,20 +4032,66 @@
+     "node_modules/hermes-parser": {
+       "version": "0.25.1",
+       "resolved": "https://registry.npmjs.org/hermes-parser/-/hermes-parser-0.25.1.tgz",
+       "integrity": "sha512-6pEjquH3rqaI6cYAXYPcz9MS4rY6R4ngRgrgfDshRptUZIc3lw0MCIJIGDj9++mfySOuPTHB4nrSW99BCvOPIA==",
+       "dev": true,
+       "license": "MIT",
+       "dependencies": {
+         "hermes-estree": "0.25.1"
+       }
+     },
++    "node_modules/htmlparser2": {
++      "version": "10.1.0",
++      "resolved": "https://registry.npmjs.org/htmlparser2/-/htmlparser2-10.1.0.tgz",
++      "integrity": "sha512-VTZkM9GWRAtEpveh7MSF6SjjrpNVNNVJfFup7xTY3UpFtm67foy9HDVXneLtFVt4pMz5kZtgNcvCniNFb1hlEQ==",
++      "dev": true,
++      "funding": [
++        "https://github.com/fb55/htmlparser2?sponsor=1",
++        {
++          "type": "github",
++          "url": "https://github.com/sponsors/fb55"
++        }
++      ],
++      "license": "MIT",
++      "dependencies": {
++        "domelementtype": "^2.3.0",
++        "domhandler": "^5.0.3",
++        "domutils": "^3.2.2",
++        "entities": "^7.0.1"
++      }
++    },
++    "node_modules/htmlparser2/node_modules/entities": {
++      "version": "7.0.1",
++      "resolved": "https://registry.npmjs.org/entities/-/entities-7.0.1.tgz",
++      "integrity": "sha512-TWrgLOFUQTH994YUyl1yT4uyavY5nNB5muff+RtWaqNVCAK408b5ZnnbNAUEWLTCpum9w6arT70i1XdQ4UeOPA==",
++      "dev": true,
++      "license": "BSD-2-Clause",
++      "engines": {
++        "node": ">=0.12"
++      },
++      "funding": {
++        "url": "https://github.com/fb55/entities?sponsor=1"
++      }
++    },
++    "node_modules/iconv-lite": {
++      "version": "0.6.3",
++      "resolved": "https://registry.npmjs.org/iconv-lite/-/iconv-lite-0.6.3.tgz",
++      "integrity": "sha512-4fCk79wshMdzMp2rH06qWrJE4iolqLhCUH+OiuIgU++RB0+94NlDL81atO7GX55uUKueo0txHNtvEyI6D7WdMw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "safer-buffer": ">= 2.1.2 < 3.0.0"
++      },
++      "engines": {
++        "node": ">=0.10.0"
++      }
++    },
+     "node_modules/ignore": {
+       "version": "5.3.2",
+       "resolved": "https://registry.npmjs.org/ignore/-/ignore-5.3.2.tgz",
+       "integrity": "sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g==",
+       "dev": true,
+       "license": "MIT",
+       "engines": {
+         "node": ">= 4"
+       }
+     },
+@@ -4787,20 +5001,33 @@
+     "node_modules/node-releases": {
+       "version": "2.0.51",
+       "resolved": "https://registry.npmjs.org/node-releases/-/node-releases-2.0.51.tgz",
+       "integrity": "sha512-wRNIrw4DmVLKQlbgOMdkMx27Wrpzes2hh5Jtbi2bjPd+4wJstWIqP5A+lscnqbm0xxmT5Bpg8Lec5ItEBwx6BQ==",
+       "dev": true,
+       "license": "MIT",
+       "engines": {
+         "node": ">=18"
+       }
+     },
++    "node_modules/nth-check": {
++      "version": "2.1.1",
++      "resolved": "https://registry.npmjs.org/nth-check/-/nth-check-2.1.1.tgz",
++      "integrity": "sha512-lqjrjmaOoAnWfMmBPL+XNnynZh2+swxiX3WUE0s4yEHI6m+AwrK2UZOimIRl3X/4QctVqS8AiZjFqyOGrMXb/w==",
++      "dev": true,
++      "license": "BSD-2-Clause",
++      "dependencies": {
++        "boolbase": "^1.0.0"
++      },
++      "funding": {
++        "url": "https://github.com/fb55/nth-check?sponsor=1"
++      }
++    },
+     "node_modules/object-assign": {
+       "version": "4.1.1",
+       "resolved": "https://registry.npmjs.org/object-assign/-/object-assign-4.1.1.tgz",
+       "integrity": "sha512-rJgTQnkUnH1sFw8yT6VSU3zD3sWmu6sZhIseY8VX+GRu3P6F7Fu+JNDoXfklElbLJSnc3FUQHVe4cU5hj+BcUg==",
+       "dev": true,
+       "license": "MIT",
+       "engines": {
+         "node": ">=0.10.0"
+       }
+     },
+@@ -4991,20 +5218,73 @@
+       "integrity": "sha512-GQ2EWRpQV8/o+Aw8YqtfZZPfNRWZYkbidE9k5rpl/hC3vtHHBfGm2Ifi6qWV+coDGkrUKZAxE3Lot5kcsRlh+g==",
+       "dev": true,
+       "license": "MIT",
+       "dependencies": {
+         "callsites": "^3.0.0"
+       },
+       "engines": {
+         "node": ">=6"
+       }
+     },
++    "node_modules/parse5": {
++      "version": "7.3.0",
++      "resolved": "https://registry.npmjs.org/parse5/-/parse5-7.3.0.tgz",
++      "integrity": "sha512-IInvU7fabl34qmi9gY8XOVxhYyMyuH2xUNpb2q8/Y+7552KlejkRvqvD19nMoUW/uQGGbqNpA6Tufu5FL5BZgw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "entities": "^6.0.0"
++      },
++      "funding": {
++        "url": "https://github.com/inikulin/parse5?sponsor=1"
++      }
++    },
++    "node_modules/parse5-htmlparser2-tree-adapter": {
++      "version": "7.1.0",
++      "resolved": "https://registry.npmjs.org/parse5-htmlparser2-tree-adapter/-/parse5-htmlparser2-tree-adapter-7.1.0.tgz",
++      "integrity": "sha512-ruw5xyKs6lrpo9x9rCZqZZnIUntICjQAd0Wsmp396Ul9lN/h+ifgVV1x1gZHi8euej6wTfpqX8j+BFQxF0NS/g==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "domhandler": "^5.0.3",
++        "parse5": "^7.0.0"
++      },
++      "funding": {
++        "url": "https://github.com/inikulin/parse5?sponsor=1"
++      }
++    },
++    "node_modules/parse5-parser-stream": {
++      "version": "7.1.2",
++      "resolved": "https://registry.npmjs.org/parse5-parser-stream/-/parse5-parser-stream-7.1.2.tgz",
++      "integrity": "sha512-JyeQc9iwFLn5TbvvqACIF/VXG6abODeB3Fwmv/TGdLk2LfbWkaySGY72at4+Ty7EkPZj854u4CrICqNk2qIbow==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "parse5": "^7.0.0"
++      },
++      "funding": {
++        "url": "https://github.com/inikulin/parse5?sponsor=1"
++      }
++    },
++    "node_modules/parse5/node_modules/entities": {
++      "version": "6.0.1",
++      "resolved": "https://registry.npmjs.org/entities/-/entities-6.0.1.tgz",
++      "integrity": "sha512-aN97NXWF6AWBTahfVOIrB/NShkzi5H7F9r1s9mD3cDj4Ko5f2qhhVoYMibXF7GlLveb/D2ioWay8lxI97Ven3g==",
++      "dev": true,
++      "license": "BSD-2-Clause",
++      "engines": {
++        "node": ">=0.12"
++      },
++      "funding": {
++        "url": "https://github.com/fb55/entities?sponsor=1"
++      }
++    },
+     "node_modules/path-exists": {
+       "version": "4.0.0",
+       "resolved": "https://registry.npmjs.org/path-exists/-/path-exists-4.0.0.tgz",
+       "integrity": "sha512-ak9Qy5Q7jYb2Wwcey5Fpvg2KoAc/ZIhLSLOSBmRmygPsGwkVVt0fZa0qrtMz+m6tJTAHfZQ8FnmB4MG4LWy7/w==",
+       "dev": true,
+       "license": "MIT",
+       "engines": {
+         "node": ">=8"
+       }
+     },
+@@ -5366,20 +5646,27 @@
+         "es-errors": "^1.3.0",
+         "is-regex": "^1.2.1"
+       },
+       "engines": {
+         "node": ">= 0.4"
+       },
+       "funding": {
+         "url": "https://github.com/sponsors/ljharb"
+       }
+     },
++    "node_modules/safer-buffer": {
++      "version": "2.1.2",
++      "resolved": "https://registry.npmjs.org/safer-buffer/-/safer-buffer-2.1.2.tgz",
++      "integrity": "sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/scheduler": {
+       "version": "0.27.0",
+       "resolved": "https://registry.npmjs.org/scheduler/-/scheduler-0.27.0.tgz",
+       "integrity": "sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q==",
+       "license": "MIT"
+     },
+     "node_modules/semver": {
+       "version": "7.8.5",
+       "resolved": "https://registry.npmjs.org/semver/-/semver-7.8.5.tgz",
+       "integrity": "sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==",
+@@ -6067,20 +6354,30 @@
+         "has-symbols": "^1.1.0",
+         "which-boxed-primitive": "^1.1.1"
+       },
+       "engines": {
+         "node": ">= 0.4"
+       },
+       "funding": {
+         "url": "https://github.com/sponsors/ljharb"
+       }
+     },
++    "node_modules/undici": {
++      "version": "7.28.0",
++      "resolved": "https://registry.npmjs.org/undici/-/undici-7.28.0.tgz",
++      "integrity": "sha512-cRZYrTDwWznlnRiPjggAGxZXanty6M8RV1ff8Wm4LWXBp7/IG8v5DnOm74DtUBp9OONpK75YlPnIjQqX0dBDtA==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=20.18.1"
++      }
++    },
+     "node_modules/undici-types": {
+       "version": "8.3.0",
+       "resolved": "https://registry.npmjs.org/undici-types/-/undici-types-8.3.0.tgz",
+       "integrity": "sha512-j375ScV60dom+YkPFIfTLcOiPxkN/buHz5GobjLhixFuANaNs3C9l4GmrWqejgXWJ7BbJcFYpTEUkS1Ge8bpZQ==",
+       "dev": true,
+       "license": "MIT"
+     },
+     "node_modules/unrs-resolver": {
+       "version": "1.12.2",
+       "resolved": "https://registry.npmjs.org/unrs-resolver/-/unrs-resolver-1.12.2.tgz",
+@@ -6153,20 +6450,44 @@
+     "node_modules/uri-js": {
+       "version": "4.4.1",
+       "resolved": "https://registry.npmjs.org/uri-js/-/uri-js-4.4.1.tgz",
+       "integrity": "sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==",
+       "dev": true,
+       "license": "BSD-2-Clause",
+       "dependencies": {
+         "punycode": "^2.1.0"
+       }
+     },
++    "node_modules/whatwg-encoding": {
++      "version": "3.1.1",
++      "resolved": "https://registry.npmjs.org/whatwg-encoding/-/whatwg-encoding-3.1.1.tgz",
++      "integrity": "sha512-6qN4hJdMwfYBtE3YBTTHhoeuUrDBPZmbQaxWAqSALV/MeEnR5z1xd8UKud2RAkFoPkmB+hli1TZSnyi84xz1vQ==",
++      "deprecated": "Use @exodus/bytes instead for a more spec-conformant and faster implementation",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "iconv-lite": "0.6.3"
++      },
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/whatwg-mimetype": {
++      "version": "4.0.0",
++      "resolved": "https://registry.npmjs.org/whatwg-mimetype/-/whatwg-mimetype-4.0.0.tgz",
++      "integrity": "sha512-QaKxh0eNIi2mE9p2vEdzfagOKHCcj1pJ56EEHGQOVxp8r9/iszLUUV7v89x9O1p/T+NlTM5W7jW6+cz4Fq1YVg==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=18"
++      }
++    },
+     "node_modules/which": {
+       "version": "2.0.2",
+       "resolved": "https://registry.npmjs.org/which/-/which-2.0.2.tgz",
+       "integrity": "sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA==",
+       "dev": true,
+       "license": "ISC",
+       "dependencies": {
+         "isexe": "^2.0.0"
+       },
+       "bin": {
+diff --git a/package.json b/package.json
+index d2ae9ea..caced87 100644
+--- a/package.json
++++ b/package.json
+@@ -18,19 +18,20 @@
+     "motion": "^12.42.2",
+     "next": "^16.2.10",
+     "react": "^19.2.7",
+     "react-dom": "^19.2.7",
+     "simple-icons": "^16.25.0"
+   },
+   "devDependencies": {
+     "@types/node": "^26.1.1",
+     "@types/react": "^19.2.17",
+     "@types/react-dom": "^19.2.3",
++    "cheerio": "^1.2.0",
+     "eslint": "^9.39.4",
+     "eslint-config-next": "^16.2.10",
+     "playwright": "^1.61.1",
+     "typescript": "^6.0.3"
+   },
+   "overrides": {
+     "postcss": "^8.5.10"
+   }
+ }
+diff --git a/scripts/catalog/crawler/extract-generic.mjs b/scripts/catalog/crawler/extract-generic.mjs
+new file mode 100644
+index 0000000..cb1993a
+--- /dev/null
++++ b/scripts/catalog/crawler/extract-generic.mjs
+@@ -0,0 +1,253 @@
++import * as cheerio from 'cheerio';
++
++const LIMITS = Object.freeze({
++  html: 2_000_000, scripts: 64, scriptBytes: 1_000_000, aggregateScriptBytes: 1_500_000,
++  graphNodes: 128, depth: 20, offers: 256, variants: 256, images: 256, evidencePerField: 128
++});
++const SCALAR_FIELDS = ['title', 'description', 'sku', 'price', 'currency', 'url'];
++const EVIDENCE_STATE = Symbol('evidenceState');
++
++function emptyResult(warnings = []) {
++  return {
++    fields: { title: null, description: null, sku: null, price: null, priceScale: null, currency: null, url: null },
++    variants: [], images: [], evidence: {}, warnings
++  };
++}
++
++function isRecord(value) {
++  return value !== null && typeof value === 'object' && !Array.isArray(value);
++}
++
++function isText(value) {
++  return typeof value === 'string' && value.length > 0;
++}
++
++function safeUrl(value, pageUrl) {
++  if (!isText(value)) return null;
++  try {
++    const url = new URL(value.trim(), pageUrl);
++    return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
++  } catch { return null; }
++}
++
++function warnOnce(warnings, code, extra = {}) {
++  if (!warnings.some((warning) => warning.code === code && warning.field === extra.field)) {
++    warnings.push({ code, ...extra });
++  }
++}
++
++function addCandidate(result, field, source, path, value, metadata = {}) {
++  const state = result[EVIDENCE_STATE];
++  const count = state.counts.get(field) ?? 0;
++  if (count >= LIMITS.evidencePerField) {
++    state.truncated.add(field);
++    warnOnce(result.warnings, 'evidence-limit', { field });
++    warnOnce(result.warnings, 'truncated-evidence', { field });
++    return false;
++  }
++  state.counts.set(field, count + 1);
++  (result.evidence[field] ??= []).push({ source, path, value, ...metadata });
++  return true;
++}
++
++function markTruncated(result, field) {
++  result[EVIDENCE_STATE].truncated.add(field);
++  warnOnce(result.warnings, 'truncated-evidence', { field });
++}
++
++function markAllScalars(result) {
++  for (const field of SCALAR_FIELDS) markTruncated(result, field);
++}
++
++function markVariantScalars(result) {
++  for (const field of ['sku', 'price', 'currency']) markTruncated(result, field);
++}
++
++function collectProductNodes(value, rootPath, state, depth = 0) {
++  if (depth > LIMITS.depth) {
++    warnOnce(state.warnings, 'traversal-depth-limit');
++    markAllScalars(state.result);
++    return [];
++  }
++  if (Array.isArray(value)) {
++    const nodes = [];
++    for (let index = 0; index < value.length; index += 1) {
++      if (state.graphNodes >= LIMITS.graphNodes) {
++        warnOnce(state.warnings, 'graph-node-limit');
++        markAllScalars(state.result);
++        break;
++      }
++      state.graphNodes += 1;
++      nodes.push(...collectProductNodes(value[index], `${rootPath}[${index}]`, state, depth + 1));
++    }
++    return nodes;
++  }
++  if (!isRecord(value)) return [];
++  const types = Array.isArray(value['@type']) ? value['@type'] : [value['@type']];
++  const result = types.includes('Product') ? [{ product: value, path: rootPath }] : [];
++  if (value['@graph'] !== undefined) {
++    result.push(...collectProductNodes(value['@graph'], `${rootPath}.@graph`, state, depth + 1));
++  }
++  return result;
++}
++
++function embeddedProduct(parsed) {
++  if (!isRecord(parsed)) return null;
++  if (isRecord(parsed.product)) {
++    const product = parsed.product;
++    const identified = product.type === 'product' || product['@type'] === 'Product'
++      || isText(product.id) || Number.isFinite(product.id)
++      || Array.isArray(product.variants) || isRecord(product.offers) || Array.isArray(product.offers);
++    return identified ? { product, path: '$.product' } : null;
++  }
++  const marker = parsed.type === 'product' || parsed['@type'] === 'Product';
++  return marker && (isText(parsed.id) || Number.isFinite(parsed.id)) ? { product: parsed, path: '$' } : null;
++}
++
++function addImage(value, pageUrl, source, path, result) {
++  if (result.images.length >= LIMITS.images) {
++    warnOnce(result.warnings, 'image-limit');
++    return;
++  }
++  const rawUrl = typeof value === 'string' ? value : isRecord(value) ? value.url ?? value.src : null;
++  const url = safeUrl(rawUrl, pageUrl);
++  if (!url) return;
++  const numericWidth = isRecord(value) ? Number(value.width) : NaN;
++  const width = Number.isFinite(numericWidth) && numericWidth >= 0 ? numericWidth : null;
++  if (!addCandidate(result, 'images', source, path, value)) {
++    warnOnce(result.warnings, 'image-limit');
++    return;
++  }
++  result.images.push({ url, width, source, path });
++}
++
++function readJsonLdProduct(product, basePath, source, pageUrl, result) {
++  for (const [field, key] of [['title', 'name'], ['description', 'description'], ['sku', 'sku']]) {
++    if (isText(product[key])) addCandidate(result, field, source, `${basePath}.${key}`, product[key]);
++  }
++  const offers = Array.isArray(product.offers) ? product.offers : product.offers === undefined ? [] : [product.offers];
++  if (offers.length > LIMITS.offers) {
++    warnOnce(result.warnings, 'offer-limit');
++    for (const field of ['price', 'currency', 'url']) markTruncated(result, field);
++  }
++  offers.slice(0, LIMITS.offers).forEach((offer, index) => {
++    if (!isRecord(offer)) return;
++    const offerPath = `${basePath}.offers[${index}]`;
++    if (isText(offer.price) || Number.isFinite(offer.price)) {
++      addCandidate(result, 'price', source, `${offerPath}.price`, offer.price, { scale: 'major' });
++    }
++    if (isText(offer.priceCurrency)) addCandidate(result, 'currency', source, `${offerPath}.priceCurrency`, offer.priceCurrency);
++    const url = safeUrl(offer.url, pageUrl);
++    if (url) addCandidate(result, 'url', source, `${offerPath}.url`, url);
++  });
++  const imageValues = Array.isArray(product.image) ? product.image : product.image === undefined ? [] : [product.image];
++  imageValues.forEach((image, index) => addImage(image, pageUrl, source, `${basePath}.image[${index}]`, result));
++}
++
++function readEmbeddedProduct(product, basePath, source, pageUrl, result) {
++  for (const [field, key] of [['title', 'title'], ['description', 'description'], ['sku', 'sku']]) {
++    if (isText(product[key])) addCandidate(result, field, source, `${basePath}.${key}`, product[key]);
++  }
++  const productUrl = safeUrl(product.url, pageUrl);
++  if (productUrl) addCandidate(result, 'url', source, `${basePath}.url`, productUrl);
++  if (Array.isArray(product.variants)) {
++    for (let index = 0; index < product.variants.length; index += 1) {
++      if (result.variants.length >= LIMITS.variants) {
++        warnOnce(result.warnings, 'variant-limit');
++        markVariantScalars(result);
++        break;
++      }
++      const variant = product.variants[index];
++      if (!isRecord(variant)) continue;
++      const path = `${basePath}.variants[${index}]`;
++      const price = isText(variant.price) || Number.isFinite(variant.price) ? variant.price : null;
++      const currency = isText(variant.currency) ? variant.currency : null;
++      const extracted = {
++        id: isText(variant.id) || Number.isFinite(variant.id) ? variant.id : null,
++        title: isText(variant.title) ? variant.title : null,
++        sku: isText(variant.sku) ? variant.sku : null,
++        price, priceScale: price === null ? null : 'minor', currency,
++        available: typeof variant.available === 'boolean' ? variant.available : null
++      };
++      if (!addCandidate(result, 'variants', source, path, variant)) {
++        warnOnce(result.warnings, 'variant-limit');
++        markVariantScalars(result);
++        break;
++      }
++      result.variants.push(extracted);
++      if (price !== null) addCandidate(result, 'price', source, `${path}.price`, price, { scale: 'minor' });
++      if (currency !== null) addCandidate(result, 'currency', source, `${path}.currency`, currency);
++    }
++  }
++  const images = Array.isArray(product.images) ? product.images : [];
++  images.forEach((image, index) => addImage(image, pageUrl, source, `${basePath}.images[${index}]`, result));
++}
++
++function resolveScalars(result) {
++  for (const field of SCALAR_FIELDS) {
++    const candidates = result.evidence[field] ?? [];
++    if (result[EVIDENCE_STATE].truncated.has(field)) {
++      result.fields[field] = null;
++      if (field === 'price') result.fields.priceScale = null;
++      continue;
++    }
++    const identities = new Set(candidates.map(({ value, scale }) => JSON.stringify([typeof value, value, scale ?? null])));
++    if (identities.size > 1) {
++      result.fields[field] = null;
++      if (field === 'price') result.fields.priceScale = null;
++      warnOnce(result.warnings, 'conflicting-evidence', { field, message: `Conflicting ${field} evidence remains unresolved.` });
++    } else if (candidates.length > 0) {
++      result.fields[field] = candidates[0].value;
++      if (field === 'price') result.fields.priceScale = candidates[0].scale;
++    }
++  }
++}
++
++export function extractGenericProduct(html, pageUrl) {
++  if (typeof html !== 'string') html = '';
++  if (html.length > LIMITS.html || Buffer.byteLength(html, 'utf8') > LIMITS.html) {
++    return emptyResult([{ code: 'html-too-large' }]);
++  }
++  const result = emptyResult();
++  Object.defineProperty(result, EVIDENCE_STATE, {
++    value: { counts: new Map(), truncated: new Set() }
++  });
++  const $ = cheerio.load(html);
++  const state = { result, warnings: result.warnings, graphNodes: 0, aggregateBytes: 0 };
++  const scripts = $('script').filter((_, element) => ['application/ld+json', 'application/json'].includes($(element).attr('type'))).toArray();
++  if (scripts.length > LIMITS.scripts) {
++    warnOnce(result.warnings, 'script-count-limit');
++    markAllScalars(result);
++  }
++
++  scripts.slice(0, LIMITS.scripts).forEach((element, scriptIndex) => {
++    const type = $(element).attr('type');
++    const text = $(element).text();
++    const textBytes = Buffer.byteLength(text, 'utf8');
++    if (text.length > LIMITS.scriptBytes || textBytes > LIMITS.scriptBytes) {
++      warnOnce(result.warnings, 'script-too-large');
++      markAllScalars(result);
++      return;
++    }
++    if (state.aggregateBytes + textBytes > LIMITS.aggregateScriptBytes) {
++      warnOnce(result.warnings, 'aggregate-script-bytes-limit');
++      markAllScalars(result);
++      return;
++    }
++    state.aggregateBytes += textBytes;
++    let parsed;
++    try { parsed = JSON.parse(text); } catch { return; }
++    const source = type === 'application/ld+json' ? 'json-ld' : 'embedded-json';
++    if (type === 'application/ld+json') {
++      for (const { product, path } of collectProductNodes(parsed, '$', state)) {
++        readJsonLdProduct(product, `scripts[${scriptIndex}].${path}`, source, pageUrl, result);
++      }
++    } else {
++      const identified = embeddedProduct(parsed);
++      if (identified) readEmbeddedProduct(identified.product, `scripts[${scriptIndex}].${identified.path}`, source, pageUrl, result);
++    }
++  });
++  resolveScalars(result);
++  result.images.sort((a, b) => (b.width ?? -1) - (a.width ?? -1));
++  return result;
++}
+diff --git a/scripts/catalog/crawler/extract-generic.test.mjs b/scripts/catalog/crawler/extract-generic.test.mjs
+new file mode 100644
+index 0000000..f25f927
+--- /dev/null
++++ b/scripts/catalog/crawler/extract-generic.test.mjs
+@@ -0,0 +1,225 @@
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import test from 'node:test';
++import { extractGenericProduct } from './extract-generic.mjs';
++
++const fixture = (name) => readFile(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
++const script = (type, value) => `<script type="${type}">${JSON.stringify(value)}</script>`;
++
++test('extracts typed JSON-LD facts with indexed provenance and major-unit price metadata', async () => {
++  const result = extractGenericProduct(await fixture('product-jsonld.html'), 'https://shop.example/products/notebook');
++  assert.deepEqual(result.fields, {
++    title: 'Archive Notebook', description: 'Thread-bound notebook', sku: 'NB-01',
++    price: '18.00', priceScale: 'major', currency: 'USD',
++    url: 'https://shop.example/products/archive-notebook'
++  });
++  assert.equal(result.evidence.title[0].path, 'scripts[0].$.name');
++  assert.equal(result.evidence.price[0].path, 'scripts[0].$.offers[0].price');
++  assert.equal(result.evidence.price[0].scale, 'major');
++  assert.deepEqual(result.warnings, []);
++});
++
++test('normalizes image URLs, keeps indexed provenance, and selects highest explicit width first', async () => {
++  const result = extractGenericProduct(await fixture('product-jsonld.html'), 'https://shop.example/products/notebook');
++  assert.equal(result.images[0].url, 'https://shop.example/notebook-1200.jpg');
++  assert.equal(result.images[1].url, 'https://cdn.example.com/notebook-600.jpg');
++  assert.deepEqual(result.evidence.images.map(({ path }) => path), [
++    'scripts[0].$.image[0]', 'scripts[0].$.image[1]'
++  ]);
++});
++
++test('extracts identified Shopify product variants with minor-unit price metadata', async () => {
++  const result = extractGenericProduct(await fixture('product-variants.html'), 'https://shop.example/products/folio');
++  assert.equal(result.fields.title, 'Canvas Folio');
++  assert.equal(result.fields.sku, null);
++  assert.equal(result.fields.price, null); // variants disagree
++  assert.deepEqual(result.variants[0], {
++    id: 101, title: 'Natural', sku: null, price: 2400, priceScale: 'minor', currency: 'USD', available: true
++  });
++  assert.equal(result.evidence.variants[0].path, 'scripts[0].$.product.variants[0]');
++  assert.equal(result.evidence.price[0].scale, 'minor');
++});
++
++test('applies conflict policy to every scalar fact across scripts and graph nodes', () => {
++  const first = { '@graph': [{ '@type': 'Product', name: 'A', description: 'one', sku: 'S1', offers: { price: '20', priceCurrency: 'USD', url: '/a' } }] };
++  const second = { '@type': 'Product', name: 'B', description: 'two', sku: 'S2', offers: { price: '21', priceCurrency: 'CAD', url: '/b' } };
++  const result = extractGenericProduct(script('application/ld+json', first) + script('application/ld+json', second), 'https://shop.example/item');
++  for (const field of ['title', 'description', 'sku', 'price', 'currency', 'url']) assert.equal(result.fields[field], null);
++  assert.deepEqual(result.warnings.filter(({ code }) => code === 'conflicting-evidence').map(({ field }) => field).sort(),
++    ['currency', 'description', 'price', 'sku', 'title', 'url']);
++  assert.equal(result.evidence.title[0].path, 'scripts[0].$.@graph[0].name');
++  assert.equal(result.evidence.title[1].path, 'scripts[1].$.name');
++});
++
++test('ignores non-scalar facts instead of stringifying them', () => {
++  const product = { '@type': 'Product', name: { text: 'not scalar' }, description: ['no'], sku: { value: 'S' }, offers: { price: {}, priceCurrency: [] } };
++  const result = extractGenericProduct(script('application/ld+json', product), 'https://shop.example/item');
++  assert.equal(result.fields.title, null);
++  assert.equal(result.fields.description, null);
++  assert.equal(result.fields.sku, null);
++  assert.equal(result.fields.price, null);
++  assert.equal(result.fields.currency, null);
++});
++
++test('ignores unrelated hydration JSON and recognizes only marked product roots', () => {
++  const hydration = script('application/json', { title: 'Site title', images: ['/tracking.png'], variants: [{ price: 1 }] });
++  const marked = script('application/json', { type: 'product', id: 9, title: 'Marked', variants: [{ id: 1, price: 500, currency: 'USD' }] });
++  const result = extractGenericProduct(hydration + marked, 'https://shop.example/item');
++  assert.equal(result.fields.title, 'Marked');
++  assert.equal(result.fields.price, 500);
++  assert.equal(result.fields.priceScale, 'minor');
++  assert.equal(result.evidence.title[0].path, 'scripts[1].$.title');
++});
++
++test('rejects an unmarked nested product-shaped hydration record', () => {
++  const hydration = script('application/json', {
++    product: { title: 'Analytics configuration', images: ['https://tracker.example/pixel.gif'] }
++  });
++  const result = extractGenericProduct(hydration, 'https://shop.example/item');
++  assert.equal(result.fields.title, null);
++  assert.deepEqual(result.images, []);
++  assert.deepEqual(result.evidence, {});
++});
++
++test('keeps mixed major/minor price evidence unresolved even when numerically similar', () => {
++  const ld = script('application/ld+json', { '@type': 'Product', name: 'P', offers: { price: '24.00', priceCurrency: 'USD' } });
++  const embedded = script('application/json', { product: { id: 1, title: 'P', variants: [{ id: 1, price: 2400, currency: 'USD' }] } });
++  const result = extractGenericProduct(ld + embedded, 'https://shop.example/item');
++  assert.equal(result.fields.price, null);
++  assert.equal(result.fields.priceScale, null);
++  assert.equal(result.warnings.find(({ field }) => field === 'price').code, 'conflicting-evidence');
++  assert.deepEqual(result.evidence.price.map(({ scale }) => scale), ['major', 'minor']);
++});
++
++test('rejects unsafe URLs and hostile JSON shapes', () => {
++  const html = script('application/ld+json', { '@type': 'Product', name: 'Safe', image: ['javascript:x', 'data:image/png,x'], offers: { url: 'file:///x' } })
++    + '<script type="application/json">{"__proto__":{"polluted":true},"product":[]}</script>';
++  const result = extractGenericProduct(html, 'https://shop.example/item');
++  assert.equal(result.fields.url, null);
++  assert.deepEqual(result.images, []);
++  assert.equal({}.polluted, undefined);
++});
++
++test('fails closed before Cheerio when HTML exceeds the input limit', () => {
++  const result = extractGenericProduct('x'.repeat(2_000_001), 'https://shop.example/item');
++  assert.equal(result.fields.title, null);
++  assert.deepEqual(result.warnings.map(({ code }) => code), ['html-too-large']);
++});
++
++test('applies the HTML bound to UTF-8 bytes as well as characters', () => {
++  const result = extractGenericProduct('界'.repeat(700_000), 'https://shop.example/item');
++  assert.deepEqual(result.warnings.map(({ code }) => code), ['html-too-large']);
++});
++
++test('bounds aggregate scripts, graph nodes, variants, images, and traversal depth', () => {
++  const manyScripts = Array.from({ length: 65 }, (_, i) => script('application/json', { product: { id: i, title: `P${i}` } })).join('');
++  const scriptsResult = extractGenericProduct(manyScripts, 'https://shop.example/item');
++  assert.equal(scriptsResult.warnings.some(({ code }) => code === 'script-count-limit'), true);
++  assert.equal(scriptsResult.evidence.title.length <= 64, true);
++
++  const padded = Array.from({ length: 4 }, (_, i) => script('application/json', {
++    product: { id: i, title: `P${i}`, padding: 'x'.repeat(400_000) }
++  })).join('');
++  const aggregateResult = extractGenericProduct(padded, 'https://shop.example/item');
++  assert.equal(aggregateResult.warnings.some(({ code }) => code === 'aggregate-script-bytes-limit'), true);
++
++  const crowded = { '@type': 'Product', name: 'P', image: Array.from({ length: 257 }, (_, i) => `/i${i}.jpg`) };
++  crowded.variants = Array.from({ length: 257 }, (_, i) => ({ id: i, price: i }));
++  const graph = { '@graph': Array.from({ length: 129 }, (_, i) => ({ '@type': 'Product', name: `G${i}` })) };
++  const result = extractGenericProduct(script('application/ld+json', crowded) + script('application/ld+json', graph), 'https://shop.example/item');
++  assert.equal(result.images.length <= 256, true);
++  assert.equal(result.warnings.some(({ code }) => code === 'image-limit'), true);
++  assert.equal(result.warnings.some(({ code }) => code === 'graph-node-limit'), true);
++
++  const variantProduct = { product: { id: 1, title: 'P', variants: Array.from({ length: 257 }, (_, i) => ({ id: i })) } };
++  const variantResult = extractGenericProduct(script('application/json', variantProduct), 'https://shop.example/item');
++  assert.equal(variantResult.variants.length, variantResult.evidence.variants.length);
++  assert.equal(variantResult.variants.length <= 128, true);
++  assert.equal(variantResult.warnings.some(({ code, field }) => code === 'truncated-evidence' && field === 'variants'), true);
++
++  let deep = { '@type': 'Product', name: 'too deep' };
++  for (let i = 0; i < 22; i += 1) deep = { '@graph': [deep] };
++  assert.equal(extractGenericProduct(script('application/ld+json', deep), 'https://shop.example/item').fields.title, null);
++});
++
++test('caps JSON-LD offers and aggregate evidence candidates', () => {
++  const offers = Array.from({ length: 20_000 }, (_, index) => ({
++    price: String(index)
++  }));
++  const result = extractGenericProduct(script('application/ld+json', {
++    '@type': 'Product', name: 'Offer flood', offers
++  }), 'https://shop.example/item');
++  assert.equal(result.evidence.price.length <= 256, true);
++  assert.equal(Object.values(result.evidence).flat().length <= 1_024, true);
++  assert.equal(result.warnings.some(({ code }) => code === 'offer-limit'), true);
++  assert.equal(result.warnings.some(({ code }) => code === 'evidence-limit'), true);
++});
++
++test('does not resolve an early price when later offer evidence is truncated', () => {
++  const offers = Array.from({ length: 20_000 }, (_, index) => ({ price: index === 19_999 ? '20' : '10' }));
++  const result = extractGenericProduct(script('application/ld+json', {
++    '@type': 'Product', name: 'Late conflict', offers
++  }), 'https://shop.example/item');
++  assert.equal(result.fields.price, null);
++  assert.equal(result.fields.priceScale, null);
++  assert.equal(result.warnings.some(({ code, field }) => code === 'truncated-evidence' && field === 'price'), true);
++});
++
++test('returns only images and variants that retain one-to-one provenance', () => {
++  const product = {
++    id: 1, title: 'Flood',
++    images: Array.from({ length: 257 }, (_, index) => `/image-${index}.jpg`),
++    variants: Array.from({ length: 257 }, (_, index) => ({ id: index, price: index, currency: 'USD' }))
++  };
++  const result = extractGenericProduct(script('application/json', { product }), 'https://shop.example/item');
++  assert.equal(result.images.length, result.evidence.images.length);
++  assert.equal(result.variants.length, result.evidence.variants.length);
++  assert.equal(result.images.length <= 128, true);
++  assert.equal(result.variants.length <= 128, true);
++  assert.deepEqual(result.images.map(({ path }) => path), result.evidence.images.map(({ path }) => path));
++  assert.deepEqual(result.variants.map((_, index) => result.evidence.variants[index].path),
++    result.evidence.variants.map(({ path }) => path));
++});
++
++test('variant truncation leaves variant-derived scalar facts unresolved', () => {
++  const variants = Array.from({ length: 257 }, (_, index) => ({
++    id: index, sku: index === 256 ? 'LATE' : 'EARLY',
++    price: index === 256 ? 2000 : 1000, currency: index === 256 ? 'CAD' : 'USD'
++  }));
++  const result = extractGenericProduct(script('application/json', {
++    product: { id: 1, title: 'Variant flood', variants }
++  }), 'https://shop.example/item');
++  assert.equal(result.fields.price, null);
++  assert.equal(result.fields.currency, null);
++  assert.equal(result.fields.sku, null);
++  for (const field of ['price', 'currency', 'sku']) {
++    assert.equal(result.warnings.some((warning) => warning.code === 'truncated-evidence' && warning.field === field), true);
++  }
++});
++
++test('graph-node truncation invalidates earlier scalar resolutions', () => {
++  const graph = Array.from({ length: 129 }, (_, index) => ({
++    '@type': 'Product', name: index === 128 ? 'Late conflict' : 'Early title'
++  }));
++  const result = extractGenericProduct(script('application/ld+json', { '@graph': graph }), 'https://shop.example/item');
++  assert.equal(result.fields.title, null);
++  assert.equal(result.warnings.some(({ code, field }) => code === 'truncated-evidence' && field === 'title'), true);
++});
++
++test('script-count and traversal skips invalidate potentially conflicting scalar facts', () => {
++  const scripts = Array.from({ length: 65 }, (_, index) => script('application/ld+json', {
++    '@type': 'Product', name: index === 64 ? 'Late conflict' : 'Early title'
++  })).join('');
++  const scriptResult = extractGenericProduct(scripts, 'https://shop.example/item');
++  assert.equal(scriptResult.fields.title, null);
++  assert.equal(scriptResult.warnings.some(({ code, field }) => code === 'truncated-evidence' && field === 'title'), true);
++
++  let deep = { '@type': 'Product', name: 'Deep conflict' };
++  for (let index = 0; index < 22; index += 1) deep = { '@graph': [deep] };
++  const traversalResult = extractGenericProduct(
++    script('application/ld+json', { '@type': 'Product', name: 'Early title' }) + script('application/ld+json', deep),
++    'https://shop.example/item'
++  );
++  assert.equal(traversalResult.fields.title, null);
++  assert.equal(traversalResult.warnings.some(({ code, field }) => code === 'truncated-evidence' && field === 'title'), true);
++});
+diff --git a/scripts/catalog/crawler/fixtures/product-conflict.html b/scripts/catalog/crawler/fixtures/product-conflict.html
+new file mode 100644
+index 0000000..494f6f3
+--- /dev/null
++++ b/scripts/catalog/crawler/fixtures/product-conflict.html
+@@ -0,0 +1,4 @@
++<!doctype html><html><head>
++<script type="application/ld+json">{"@type":"Product","name":"Conflict Item","offers":{"@type":"Offer","price":"20.00","priceCurrency":"USD"}}</script>
++<script type="application/json">{"product":{"title":"Conflict Item","variants":[{"id":1,"price":2500,"currency":"CAD"}]}}</script>
++</head><body></body></html>
+diff --git a/scripts/catalog/crawler/fixtures/product-jsonld.html b/scripts/catalog/crawler/fixtures/product-jsonld.html
+new file mode 100644
+index 0000000..6d3940b
+--- /dev/null
++++ b/scripts/catalog/crawler/fixtures/product-jsonld.html
+@@ -0,0 +1,7 @@
++<!doctype html><html><head>
++<script type="application/ld+json">{
++  "@context":"https://schema.org","@type":"Product","name":"Archive Notebook",
++  "description":"Thread-bound notebook","sku":"NB-01",
++  "image":["//cdn.example.com/notebook-600.jpg",{"url":"/notebook-1200.jpg","width":1200}],
++  "offers":{"@type":"Offer","price":"18.00","priceCurrency":"USD","url":"/products/archive-notebook"}
++}</script></head><body></body></html>
+diff --git a/scripts/catalog/crawler/fixtures/product-variants.html b/scripts/catalog/crawler/fixtures/product-variants.html
+new file mode 100644
+index 0000000..553f8c6
+--- /dev/null
++++ b/scripts/catalog/crawler/fixtures/product-variants.html
+@@ -0,0 +1,9 @@
++<!doctype html><html><head>
++<script type="application/json" id="ProductJson-product">{
++  "product":{"title":"Canvas Folio","description":"A document folio","images":[
++    {"src":"/folio-400.jpg","width":400},{"src":"//cdn.example.com/folio-1600.jpg","width":1600}
++  ],"variants":[
++    {"id":101,"title":"Natural","sku":null,"price":2400,"currency":"USD","available":true},
++    {"id":102,"title":"Black","sku":"FOL-BLK","price":2600,"currency":"USD","available":false}
++  ]}}
++</script></head><body></body></html>

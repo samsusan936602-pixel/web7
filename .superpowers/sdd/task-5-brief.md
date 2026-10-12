@@ -1,36 +1,35 @@
-## Task 5: Generate Storefront and Shopify Import Outputs
+# Task 5 Brief: Candidate image acquisition and quality evidence
 
-**Files:**
-- Create: `scripts/catalog/generate-storefront.mjs`
-- Create: `scripts/catalog/generate-shopify-csv.mjs`
-- Create: `src/data/catalog.generated.ts`
-- Generate: `output/shopify-products.csv`
-- Modify: `src/data/catalog.ts`
+Worktree: `D:\codex-project\web7\.worktrees\slow-paper-crawler`
 
-**Interfaces:**
-- Consumes: validated `data/catalog/normalized/products.json`.
-- Produces: typed storefront data and a Shopify-compatible product/variant CSV.
+## Constraints
 
-- [x] **Step 1: Generate storefront data.**
+- Download only public HTTP(S) original candidates into an isolated candidate path.
+- Never upscale, transform, remove watermarks, overwrite reviewed production assets, or trust extensions/content-length alone.
+- Enforce bounded bytes/resources and safe destination containment.
+- Strict TDD; tests use local/in-memory fixtures, no live network.
 
-The generator must use the first approved image as the card image, the lowest available variant price as the displayed starting price, and the first available variant as the default. Shopify GIDs remain absent/null until Shopify creates real records.
+## Files
 
-- [x] **Step 2: Generate Shopify rows.**
+- Create `scripts/catalog/crawler/media.mjs`
+- Create `scripts/catalog/crawler/media.test.mjs`
+- Create fixture images `scripts/catalog/crawler/fixtures/media/clear-product.jpg` and `tiny-product.jpg`
+- Modify `scripts/catalog/package.json` and lock only if Sharp dependency wiring actually requires it; Sharp already exists there, so avoid unnecessary churn.
 
-Emit one row per variant plus required additional image rows. Include handle, title, body HTML, vendor, category/type, tags, option names/values, SKU, weight, inventory policy, price, compare-at price, image source, image position, alt text, and publication state. Default publication state must be draft for the first import.
+## Interface
 
-- [x] **Step 3: Switch the static site to generated data.**
+Produce `downloadCandidateImage({url, destination, fetchImpl, minWidth, minHeight})` returning original MIME, byte size, dimensions, SHA-256, candidate path/status, and warnings.
 
-`src/data/catalog.ts` should re-export generated products and category constants. Do not keep a second manually edited copy.
+## Required behavior
 
-- [x] **Step 4: Regenerate deterministically.**
+1. RED tests: decode real bytes; MIME sniffing; 1600px longest-edge minimum; SHA-256; max bytes; unsafe/non-image URL/response rejection; partial cleanup; no transformation.
+2. Stream to a uniquely named temporary file inside a validated candidate root; inspect original with Sharp; atomically rename eligible candidates. Low-resolution originals remain candidate evidence but are blocked, not production-ready.
+3. RED test same hash from different URLs: deduplicate only within candidate storage and never overwrite a reviewed/production path.
+4. Validate path containment against traversal/symlink escape as feasible on Windows; bound content-length and streamed bytes; cancel on overflow/failure; remove temporary files.
+5. Preserve original bytes exactly; hash and stored bytes must match response.
+6. Run focused media tests and all Task 1-5 crawler tests.
+7. Commit only scoped code/tests/fixtures with `git commit -m "feat: inspect candidate product images"`.
 
-Run the generators twice and verify the second run produces no diff:
+## Report
 
-```powershell
-node scripts/catalog/generate-storefront.mjs
-node scripts/catalog/generate-shopify-csv.mjs
-git diff --exit-code -- src/data/catalog.generated.ts output/shopify-products.csv
-```
-
-Expected: exit `0` after the second generation pass.
+Write untracked `.superpowers/sdd/crawler-task-5-report.md` with RED/GREEN evidence, files, commit, self-review, concerns. Return status, commit, tests, concerns.

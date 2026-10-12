@@ -25,10 +25,9 @@ export function getLocalProductDetailCopy(product: LocalPreviewProduct): LocalPr
   const introduction = categoryIntroductions[product.category] ?? "A considered piece for a slower paper ritual.";
 
   return {
-    description: `${product.title} by ${product.vendor}. ${introduction}`,
+    description: `${product.title}. ${introduction}`,
     details: [
       { label: "Category", value: product.category },
-      { label: "Maker", value: product.vendor },
       { label: product.images.length === 1 ? "Image view" : "Image views", value: String(product.images.length) },
       { label: "Availability", value: product.stockStatus === "low-stock" ? "Few left" : "In stock" },
       { label: "Order limit", value: `${product.inventoryLimit} per order` },

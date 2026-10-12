@@ -1,0 +1,223 @@
+- generic [ref=e1]:
+  - main [ref=e2]:
+    - generic [ref=e3]:
+      - link "SLOW PAPER home" [ref=e4] [cursor=pointer]:
+        - /url: "#top"
+        - generic [ref=e5]: SLOW
+        - generic [ref=e6]: PAPER
+      - navigation "Primary navigation" [ref=e7]:
+        - link "Shop" [ref=e8] [cursor=pointer]:
+          - /url: "#shop"
+        - link "Letters" [ref=e9] [cursor=pointer]:
+          - /url: "#letters"
+        - link "Journaling" [ref=e10] [cursor=pointer]:
+          - /url: "#journaling"
+        - link "Ritual" [ref=e11] [cursor=pointer]:
+          - /url: "#kits"
+        - link "Policies" [ref=e12] [cursor=pointer]:
+          - /url: "#policies"
+      - generic [ref=e13]:
+        - button "Search" [ref=e14] [cursor=pointer]
+        - button "Account" [ref=e17] [cursor=pointer]
+        - button "Open shopping bag" [ref=e20] [cursor=pointer]:
+          - generic [ref=e23]: "0"
+    - generic [ref=e24]:
+      - img "A sealed envelope with wax and letter-writing supplies." [ref=e25]
+      - generic [ref=e27]:
+        - heading "SLOW PAPER" [level=1] [ref=e28]
+        - paragraph [ref=e29]: Make room for words that stay.
+        - paragraph [ref=e30]: Stationery for letters, journals and everyday notes.
+        - generic [ref=e31]:
+          - link "Shop new arrivals" [ref=e32] [cursor=pointer]:
+            - /url: "#shop"
+          - link "Shape a writing ritual" [ref=e35] [cursor=pointer]:
+            - /url: "#kits"
+      - generic [ref=e36]:
+        - generic [ref=e37]: Current drop
+        - strong [ref=e38]: Letters After Midnight
+        - paragraph [ref=e39]: Oxblood seals, moon blue margins, and paper that makes a reply feel inevitable.
+    - region "Shop categories" [ref=e40]:
+      - button "Fountain Pens" [ref=e41] [cursor=pointer]
+      - button "Inks" [ref=e42] [cursor=pointer]
+      - button "Ballpoint & Rollerball Pens" [ref=e43] [cursor=pointer]
+      - button "Paper" [active] [pressed] [ref=e44] [cursor=pointer]
+      - button "Desk Accessories" [ref=e45] [cursor=pointer]
+      - button "Leather Accessories" [ref=e46] [cursor=pointer]
+      - button "Stickers & Stamps" [ref=e47] [cursor=pointer]
+      - button "Washi Tape" [ref=e48] [cursor=pointer]
+    - generic [ref=e49]:
+      - generic [ref=e50]:
+        - generic [ref=e51]:
+          - heading "Paper" [level=2] [ref=e767]
+          - paragraph [ref=e53]: Paper concepts for correspondence and notes.
+        - status [ref=e54]: 5 products
+      - generic [ref=e55]:
+        - article [ref=e768]:
+          - link "View The Colour Spectrum Swatchbook" [ref=e769] [cursor=pointer]:
+            - /url: /products/local/ferris-wheel-press/4816979066974
+            - img "The Colour Spectrum Swatchbook" [ref=e770]
+            - generic [ref=e771]: In stock
+          - generic [ref=e772]:
+            - generic [ref=e773]:
+              - paragraph [ref=e774]: Paper
+              - heading [level=3] [ref=e775]:
+                - link "The Colour Spectrum Swatchbook" [ref=e776] [cursor=pointer]:
+                  - /url: /products/local/ferris-wheel-press/4816979066974
+            - paragraph [ref=e777]: Ferris Wheel Press
+            - strong [ref=e779]: CA$20.00
+          - button "Add to bag" [ref=e780] [cursor=pointer]
+        - article [ref=e783]:
+          - 'link "View The Sketchbook A5: Enveloped in Rattan - Midnight" [ref=e784] [cursor=pointer]':
+            - /url: /products/local/ferris-wheel-press/6657697251422
+            - 'img "The Sketchbook A5: Enveloped in Rattan - Midnight" [ref=e785]'
+            - generic [ref=e786]: In stock
+          - generic [ref=e787]:
+            - generic [ref=e788]:
+              - paragraph [ref=e789]: Paper
+              - heading [level=3] [ref=e790]:
+                - 'link "The Sketchbook A5: Enveloped in Rattan - Midnight" [ref=e791] [cursor=pointer]':
+                  - /url: /products/local/ferris-wheel-press/6657697251422
+            - paragraph [ref=e792]: Ferris Wheel Press
+            - strong [ref=e794]: CA$20.00
+          - button "Add to bag" [ref=e795] [cursor=pointer]
+        - article [ref=e798]:
+          - 'link "View The Sketchbook A5: Enveloped in Rattan - Violet Blue" [ref=e799] [cursor=pointer]':
+            - /url: /products/local/ferris-wheel-press/6657697316958
+            - 'img "The Sketchbook A5: Enveloped in Rattan - Violet Blue" [ref=e800]'
+            - generic [ref=e801]: In stock
+          - generic [ref=e802]:
+            - generic [ref=e803]:
+              - paragraph [ref=e804]: Paper
+              - heading [level=3] [ref=e805]:
+                - 'link "The Sketchbook A5: Enveloped in Rattan - Violet Blue" [ref=e806] [cursor=pointer]':
+                  - /url: /products/local/ferris-wheel-press/6657697316958
+            - paragraph [ref=e807]: Ferris Wheel Press
+            - strong [ref=e809]: CA$20.00
+          - button "Add to bag" [ref=e810] [cursor=pointer]
+        - article [ref=e813]:
+          - 'link "View The Sketchbook A5: Enveloped in Rattan - Pink" [ref=e814] [cursor=pointer]':
+            - /url: /products/local/ferris-wheel-press/6657697349726
+            - 'img "The Sketchbook A5: Enveloped in Rattan - Pink" [ref=e815]'
+            - generic [ref=e816]: In stock
+          - generic [ref=e817]:
+            - generic [ref=e818]:
+              - paragraph [ref=e819]: Paper
+              - heading [level=3] [ref=e820]:
+                - 'link "The Sketchbook A5: Enveloped in Rattan - Pink" [ref=e821] [cursor=pointer]':
+                  - /url: /products/local/ferris-wheel-press/6657697349726
+            - paragraph [ref=e822]: Ferris Wheel Press
+            - strong [ref=e824]: CA$20.00
+          - button "Add to bag" [ref=e825] [cursor=pointer]
+        - article [ref=e828]:
+          - 'link "View The Sketchbook A5: Enveloped in Rattan - Teal" [ref=e829] [cursor=pointer]':
+            - /url: /products/local/ferris-wheel-press/6657697480798
+            - 'img "The Sketchbook A5: Enveloped in Rattan - Teal" [ref=e830]'
+            - generic [ref=e831]: In stock
+          - generic [ref=e832]:
+            - generic [ref=e833]:
+              - paragraph [ref=e834]: Paper
+              - heading [level=3] [ref=e835]:
+                - 'link "The Sketchbook A5: Enveloped in Rattan - Teal" [ref=e836] [cursor=pointer]':
+                  - /url: /products/local/ferris-wheel-press/6657697480798
+            - paragraph [ref=e837]: Ferris Wheel Press
+            - strong [ref=e839]: CA$20.00
+          - button "Add to bag" [ref=e840] [cursor=pointer]
+    - generic [ref=e643]:
+      - heading "The writing ritual, given room." [level=2] [ref=e644]
+      - paragraph [ref=e645]: Begin with a clear surface, unhurried attention, and a writing tool that feels comfortable in hand.
+      - link "Explore the ritual" [ref=e646] [cursor=pointer]:
+        - /url: "#kits"
+    - generic [ref=e650]:
+      - heading "Make room for the page." [level=2] [ref=e652]
+      - generic [ref=e653]:
+        - generic [ref=e654]:
+          - paragraph [ref=e655]: Notes on attention
+          - blockquote [ref=e656]: “A page asks for less speed and more notice.”
+        - generic [ref=e657]:
+          - paragraph [ref=e658]: A simple writing ritual
+          - heading "Begin with attention." [level=3] [ref=e659]
+          - paragraph [ref=e660]: Clear a small place at the desk. Choose the thought worth keeping, then write slowly enough to notice the words.
+    - generic [ref=e661]:
+      - generic [ref=e662]:
+        - heading "For journals that keep evidence of a life." [level=2] [ref=e663]
+        - paragraph [ref=e664]: Planner pages, stickers, tape, tabs, and writing tools that make daily notes feel less disposable.
+      - generic [ref=e665]:
+        - article [ref=e666]:
+          - heading "Lay-flat paper" [level=3] [ref=e669]
+          - paragraph [ref=e670]: Thread-sewn journals and planner spreads designed for long sessions.
+        - article [ref=e671]:
+          - heading "Collectible details" [level=3] [ref=e674]
+          - paragraph [ref=e675]: Seals, labels, and seasonal sheets create repeatable drop moments.
+        - article [ref=e676]:
+          - heading "Desk writing" [level=3] [ref=e679]
+          - paragraph [ref=e680]: Pens, inks, pouches, and stands keep the category open for higher AOV.
+    - generic [ref=e681]:
+      - generic [ref=e682]:
+        - heading "Privacy by design" [level=3] [ref=e685]
+        - paragraph [ref=e686]: Nonessential analytics and marketing remain off.
+      - generic [ref=e687]:
+        - heading "Honest store status" [level=3] [ref=e690]
+        - paragraph [ref=e691]: Browser-local order records only. Payment, shipping, and support are unavailable.
+      - generic [ref=e692]:
+        - heading "Source-backed product facts" [level=3] [ref=e695]
+        - paragraph [ref=e696]: Materials, specifications, variants, availability, and source notes are shown only when recorded.
+    - generic [ref=e697]:
+      - generic [ref=e698]:
+        - heading "Send yourself a better inbox." [level=2] [ref=e699]
+        - paragraph [ref=e700]: Letter prompts and quiet desk rituals. No fake urgency.
+      - generic [ref=e701]:
+        - paragraph [ref=e702]: Newsletter
+        - paragraph [ref=e703]: The midnight list is not open yet.
+        - paragraph [ref=e704]: Signup is unavailable.
+    - region "Returns policy" [ref=e705]: • 7-day returns
+    - generic [ref=e706]:
+      - generic [ref=e707]:
+        - link "SLOW PAPER home" [ref=e708] [cursor=pointer]:
+          - /url: "#top"
+          - generic [ref=e709]: SLOW
+          - generic [ref=e710]: PAPER
+        - paragraph [ref=e711]: Slow paper goods for letters, journals and everyday notes.
+      - generic [ref=e712]:
+        - paragraph [ref=e713]: Store status
+        - paragraph [ref=e714]: Storefront information
+        - paragraph [ref=e715]: Browser-local order records are available. Payment, shipping, newsletter, and customer support are unavailable.
+      - generic "Customer care policies" [ref=e716]:
+        - paragraph [ref=e717]: Customer care
+        - link "Shipping Policy" [ref=e718] [cursor=pointer]:
+          - /url: /policies/shipping
+        - link "Returns and Refunds" [ref=e719] [cursor=pointer]:
+          - /url: /policies/returns
+        - link "Payments and Checkout" [ref=e720] [cursor=pointer]:
+          - /url: /policies/payments
+        - link "Contact and Support" [ref=e721] [cursor=pointer]:
+          - /url: /policies/contact
+        - link "Accessibility Statement" [ref=e722] [cursor=pointer]:
+          - /url: /policies/accessibility
+        - link "Product Safety" [ref=e723] [cursor=pointer]:
+          - /url: /policies/product-safety
+      - generic "Legal policies" [ref=e724]:
+        - paragraph [ref=e725]: Legal
+        - link "Privacy Policy" [ref=e726] [cursor=pointer]:
+          - /url: /policies/privacy
+        - link "Terms of Service" [ref=e727] [cursor=pointer]:
+          - /url: /policies/terms
+        - link "Cookie and Local Storage Notice" [ref=e728] [cursor=pointer]:
+          - /url: /policies/cookies
+    - region [ref=e729]:
+      - generic [ref=e730]:
+        - heading "Payment methods" [level=2] [ref=e731]
+        - paragraph [ref=e732]: Payment options will be enabled when checkout goes live.
+      - list "Payment method marks" [ref=e733]:
+        - img "Visa" [ref=e734]
+        - img "Mastercard" [ref=e737]
+        - img "American Express" [ref=e740]
+        - img "PayPal" [ref=e743]
+        - img "Apple Pay" [ref=e746]
+    - generic [ref=e749]:
+      - paragraph [ref=e752]: Local storage keeps this bag on your device. No analytics or marketing integration is active.
+      - generic [ref=e753]:
+        - button "Reject nonessential cookies" [ref=e754] [cursor=pointer]: Reject
+        - button "Accept" [ref=e755] [cursor=pointer]
+  - paragraph [ref=e756]
+  - button "Open Next.js Dev Tools" [ref=e762] [cursor=pointer]
+  - alert [ref=e766]

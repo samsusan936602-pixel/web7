@@ -1,0 +1,56 @@
+- generic [ref=e1]:
+  - button "Open Next.js Dev Tools" [ref=e480] [cursor=pointer]
+  - alert [ref=e484]
+  - main [ref=e519]:
+    - generic [ref=e520]:
+      - paragraph [ref=e521]: Checkout
+      - heading "A few details for your order." [level=1] [ref=e522]
+      - paragraph [ref=e523]: Enter your contact and delivery details to create a browser-local order record.
+    - generic [ref=e524]:
+      - generic [ref=e525]:
+        - group "Contact" [ref=e526]:
+          - generic [ref=e528]:
+            - text: Email
+            - textbox "Email Email is required." [invalid] [ref=e563]
+            - generic [ref=e564]: Email is required.
+          - generic [ref=e530]:
+            - text: Full name
+            - textbox "Full name Full name is required." [invalid] [ref=e565]
+            - generic [ref=e566]: Full name is required.
+        - group "Delivery" [ref=e532]:
+          - generic [ref=e534]:
+            - text: Address
+            - textbox "Address Address is required." [invalid] [ref=e567]
+            - generic [ref=e568]: Address is required.
+          - generic [ref=e536]:
+            - generic [ref=e537]:
+              - text: City
+              - textbox "City City is required." [invalid] [ref=e569]
+              - generic [ref=e570]: City is required.
+            - generic [ref=e539]:
+              - text: Postal code
+              - textbox "Postal code Postal code is required." [invalid] [ref=e571]
+              - generic [ref=e572]: Postal code is required.
+          - generic [ref=e541]:
+            - text: Country
+            - textbox "Country Country is required." [invalid] [ref=e573]
+            - generic [ref=e574]: Country is required.
+        - group "Shipping method" [ref=e543]:
+          - generic [ref=e545]:
+            - radio "Standard shipping" [checked] [ref=e546]
+            - text: Standard shipping
+          - paragraph [ref=e547]: A shipping method is recorded with your order details. No delivery timing or cost is promised.
+        - group "Payment" [ref=e548]:
+          - generic [ref=e550]:
+            - radio "No payment details collected" [checked] [ref=e551]
+            - text: No payment details collected
+          - paragraph [ref=e552]: This checkout does not collect card details or submit a payment.
+        - button "Complete order" [active] [ref=e553] [cursor=pointer]
+      - complementary "Order summary" [ref=e554]:
+        - heading "Order summary" [level=2] [ref=e555]
+        - generic [ref=e557]:
+          - generic [ref=e558]: The Carousel Fountain Pen — Malibu Blush · Malibu Blush / Medium Nib × 1
+          - strong [ref=e559]: $22.00
+        - generic [ref=e560]:
+          - generic [ref=e561]: Subtotal
+          - strong [ref=e562]: $22.00

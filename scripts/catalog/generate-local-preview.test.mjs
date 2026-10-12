@@ -139,7 +139,7 @@ test("uses minor-unit source price with the deterministic source currency mappin
 
     assert.deepEqual(result.map(({ id, price, currency, priceKind }) => ({ id, price, currency, priceKind })), [
       { id: "atlas-minor", price: 12.5, currency: "USD", priceKind: "estimated" },
-      { id: "fwp-ink", price: 25, currency: "CAD", priceKind: "estimated" },
+      { id: "fwp-ink", price: 25, currency: "USD", priceKind: "estimated" },
     ]);
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -262,7 +262,7 @@ test("rejects a candidate whose intermediate media directory is a link", async (
   }
 });
 
-test("maps sticker, stamp, washi, and sketchbook titles to storefront categories ahead of ink", async () => {
+test("maps sticker, stamp, washi, and genuine paper titles to storefront categories ahead of ink", async () => {
   const { generateLocalPreview } = await loadGenerator();
   assert.equal(typeof generateLocalPreview, "function", "generateLocalPreview must be exported");
 
@@ -274,6 +274,9 @@ test("maps sticker, stamp, washi, and sketchbook titles to storefront categories
       record({ id: "washi", title: "Craft Washi Tape 03" }),
       record({ id: "sketchbook", title: "The Sketchbook A5: Enveloped in Rattan - Teal" }),
       record({ id: "swatchbook", title: "The Colour Spectrum Swatchbook" }),
+      record({ id: "notebook", title: "Pocket Notebook" }),
+      record({ id: "journal", title: "Daily Journal" }),
+      record({ id: "generic-paper", title: "Fine Writing Paper" }),
     ];
     await Promise.all(records.map((item) => writeCandidate(root, item)));
     const manifestPath = path.join(root, "data/catalog/review-manifest.json");

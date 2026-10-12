@@ -1,0 +1,160 @@
+- generic [active] [ref=e1]:
+  - main [ref=e2]:
+    - generic [ref=e3]:
+      - link "SLOW PAPER home" [ref=e4] [cursor=pointer]:
+        - /url: "#top"
+        - generic [ref=e5]: SLOW
+        - generic [ref=e6]: PAPER
+      - navigation "Primary navigation" [ref=e7]:
+        - link "Shop" [ref=e8] [cursor=pointer]:
+          - /url: "#shop"
+        - link "Letters" [ref=e9] [cursor=pointer]:
+          - /url: "#letters"
+        - link "Journaling" [ref=e10] [cursor=pointer]:
+          - /url: "#journaling"
+        - link "Ritual" [ref=e11] [cursor=pointer]:
+          - /url: "#kits"
+        - link "Policies" [ref=e12] [cursor=pointer]:
+          - /url: "#policies"
+      - generic [ref=e13]:
+        - button "Search" [ref=e14] [cursor=pointer]
+        - button "Account" [ref=e17] [cursor=pointer]
+        - button "Open shopping bag" [ref=e20] [cursor=pointer]:
+          - generic [ref=e23]: "0"
+    - generic [ref=e24]:
+      - img "A sealed envelope with wax and letter-writing supplies." [ref=e25]
+      - generic [ref=e27]:
+        - heading "SLOW PAPER" [level=1] [ref=e28]
+        - paragraph [ref=e29]: Make room for words that stay.
+        - paragraph [ref=e30]: Stationery for letters, journals and everyday notes.
+        - generic [ref=e31]:
+          - link "Shop new arrivals" [ref=e32] [cursor=pointer]:
+            - /url: "#shop"
+          - link "Shape a writing ritual" [ref=e35] [cursor=pointer]:
+            - /url: "#kits"
+      - generic [ref=e36]:
+        - generic [ref=e37]: Current drop
+        - strong [ref=e38]: Letters After Midnight
+        - paragraph [ref=e39]: Oxblood seals, moon blue margins, and paper that makes a reply feel inevitable.
+    - region "Shop categories" [ref=e40]:
+      - button "Fountain Pens" [pressed] [ref=e41] [cursor=pointer]
+      - button "Inks" [ref=e45] [cursor=pointer]
+      - button "Ballpoint & Rollerball Pens" [ref=e49] [cursor=pointer]
+      - button "Paper" [ref=e53] [cursor=pointer]
+      - button "Desk Accessories" [ref=e57] [cursor=pointer]
+      - button "Leather Accessories" [ref=e61] [cursor=pointer]
+      - button "Refills & Converters" [ref=e65] [cursor=pointer]
+      - button "Gift Sets" [ref=e69] [cursor=pointer]
+    - generic [ref=e73]:
+      - generic [ref=e74]:
+        - generic [ref=e75]:
+          - heading "Fountain Pens" [level=2] [ref=e76]
+          - paragraph [ref=e77]: Fountain pens and local concepts for the work at hand.
+        - status [ref=e78]: 1 product
+      - article [ref=e80]:
+        - link "View The Carousel Fountain Pen — Malibu Blush" [ref=e81] [cursor=pointer]:
+          - /url: /products/limited-edition-the-carousel-fountain-pen-malibu-blush
+          - img "Malibu Blush pink Carousel fountain pen beside its illustrated box." [ref=e82]
+          - generic [ref=e83]: In stock
+        - generic [ref=e84]:
+          - paragraph [ref=e85]: Fountain Pens
+          - heading [level=3] [ref=e86]:
+            - link "The Carousel Fountain Pen — Malibu Blush" [ref=e87] [cursor=pointer]:
+              - /url: /products/limited-edition-the-carousel-fountain-pen-malibu-blush
+        - strong [ref=e89]: $22.00
+        - paragraph [ref=e90]: A blush-pink fountain pen for notes that begin after midnight. Choose a fine or medium steel nib; the acrylic-blend body uses a standard international converter.
+        - generic "The Carousel Fountain Pen — Malibu Blush options" [ref=e91]:
+          - generic [ref=e92]:
+            - term [ref=e93]: Color/Design
+            - definition [ref=e94]: Malibu Blush
+          - generic [ref=e95]:
+            - term [ref=e96]: Nib Size
+            - definition [ref=e97]: Medium (1.0 mm)
+        - button "Add to bag" [ref=e98] [cursor=pointer]
+    - generic [ref=e103]:
+      - heading "The writing ritual, given room." [level=2] [ref=e104]
+      - paragraph [ref=e105]: Begin with a clear surface, unhurried attention, and a writing tool that feels comfortable in hand.
+      - link "Explore the ritual" [ref=e106] [cursor=pointer]:
+        - /url: "#kits"
+    - generic [ref=e110]:
+      - heading "Make room for the page." [level=2] [ref=e112]
+      - generic [ref=e113]:
+        - generic [ref=e114]:
+          - paragraph [ref=e115]: Notes on attention
+          - blockquote [ref=e116]: “A page asks for less speed and more notice.”
+        - generic [ref=e117]:
+          - paragraph [ref=e118]: A simple writing ritual
+          - heading "Begin with attention." [level=3] [ref=e119]
+          - paragraph [ref=e120]: Clear a small place at the desk. Choose the thought worth keeping, then write slowly enough to notice the words.
+    - generic [ref=e121]:
+      - generic [ref=e122]:
+        - heading "For journals that keep evidence of a life." [level=2] [ref=e123]
+        - paragraph [ref=e124]: Planner pages, stickers, tape, tabs, and writing tools that make daily notes feel less disposable.
+      - generic [ref=e125]:
+        - article [ref=e126]:
+          - heading "Lay-flat paper" [level=3] [ref=e129]
+          - paragraph [ref=e130]: Thread-sewn journals and planner spreads designed for long sessions.
+        - article [ref=e131]:
+          - heading "Collectible details" [level=3] [ref=e134]
+          - paragraph [ref=e135]: Seals, labels, and seasonal sheets create repeatable drop moments.
+        - article [ref=e136]:
+          - heading "Desk writing" [level=3] [ref=e139]
+          - paragraph [ref=e140]: Pens, inks, pouches, and stands keep the category open for higher AOV.
+    - generic [ref=e141]:
+      - generic [ref=e142]:
+        - heading "Privacy by design" [level=3] [ref=e145]
+        - paragraph [ref=e146]: Nonessential analytics and marketing remain off in this local preview.
+      - generic [ref=e147]:
+        - heading "Honest store status" [level=3] [ref=e150]
+        - paragraph [ref=e151]: Shipping, checkout, payment, and support remain clearly marked as unavailable in this review build.
+      - generic [ref=e152]:
+        - heading "Source-backed product facts" [level=3] [ref=e155]
+        - paragraph [ref=e156]: Materials, specifications, variants, availability, and source notes are shown only when recorded.
+    - generic [ref=e157]:
+      - generic [ref=e158]:
+        - heading "Send yourself a better inbox." [level=2] [ref=e159]
+        - paragraph [ref=e160]: Letter prompts and quiet desk rituals. No fake urgency.
+      - generic [ref=e161]:
+        - paragraph [ref=e162]: Newsletter preview
+        - paragraph [ref=e163]: The midnight list is not open yet.
+        - paragraph [ref=e164]: Signup is unavailable in this local preview.
+    - generic [ref=e165]:
+      - generic [ref=e166]:
+        - link "SLOW PAPER home" [ref=e167] [cursor=pointer]:
+          - /url: "#top"
+          - generic [ref=e168]: SLOW
+          - generic [ref=e169]: PAPER
+        - paragraph [ref=e170]: Slow paper goods for letters, journals and everyday notes.
+      - generic [ref=e171]:
+        - paragraph [ref=e172]: Store status
+        - paragraph [ref=e173]: Local review build
+        - paragraph [ref=e174]: No checkout, payment, shipping, newsletter, or customer support is active.
+      - generic "Customer care policies" [ref=e175]:
+        - paragraph [ref=e176]: Customer care
+        - link "Shipping Policy" [ref=e177] [cursor=pointer]:
+          - /url: /policies/shipping
+        - link "Returns and Refunds" [ref=e178] [cursor=pointer]:
+          - /url: /policies/returns
+        - link "Payments and Checkout" [ref=e179] [cursor=pointer]:
+          - /url: /policies/payments
+        - link "Contact and Support" [ref=e180] [cursor=pointer]:
+          - /url: /policies/contact
+        - link "Accessibility Statement" [ref=e181] [cursor=pointer]:
+          - /url: /policies/accessibility
+        - link "Product Safety" [ref=e182] [cursor=pointer]:
+          - /url: /policies/product-safety
+      - generic "Legal policies" [ref=e183]:
+        - paragraph [ref=e184]: Legal
+        - link "Privacy Policy" [ref=e185] [cursor=pointer]:
+          - /url: /policies/privacy
+        - link "Terms of Service" [ref=e186] [cursor=pointer]:
+          - /url: /policies/terms
+        - link "Cookie and Local Storage Notice" [ref=e187] [cursor=pointer]:
+          - /url: /policies/cookies
+    - generic [ref=e188]:
+      - paragraph [ref=e191]: Local storage keeps this bag on your device. No analytics or marketing integration is active.
+      - generic [ref=e192]:
+        - button "Reject nonessential cookies" [ref=e193] [cursor=pointer]: Reject
+        - button "Accept" [ref=e194] [cursor=pointer]
+  - button "Open Next.js Dev Tools" [ref=e200] [cursor=pointer]
+  - alert [ref=e204]

@@ -1,0 +1,983 @@
+diff --git a/scripts/catalog/crawler/fixtures/approved-candidate.json b/scripts/catalog/crawler/fixtures/approved-candidate.json
+new file mode 100644
+index 0000000..22cb3de
+--- /dev/null
++++ b/scripts/catalog/crawler/fixtures/approved-candidate.json
+@@ -0,0 +1,34 @@
++{
++  "source": "paper-supplier",
++  "id": "blue-ink",
++  "status": "reviewable",
++  "reasons": [],
++  "evidence": [{ "field": "product", "url": "https://supplier.example/products/blue-ink" }],
++  "product": {
++    "handle": "blue-ink",
++    "title": "Blue Ink",
++    "category": "Inks",
++    "vendor": "Paper Supplier",
++    "supplierProductId": "SUP-100",
++    "sourceProductUrl": "https://supplier.example/products/blue-ink",
++    "description": "A quiet blue fountain pen ink.",
++    "images": [{
++      "candidatePath": "media/blue.jpg",
++      "alt": "Blue ink bottle on a white background",
++      "width": 2,
++      "height": 2,
++      "mimeType": "image/jpeg",
++      "sha256": "c1c2b34cac7879f01428e2157695950295b52352e37dfacee95c14bb44ab4578",
++      "sourceUrl": "https://supplier.example/media/blue.jpg",
++      "rightsBasis": "supplier-authorized"
++    }],
++    "variants": [{
++      "supplierSku": "BLUE-30",
++      "title": "30 ml",
++      "options": { "Size": "30 ml" },
++      "price": 18,
++      "currency": "USD",
++      "available": true
++    }]
++  }
++}
+diff --git a/scripts/catalog/crawler/import-local.mjs b/scripts/catalog/crawler/import-local.mjs
+new file mode 100644
+index 0000000..6386243
+--- /dev/null
++++ b/scripts/catalog/crawler/import-local.mjs
+@@ -0,0 +1,446 @@
++import { createHash, randomUUID } from "node:crypto";
++import { constants } from "node:fs";
++import { access, copyFile, link, lstat, mkdir, open, readFile, readdir, realpath, rename, rm, unlink, writeFile } from "node:fs/promises";
++import path from "node:path";
++
++import { canonicalJson } from "./candidate-store.mjs";
++import { validateApproval } from "./review.mjs";
++
++const HASH = /^[a-f0-9]{64}$/;
++const HANDLE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
++const SEGMENT = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
++const RESERVED = /^(?:con|prn|aux|nul|clock\$|com[1-9]|lpt[1-9])(?:\..*)?$/i;
++const sha256 = (value) => createHash("sha256").update(value).digest("hex");
++const exists = async (value) => access(value).then(() => true, () => false);
++const inside = (root, value) => value === root || value.startsWith(`${root}${path.sep}`);
++
++function safeSegment(value, label) {
++  if (typeof value !== "string" || !SEGMENT.test(value) || value === "." || value === ".." || RESERVED.test(value) || /[. ]$/.test(value))
++    throw new TypeError(`${label} contains an unsafe or reserved path segment`);
++  return value;
++}
++
++function safeRelative(value, label) {
++  if (typeof value !== "string" || !value || path.isAbsolute(value) || /^[A-Za-z]:/.test(value) || value.includes("\\"))
++    throw new TypeError(`${label} must be a safe relative path`);
++  const parts = value.split("/");
++  if (parts.some((part) => !part || part === "." || part === "..")) throw new TypeError(`${label} contains traversal segments`);
++  parts.forEach((part) => safeSegment(part, label));
++  return parts;
++}
++
++async function assertNoReparse(value, label, { missingLeaf = false } = {}) {
++  const absolute = path.resolve(value); const parsed = path.parse(absolute); let current = parsed.root;
++  for (const part of absolute.slice(parsed.root.length).split(path.sep).filter(Boolean)) {
++    current = path.join(current, part);
++    try {
++      const info = await lstat(current);
++      if (info.isSymbolicLink()) throw new Error(`${label} contains a symbolic link, junction, or reparse point`);
++    } catch (error) {
++      if (error.code === "ENOENT" && missingLeaf) return;
++      throw error;
++    }
++  }
++}
++
++async function resolvedInside(root, value, label, allowMissing = false) {
++  const base = path.resolve(root); const target = path.resolve(value);
++  if (!inside(base, target)) throw new Error(`${label} escapes its root`);
++  await assertNoReparse(base, `${label} root`);
++  await assertNoReparse(target, label, { missingLeaf: allowMissing });
++  const realBase = await realpath(base);
++  if (!allowMissing || await exists(target)) {
++    const actual = await realpath(target);
++    if (!inside(realBase, actual)) throw new Error(`${label} resolves outside its root`);
++  }
++  return target;
++}
++
++async function readVerified(file, root, label) {
++  const absolute = await resolvedInside(root, file, label);
++  const before = await lstat(absolute);
++  if (!before.isFile() || before.isSymbolicLink()) throw new Error(`${label} must be a regular file`);
++  const handle = await open(absolute, "r");
++  try {
++    const opened = await handle.stat(); const bytes = await handle.readFile(); const after = await lstat(absolute);
++    if (!opened.isFile() || opened.dev !== before.dev || opened.ino !== before.ino || after.dev !== opened.dev || after.ino !== opened.ino || after.isSymbolicLink())
++      throw new Error(`${label} changed while being read`);
++    return bytes;
++  } finally { await handle.close(); }
++}
++
++async function fsyncDirectory(directory) {
++  try { const handle = await open(directory, "r"); try { await handle.sync(); } finally { await handle.close(); } }
++  catch (error) { if (!new Set(["EINVAL", "EISDIR", "EPERM", "ENOTSUP"]).has(error.code)) throw error; }
++}
++
++function sealJournal(payload) { return { ...payload, checksum: sha256(canonicalJson(payload)) }; }
++function directoryMarkerBytes(transactionId, action) {
++  return Buffer.from(canonicalJson({ schemaVersion: 1, transactionId, action: "media-directory",
++    destinationHash: sha256(path.resolve(action.destination)), manifestHash: action.hash }));
++}
++function parseJournal(bytes) {
++  let journal; try { journal = JSON.parse(bytes); } catch { throw new Error("transaction journal is malformed or partial"); }
++  const keys = Object.keys(journal).sort().join(",");
++  if (keys !== "actions,checksum,phase,transactionId,version" || journal.version !== 2 || !["planned", "applying", "committed"].includes(journal.phase) ||
++      typeof journal.transactionId !== "string" || !Array.isArray(journal.actions)) throw new Error("transaction journal has an invalid closed shape or version");
++  const { checksum, ...payload } = journal;
++  if (!HASH.test(checksum ?? "") || sha256(canonicalJson(payload)) !== checksum) throw new Error("transaction journal checksum mismatch");
++  for (const action of journal.actions) {
++    const expected = action.type === "media" ? "createdByTransaction,destination,existed,files,hash,marker,mode,staging,status,temp,type" : "backup,destination,hash,previousHash,status,temp,type";
++    if (!action || Object.keys(action).sort().join(",") !== expected || !["planned", "backup-ready", "applied"].includes(action.status) ||
++        !["media", "replace"].includes(action.type) || !HASH.test(action.hash ?? "")) throw new Error("transaction journal action is malformed");
++    if (action.type === "media" && (typeof action.createdByTransaction !== "boolean" || typeof action.existed !== "boolean" ||
++        typeof action.destination !== "string" || typeof action.marker !== "string" || typeof action.temp !== "string" || !Array.isArray(action.files)))
++      throw new Error("transaction journal media action types are malformed");
++  }
++  return journal;
++}
++
++async function writeJournal(journalPath, journal, fault = async () => {}) {
++  const sealed = sealJournal(journal); const temp = `${journalPath}.tmp-${randomUUID()}`;
++  try {
++    await fault("before-journal-temp-write"); const handle = await open(temp, "wx");
++    try { await handle.writeFile(`${canonicalJson(sealed)}\n`); await fault("after-journal-temp-write"); await handle.sync(); await fault("after-journal-temp-fsync"); }
++    finally { await handle.close(); }
++    await fault("before-journal-temp-rename"); await rename(temp, journalPath); await fault("after-journal-temp-rename");
++    await fsyncDirectory(path.dirname(journalPath));
++  } catch (error) { await rm(temp, { force: true }); throw error; }
++}
++
++async function atomicReplace(destination, bytes, tempOrSuffix = randomUUID(), fault = async () => {}, label = "replace") {
++  const temp = path.isAbsolute(tempOrSuffix) ? tempOrSuffix : path.join(path.dirname(destination), `.${path.basename(destination)}.replace-${tempOrSuffix}`);
++  try {
++    await fault(`before-${label}-temp-write`); const handle = await open(temp, "wx");
++    try { await handle.writeFile(bytes); await fault(`after-${label}-temp-write`); await handle.sync(); await fault(`after-${label}-temp-fsync`); }
++    finally { await handle.close(); }
++    await fault(`before-${label}-rename`); await rename(temp, destination); await fault(`after-${label}-rename`); await fsyncDirectory(path.dirname(destination));
++  }
++  catch (error) { await rm(temp, { force: true }); throw new Error(`atomic replacement failed before changing ${destination}: ${error.code ?? error.message}`, { cause: error }); }
++}
++
++async function verifiedBackup(destination, backup, expectedHash) {
++  try { await link(destination, backup); }
++  catch (error) {
++    if (!new Set(["EPERM", "ENOSYS", "EOPNOTSUPP"]).has(error.code)) throw error;
++    await copyFile(destination, backup, constants.COPYFILE_EXCL);
++  }
++  if (sha256(await readFile(backup)) !== expectedHash) throw new Error("transaction backup verification failed");
++}
++
++function validateJournalScope(journal, { catalogPath, generatedPath, publicRoot }) {
++  const allowedReplace = new Set([path.resolve(catalogPath), path.resolve(generatedPath)]); const mediaRoot = path.join(path.resolve(publicRoot), "products");
++  for (const action of journal.actions) {
++    if (action.type === "replace") {
++      if (!allowedReplace.has(path.resolve(action.destination)) || action.backup !== `${path.resolve(action.destination)}.import-backup-${journal.transactionId}`)
++        throw new Error("transaction journal destination or backup is outside transaction scope");
++    } else {
++      const destination = path.resolve(action.destination);
++      if (!inside(mediaRoot, destination) || destination === mediaRoot || !["file", "directory"].includes(action.mode) || !Array.isArray(action.files))
++        throw new Error("transaction journal media destination is outside transaction scope");
++      const token = sha256(destination).slice(0, 16);
++      const expectedMarker = action.mode === "file" ? path.join(mediaRoot, `.import-marker-${journal.transactionId}-${token}`) : path.join(destination, `.import-owner-${journal.transactionId}`);
++      const expectedStaging = action.mode === "directory" ? path.join(mediaRoot, `.import-directory-${journal.transactionId}-${token}`) : null;
++      const expectedTemp = action.mode === "file" ? `${expectedMarker}.tmp` : path.join(expectedStaging, `.manifest-${journal.transactionId}.json`);
++      if (action.marker !== expectedMarker || action.staging !== expectedStaging || action.temp !== expectedTemp)
++        throw new Error("transaction journal media marker, staging, or temp name is forged");
++    }
++    if (action.type === "replace" && action.temp !== path.join(path.dirname(action.destination), `.${path.basename(action.destination)}.replace-${journal.transactionId}`))
++      throw new Error("transaction journal temp is outside transaction scope");
++  }
++}
++
++async function cleanupJournalTemps(journalPath, scope) {
++  const directory = path.dirname(journalPath); const prefix = `${path.basename(journalPath)}.tmp-`;
++  for (const entry of await readdir(directory, { withFileTypes: true })) {
++    if (!entry.name.startsWith(prefix) || !/^[-.A-Za-z0-9]+$/.test(entry.name)) continue;
++    const candidate = path.join(directory, entry.name); const info = await lstat(candidate);
++    if (!entry.isFile() || info.isSymbolicLink()) continue;
++    try { const journal = parseJournal(await readFile(candidate, "utf8")); validateJournalScope(journal, scope); }
++    catch { continue; }
++    await unlink(candidate);
++  }
++}
++
++async function recover(journalPath, scope) {
++  if (!await exists(journalPath)) return;
++  await assertNoReparse(journalPath, "transaction journal");
++  const journal = parseJournal(await readFile(journalPath, "utf8"));
++  validateJournalScope(journal, scope); const { publicRoot } = scope;
++  for (const action of journal.actions) if (!(action.type === "media" && action.mode === "directory") && await exists(action.temp)) {
++    await assertNoReparse(action.temp, "transaction temp"); const info = await lstat(action.temp);
++    if (!info.isFile() || info.isSymbolicLink()) throw new Error("transaction temp is not a regular owned file");
++    await unlink(action.temp);
++  }
++  if (journal.phase === "committed") {
++    for (const action of journal.actions) {
++      if (action.type === "replace") await rm(action.backup, { force: true });
++      else if (action.mode === "file") {
++        if (await exists(action.marker)) {
++          await resolvedInside(publicRoot, action.marker, "committed media marker"); const markerInfo = await lstat(action.marker);
++          if (!markerInfo.isFile() || markerInfo.isSymbolicLink() || sha256(await readVerified(action.marker, publicRoot, "committed media marker")) !== action.hash)
++            throw new Error("committed media marker is invalid");
++          if (action.createdByTransaction) {
++            await resolvedInside(publicRoot, action.destination, "committed media destination"); const destinationInfo = await lstat(action.destination);
++            if (!destinationInfo.isFile() || destinationInfo.isSymbolicLink() || markerInfo.dev !== destinationInfo.dev || markerInfo.ino !== destinationInfo.ino)
++              throw new Error("committed media marker ownership does not match destination");
++          }
++          await assertNoReparse(action.marker, "committed media marker"); await unlink(action.marker);
++        }
++      }
++      else {
++        const manifest = path.join(action.destination, path.basename(action.temp));
++        if (await exists(action.marker)) {
++          await resolvedInside(publicRoot, action.destination, "committed media directory"); await resolvedInside(publicRoot, action.marker, "committed ownership marker");
++          const markerInfo = await lstat(action.marker); if (!markerInfo.isFile() || markerInfo.isSymbolicLink()) throw new Error("committed ownership marker is invalid");
++          const markerBytes = await readVerified(action.marker, publicRoot, "committed ownership marker");
++          if (!markerBytes.equals(directoryMarkerBytes(journal.transactionId, action))) throw new Error("committed ownership marker proof mismatch");
++          await unlink(action.marker);
++        }
++        if (await exists(manifest)) {
++          await resolvedInside(publicRoot, manifest, "committed ownership manifest");
++          if (sha256(await readVerified(manifest, publicRoot, "committed ownership manifest")) !== action.hash) throw new Error("committed ownership manifest mismatch");
++          await unlink(manifest);
++        }
++      }
++    }
++  } else {
++    for (const action of [...journal.actions].reverse()) {
++      if (action.type === "replace" && await exists(action.backup)) {
++        const backup = await readFile(action.backup);
++        if (sha256(backup) !== action.previousHash) throw new Error("transaction recovery backup is corrupt");
++        await atomicReplace(action.destination, backup, path.join(path.dirname(action.destination), `.${path.basename(action.destination)}.rollback-${journal.transactionId}`));
++        await rm(action.backup, { force: true });
++      } else if (action.type === "media" && action.mode === "file") {
++        if (await exists(action.marker)) {
++          await resolvedInside(publicRoot, action.marker, "transaction media marker"); const markerInfo = await lstat(action.marker);
++          if (!markerInfo.isFile() || markerInfo.isSymbolicLink() || sha256(await readVerified(action.marker, publicRoot, "transaction media marker")) !== action.hash)
++            throw new Error("transaction media marker is invalid");
++          if (await exists(action.destination)) {
++            await resolvedInside(publicRoot, action.destination, "transaction recovery media"); const destinationInfo = await lstat(action.destination);
++            if (destinationInfo.dev === markerInfo.dev && destinationInfo.ino === markerInfo.ino) await unlink(action.destination);
++          }
++          await unlink(action.marker);
++        }
++      } else if (action.type === "media" && action.mode === "directory") {
++        const owned = async (directory) => {
++          const marker = path.join(directory, path.basename(action.marker)); const manifest = path.join(directory, path.basename(action.temp));
++          if (!await exists(marker) || !await exists(manifest)) return false;
++          await resolvedInside(publicRoot, marker, "transaction directory marker");
++          const markerBytes = await readVerified(marker, publicRoot, "transaction directory marker");
++          return markerBytes.equals(directoryMarkerBytes(journal.transactionId, action)) && sha256(await readVerified(manifest, publicRoot, "transaction directory manifest")) === action.hash;
++        };
++        if (await exists(action.destination) && await owned(action.destination)) await rm(action.destination, { recursive: true });
++        if (await exists(action.staging)) {
++          await resolvedInside(publicRoot, action.staging, "transaction staging directory");
++          const allowed = new Map(action.files.map((file) => [file.name, file.hash]));
++          allowed.set(path.basename(action.marker), null); allowed.set(path.basename(action.temp), action.hash);
++          for (const entry of await readdir(action.staging, { withFileTypes: true })) {
++            if (!allowed.has(entry.name) || !entry.isFile() || entry.isSymbolicLink()) throw new Error("transaction staging directory contains unowned entries");
++            const expected = allowed.get(entry.name);
++            if (expected && sha256(await readVerified(path.join(action.staging, entry.name), publicRoot, "transaction staging file")) !== expected)
++              throw new Error("transaction staging file hash mismatch");
++          }
++          await rm(action.staging, { recursive: true });
++        }
++      }
++    }
++  }
++  await rm(journalPath, { force: true }); await fsyncDirectory(path.dirname(journalPath));
++}
++
++async function copyTreeSafe(source, destination, sourceRoot = source) {
++  await resolvedInside(sourceRoot, source, "prospective public source");
++  await mkdir(destination, { recursive: true });
++  for (const entry of await readdir(source, { withFileTypes: true })) {
++    safeSegment(entry.name, "prospective public path"); const from = path.join(source, entry.name); const to = path.join(destination, entry.name);
++    const info = await lstat(from);
++    if (info.isSymbolicLink()) throw new Error("prospective public source contains a symbolic link, junction, or reparse point");
++    if (info.isDirectory()) await copyTreeSafe(from, to, sourceRoot);
++    else if (info.isFile()) await writeFile(to, await readVerified(from, sourceRoot, "prospective public file"), { flag: "wx" });
++    else throw new Error("prospective public source contains a non-regular entry");
++  }
++}
++
++async function ownedDirectory(directory, root, identity, label) {
++  await resolvedInside(root, directory, label); const info = await lstat(directory);
++  if (!info.isDirectory() || info.isSymbolicLink() || (identity && (info.dev !== identity.dev || info.ino !== identity.ino)))
++    throw new Error(`${label} is not the same regular owned directory`);
++  return { dev: info.dev, ino: info.ino };
++}
++
++async function syncedOwnedWrite(directory, root, identity, file, bytes, fault, label) {
++  await ownedDirectory(directory, root, identity, `${label} before write`); const handle = await open(file, "wx");
++  try { await handle.writeFile(bytes); await fault(`after-${label}-write`); await handle.sync(); await fault(`after-${label}-sync`); }
++  finally { await handle.close(); }
++  await fault(`after-${label}-close`); await ownedDirectory(directory, root, identity, `${label} after close`);
++}
++
++function makeProduct(record, media) {
++  const source = structuredClone(record.candidate.product); const identity = sha256(`${record.source}\0${record.id}`);
++  if (!HANDLE.test(source.handle ?? "") || RESERVED.test(source.handle)) throw new TypeError("product handle is unsafe or reserved");
++  const product = { ...source };
++  product.images = (source.images ?? []).map((image, index) => {
++    const parts = safeRelative(image.candidatePath, "candidate media path"); const extension = path.extname(parts.at(-1)).toLowerCase();
++    const filename = `${String(index + 1).padStart(2, "0")}-${sha256(media[index]).slice(0, 12)}${extension}`;
++    safeSegment(filename, "generated image filename");
++    const clean = { ...structuredClone(image) }; delete clean.candidatePath;
++    return { ...clean, id: `sp-local-${identity.slice(0, 12)}-img-${String(index + 1).padStart(2, "0")}`,
++      src: `/products/${source.handle}/${filename}`, localPath: `public/products/${source.handle}/${filename}`, sha256: sha256(media[index]), shopifyImageId: null };
++  });
++  product.variants = (source.variants ?? []).map((variant, index) => ({ ...structuredClone(variant),
++    id: `sp-local-${identity.slice(0, 12)}-v-${String(index + 1).padStart(2, "0")}`,
++    sku: `SP-LW-${identity.slice(0, 10).toUpperCase()}-${String(index + 1).padStart(2, "0")}`,
++    imageId: product.images[0]?.id, shopifyVariantId: null }));
++  product.id = `sp-local-${identity.slice(0, 12)}`; product.shopifyProductId = null;
++  return product;
++}
++
++function assertUnique(catalog) {
++  for (const [label, values] of [["product ID", catalog.map((p) => p.id)], ["product handle", catalog.map((p) => p.handle)],
++    ["variant ID", catalog.flatMap((p) => p.variants?.map((v) => v.id) ?? [])], ["variant SKU", catalog.flatMap((p) => p.variants?.map((v) => v.sku) ?? [])],
++    ["image ID", catalog.flatMap((p) => p.images?.map((i) => i.id) ?? [])]]) {
++    const seen = new Set(); for (const value of values) { if (seen.has(value)) throw new Error(`duplicate ${label} collision: ${value}`); seen.add(value); }
++  }
++}
++
++function validationBytes(result) {
++  if (!result || result.catalog?.ok !== true || result.media?.ok !== true || result.generated?.ok !== true ||
++      !(typeof result.generated.bytes === "string" || Buffer.isBuffer(result.generated.bytes)))
++    throw new Error("validation must verify catalog, media, and generated artifacts");
++  return Buffer.from(result.generated.bytes);
++}
++
++export async function importApprovedCandidates({ approvalPath, candidateRoot, catalogPath, publicRoot, generatedPath, runValidation, dryRun = false,
++  fault = async () => {}, replaceFile = atomicReplace }) {
++  if (typeof runValidation !== "function" || typeof generatedPath !== "string") throw new TypeError("generatedPath and runValidation are required");
++  for (const [value, label] of [[catalogPath, "catalog"], [generatedPath, "generated storefront"], [publicRoot, "public root"], [candidateRoot, "candidate root"]])
++    await assertNoReparse(value, label);
++  await assertNoReparse(approvalPath, "approval artifact");
++  const recoveryScope = { catalogPath, generatedPath, publicRoot };
++  const journalPath = `${path.resolve(catalogPath)}.import-journal.json`; await recover(journalPath, recoveryScope); await cleanupJournalTemps(journalPath, recoveryScope);
++  let bundle; try { bundle = JSON.parse(await readFile(approvalPath, "utf8")); } catch (error) { throw new Error(`approval is required: ${error.message}`); }
++  if (!bundle || Object.keys(bundle).sort().join(",") !== "approval,manifest") throw new TypeError("approval artifact shape is invalid");
++  const approved = validateApproval(bundle.manifest, bundle.approval); const mediaByRevision = new Map();
++  for (const record of approved) {
++    safeSegment(record.source, "candidate source"); safeSegment(record.id, "candidate ID");
++    const revisionPath = path.join(path.resolve(candidateRoot), record.source, record.id, "revisions", `${record.revision}.json`);
++    const revisionBytes = await readVerified(revisionPath, candidateRoot, "candidate revision");
++    if (sha256(revisionBytes) !== record.revision || canonicalJson(JSON.parse(revisionBytes)) !== canonicalJson(record.candidate)) throw new Error("candidate revision is tampered");
++    const media = [];
++    for (const image of record.candidate.product?.images ?? []) {
++      const parts = safeRelative(image.candidatePath, "candidate media path");
++      const bytes = await readVerified(path.join(path.dirname(revisionPath), ...parts), path.dirname(revisionPath), "candidate media");
++      if (!HASH.test(image.sha256 ?? "") || sha256(bytes) !== image.sha256) throw new Error("candidate media is tampered"); media.push(bytes);
++    }
++    mediaByRevision.set(record.revision, media);
++  }
++  const oldCatalogBytes = await readFile(catalogPath); const oldGeneratedBytes = await readFile(generatedPath); const current = JSON.parse(oldCatalogBytes);
++  const imported = approved.map((record) => makeProduct(record, mediaByRevision.get(record.revision))); const prospective = structuredClone(current);
++  let added = 0; let updated = 0; let unchanged = 0;
++  for (const product of imported) {
++    const matches = prospective.map((value, index) => ({ value, index })).filter(({ value }) => value.supplierProductId === product.supplierProductId && value.sourceProductUrl === product.sourceProductUrl);
++    const collision = prospective.some((value) => (value.id === product.id || value.handle === product.handle) && !matches.some(({ value: match }) => match === value));
++    if (matches.length > 1 || collision || (matches[0] && matches[0].value.id !== product.id)) throw new Error(`product identity collision: ${product.handle}`);
++    if (!matches.length) { prospective.push(product); added++; }
++    else if (canonicalJson(matches[0].value) === canonicalJson(product)) unchanged++;
++    else { prospective[matches[0].index] = product; updated++; }
++  }
++  assertUnique(prospective);
++  const summary = { added, updated, unchanged, products: imported.map(({ id, handle }) => ({ id, handle })).sort((a, b) => a.id.localeCompare(b.id)) };
++  for (const product of imported) for (const image of product.images) {
++    const parts = safeRelative(image.localPath, "generated media path");
++    await resolvedInside(publicRoot, path.join(path.resolve(publicRoot), ...parts.slice(1)), "production media", true);
++  }
++  const stageRoot = path.join(path.dirname(path.resolve(catalogPath)), `.import-stage-${randomUUID()}`);
++  const stagedCatalog = path.join(stageRoot, "products.json"); const stagedPublic = path.join(stageRoot, "public"); const stagedGenerated = path.join(stageRoot, "catalog.generated.ts");
++  await copyTreeSafe(publicRoot, stagedPublic); await mkdir(path.join(stagedPublic, "products"), { recursive: true });
++  await writeFile(stagedCatalog, `${JSON.stringify(prospective, null, 2)}\n`);
++  try {
++    for (const product of prospective) for (const image of product.images ?? []) {
++      const parts = safeRelative(image.localPath, "catalog image path"); if (parts[0] !== "public" || parts[1] !== "products") throw new Error("catalog image path is outside public products");
++      const destination = path.join(stagedPublic, ...parts.slice(1)); await mkdir(path.dirname(destination), { recursive: true });
++      const importedIndex = imported.findIndex(({ id }) => id === product.id); const imageIndex = product.images.indexOf(image);
++      if (importedIndex >= 0) await writeFile(destination, mediaByRevision.get(approved[importedIndex].revision)[imageIndex]);
++      else await writeFile(destination, await readVerified(path.join(publicRoot, ...parts.slice(1)), publicRoot, "existing catalog media"));
++    }
++    const result = await runValidation({ catalog: prospective, catalogPath: stagedCatalog, publicRoot: stagedPublic, generatedPath: stagedGenerated });
++    const generatedBytes = validationBytes(result); const actualGenerated = await readFile(stagedGenerated);
++    if (!actualGenerated.equals(generatedBytes)) throw new Error("generated storefront bytes do not match validated output");
++    if (dryRun) return summary;
++    const transactionId = randomUUID();
++    const mediaActions = []; const productsRoot = path.join(path.resolve(publicRoot), "products");
++    for (let p = 0; p < imported.length; p++) {
++      const directory = path.join(productsRoot, imported[p].handle); const directoryExists = await exists(directory);
++      const files = imported[p].images.map((image, i) => ({ name: path.basename(image.localPath), hash: image.sha256, bytes: mediaByRevision.get(approved[p].revision)[i] }));
++      if (!directoryExists) {
++        const token = sha256(directory).slice(0, 16); const staging = path.join(productsRoot, `.import-directory-${transactionId}-${token}`);
++        const manifestBytes = Buffer.from(canonicalJson(files.map(({ name, hash }) => ({ name, hash }))));
++        mediaActions.push({ type: "media", mode: "directory", destination: directory, existed: false, files: files.map(({ name, hash }) => ({ name, hash })),
++          hash: sha256(manifestBytes), marker: path.join(directory, `.import-owner-${transactionId}`), staging, createdByTransaction: false,
++          temp: path.join(staging, `.manifest-${transactionId}.json`), status: "planned", bytes: files, manifestBytes });
++      } else for (const file of files) {
++        const destination = path.join(directory, file.name); const existed = await exists(destination);
++        if (existed && sha256(await readVerified(destination, publicRoot, "production media")) !== file.hash) throw new Error("conflicting approval replay media");
++        const token = sha256(destination).slice(0, 16); const marker = path.join(productsRoot, `.import-marker-${transactionId}-${token}`);
++        mediaActions.push({ type: "media", mode: "file", destination, existed, files: [{ name: file.name, hash: file.hash }], hash: file.hash,
++          marker, staging: null, temp: `${marker}.tmp`, status: "planned", createdByTransaction: false, bytes: file.bytes });
++      }
++    }
++    if (canonicalJson(current) === canonicalJson(prospective) && oldGeneratedBytes.equals(generatedBytes) && mediaActions.every(({ existed }) => existed)) return summary;
++    const replaceInputs = [[generatedPath, oldGeneratedBytes, generatedBytes], [catalogPath, oldCatalogBytes, await readFile(stagedCatalog)]];
++    const replaceActions = replaceInputs.map(([destination, previous, bytes]) => ({ type: "replace", destination: path.resolve(destination), hash: sha256(bytes),
++      previousHash: sha256(previous), backup: `${path.resolve(destination)}.import-backup-${transactionId}`,
++      temp: path.join(path.dirname(path.resolve(destination)), `.${path.basename(destination)}.replace-${transactionId}`), status: "planned", bytes }));
++    const journalActions = [...mediaActions, ...replaceActions].map((input) => {
++      const action = { ...input }; delete action.bytes; delete action.manifestBytes; return action;
++    });
++    const journal = { version: 2, transactionId, phase: "planned", actions: journalActions };
++    try { await writeJournal(journalPath, journal, fault); }
++    catch (error) { if (await exists(journalPath)) await recover(journalPath, recoveryScope); throw error; }
++    journal.phase = "applying"; await writeJournal(journalPath, journal);
++    try {
++      for (let index = 0; index < mediaActions.length; index++) {
++        const action = mediaActions[index]; await fault(`before-media-${index}`);
++        if (!action.existed && action.mode === "directory") {
++          await fault(`before-media-mkdir-${index}`); await mkdir(action.staging); const identity = await ownedDirectory(action.staging, publicRoot, null, "new media staging");
++          await fault(`after-media-mkdir-unverified-${index}`); await ownedDirectory(action.staging, publicRoot, identity, "new media staging after mkdir hook");
++          await fault(`before-media-temp-write-${index}`);
++          await syncedOwnedWrite(action.staging, publicRoot, identity, path.join(action.staging, path.basename(action.marker)), directoryMarkerBytes(transactionId, action), fault, `media-marker-${index}`);
++          await syncedOwnedWrite(action.staging, publicRoot, identity, action.temp, action.manifestBytes, fault, `media-manifest-${index}`);
++          for (let fileIndex = 0; fileIndex < action.bytes.length; fileIndex++) {
++            const file = action.bytes[fileIndex]; await syncedOwnedWrite(action.staging, publicRoot, identity, path.join(action.staging, file.name), file.bytes, fault, `media-file-${index}-${fileIndex}`);
++          }
++          await fault(`after-media-temp-write-${index}`); await ownedDirectory(action.staging, publicRoot, identity, "new media staging before fsync");
++          await fsyncDirectory(action.staging); await fault(`after-media-temp-fsync-${index}`);
++          await fault(`after-media-mkdir-${index}`); await fault(`before-media-link-${index}`);
++          await ownedDirectory(action.staging, publicRoot, identity, "new media staging before rename");
++          await rename(action.staging, action.destination); action.createdByTransaction = true; journal.actions[index].createdByTransaction = true;
++          await writeJournal(journalPath, journal); await fault(`after-media-link-${index}`);
++        } else if (!action.existed) {
++          await fault(`before-media-temp-write-${index}`); const handle = await open(action.temp, "wx");
++          try { await handle.writeFile(action.bytes); await fault(`after-media-temp-write-${index}`); await handle.sync(); await fault(`after-media-temp-fsync-${index}`); }
++          finally { await handle.close(); }
++          await rename(action.temp, action.marker); await fault(`before-media-link-${index}`);
++          try { await link(action.marker, action.destination); action.createdByTransaction = true; } catch (error) {
++            if (error.code !== "EEXIST" || sha256(await readVerified(action.destination, publicRoot, "production media")) !== action.hash) throw error;
++          }
++          journal.actions[index].createdByTransaction = action.createdByTransaction; await writeJournal(journalPath, journal);
++          await fault(`after-media-link-${index}`);
++        }
++        journal.actions[index].status = "applied"; await writeJournal(journalPath, journal); await fault(`after-media-${index}`);
++      }
++      for (let offset = 0; offset < replaceActions.length; offset++) {
++        const index = mediaActions.length + offset; const action = replaceActions[offset]; await fault(`before-replace-${offset}`);
++        await fault(`before-backup-${offset}`); await verifiedBackup(action.destination, action.backup, action.previousHash); await fault(`after-backup-${offset}`);
++        journal.actions[index].status = "backup-ready"; await writeJournal(journalPath, journal);
++        await replaceFile(action.destination, action.bytes, action.temp, fault, `replace-${offset}`);
++        journal.actions[index].status = "applied"; await writeJournal(journalPath, journal); await fault(`after-replace-${offset}`);
++      }
++      journal.phase = "committed"; await writeJournal(journalPath, journal);
++      try { await fault("after-commit"); } catch { /* committed cleanup is completed synchronously below */ }
++      await recover(journalPath, recoveryScope);
++      return summary;
++    } catch (error) { await recover(journalPath, recoveryScope); throw error; }
++  } finally { await rm(stageRoot, { recursive: true, force: true }); }
++}
+diff --git a/scripts/catalog/crawler/import-local.test.mjs b/scripts/catalog/crawler/import-local.test.mjs
+new file mode 100644
+index 0000000..a5e42d1
+--- /dev/null
++++ b/scripts/catalog/crawler/import-local.test.mjs
+@@ -0,0 +1,485 @@
++import assert from "node:assert/strict";
++import { createHash } from "node:crypto";
++import { link, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, unlink, writeFile } from "node:fs/promises";
++import { tmpdir } from "node:os";
++import path from "node:path";
++import test from "node:test";
++
++import { canonicalJson } from "./candidate-store.mjs";
++import { buildReviewManifest } from "./review.mjs";
++import { importApprovedCandidates } from "./import-local.mjs";
++
++const fixture = JSON.parse(await readFile(new URL("./fixtures/approved-candidate.json", import.meta.url), "utf8"));
++const hash = (value) => createHash("sha256").update(canonicalJson(value)).digest("hex");
++
++async function setup(t) {
++  const root = await mkdtemp(path.join(tmpdir(), "local-import-"));
++  t.after(() => rm(root, { recursive: true, force: true }));
++  const candidateRoot = path.join(root, "candidates");
++  const catalogPath = path.join(root, "data", "products.json");
++  const publicRoot = path.join(root, "public");
++  const generatedPath = path.join(root, "src", "catalog.generated.ts");
++  const approvalPath = path.join(root, "approval.json");
++  await mkdir(path.dirname(catalogPath), { recursive: true });
++  await mkdir(path.dirname(generatedPath), { recursive: true });
++  await mkdir(path.join(publicRoot, "products", "existing"), { recursive: true });
++  await writeFile(catalogPath, JSON.stringify([{ id: "sp-existing", handle: "existing", variants: [], images: [] }], null, 2));
++  await writeFile(generatedPath, "export const products = ['existing'];\n");
++  await writeFile(path.join(publicRoot, "products", "existing", "keep.txt"), "keep");
++  const candidate = structuredClone(fixture);
++  const revision = hash(candidate);
++  const revisionPath = path.join(candidateRoot, candidate.source, candidate.id, "revisions", `${revision}.json`);
++  await mkdir(path.join(path.dirname(revisionPath), "media"), { recursive: true });
++  await writeFile(path.join(path.dirname(revisionPath), "media", "blue.jpg"), Buffer.from([0xff, 0xd8, 1, 2, 0xff, 0xd9]));
++  await writeFile(revisionPath, canonicalJson(candidate));
++  const manifest = buildReviewManifest([{ source: candidate.source, id: candidate.id, revision, status: candidate.status,
++    reasons: candidate.reasons, evidence: candidate.evidence, candidate }]);
++  const approval = { approvedBy: "reviewer", candidateRevisions: [revision], manifestRevision: manifest.revision,
++    signature: "explicit local import approval", source: candidate.source };
++  await writeFile(approvalPath, JSON.stringify({ manifest, approval }));
++  return { root, candidateRoot, catalogPath, publicRoot, generatedPath, approvalPath, candidate, revision, revisionPath };
++}
++
++const validate = async ({ catalog, catalogPath, publicRoot, generatedPath }) => {
++  assert.deepEqual(JSON.parse(await readFile(catalogPath, "utf8")), catalog);
++  for (const product of catalog.filter(({ handle }) => handle !== "existing"))
++    for (const image of product.images) assert.deepEqual(await readFile(path.join(publicRoot, image.localPath.replace(/^public[\\/]/, ""))), Buffer.from([0xff, 0xd8, 1, 2, 0xff, 0xd9]));
++  const generatedBytes = Buffer.from(`export const count = ${catalog.length};\n`);
++  await writeFile(generatedPath, generatedBytes);
++  return { catalog: { ok: true }, media: { ok: true }, generated: { ok: true, bytes: generatedBytes } };
++};
++
++test("requires Task 6 approval and imports only its exact immutable candidate revision", async (t) => {
++  const paths = await setup(t);
++  await rm(paths.approvalPath);
++  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /approval/i);
++  assert.equal(JSON.parse(await readFile(paths.catalogPath)).length, 1);
++});
++
++test("imports deterministic local identities without masquerading as supplier identities and preserves unrelated files", async (t) => {
++  const paths = await setup(t);
++  const result = await importApprovedCandidates({ ...paths, runValidation: validate });
++  const catalog = JSON.parse(await readFile(paths.catalogPath));
++  assert.equal(result.added, 1);
++  assert.equal(catalog.length, 2);
++  const product = catalog[1];
++  assert.match(product.id, /^sp-local-[a-f0-9]{12}$/);
++  assert.notEqual(product.id, product.supplierProductId);
++  assert.match(product.variants[0].sku, /^SP-LW-[A-F0-9-]+$/);
++  assert.notEqual(product.variants[0].sku, product.variants[0].supplierSku);
++  assert.notEqual(product.variants[0].id, product.variants[0].supplierSku);
++  assert.deepEqual(await readFile(path.join(paths.publicRoot, "products", "existing", "keep.txt"), "utf8"), "keep");
++  assert.deepEqual(await readFile(path.join(paths.publicRoot, product.images[0].src)), Buffer.from([0xff, 0xd8, 1, 2, 0xff, 0xd9]));
++});
++
++test("dry-run is deterministic and performs zero production writes", async (t) => {
++  const paths = await setup(t);
++  const beforeCatalog = await readFile(paths.catalogPath);
++  const beforeFiles = await readdir(path.join(paths.publicRoot, "products"));
++  const first = await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true });
++  const second = await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true });
++  assert.deepEqual(first, second);
++  assert.deepEqual(await readFile(paths.catalogPath), beforeCatalog);
++  assert.deepEqual(await readdir(path.join(paths.publicRoot, "products")), beforeFiles);
++});
++
++test("rejects tampered, missing, and symlink candidate media before production writes", async (t) => {
++  for (const mode of ["tampered", "missing", "symlink"]) {
++    await t.test(mode, async (t) => {
++      const paths = await setup(t);
++      const media = path.join(path.dirname(paths.revisionPath), "media", "blue.jpg");
++      if (mode === "tampered") await writeFile(media, "changed");
++      else await rm(media);
++      if (mode === "symlink") {
++        const outside = path.join(paths.root, "outside.jpg"); await writeFile(outside, "outside");
++        try { await symlink(outside, media, "file"); }
++        catch (error) {
++          if (error.code !== "EPERM") throw error;
++          const outsideDirectory = path.join(paths.root, "outside-media"); await mkdir(outsideDirectory);
++          await symlink(outsideDirectory, media, "junction");
++        }
++      }
++      const before = await readFile(paths.catalogPath);
++      await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /media|regular|symbolic/i);
++      assert.deepEqual(await readFile(paths.catalogPath), before);
++    });
++  }
++});
++
++test("validation failure leaves prior catalog and assets byte-for-byte intact", async (t) => {
++  const paths = await setup(t);
++  const before = await readFile(paths.catalogPath);
++  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: async () => { throw new Error("generator failed"); } }), /generator failed/);
++  assert.deepEqual(await readFile(paths.catalogPath), before);
++  assert.equal(await readFile(path.join(paths.publicRoot, "products", "existing", "keep.txt"), "utf8"), "keep");
++});
++
++test("rejects duplicate product, variant, and image identities", async (t) => {
++  const paths = await setup(t);
++  const existing = JSON.parse(await readFile(paths.catalogPath));
++  const localIdentity = createHash("sha256").update(`${paths.candidate.source}\0${paths.candidate.id}`).digest("hex");
++  existing.push({ id: `sp-local-${localIdentity.slice(0, 12)}`, handle: "other", variants: [], images: [] });
++  await writeFile(paths.catalogPath, JSON.stringify(existing));
++  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /duplicate|collision/i);
++});
++
++test("rejects production symlink roots", async (t) => {
++  const paths = await setup(t);
++  const outside = path.join(paths.root, "outside"); await mkdir(outside);
++  await rm(paths.publicRoot, { recursive: true }); await symlink(outside, paths.publicRoot, process.platform === "win32" ? "junction" : "dir");
++  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /symbolic|reparse|junction/i);
++  assert.deepEqual(await readdir(outside), []);
++});
++
++test("idempotently recovers an interrupted replacement journal before doing new work", async (t) => {
++  const paths = await setup(t);
++  const original = await readFile(paths.catalogPath);
++  const backup = `${paths.catalogPath}.import-backup-recovery-test`;
++  await rename(paths.catalogPath, backup);
++  await writeFile(paths.catalogPath, "partial");
++  await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "applying", transactionId: "recovery-test",
++    actions: [{ type: "replace", destination: paths.catalogPath, backup, hash: hashBytes(Buffer.from("partial")),
++      previousHash: hashBytes(original), temp: path.join(path.dirname(paths.catalogPath), ".products.json.replace-recovery-test"), status: "applied" }] });
++  await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true });
++  const restored = JSON.parse(original); const after = JSON.parse(await readFile(paths.catalogPath));
++  assert.deepEqual(after, restored);
++  assert.equal(await existsForTest(backup), false);
++});
++
++test("finishes cleanup rather than reverting a journal already marked committed", async (t) => {
++  const paths = await setup(t);
++  const backup = `${paths.catalogPath}.import-backup-committed-test`;
++  await writeFile(backup, "old");
++  const committed = await readFile(paths.catalogPath);
++  await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "committed", transactionId: "committed-test",
++    actions: [{ type: "replace", destination: paths.catalogPath, backup, hash: hashBytes(committed), previousHash: hashBytes(Buffer.from("old")),
++      temp: path.join(path.dirname(paths.catalogPath), ".products.json.replace-committed-test"), status: "applied" }] });
++  await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true });
++  assert.deepEqual(await readFile(paths.catalogPath), committed);
++  assert.equal(await existsForTest(backup), false);
++});
++
++test("startup recovery detects and restores the prior pair after only generated storefront was replaced", async (t) => {
++  const paths = await setup(t); const oldGenerated = await readFile(paths.generatedPath); const oldCatalog = await readFile(paths.catalogPath);
++  const transactionId = "pair-recovery"; const generatedBackup = `${paths.generatedPath}.import-backup-${transactionId}`;
++  const catalogBackup = `${paths.catalogPath}.import-backup-${transactionId}`; await writeFile(generatedBackup, oldGenerated); await writeFile(paths.generatedPath, "new-generated-only");
++  await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "applying", transactionId, actions: [
++    { type: "replace", destination: paths.generatedPath, backup: generatedBackup, hash: hashBytes(Buffer.from("new-generated-only")), previousHash: hashBytes(oldGenerated),
++      temp: path.join(path.dirname(paths.generatedPath), `.catalog.generated.ts.replace-${transactionId}`), status: "applied" },
++    { type: "replace", destination: paths.catalogPath, backup: catalogBackup, hash: hashBytes(Buffer.from("new-catalog")), previousHash: hashBytes(oldCatalog),
++      temp: path.join(path.dirname(paths.catalogPath), `.products.json.replace-${transactionId}`), status: "planned" }
++  ] });
++  await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true });
++  assert.deepEqual(await readFile(paths.generatedPath), oldGenerated); assert.deepEqual(await readFile(paths.catalogPath), oldCatalog);
++});
++
++const existsForTest = async (value) => lstat(value).then(() => true, () => false);
++const hashBytes = (value) => createHash("sha256").update(value).digest("hex");
++async function writeTestJournal(file, payload) {
++  await writeFile(file, canonicalJson({ ...payload, checksum: hashBytes(canonicalJson(payload)) }));
++}
++
++test("candidate fields cannot override deterministic local IDs, SKUs, or null Shopify identities", async (t) => {
++  const paths = await setup(t);
++  const candidate = structuredClone(paths.candidate);
++  candidate.product.id = "SUP-100"; candidate.product.shopifyProductId = "gid://shopify/Product/1";
++  candidate.product.images[0].id = "../../image"; candidate.product.variants[0].id = "supplier-variant";
++  candidate.product.variants[0].sku = "EVIL"; candidate.product.variants[0].shopifyVariantId = "gid://shopify/ProductVariant/1";
++  await replaceCandidate(paths, candidate);
++  await importApprovedCandidates({ ...paths, runValidation: validate });
++  const product = JSON.parse(await readFile(paths.catalogPath)).at(-1);
++  assert.match(product.id, /^sp-local-/); assert.equal(product.shopifyProductId, null);
++  assert.match(product.images[0].id, /^sp-local-/);
++  assert.match(product.variants[0].id, /^sp-local-/); assert.match(product.variants[0].sku, /^SP-LW-/);
++  assert.equal(product.variants[0].shopifyVariantId, null);
++});
++
++test("rejects traversal, absolute, reserved, and unsafe handle/media segments", async (t) => {
++  for (const mutate of [
++    (candidate) => { candidate.product.handle = "../outside"; },
++    (candidate) => { candidate.product.handle = "CON"; },
++    (candidate) => { candidate.product.images[0].candidatePath = "media/../blue.jpg"; },
++    (candidate) => { candidate.product.images[0].candidatePath = "C:\\outside.jpg"; }
++  ]) await t.test("unsafe candidate path", async (t) => {
++    const paths = await setup(t); const candidate = structuredClone(paths.candidate); mutate(candidate); await replaceCandidate(paths, candidate);
++    await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /safe|path|segment|reserved|absolute|traversal/i);
++  });
++});
++
++test("requires validators to verify catalog, media, and exact generated bytes", async (t) => {
++  for (const result of [undefined, { catalog: { ok: true }, media: { ok: true } },
++    { catalog: { ok: true }, media: { ok: false }, generated: { ok: true, bytes: Buffer.from("x") } }])
++    await t.test("invalid contract", async (t) => {
++      const paths = await setup(t); const before = await readFile(paths.generatedPath);
++      await assert.rejects(importApprovedCandidates({ ...paths, runValidation: async ({ generatedPath }) => {
++        await writeFile(generatedPath, "x"); return result;
++      } }), /validation|catalog|media|generated/i);
++      assert.deepEqual(await readFile(paths.generatedPath), before);
++    });
++});
++
++test("dry-run rejects a nested production reparse point without touching its outside target", async (t) => {
++  const paths = await setup(t); const outside = path.join(paths.root, "outside-product"); await mkdir(outside); await writeFile(path.join(outside, "marker"), "safe");
++  const nested = path.join(paths.publicRoot, "products", paths.candidate.product.handle);
++  try { await symlink(outside, nested, process.platform === "win32" ? "junction" : "dir"); }
++  catch (error) { if (error.code === "EPERM") return t.skip("junction creation unavailable"); throw error; }
++  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true }), /symbolic|junction|reparse/i);
++  assert.equal(await readFile(path.join(outside, "marker"), "utf8"), "safe");
++});
++
++test("rolls back byte-for-byte at every media and file replacement fault point", async (t) => {
++  for (const point of ["before-media-0", "before-media-mkdir-0", "after-media-mkdir-0", "before-media-temp-write-0", "after-media-temp-write-0",
++    "after-media-temp-fsync-0", "before-media-link-0", "after-media-link-0", "after-media-0",
++    "before-replace-0", "before-backup-0", "after-backup-0", "before-replace-0-temp-write", "after-replace-0-temp-write",
++    "after-replace-0-temp-fsync", "before-replace-0-rename", "after-replace-0-rename", "after-replace-0",
++    "before-replace-1", "before-backup-1", "after-backup-1", "before-replace-1-temp-write", "after-replace-1-temp-write",
++    "after-replace-1-temp-fsync", "before-replace-1-rename", "after-replace-1-rename", "after-replace-1",
++    "before-journal-temp-write", "after-journal-temp-write", "after-journal-temp-fsync", "before-journal-temp-rename", "after-journal-temp-rename",
++    "after-media-marker-0-write", "after-media-marker-0-sync", "after-media-marker-0-close",
++    "after-media-manifest-0-write", "after-media-manifest-0-sync", "after-media-manifest-0-close",
++    "after-media-file-0-0-write", "after-media-file-0-0-sync", "after-media-file-0-0-close"])
++    await t.test(point, async (t) => {
++      const paths = await setup(t); const before = await snapshot(paths);
++      await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate, fault: async (name) => {
++        if (name === point) throw Object.assign(new Error(`fault ${point}`), { code: point.includes("replace") ? "EXDEV" : "EINTR" });
++      } }), /fault|atomic replacement/i);
++      assert.deepEqual(await snapshot(paths), before);
++    });
++});
++
++test("exact replay is unchanged and performs no production replacement while conflicting replay rejects", async (t) => {
++  const paths = await setup(t); await importApprovedCandidates({ ...paths, runValidation: validate });
++  const before = await snapshot(paths); const calls = [];
++  const replay = await importApprovedCandidates({ ...paths, runValidation: validate, fault: async (point) => calls.push(point) });
++  assert.deepEqual(replay, { added: 0, updated: 0, unchanged: 1, products: replay.products }); assert.deepEqual(calls, []); assert.deepEqual(await snapshot(paths), before);
++  const catalog = JSON.parse(await readFile(paths.catalogPath)); await writeFile(path.join(paths.publicRoot, catalog.at(-1).images[0].src), "conflict");
++  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /conflict|collision|validation|media/i);
++});
++
++test("malformed and partial journals fail closed without production mutation", async (t) => {
++  for (const bytes of ["{", JSON.stringify({ version: 2, phase: "planned" })]) await t.test("bad journal", async (t) => {
++    const paths = await setup(t); const before = await snapshot(paths); await writeFile(`${paths.catalogPath}.import-journal.json`, bytes);
++    await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /journal.*malformed|journal.*shape|partial/i);
++    const after = await snapshot(paths, { ignoreJournal: true }); const beforeWithoutJournal = Object.fromEntries(Object.entries(before).filter(([key]) => !key.endsWith("import-journal.json")));
++    assert.deepEqual(after, beforeWithoutJournal);
++  });
++});
++
++test("startup removes only valid checksummed orphan journal temps and preserves similar user files", async (t) => {
++  const paths = await setup(t); const transactionId = "orphan-temp"; const backup = `${paths.catalogPath}.import-backup-${transactionId}`;
++  const payload = { version: 2, phase: "planned", transactionId, actions: [{ type: "replace", destination: paths.catalogPath, backup,
++    hash: hashBytes(Buffer.from("new")), previousHash: hashBytes(await readFile(paths.catalogPath)),
++    temp: path.join(path.dirname(paths.catalogPath), `.products.json.replace-${transactionId}`), status: "planned" }] };
++  const orphan = `${paths.catalogPath}.import-journal.json.tmp-owned`; const user = `${paths.catalogPath}.import-journal.json.tmp-user-not-a-journal`;
++  await writeTestJournal(orphan, payload); await writeFile(user, "user-owned-similar-name");
++  await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true });
++  assert.equal(await existsForTest(orphan), false); assert.equal(await readFile(user, "utf8"), "user-owned-similar-name");
++});
++
++test("a checksummed journal cannot redirect recovery outside scoped production paths", async (t) => {
++  const paths = await setup(t); const outside = path.join(paths.root, "outside.txt"); const backup = path.join(paths.root, "outside.backup");
++  await writeFile(outside, "outside-safe"); await writeFile(backup, "attacker");
++  await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "applying", transactionId: "hostile",
++    actions: [{ type: "replace", destination: outside, backup, hash: hashBytes(Buffer.from("changed")), previousHash: hashBytes(Buffer.from("attacker")),
++      temp: path.join(path.dirname(outside), ".outside.replace-hostile"), status: "applied" }] });
++  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /journal.*scope|destination|backup/i);
++  assert.equal(await readFile(outside, "utf8"), "outside-safe");
++});
++
++test("checksummed journals reject forged sibling temp and media marker names", async (t) => {
++  for (const kind of ["replace", "media"]) await t.test(kind, async (t) => {
++    const paths = await setup(t); const transactionId = `forged-${kind}`; let action;
++    if (kind === "replace") action = { type: "replace", destination: paths.catalogPath, backup: `${paths.catalogPath}.import-backup-${transactionId}`,
++      hash: hashBytes(Buffer.from("new")), previousHash: hashBytes(await readFile(paths.catalogPath)), status: "planned",
++      temp: path.join(path.dirname(paths.catalogPath), `.user-file-${transactionId}`) };
++    else {
++      const destination = path.join(paths.publicRoot, "products", "existing", "new.jpg");
++      action = { type: "media", mode: "file", destination, existed: false, createdByTransaction: false, files: [{ name: "new.jpg", hash: hashBytes(Buffer.from("new")) }],
++        hash: hashBytes(Buffer.from("new")), marker: path.join(paths.publicRoot, "products", `.user-marker-${transactionId}`), staging: null,
++        temp: path.join(paths.publicRoot, "products", `.user-marker-${transactionId}.tmp`), status: "planned" };
++    }
++    await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "planned", transactionId, actions: [action] });
++    await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /forged|outside transaction scope/i);
++  });
++});
++
++test("journal recovery rejects a nested product junction before reading or unlinking its outside victim", async (t) => {
++  const paths = await setup(t); const outside = path.join(paths.root, "outside-recovery"); await mkdir(outside);
++  const victim = path.join(outside, "victim.jpg"); const bytes = Buffer.from("outside-byte-exact"); await writeFile(victim, bytes);
++  const trap = path.join(paths.publicRoot, "products", "trap");
++  try { await symlink(outside, trap, process.platform === "win32" ? "junction" : "dir"); }
++  catch (error) { if (error.code === "EPERM") return t.skip("junction creation unavailable"); throw error; }
++  const destination = path.join(trap, "victim.jpg"); const token = hashBytes(destination).slice(0, 16);
++  const marker = path.join(paths.publicRoot, "products", `.import-marker-junction-test-${token}`);
++  await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "applying", transactionId: "junction-test",
++    actions: [{ type: "media", mode: "file", destination, existed: false, createdByTransaction: true, files: [{ name: "victim.jpg", hash: hashBytes(bytes) }],
++      hash: hashBytes(bytes), marker, staging: null, temp: `${marker}.tmp`, status: "applied" }] });
++  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /symbolic|junction|reparse|resolve/i);
++  assert.deepEqual(await readFile(victim), bytes);
++});
++
++test("validation receives the complete prospective public tree including unrelated user files", async (t) => {
++  const paths = await setup(t); const unrelated = path.join(paths.publicRoot, "products", "existing", "user-note.txt"); await writeFile(unrelated, "user-owned");
++  const result = await importApprovedCandidates({ ...paths, runValidation: async (context) => {
++    assert.equal(await readFile(path.join(context.publicRoot, "products", "existing", "user-note.txt"), "utf8"), "user-owned");
++    return validate(context);
++  } });
++  assert.equal(result.added, 1); assert.equal(await readFile(unrelated, "utf8"), "user-owned");
++});
++
++test("validation can reject an unrelated orphan from the complete prospective tree without production writes", async (t) => {
++  const paths = await setup(t); const orphan = path.join(paths.publicRoot, "products", "existing", "orphan.bin"); await writeFile(orphan, "orphan");
++  const before = await snapshot(paths);
++  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: async (context) => {
++    await readFile(path.join(context.publicRoot, "products", "existing", "orphan.bin")); throw new Error("orphan validator rejected");
++  } }), /orphan validator rejected/);
++  assert.deepEqual(await snapshot(paths), before);
++});
++
++test("an EEXIST concurrent media winner is hash-verified and never removed as transaction-owned", async (t) => {
++  const paths = await setup(t); const destination = path.join(paths.publicRoot, "products", "blue-ink", "01-c1c2b34cac78.jpg"); await mkdir(path.dirname(destination)); let won = false;
++  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate, fault: async (point) => {
++    if (point === "before-media-link-0") { await writeFile(destination, Buffer.from([0xff, 0xd8, 1, 2, 0xff, 0xd9]), { flag: "wx" }); won = true; }
++    if (point === "before-replace-0") throw new Error("stop after winner");
++  } }), /stop after winner/);
++  assert.equal(won, true); assert.deepEqual(await readFile(destination), Buffer.from([0xff, 0xd8, 1, 2, 0xff, 0xd9]));
++});
++
++test("a successful full commit preserves an EEXIST winner and cleanup restart is idempotent", async (t) => {
++  const paths = await setup(t); const destination = path.join(paths.publicRoot, "products", "blue-ink", "01-c1c2b34cac78.jpg"); await mkdir(path.dirname(destination));
++  const bytes = Buffer.from([0xff, 0xd8, 1, 2, 0xff, 0xd9]); let won = false;
++  const result = await importApprovedCandidates({ ...paths, runValidation: validate, fault: async (point) => {
++    if (point === "before-media-link-0") { await writeFile(destination, bytes, { flag: "wx" }); won = true; }
++  } });
++  assert.equal(result.added, 1); assert.equal(won, true); assert.deepEqual(await readFile(destination), bytes);
++  await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true }); assert.deepEqual(await readFile(destination), bytes);
++});
++
++test("committed cleanup resumes after file marker or directory marker was already removed", async (t) => {
++  const paths = await setup(t); const transactionId = "cleanup-resume"; const products = path.join(paths.publicRoot, "products");
++  const destination = path.join(products, "existing", "owned.jpg"); const bytes = Buffer.from("owned"); await writeFile(destination, bytes);
++  const token = hashBytes(destination).slice(0, 16); const marker = path.join(products, `.import-marker-${transactionId}-${token}`);
++  await link(destination, marker); await unlink(marker);
++  await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "committed", transactionId, actions: [{ type: "media", mode: "file",
++    destination, existed: false, createdByTransaction: true, files: [{ name: "owned.jpg", hash: hashBytes(bytes) }], hash: hashBytes(bytes), marker, staging: null, temp: `${marker}.tmp`, status: "applied" }] });
++  await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true }); assert.deepEqual(await readFile(destination), bytes);
++
++  const directoryId = "directory-cleanup-resume"; const directory = path.join(products, "owned-directory"); await mkdir(directory);
++  const dirToken = hashBytes(directory).slice(0, 16); const staging = path.join(products, `.import-directory-${directoryId}-${dirToken}`);
++  const directoryMarker = path.join(directory, `.import-owner-${directoryId}`); const manifestPath = path.join(directory, `.manifest-${directoryId}.json`);
++  const manifest = Buffer.from(canonicalJson([])); await writeFile(manifestPath, manifest);
++  await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "committed", transactionId: directoryId, actions: [{ type: "media", mode: "directory",
++    destination: directory, existed: false, createdByTransaction: true, files: [], hash: hashBytes(manifest), marker: directoryMarker, staging,
++    temp: path.join(staging, path.basename(manifestPath)), status: "applied" }] });
++  await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true }); assert.equal(await existsForTest(manifestPath), false);
++});
++
++test("committed marker-only restart rejects unrelated contained marker content and preserves it", async (t) => {
++  const paths = await setup(t); const transactionId = "forged-marker-only"; const products = path.join(paths.publicRoot, "products");
++  const destination = path.join(products, "user-directory"); await mkdir(destination); const token = hashBytes(destination).slice(0, 16);
++  const staging = path.join(products, `.import-directory-${transactionId}-${token}`); const marker = path.join(destination, `.import-owner-${transactionId}`);
++  const temp = path.join(staging, `.manifest-${transactionId}.json`); const userBytes = Buffer.from("user-owned-marker-content"); await writeFile(marker, userBytes);
++  const manifestHash = hashBytes(Buffer.from(canonicalJson([])));
++  await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "committed", transactionId, actions: [{ type: "media", mode: "directory",
++    destination, existed: false, createdByTransaction: true, files: [], hash: manifestHash, marker, staging, temp, status: "applied" }] });
++  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /marker proof mismatch/i);
++  assert.deepEqual(await readFile(marker), userBytes);
++});
++
++test("a parent junction race after mkdir is rejected before media temp or link creation", async (t) => {
++  const paths = await setup(t); const before = await snapshot(paths); const parent = path.join(paths.publicRoot, "products", "blue-ink"); const outside = path.join(paths.root, "race-outside"); await mkdir(outside);
++  let raced = false;
++  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate, fault: async (point) => {
++    if (point !== "after-media-mkdir-unverified-0") return;
++    try { await symlink(outside, parent, process.platform === "win32" ? "junction" : "dir"); raced = true; }
++    catch (error) { if (error.code !== "EPERM") throw error; }
++  } }), /symbolic|junction|reparse|resolve|EPERM/i);
++  if (!raced) return t.skip("junction creation unavailable");
++  await rm(parent, { recursive: true });
++  assert.deepEqual(await readdir(outside), []);
++  assert.deepEqual(await snapshot(paths), before);
++});
++
++test("replacing the owned staging directory with a junction writes nothing outside", async (t) => {
++  const paths = await setup(t); const before = await snapshot(paths); const outside = path.join(paths.root, "staging-race-outside"); await mkdir(outside); let racedPath;
++  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate, fault: async (point) => {
++    if (point !== "after-media-mkdir-unverified-0") return;
++    const products = path.join(paths.publicRoot, "products"); const name = (await readdir(products)).find((value) => value.startsWith(".import-directory-"));
++    racedPath = path.join(products, name); await rm(racedPath, { recursive: true });
++    await symlink(outside, racedPath, process.platform === "win32" ? "junction" : "dir");
++  } }), /same regular owned|symbolic|junction|reparse/i);
++  if (racedPath && await existsForTest(racedPath)) await rm(racedPath, { recursive: true });
++  await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true });
++  assert.deepEqual(await readdir(outside), []); assert.deepEqual(await snapshot(paths), before);
++});
++
++test("committed cleanup rejects a raced destination junction and preserves outside marker bytes", async (t) => {
++  const paths = await setup(t); const transactionId = "committed-junction"; const destination = path.join(paths.publicRoot, "products", "blue-ink");
++  const token = hashBytes(destination).slice(0, 16); const staging = path.join(paths.publicRoot, "products", `.import-directory-${transactionId}-${token}`);
++  const marker = path.join(destination, `.import-owner-${transactionId}`); const temp = path.join(staging, `.manifest-${transactionId}.json`);
++  const manifest = Buffer.from(canonicalJson([{ name: "image.jpg", hash: hashBytes(Buffer.from("image")) }]));
++  const outside = path.join(paths.root, "committed-outside"); await mkdir(outside); await writeFile(path.join(outside, path.basename(marker)), "outside-marker");
++  await writeFile(path.join(outside, path.basename(temp)), manifest);
++  await symlink(outside, destination, process.platform === "win32" ? "junction" : "dir");
++  await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "committed", transactionId, actions: [{ type: "media", mode: "directory",
++    destination, existed: false, createdByTransaction: true, files: [{ name: "image.jpg", hash: hashBytes(Buffer.from("image")) }], hash: hashBytes(manifest), marker, staging, temp, status: "applied" }] });
++  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /symbolic|junction|reparse|resolve/i);
++  assert.equal(await readFile(path.join(outside, path.basename(marker)), "utf8"), "outside-marker");
++});
++
++test("committed file cleanup rejects a raced products junction and preserves its external exact marker", async (t) => {
++  const paths = await setup(t); const transactionId = "committed-file-junction"; const products = path.join(paths.publicRoot, "products");
++  const outside = path.join(paths.root, "file-cleanup-outside"); await mkdir(outside); const destination = path.join(products, "trap", "victim.jpg");
++  const token = hashBytes(destination).slice(0, 16); const marker = path.join(products, `.import-marker-${transactionId}-${token}`); const externalMarker = path.join(outside, path.basename(marker));
++  const bytes = Buffer.from("outside-marker-byte-exact"); await writeFile(externalMarker, bytes); await mkdir(path.join(outside, "trap")); await writeFile(path.join(outside, "trap", "victim.jpg"), bytes);
++  await rm(products, { recursive: true }); await symlink(outside, products, process.platform === "win32" ? "junction" : "dir");
++  await writeTestJournal(`${paths.catalogPath}.import-journal.json`, { version: 2, phase: "committed", transactionId, actions: [{ type: "media", mode: "file",
++    destination, existed: false, createdByTransaction: true, files: [{ name: "victim.jpg", hash: hashBytes(bytes) }], hash: hashBytes(bytes), marker, staging: null, temp: `${marker}.tmp`, status: "applied" }] });
++  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate }), /symbolic|junction|reparse|resolve/i);
++  assert.deepEqual(await readFile(externalMarker), bytes); assert.deepEqual(await readFile(path.join(outside, "trap", "victim.jpg")), bytes);
++});
++
++test("atomic replacement capability failure rolls back published media without touching old files", async (t) => {
++  const paths = await setup(t); const before = await snapshot(paths);
++  await assert.rejects(importApprovedCandidates({ ...paths, runValidation: validate, replaceFile: async () => {
++    throw Object.assign(new Error("atomic replacement unavailable"), { code: "EXDEV" });
++  } }), /atomic replacement unavailable/);
++  assert.deepEqual(await snapshot(paths), before);
++});
++
++test("a cleanup interruption after committed phase keeps the complete new transaction", async (t) => {
++  const paths = await setup(t);
++  const result = await importApprovedCandidates({ ...paths, runValidation: validate, fault: async (point) => {
++    if (point === "after-commit") throw new Error("cleanup interrupted");
++  } });
++  assert.equal(result.added, 1); assert.equal(JSON.parse(await readFile(paths.catalogPath)).length, 2);
++  assert.equal(await existsForTest(`${paths.catalogPath}.import-journal.json`), false);
++});
++
++async function snapshot(paths, { ignoreJournal = false } = {}) {
++  const result = {};
++  for (const root of [path.dirname(paths.catalogPath), paths.publicRoot, path.dirname(paths.generatedPath)]) await walk(root, root, result, ignoreJournal);
++  return result;
++}
++async function walk(root, current, result, ignoreJournal) {
++  for (const entry of await readdir(current, { withFileTypes: true })) {
++    const absolute = path.join(current, entry.name); const key = `${root}:${path.relative(root, absolute)}`;
++    if (ignoreJournal && key.endsWith("import-journal.json")) continue;
++    if (entry.isDirectory()) { result[`${key}/`] = "dir"; await walk(root, absolute, result, ignoreJournal); }
++    else if (entry.isSymbolicLink()) result[key] = `link:${await readlinkForTest(absolute)}`;
++    else result[key] = (await readFile(absolute)).toString("hex");
++  }
++}
++const readlinkForTest = async (value) => import("node:fs/promises").then(({ readlink }) => readlink(value));
++
++async function replaceCandidate(paths, candidate) {
++  await rm(path.join(paths.candidateRoot, paths.candidate.source, paths.candidate.id), { recursive: true, force: true });
++  const revision = hash(candidate); const revisionPath = path.join(paths.candidateRoot, candidate.source, candidate.id, "revisions", `${revision}.json`);
++  await mkdir(path.join(path.dirname(revisionPath), "media"), { recursive: true });
++  await writeFile(path.join(path.dirname(revisionPath), "media", "blue.jpg"), Buffer.from([0xff, 0xd8, 1, 2, 0xff, 0xd9]));
++  await writeFile(revisionPath, canonicalJson(candidate));
++  const manifest = buildReviewManifest([{ source: candidate.source, id: candidate.id, revision, status: candidate.status,
++    reasons: candidate.reasons, evidence: candidate.evidence, candidate }]);
++  await writeFile(paths.approvalPath, JSON.stringify({ manifest, approval: { approvedBy: "reviewer", candidateRevisions: [revision],
++    manifestRevision: manifest.revision, signature: "explicit local import approval", source: candidate.source } }));
++}

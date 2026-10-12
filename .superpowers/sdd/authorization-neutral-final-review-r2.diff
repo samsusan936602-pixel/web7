@@ -1,0 +1,2827 @@
+# Authorization-neutral final review package round 2
+
+Base: a26f3de
+Head: f9a33a6
+
+f9a33a6 docs: record authorization neutral fix verification
+928deba fix: close authorization neutral image review gaps
+e336569 docs: clarify three-image approval gate
+06b7526 docs: audit authorization neutral image workflow
+8b0e5a4 fix: require canonical image review timestamps
+acf8c2b feat: allow reviewed unverified images locally
+be5fd3f fix: require canonical image review timestamps
+7aaa5ef feat: validate reviewed unverified product images
+c6597a2 fix: order candidate retry revisions
+2238c2f fix: preserve partial media evidence
+f959a07 fix: secure candidate media acquisition
+c77eefc feat: collect authorization neutral image evidence
+318171d feat: keep licensed products crawlable
+ff7d5a2 docs: preserve authorized image review compatibility
+9ee0c1f docs: plan authorization neutral image workflow
+d34ac61 docs: design authorization neutral image policy
+ data/catalog/crawler-sources.json                  |   3 +-
+ docs/catalog/product-crawler.md                    |   2 +-
+ ...6-07-14-authorization-neutral-product-images.md |  36 ++
+ ...6-07-14-authorization-neutral-product-images.md | 465 +++++++++++++++++++++
+ ...-authorization-neutral-product-images-design.md | 115 +++++
+ .../crawler/adapters/ferris-wheel-press.mjs        |  25 +-
+ .../crawler/adapters/ferris-wheel-press.test.mjs   |  66 +--
+ scripts/catalog/crawler/candidate-store.mjs        |  14 +-
+ scripts/catalog/crawler/cli.mjs                    | 122 +++++-
+ scripts/catalog/crawler/cli.test.mjs               | 323 +++++++++++++-
+ scripts/catalog/crawler/import-local.test.mjs      |  28 ++
+ scripts/catalog/crawler/media.mjs                  |  34 +-
+ scripts/catalog/crawler/media.test.mjs             |  52 ++-
+ scripts/catalog/crawler/review.mjs                 |  34 +-
+ scripts/catalog/crawler/review.test.mjs            |  70 ++++
+ scripts/catalog/crawler/source-registry.mjs        |  31 ++
+ scripts/catalog/crawler/source-registry.test.mjs   |  14 +
+ scripts/catalog/generate-storefront.mjs            |   3 +-
+ scripts/catalog/generate-storefront.test.mjs       |   9 +
+ scripts/catalog/image-rights-policy.mjs            |  15 +
+ scripts/catalog/validate-catalog.mjs               |   4 +-
+ scripts/catalog/validate-catalog.test.mjs          |  13 +
+ scripts/catalog/validate-images.mjs                |  20 +-
+ scripts/catalog/validate-images.test.mjs           |  82 ++++
+ src/data/catalog.schema.ts                         |   1 +
+ 25 files changed, 1492 insertions(+), 89 deletions(-)
+
+diff --git a/data/catalog/crawler-sources.json b/data/catalog/crawler-sources.json
+index 387f811..42e4e91 100644
+--- a/data/catalog/crawler-sources.json
++++ b/data/catalog/crawler-sources.json
+@@ -3,14 +3,15 @@
+     {
+       "id": "ferris-wheel-press",
+       "host": "ferriswheelpress.com",
+       "sourceType": "retail",
+       "adapter": "ferris-wheel-press",
+       "robots": "/robots.txt",
+       "collection": "/collections/all",
+       "productPrefix": "/products/",
+       "delay": 750,
+       "concurrency": 1,
+-      "genericFallback": true
++      "genericFallback": true,
++      "media": [{ "host": "cdn.shopify.com", "pathPrefix": "/s/files/" }]
+     }
+   ]
+ }
+
+diff --git a/docs/catalog/product-crawler.md b/docs/catalog/product-crawler.md
+index bd3815e..7246bc3 100644
+--- a/docs/catalog/product-crawler.md
++++ b/docs/catalog/product-crawler.md
+@@ -7,15 +7,15 @@ The crawler creates review candidates only. It does not approve products, call S
+ - `npm run catalog:crawl -- --source ferris-wheel-press` fetches current robots rules first, then performs the controlled Ferris crawl.
+ - `npm run catalog:manifest` reads verified candidate revisions and writes `data/catalog/review-manifest.json` and `data/catalog/review-manifest.md`.
+ - `npm run catalog:import -- --approval <path> --dry-run` is the required preview form. Omit `--dry-run` only after separately creating and reviewing an explicit approval bundle.
+ 
+ Candidate revisions are under `data/catalog/candidates/`; resumable state belongs under `data/catalog/crawler-checkpoints/`. These paths, downloaded candidate media, manifests, and approvals are ignored and must remain uncommitted.
+ 
+ ## Safety and review
+ 
+ Ferris is fixed at concurrency 1 with at least 750 ms between every robots, collection, product HTML, and candidate request, two bounded attempts, 20-second request timeouts, and an explicit 3 MiB HTML limit. Every request uses `SlowPaperCatalogCrawler/1.0`; timestamp, path, status, and attempt are auditable. Robots denial, unavailable robots, redirects, unknown hosts, unknown flags, and unexpected markup fail closed. Only same-host allowlisted robots, collection, and product paths are eligible. Product data is read only from public HTML; the crawler never uses `/products/*.js`, Ajax endpoints, or Shopify APIs.
+ 
+-Every licensed or third-party-IP match remains visible as `blocked`; uncertain facts remain `needs-input`; only complete own-brand candidates may be `reviewable`. Review the manifest for missing facts, duplicate IDs/SKUs, currencies, image dimensions, unusually high volume, and licensed exclusions. A manifest is not approval.
++Licensed-product and collaboration signals are informational. An `unverified` rights value does not prevent collection or local storefront use. Image approval still requires at least three distinct, fully decoded, hash-verified, provenance-bound exact-product images; each image must be at least 1600 pixels on the longest edge and have no visible watermark, and the approval must include recorded human review. Review the manifest for missing facts, duplicate IDs/SKUs, currencies, image dimensions, unusually high volume, and rights signals. A crawl or manifest is not approval. Shopify import or publication remains prohibited without separate explicit approval.
+ 
+ Recovery is rerunning the crawl from its ignored checkpoint, then regenerating the manifest. Never edit a hashed candidate revision. Adding a source requires a reviewed registry entry, exact host/path policy, robots tests, adapter fixtures, rate limits, and CLI allowlisting. No command in this workflow uses Shopify APIs.
+ 
+ Discovery accepts ordinary product anchors and a bounded public JSON-LD `ItemList` (at most 64 scripts, 256 KiB per script, and 100 list entries). The crawl checkpoint records discovery state, completed product URLs, per-product failures, and the request audit. Re-running is idempotent: completed URLs are not fetched again, while failures remain explicit for recovery.
+
+diff --git a/docs/qa/2026-07-14-authorization-neutral-product-images.md b/docs/qa/2026-07-14-authorization-neutral-product-images.md
+new file mode 100644
+index 0000000..d1dbb82
+--- /dev/null
++++ b/docs/qa/2026-07-14-authorization-neutral-product-images.md
+@@ -0,0 +1,36 @@
++# Authorization-neutral product image QA
++
++Date: 2026-07-14
++
++## Scope and policy assertions
++
++This audit covers the authorization-neutral image-policy change from base commit `8b0e5a47ba1e1c228f8f1a580176a72886b011f7`. The reviewed code implementation range is `a26f3de..928deba`; the ending commit is the final code-fix commit, and this QA documentation commit is intentionally outside that reviewed code range because it cannot contain its own hash.
++
++Licensed-product and collaboration signals are informational. An `unverified` rights value does not prevent collection or local storefront use. Image approval still requires at least three distinct, fully decoded, hash-verified, provenance-bound exact-product images; each image must be at least 1600 pixels on the longest edge and have no visible watermark, and the approval must include recorded human review. A crawl or manifest is not approval. Shopify import or publication remains prohibited without separate explicit approval.
++
++No live crawl, actual import, Shopify or other API call, publication, or deployment occurred during this audit. The existing 160 semantic decisions were validated but were not regenerated or manually re-audited.
++
++## Reproducible verification evidence
++
++All commands were run from the repository root in PowerShell.
++
++| Command | Exit code | Result |
++| --- | ---: | --- |
++| `node --test scripts/catalog/crawler/source-registry.test.mjs scripts/catalog/crawler/media.test.mjs scripts/catalog/crawler/cli.test.mjs scripts/catalog/validate-catalog.test.mjs scripts/catalog/generate-storefront.test.mjs` | 0 | 73 focused tests passed; 0 failed, skipped, cancelled, or todo. This includes authorized candidate compatibility, truthful storefront rights notes, exact media policy and redirect rejection, persisted media audit events, and the realistic three-image dry run. |
++| `npm run test:catalog-crawler` | 0 | 263 tests passed; 0 failed, skipped, cancelled, or todo. |
++| `node --test scripts/catalog/*.test.mjs scripts/catalog/concepts/*.test.mjs` | 0 | 124 tests discovered: 123 passed, 1 skipped because Windows denied test-only final symlink creation with `EPERM`; 0 failed, cancelled, or todo. |
++| `node scripts/catalog/concepts/validate-semantic-review.mjs` | 0 | `PASS reviews=160 approved=0 rejected=160`; the recorded review counts are unchanged. |
++| `node scripts/catalog/concepts/validate-concepts.mjs --allow-empty` | 1 | The specified command did not validate the catalog: `--allow-empty` was treated as an input path and produced `ENOENT`. The validator requires a catalog path and does not implement this flag. |
++| `node scripts/catalog/concepts/validate-concepts.mjs data/catalog/concepts/products.json` | 0 | Correct documented invocation: `PASS products=0`; all eight category counts are 0, confirming generated concept products remain empty. |
++| `npm run test:unit` | 0 | 30 tests passed; 0 failed, skipped, cancelled, or todo. Node emitted existing module-type warnings. |
++| `npm run lint` | 0 | ESLint completed with no reported errors or warnings. |
++| `npx tsc --noEmit` | 0 | TypeScript completed with no diagnostics. |
++| `npm run build` | 0 | Next.js compiled, typechecked, and generated 13/13 static pages. It emitted the existing multiple-lockfile workspace-root warning. |
++| `npx playwright test` (first attempt) | 1 | Tests did not start because a 90-minute-old Next development server for this worktree held the project development lock. The server process tree (PIDs 37452, 18084, and 39228) was stopped after its worktree command lines and start time were verified. |
++| `npx playwright test` (clean retry) | 0 | 63 tests passed in 3.6 minutes. The suite covered English-only footer and policy pages and truthful empty storefront states. Next.js emitted the existing multiple-lockfile warning; Node emitted `NO_COLOR`/`FORCE_COLOR` warnings. |
++
++The exact mandated `--allow-empty` concept-validator command is therefore a documentation/plan invocation defect, not a hidden passing result. The path-based validator run supplies the requested empty-catalog evidence without changing production code.
++
++## Audit conclusion
++
++Crawler, catalog/concept, unit, lint, typecheck, build, and browser regressions passed with zero test failures on their valid invocations. The final focused fix suite and affected complete suites also passed with zero failures; one catalog test was skipped only because Windows denied test-only symlink creation. The unchanged semantic review contains 160 decisions: 0 approved and 160 rejected. The storefront regression remains English-only and preserves truthful empty states. The only command-level concern is the unsupported `--allow-empty` invocation recorded above.
+
+diff --git a/docs/superpowers/plans/2026-07-14-authorization-neutral-product-images.md b/docs/superpowers/plans/2026-07-14-authorization-neutral-product-images.md
+new file mode 100644
+index 0000000..53a227b
+--- /dev/null
++++ b/docs/superpowers/plans/2026-07-14-authorization-neutral-product-images.md
+@@ -0,0 +1,465 @@
++# Authorization-neutral Product Images Implementation Plan
++
++> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
++
++**Goal:** Allow source-backed product images with unverified reuse authorization to be crawled, manually quality-reviewed, and used in the local storefront without weakening product, provenance, image-quality, or Shopify isolation gates.
++
++**Architecture:** Keep source extraction, image review, and rights status as independent decisions. The Ferris adapter preserves licensed/collaboration signals as informational metadata, the crawler downloads media whenever extraction is sufficiently trustworthy, and candidate review accepts `rightsBasis: "unverified"` only when exact image provenance plus an explicit high-resolution/no-watermark/exact-product review are present. Local catalog generation accepts that truthful rights value; approval artifacts and all existing Shopify prohibitions remain mandatory.
++
++**Tech Stack:** Node.js ESM, `node:test`, Sharp, TypeScript, Next.js 16, Playwright.
++
++---
++
++## File map
++
++- `scripts/catalog/crawler/adapters/ferris-wheel-press.mjs`: classify mapped products and preserve non-blocking licensed/collaboration observations.
++- `scripts/catalog/crawler/adapters/ferris-wheel-press.test.mjs`: adapter RED/GREEN coverage.
++- `scripts/catalog/crawler/cli.mjs`: decide media collection eligibility and build authorization-neutral candidate evidence.
++- `scripts/catalog/crawler/cli.test.mjs`: orchestration and candidate-artifact RED/GREEN coverage.
++- `scripts/catalog/crawler/review.mjs`: validate exact image provenance, visual-review evidence, and truthful rights states.
++- `scripts/catalog/crawler/review.test.mjs`: review-manifest and approval regressions.
++- `scripts/catalog/crawler/fixtures/approved-candidate.json`: canonical reviewed candidate with verified rights; retained as a backward-compatibility fixture.
++- `scripts/catalog/crawler/import-local.test.mjs`: prove an approved unverified-rights candidate can enter local production while non-reviewable candidates stay excluded.
++- `scripts/catalog/validate-catalog.mjs`: allow the explicit normalized catalog value `unverified`.
++- `scripts/catalog/validate-catalog.test.mjs`: catalog schema RED/GREEN coverage.
++- `scripts/catalog/validate-images.mjs`: keep decode, dimension, hash, distinctness, watermark, semantic-review, and provenance gates while making rights evidence conditional.
++- `scripts/catalog/validate-images.test.mjs`: image-manifest RED/GREEN coverage.
++- `src/data/catalog.schema.ts`: expose `unverified` truthfully in the storefront catalog type.
++- `docs/catalog/product-crawler.md`: document the authorization-neutral crawler and unchanged approval/import boundary.
++- `docs/qa/2026-07-14-authorization-neutral-product-images.md`: reproducible QA record created after implementation.
++
++### Task 1: Make licensed and collaboration signals non-blocking
++
++**Files:**
++- Modify: `scripts/catalog/crawler/adapters/ferris-wheel-press.test.mjs`
++- Modify: `scripts/catalog/crawler/adapters/ferris-wheel-press.mjs`
++
++- [ ] **Step 1: Replace blocking expectations with informational-signal expectations**
++
++Change the licensed fixture and named-signal tests to require a mapped category and `reviewable` extraction while retaining the observations:
++
++```js
++test('keeps licensed IP crawlable and records non-blocking observations', async () => {
++  const result = parseFerrisWheelPressProduct({
++    html: await fixture('fwp-licensed-product.html'),
++    pageUrl: 'https://ferriswheelpress.com/products/warner-bros-harry-potter-set',
++    retrievedAt: '2026-07-13T00:00:00.000Z'
++  });
++  assert.equal(result.status, 'reviewable');
++  assert.equal(result.category, 'Gift Sets');
++  assert.equal(result.decision.reason, null);
++  assert.equal(result.decision.observations.some(({ field }) => field === 'title'), true);
++  assert.equal(result.decision.observations.some(({ signal }) => signal === 'collaboration'), true);
++});
++```
++
++Keep the conflicting-evidence test fail-closed by expecting `needs-input` even when its title also contains an IP signal.
++
++- [ ] **Step 2: Run the focused adapter test and confirm RED**
++
++Run: `node --test scripts/catalog/crawler/adapters/ferris-wheel-press.test.mjs`
++
++Expected: FAIL because licensed/collaboration evidence still produces `blocked` and `exclusions`.
++
++- [ ] **Step 3: Replace exclusion classification with non-blocking observations**
++
++Rename `exclusionsFor` to `observationsFor`, keep the existing evidence scan, and replace `classifyFerrisProduct` with:
++
++```js
++export function classifyFerrisProduct(evidence = {}) {
++  const sourceType = typeof evidence.productType === 'string' ? evidence.productType : null;
++  const observations = observationsFor(evidence);
++  const category = TYPE_MAP.get(sourceType) ?? null;
++  if (!category) {
++    return { status: 'needs-input', category: null, sourceType, reason: 'unmapped-source-type', observations };
++  }
++  return { status: 'reviewable', category, sourceType, reason: null, observations };
++}
++```
++
++Always apply unresolved generic-evidence fail-closed handling, rather than bypassing it for formerly blocked items.
++
++- [ ] **Step 4: Run focused tests and confirm GREEN**
++
++Run: `node --test scripts/catalog/crawler/adapters/ferris-wheel-press.test.mjs`
++
++Expected: all adapter tests PASS; mapped licensed products are reviewable, unmapped or contradictory products remain `needs-input`.
++
++- [ ] **Step 5: Independently review and commit Task 1**
++
++Review only the two Task 1 files for accidental category widening or loss of generic-evidence failure handling.
++
++```powershell
++git diff --check -- scripts/catalog/crawler/adapters/ferris-wheel-press.mjs scripts/catalog/crawler/adapters/ferris-wheel-press.test.mjs
++git add -- scripts/catalog/crawler/adapters/ferris-wheel-press.mjs scripts/catalog/crawler/adapters/ferris-wheel-press.test.mjs
++git commit -m "feat: keep licensed products crawlable"
++```
++
++### Task 2: Collect unverified media without treating rights as a crawl gate
++
++**Files:**
++- Modify: `scripts/catalog/crawler/cli.test.mjs`
++- Modify: `scripts/catalog/crawler/cli.mjs`
++- Modify: `scripts/catalog/crawler/adapters/ferris-wheel-press.mjs`
++
++- [ ] **Step 1: Write failing orchestration and artifact tests**
++
++Update the offline crawl fixture so both own-brand and licensed mapped products set `mediaEligible: true`; require `downloadMedia` to receive both exact product/image bindings. Add a candidate-artifact case with reviewed media shaped as:
++
++```js
++const reviewedUnverifiedImage = {
++  candidatePath: 'media/unverified.jpg',
++  sourceUrl: 'https://cdn.shopify.com/s/files/1/0001/unverified.jpg',
++  mimeType: 'image/jpeg',
++  width: 2400,
++  height: 1800,
++  sha256: 'a'.repeat(64),
++  rightsBasis: 'unverified',
++  visualReview: 'passed',
++  semanticMatch: 'exact-product',
++  watermark: false,
++  reviewer: 'codex-image-review-2026-07-14',
++  reviewedAt: '2026-07-14T00:00:00.000Z',
++  reviewReason: 'Exact product hero image; sharp 2400 x 1800 original with no visible watermark.'
++};
++```
++
++Require `buildCandidateArtifact` to emit exact `image` evidence, no fabricated `rights` evidence, no missing-rights reason, and `rightsBasis: "unverified"`. Add a pending-review media case and require `needs-input` with `missing-source-image-review-evidence`.
++
++- [ ] **Step 2: Run focused CLI tests and confirm RED**
++
++Run: `node --test scripts/catalog/crawler/cli.test.mjs`
++
++Expected: FAIL because orchestration downloads only `status === "reviewable"` records and candidate building treats absent rights evidence as missing.
++
++- [ ] **Step 3: Separate media eligibility from final candidate status**
++
++In `orchestrateCrawl`, replace the status check with:
++
++```js
++if (parsed.mediaEligible === true) {
++  for (const image of parsed.images ?? []) {
++    const sourceUrl = typeof image === 'string' ? image : image?.url;
++    media.push(await deps.downloadMedia(image, parsed.id, {
++      productUrl: url,
++      imageEvidence: { productUrl: url, sourceUrl }
++    }));
++  }
++}
++```
++
++Set `mediaEligible` in the adapter output only when the category is mapped, generic evidence is resolved, product identity exists, and source images exist. Licensed/collaboration observations must not change it.
++
++- [ ] **Step 4: Make candidate rights and visual-review checks explicit**
++
++In `buildCandidateArtifact`, keep `image` evidence for each exact source URL. Emit `rights` evidence only when `rightsBasis !== "unverified"` and `rightsReferenceUrl` is a distinct canonical URL. Use these checks:
++
++```js
++const reviewed = images.every((image) =>
++  image.status === 'eligible' &&
++  image.visualReview === 'passed' &&
++  image.semanticMatch === 'exact-product' &&
++  image.watermark === false &&
++  typeof image.reviewer === 'string' && image.reviewer.trim() &&
++  Number.isFinite(Date.parse(image.reviewedAt)) &&
++  typeof image.reviewReason === 'string' && image.reviewReason.trim()
++);
++if (images.length === 0) missing.push('media');
++else if (!reviewed) missing.push('image-review');
++const invalidRights = images.some((image) =>
++  !['unverified', 'supplier-authorized', 'manufacturer-authorized', 'licensed-library', 'merchant-owned'].includes(image.rightsBasis) ||
++  (image.rightsBasis !== 'unverified' && !image.rightsReferenceUrl)
++);
++if (invalidRights) missing.push('rights');
++```
++
++This permits truthful unverified rights but still fails unsupported or falsely verified claims closed.
++
++- [ ] **Step 5: Wire the bounded default media downloader**
++
++Import `downloadCandidateImage` from `./media.mjs`. In `defaultCrawl`, replace the deliberately unavailable media transport with a sequential downloader that waits `source.delay` before every image request, binds the exact product/image URLs, stores bytes below the candidate's `revisions/media` directory, converts the absolute result to a safe forward-slash relative path, and records an honest pending review:
++
++```js
++downloadMedia: async (image, id, binding) => {
++  await new Promise((resolve) => setTimeout(resolve, source.delay));
++  const sourceUrl = typeof image === 'string' ? image : image.url;
++  const revisionRoot = path.join(candidateRoot, sourceName, String(id), 'revisions');
++  const downloaded = await downloadCandidateImage({
++    url: sourceUrl,
++    productUrl: binding.productUrl,
++    imageEvidence: binding.imageEvidence,
++    candidateRoot: revisionRoot,
++    destination: 'media'
++  });
++  return {
++    ...downloaded,
++    mimeType: downloaded.mime,
++    candidatePath: path.relative(revisionRoot, downloaded.candidatePath).replaceAll('\\', '/'),
++    sourceUrl,
++    sourceProductUrl: binding.productUrl,
++    rightsBasis: 'unverified',
++    visualReview: 'pending',
++    semanticMatch: 'pending',
++    watermark: null
++  };
++},
++```
++
++Delete `mime` from the normalized returned record after assigning `mimeType`. Keep low-resolution downloads as evidence with `status: "blocked"`; they must not become reviewable even if later metadata claims a passed review. Do not perform a live crawl during this implementation task.
++
++- [ ] **Step 6: Run Task 2 tests and confirm GREEN**
++
++Run: `node --test scripts/catalog/crawler/cli.test.mjs scripts/catalog/crawler/adapters/ferris-wheel-press.test.mjs`
++
++Expected: all tests PASS; both mapped products produce media calls, while unreviewed media stays `needs-input`.
++
++- [ ] **Step 7: Independently review and commit Task 2**
++
++Confirm no network request, Shopify call, or live data mutation was added in this task.
++
++```powershell
++git diff --check -- scripts/catalog/crawler/cli.mjs scripts/catalog/crawler/cli.test.mjs scripts/catalog/crawler/adapters/ferris-wheel-press.mjs
++git add -- scripts/catalog/crawler/cli.mjs scripts/catalog/crawler/cli.test.mjs scripts/catalog/crawler/adapters/ferris-wheel-press.mjs
++git commit -m "feat: collect authorization neutral image evidence"
++```
++
++### Task 3: Validate reviewed unverified images in manifests
++
++**Files:**
++- Modify: `scripts/catalog/crawler/review.test.mjs`
++- Modify: `scripts/catalog/crawler/review.mjs`
++
++- [ ] **Step 1: Add failing authorization-neutral manifest cases**
++
++Create a clone of the valid review fixture, set each image to the reviewed-unverified shape from Task 2, and remove its `rights` evidence. Assert that `buildReviewManifest` accepts it as `reviewable`. Add table cases proving it rejects each missing or false field:
++
++```js
++const reviewedUnverifiedRecord = () => {
++  const value = records()[0];
++  Object.assign(value.candidate.product.images[0], {
++    rightsBasis: 'unverified',
++    visualReview: 'passed',
++    semanticMatch: 'exact-product',
++    watermark: false,
++    reviewer: 'codex-image-review-2026-07-14',
++    reviewedAt: '2026-07-14T00:00:00.000Z',
++    reviewReason: 'Exact product image, high resolution, and no visible watermark.'
++  });
++  value.candidate.evidence = value.candidate.evidence.filter(({ field }) => field !== 'rights');
++  value.evidence = value.candidate.evidence;
++  value.revision = revision(value.candidate);
++  return value;
++};
++
++for (const [label, mutate, pattern] of [
++  ['missing semantic match', (image) => delete image.semanticMatch, /semantic/i],
++  ['watermark not reviewed', (image) => delete image.watermark, /watermark/i],
++  ['failed visual review', (image) => { image.visualReview = 'failed'; }, /visual review/i],
++  ['missing reviewer', (image) => delete image.reviewer, /reviewer/i],
++  ['missing reason', (image) => delete image.reviewReason, /reason/i],
++  ['fake verified rights', (image) => { image.rightsBasis = 'supplier-authorized'; }, /rights|reference/i]
++]) {
++  const value = reviewedUnverifiedRecord();
++  mutate(value.candidate.product.images[0]);
++  value.revision = revision(value.candidate);
++  assert.throws(() => buildReviewManifest([value], POLICY), pattern, label);
++}
++```
++
++Retain the approval tests proving `needs-input`, `blocked`, stale, unknown, and cross-source revisions cannot be approved.
++
++- [ ] **Step 2: Run focused review tests and confirm RED**
++
++Run: `node --test scripts/catalog/crawler/review.test.mjs`
++
++Expected: FAIL because the current validator requires one rights-evidence record per image and does not validate visual-review evidence.
++
++- [ ] **Step 3: Implement conditional rights evidence and mandatory image review**
++
++For every reviewable image, require canonical exact-product image evidence first. Then validate:
++
++```js
++const authorizedRights = new Set([
++  'supplier-authorized',
++  'manufacturer-authorized',
++  'licensed-library',
++  'merchant-owned'
++]);
++if (image.rightsBasis === 'unverified') {
++  if (rightsEvidence.some((item) => item.url === sourceUrl)) {
++    throw new Error('unverified image must not carry contradictory authorization evidence');
++  }
++} else if (!authorizedRights.has(image.rightsBasis) ||
++  !exactEvidence(evidence, 'rights', (item) =>
++    item.url === sourceUrl && item.basis === image.rightsBasis &&
++    typeof item.referenceUrl === 'string' &&
++    item.referenceUrl !== sourceUrl && item.referenceUrl !== productUrl)) {
++  throw new Error('verified image reuse rights basis lacks explicit evidence');
++}
++if (image.visualReview !== 'passed' || image.semanticMatch !== 'exact-product' || image.watermark !== false) {
++  throw new Error('image requires passed exact-product visual and watermark review');
++}
++if (typeof image.reviewer !== 'string' || !image.reviewer.trim() ||
++    !Number.isFinite(Date.parse(image.reviewedAt)) ||
++    typeof image.reviewReason !== 'string' || !image.reviewReason.trim()) {
++  throw new Error('image review requires reviewer, exact date, and reason');
++}
++```
++
++Compare rights-evidence URLs only against images claiming an authorized basis; do not require rights evidence for `unverified` images.
++
++- [ ] **Step 4: Run review and candidate tests and confirm GREEN**
++
++Run: `node --test scripts/catalog/crawler/review.test.mjs scripts/catalog/crawler/cli.test.mjs`
++
++Expected: all tests PASS, including unchanged stale-approval and source-policy checks.
++
++- [ ] **Step 5: Independently review and commit Task 3**
++
++Check especially that `unverified` cannot bypass image provenance or visual review and that a non-unverified rights claim still requires a distinct rights reference.
++
++```powershell
++git diff --check -- scripts/catalog/crawler/review.mjs scripts/catalog/crawler/review.test.mjs
++git add -- scripts/catalog/crawler/review.mjs scripts/catalog/crawler/review.test.mjs
++git commit -m "feat: validate reviewed unverified product images"
++```
++
++### Task 4: Permit approved unverified images in the local storefront pipeline
++
++**Files:**
++- Modify: `scripts/catalog/validate-catalog.test.mjs`
++- Modify: `scripts/catalog/validate-catalog.mjs`
++- Modify: `scripts/catalog/validate-images.test.mjs`
++- Modify: `scripts/catalog/validate-images.mjs`
++- Modify: `scripts/catalog/crawler/import-local.test.mjs`
++- Modify: `src/data/catalog.schema.ts`
++
++- [ ] **Step 1: Add failing normalized-catalog tests**
++
++Add a catalog test asserting `rightsBasis: "unverified"` passes while `rightsBasis: "public-web"` still fails. Add image-manifest tests with three distinct decoded images using:
++
++```js
++{
++  rightsBasis: 'unverified',
++  rightsScope: 'reuse authorization has not been verified',
++  visualReview: 'passed exact-product review; no visible watermark',
++  semanticMatch: 'exact-product',
++  watermark: false,
++  reviewer: 'codex-image-review-2026-07-14',
++  reviewedAt: '2026-07-14T00:00:00.000Z',
++  reviewReason: 'Exact source product view, high resolution, and no visible watermark.'
++}
++```
++
++Omit `assetPortalUrl`, `portalAllowlistPath`, and `rightsEvidencePath` for that case. Assert decode, 1600-pixel longest-edge, hash, three-distinct-image, source-product URL, semantic-review, and watermark failures still fail.
++
++- [ ] **Step 2: Run catalog/image tests and confirm RED**
++
++Run: `node --test scripts/catalog/validate-catalog.test.mjs scripts/catalog/validate-images.test.mjs`
++
++Expected: FAIL because both validators currently whitelist only authorized bases and require portal/rights fields unconditionally.
++
++- [ ] **Step 3: Make rights-specific fields conditional without relaxing image checks**
++
++Add `unverified` to `RIGHTS` in `validate-catalog.mjs` and to `CatalogImage['rightsBasis']` in `src/data/catalog.schema.ts`.
++
++In `validate-images.mjs`, keep the existing required fields and validation path unchanged for the already-audited authorized images. Require the expanded review fields only when `rightsBasis === "unverified"`:
++
++```js
++const unverifiedReviewFields = [
++  'localPath', 'width', 'height', 'mimeType', 'sha256', 'sourceUrl',
++  'sourceProductUrl', 'rightsBasis', 'rightsScope', 'retrievedAt', 'alt',
++  'visualReview', 'semanticMatch', 'watermark', 'reviewer', 'reviewedAt', 'reviewReason'
++];
++```
++
++Require `assetPortalUrl`, `portalAllowlistPath`, and `rightsEvidencePath` only when `rightsBasis !== "unverified"`. For an unverified image require `semanticMatch === "exact-product"`, `watermark === false`, a passed visual review, a valid review timestamp, and non-empty reviewer/reason. Existing authorized images continue through their current `visualReview`, portal, and rights-evidence checks without data migration or re-review. Preserve all existing decode, MIME, dimensions, 1600-pixel, hash, duplicate, and three-distinct-image checks unchanged for both paths.
++
++- [ ] **Step 4: Add a failing local-import acceptance test**
++
++Clone the approved-candidate import test, set all image rights values to `unverified`, remove rights evidence and rights reference URLs, retain review evidence, and assert `importApprovedCandidates({ dryRun: true })` reports one added product without writing production bytes. Retain the existing test that a `blocked` or `needs-input` candidate cannot be approved.
++
++- [ ] **Step 5: Run the import test and confirm RED, then make only fixture-shape corrections**
++
++Run: `node --test scripts/catalog/crawler/import-local.test.mjs`
++
++Expected before the Task 3/4 implementation is complete: FAIL on rights validation. After the validators accept the truthful reviewed shape, no import-local transaction logic should need weakening.
++
++If the new test exposes copied fields that still falsely claim authorization, remove those copied fields in the test fixture and candidate normalization. Do not bypass `validateApproval`, revision hashes, source policy, media hashes, dry-run isolation, or transactional writes.
++
++- [ ] **Step 6: Run Task 4 tests and confirm GREEN**
++
++Run: `node --test scripts/catalog/validate-catalog.test.mjs scripts/catalog/validate-images.test.mjs scripts/catalog/crawler/review.test.mjs scripts/catalog/crawler/import-local.test.mjs`
++
++Expected: all tests PASS. Unverified reviewed images pass local dry-run import; unsupported rights strings and all incomplete image evidence fail.
++
++- [ ] **Step 7: Independently review and commit Task 4**
++
++Review the diff for any reduced resolution, watermark, semantic, distinctness, approval, hash, path-containment, or transaction requirements.
++
++```powershell
++git diff --check -- scripts/catalog/validate-catalog.mjs scripts/catalog/validate-catalog.test.mjs scripts/catalog/validate-images.mjs scripts/catalog/validate-images.test.mjs scripts/catalog/crawler/import-local.test.mjs src/data/catalog.schema.ts
++git add -- scripts/catalog/validate-catalog.mjs scripts/catalog/validate-catalog.test.mjs scripts/catalog/validate-images.mjs scripts/catalog/validate-images.test.mjs scripts/catalog/crawler/import-local.test.mjs src/data/catalog.schema.ts
++git commit -m "feat: allow reviewed unverified images locally"
++```
++
++### Task 5: Document, regress, and audit the policy change
++
++**Files:**
++- Modify: `docs/catalog/product-crawler.md`
++- Create: `docs/qa/2026-07-14-authorization-neutral-product-images.md`
++
++- [ ] **Step 1: Update the operator documentation**
++
++Replace the licensed-product blocking paragraph with an English-only explanation that licensed/collaboration signals are informational; `unverified` rights do not prevent collection or local storefront use; image approval still requires exact product identity, at least 1600 pixels on the longest edge, no visible watermark, distinct decoded files, provenance, and recorded human review. State that a crawl/manifest is not approval and that Shopify import/publication remains prohibited without separate explicit approval.
++
++- [ ] **Step 2: Run the complete crawler suite**
++
++Run: `npm run test:catalog-crawler`
++
++Expected: all crawler tests PASS with zero failures.
++
++- [ ] **Step 3: Run complete catalog and concept regressions without repeating the 160-image audit**
++
++```powershell
++node --test scripts/catalog/*.test.mjs scripts/catalog/concepts/*.test.mjs
++node scripts/catalog/concepts/validate-semantic-review.mjs
++node scripts/catalog/concepts/validate-concepts.mjs --allow-empty
++```
++
++Expected: all tests PASS; semantic validation reports the existing 160 decisions without regenerating or manually re-auditing them; generated concept products remain empty.
++
++- [ ] **Step 4: Run application verification**
++
++```powershell
++npm run test:unit
++npm run lint
++npx tsc --noEmit
++npm run build
++npx playwright test
++```
++
++Expected: unit tests, lint, typecheck, build, and Playwright all complete with zero failures. The storefront remains English-only and preserves truthful empty categories.
++
++- [ ] **Step 5: Record reproducible QA evidence**
++
++Create `docs/qa/2026-07-14-authorization-neutral-product-images.md` containing the exact commands, exit codes, pass counts, policy assertions, unchanged 160-review counts, Git commit range, and confirmation that no live crawl, Shopify call, import, publication, or deployment occurred.
++
++- [ ] **Step 6: Independently review documentation and commit Task 5**
++
++```powershell
++git diff --check -- docs/catalog/product-crawler.md docs/qa/2026-07-14-authorization-neutral-product-images.md
++git add -- docs/catalog/product-crawler.md docs/qa/2026-07-14-authorization-neutral-product-images.md
++git commit -m "docs: audit authorization neutral image workflow"
++```
++
++## Completion conditions
++
++- Licensed-IP and collaboration signals never block a mapped, reliably extracted product by themselves.
++- Unverified authorization never blocks media collection or a fully evidenced, manually reviewed local storefront candidate.
++- Every storefront-eligible image is exact-product, high-resolution, fully decoded, hash-verified, provenance-bound, distinct as required, and explicitly reviewed as watermark-free.
++- Verified rights claims still require exact independent rights evidence; unverified rights are never misrepresented.
++- Missing product identity, variants, specifications, media provenance, or review evidence remains fail-closed.
++- The completed 160-image semantic audit is validated but not repeated.
++- No Shopify mutation, guessed GID, import, publication, or deployment occurs.
++- Each task is independently reviewed and committed without staging unrelated dirty or untracked files.
+
+diff --git a/docs/superpowers/specs/2026-07-14-authorization-neutral-product-images-design.md b/docs/superpowers/specs/2026-07-14-authorization-neutral-product-images-design.md
+new file mode 100644
+index 0000000..a350135
+--- /dev/null
++++ b/docs/superpowers/specs/2026-07-14-authorization-neutral-product-images-design.md
+@@ -0,0 +1,115 @@
++# Authorization-neutral product image design
++
++**Date:** 2026-07-14
++
++**Status:** Approved design
++
++**Scope:** SLOW PAPER controlled product crawler, image review, and local storefront generation
++
++## Goal
++
++Permit product images without documented reuse authorization to be collected, reviewed, and used by the SLOW PAPER storefront. An image must not be rejected solely because its reuse rights are unverified, the product is licensed intellectual property, or the product is a collaboration.
++
++The change does not relax product identity, image quality, semantic accuracy, provenance, or publication-truthfulness requirements. It does not authorize a Shopify import, Shopify publication, or deployment in this implementation task.
++
++## Policy boundary
++
++Image authorization is metadata, not an eligibility gate.
++
++- Images with no documented reuse authorization use `rightsStatus: "unverified"` or an equivalent explicit, validated representation.
++- The system must not describe an unverified image as authorized, licensed for reuse, supplier-approved, or rights-cleared.
++- Licensed-IP and collaboration signals may be retained as review metadata, but they must not set a candidate to `blocked` by themselves.
++- Missing authorization must not prevent crawling, media acquisition, human image review, storefront generation, or future public deployment.
++- Robots rules, host/path allowlists, request limits, and other source-access safeguards remain enforced.
++- Shopify import and publication remain independently gated and out of scope. No Shopify GID may be inferred or created by this work.
++
++## Evidence requirements
++
++Every usable image must remain bound to a real product and auditable source evidence:
++
++- exact source product URL;
++- exact source image URL;
++- supplier product identity from the source page;
++- retrieval timestamp;
++- local file hash and measured dimensions;
++- image review decision and reason;
++- rights status and any rights reference that actually exists.
++
++An absent rights reference is recorded as unverified; it must never be fabricated. Source provenance remains mandatory even when reuse authorization is absent.
++
++## Image review gate
++
++The agent performs the image review before an image becomes storefront-eligible. Approval requires all of the following:
++
++1. The image depicts the exact real product or an evidenced variant of that product.
++2. The image is high resolution under the existing numeric resolution policy.
++3. The file has no visible watermark.
++4. The image is not a placeholder, collage standing in for another product, unrelated lifestyle image, duplicate masquerading as a distinct view, or semantically incorrect substitute.
++5. The file is readable, has acceptable dimensions and crop, and passes existing hash and integrity checks.
++6. Its product and image provenance are complete and reproducible.
++
++Authorization is deliberately absent from this approval list. Existing semantic standards must not be lowered to reach 20 products per category.
++
++## Candidate and storefront states
++
++The crawler must separate three independent decisions:
++
++- **Source extraction:** whether the product identity and facts were extracted reliably.
++- **Image review:** whether each image passes semantic, quality, watermark, integrity, and provenance checks.
++- **Rights status:** whether reuse authorization is verified or unverified.
++
++A candidate may become storefront-eligible with `rightsStatus: "unverified"` only when its product facts and at least one image pass their respective evidence gates. Missing or contradictory product identity, specifications, variants, prices, or other required facts continue to fail closed. Empty categories remain truthful when no candidate meets those standards.
++
++The storefront UI remains English-only. It must not display claims of authorization or licensing that are not supported by evidence.
++
++## Component changes
++
++### Ferris Wheel Press adapter
++
++Remove the classification rule that converts named IP, collaboration tags, vendor text, or URL signals directly to `blocked`. Preserve those signals as non-blocking metadata when useful. Continue mapping source product types to storefront categories and continue failing unresolved extraction evidence to `needs-input`.
++
++### Crawl orchestration and media acquisition
++
++Allow media acquisition for candidates whose extraction evidence is sufficient even when rights are unverified. Media download eligibility must not depend on a `supplier-authorized` rights basis. Existing robots, scheduler, allowlist, timeout, size, and provenance controls remain unchanged.
++
++### Candidate artifact and review manifest
++
++Represent missing authorization explicitly as unverified instead of adding a missing-rights failure reason. Continue requiring exact image-to-product evidence. Review manifests must distinguish image approval from rights status and must reject false or malformed authorization claims.
++
++### Storefront generation
++
++Permit human-approved, unverified-rights images to pass storefront generation. Product truth gates remain unchanged. The 160 previously rejected concept images are not automatically reapproved or re-audited by this policy change.
++
++### Import and deployment
++
++No import or deployment is performed. Existing Shopify approval checks remain intact unless a separate, explicit future design changes them. This work must not call Shopify APIs or create, guess, or publish Shopify identifiers.
++
++## Error handling
++
++- Unknown rights state normalizes to explicit `unverified`, never implicit authorization.
++- A claimed verified authorization without a valid evidence reference fails closed.
++- Missing product identity or image provenance fails closed.
++- Licensed-IP detection may emit an informational review signal but cannot be the sole rejection reason.
++- Network, robots, path, file-integrity, resolution, watermark, and semantic failures retain their existing behavior.
++
++## Test strategy
++
++Implementation follows TDD.
++
++1. Add failing adapter tests proving licensed-IP and collaboration products are not blocked solely by those signals.
++2. Add failing crawl tests proving media candidates with unverified rights can be collected while provenance remains mandatory.
++3. Add failing manifest/review tests proving unverified rights are accepted as a truthful status while fabricated verified rights are rejected.
++4. Add failing storefront-generation tests proving an otherwise approved product can use an unverified-rights image.
++5. Retain regression tests proving incomplete product facts, low-resolution images, watermarks, semantic mismatches, and missing provenance remain excluded.
++6. Retain regression tests proving Shopify import cannot occur without its separate explicit approval bundle.
++
++Each implementation task receives an independent review before the next task begins. Verification must use focused tests first, followed by the relevant crawler, catalog, typecheck, build, and browser suites.
++
++## Non-goals
++
++- Automatically approving every crawled image.
++- Repeating the completed 160-image semantic audit.
++- Inventing product identities, specifications, variants, inventory, reviews, shipping promises, or authorization.
++- Filling categories to a numeric quota.
++- Importing, publishing, or deploying Shopify products.
++- Changing the storefront language from English.
+
+diff --git a/scripts/catalog/crawler/adapters/ferris-wheel-press.mjs b/scripts/catalog/crawler/adapters/ferris-wheel-press.mjs
+index 48d7892..3c64dc3 100644
+--- a/scripts/catalog/crawler/adapters/ferris-wheel-press.mjs
++++ b/scripts/catalog/crawler/adapters/ferris-wheel-press.mjs
+@@ -15,83 +15,84 @@ const IP_RULES = [
+   { signal: 'harry-potter', pattern: /harry[\s_-]+potter/i },
+   { signal: 'batman', pattern: /\bbatman\b/i },
+   { signal: 'lord-of-the-rings', pattern: /(?:the[\s_-]+)?lord[\s_-]+of[\s_-]+the[\s_-]+rings/i },
+   { signal: 'collaboration', pattern: /\bcollab(?:oration)?\b|\bwarner[\s_-]+bros\b|\blicensed\b/i }
+ ];
+ 
+ function values(value) {
+   return Array.isArray(value) ? value : value == null ? [] : [value];
+ }
+ 
+-function exclusionsFor(evidence) {
+-  const exclusions = [];
++function observationsFor(evidence) {
++  const observations = [];
+   for (const field of ['title', 'vendor', 'tags', 'url']) {
+     for (const value of values(evidence?.[field])) {
+       if (typeof value !== 'string') continue;
+       let inspected = value;
+       if (field === 'url') {
+         try { inspected = new URL(value).pathname; } catch { continue; }
+       }
+       for (const rule of IP_RULES) {
+-        if (rule.pattern.test(inspected)) exclusions.push({ field, value: inspected, signal: rule.signal });
++        if (rule.pattern.test(inspected)) observations.push({ field, value: inspected, signal: rule.signal });
+       }
+     }
+   }
+-  return exclusions;
++  return observations;
+ }
+ 
+ export function classifyFerrisProduct(evidence = {}) {
+   const sourceType = typeof evidence.productType === 'string' ? evidence.productType : null;
+-  const exclusions = exclusionsFor(evidence);
+-  if (exclusions.length) {
+-    return { status: 'blocked', category: null, sourceType, reason: 'licensed-or-third-party-ip', exclusions };
+-  }
++  const observations = observationsFor(evidence);
+   const category = TYPE_MAP.get(sourceType) ?? null;
+-  if (!category) return { status: 'needs-input', category: null, sourceType, reason: 'unmapped-source-type' };
+-  return { status: 'reviewable', category, sourceType, reason: null };
++  if (!category) {
++    return { status: 'needs-input', category: null, sourceType, reason: 'unmapped-source-type', observations };
++  }
++  return { status: 'reviewable', category, sourceType, reason: null, observations };
+ }
+ 
+ function unresolved(generic) {
+   return generic.warnings.some(({ code }) => code === 'conflicting-evidence' || code === 'invalid-option-matrix'
+     || code.includes('limit') || code.includes('truncated') || code === 'html-too-large');
+ }
+ 
+ export function parseFerrisWheelPressProduct({ html, pageUrl, retrievedAt }) {
+   const genericEvidence = extractGenericProduct(html, pageUrl);
+   const productType = genericEvidence.fields.productType;
+   const productId = genericEvidence.fields.supplierProductId;
++  const hasUnresolvedEvidence = unresolved(genericEvidence);
+   let decision = classifyFerrisProduct({
+     productType,
+     title: genericEvidence.fields.title,
+     vendor: genericEvidence.fields.vendor,
+     tags: genericEvidence.fields.tags,
+     url: pageUrl
+   });
+-  if (decision.status !== 'blocked' && (unresolved(genericEvidence) || !genericEvidence.fields.title || !productId)) {
++  if (hasUnresolvedEvidence || !genericEvidence.fields.title || !productId) {
+     decision = {
+       status: 'needs-input', category: null, sourceType: productType,
+-      reason: 'unresolved-generic-evidence'
++      reason: 'unresolved-generic-evidence', observations: decision.observations
+     };
+   }
+   const variants = genericEvidence.variants.map((variant) => ({
+     id: variant.id,
+     title: variant.title,
+     sku: variant.sku,
+     options: { ...variant.options },
+     price: variant.price,
+     priceScale: variant.priceScale,
+     currency: variant.currency,
+     available: variant.available
+   }));
+   return {
+     status: decision.status,
+     category: decision.category,
++    mediaEligible: Boolean(decision.category && !hasUnresolvedEvidence && genericEvidence.fields.title && productId && genericEvidence.images.length > 0),
+     decision,
+     supplier: { name: 'Ferris Wheel Press', productId },
+     source: { url: pageUrl, retrievedAt },
+     product: {
+       title: genericEvidence.fields.title,
+       description: genericEvidence.fields.description,
+       sku: genericEvidence.fields.sku,
+       price: genericEvidence.fields.price,
+       priceScale: genericEvidence.fields.priceScale,
+       currency: genericEvidence.fields.currency,
+
+diff --git a/scripts/catalog/crawler/adapters/ferris-wheel-press.test.mjs b/scripts/catalog/crawler/adapters/ferris-wheel-press.test.mjs
+index 76783f6..850038c 100644
+--- a/scripts/catalog/crawler/adapters/ferris-wheel-press.test.mjs
++++ b/scripts/catalog/crawler/adapters/ferris-wheel-press.test.mjs
+@@ -1,48 +1,50 @@
+ import assert from 'node:assert/strict';
+ import { readFile } from 'node:fs/promises';
+ import test from 'node:test';
+ import { classifyFerrisProduct, parseFerrisWheelPressProduct } from './ferris-wheel-press.mjs';
+ 
+ const fixture = (name) => readFile(new URL(`../fixtures/${name}`, import.meta.url), 'utf8');
+ const shopify = (product) => `<script type="application/json">${JSON.stringify({ product })}</script>`;
+ 
+-test('parses the sanitized current public HTML shape and visibly blocks licensed IP', async () => {
++test('parses the sanitized current public HTML shape and records licensed IP observations', async () => {
+   const html = await fixture('fwp-current-public-html.html');
+   const result = parseFerrisWheelPressProduct({ html, pageUrl: 'https://ferriswheelpress.com/products/the-complete-dabbler',
+     retrievedAt: '2026-07-13T00:00:00.000Z' });
+   assert.equal(result.product.title, 'The Harry Potter Complete Dabbler');
+   assert.equal(result.supplier.productId, 7679989284958);
+-  assert.equal(result.status, 'blocked');
+-  assert.equal(result.decision.reason, 'licensed-or-third-party-ip');
++  assert.equal(result.status, 'needs-input');
++  assert.equal(result.category, null);
++  assert.equal(result.decision.reason, 'unresolved-generic-evidence');
++  assert.equal(result.decision.observations.some(({ field }) => field === 'title'), true);
+ });
+ 
+ const TYPES = new Map([
+   ['Fountain Pen', 'Fountain Pens'],
+   ['Fountain Pen Ink', 'Inks'],
+   ['Rollerball Pen', 'Ballpoint & Rollerball Pens'],
+   ['Notebook', 'Paper'],
+   ['Inkwell', 'Desk Accessories'],
+   ['Leather Pen Case', 'Leather Accessories'],
+   ['Fountain Pen Converter', 'Refills & Converters'],
+   ['Pen and Ink Gift Set', 'Gift Sets']
+ ]);
+ 
+ test('maps only the eight reviewed Ferris Wheel Press source types', () => {
+   for (const [productType, category] of TYPES) {
+     assert.deepEqual(classifyFerrisProduct({ productType }), {
+-      status: 'reviewable', category, sourceType: productType, reason: null
++      status: 'reviewable', category, sourceType: productType, reason: null, observations: []
+     });
+   }
+   assert.deepEqual(classifyFerrisProduct({ productType: 'Creative Tools' }), {
+     status: 'needs-input', category: null, sourceType: 'Creative Tools',
+-    reason: 'unmapped-source-type'
++    reason: 'unmapped-source-type', observations: []
+   });
+   assert.equal(classifyFerrisProduct({ productType: ' fountain pen ' }).status, 'needs-input');
+ });
+ 
+ test('preserves generic supplier evidence without inventing specifications', async () => {
+   const parsed = parseFerrisWheelPressProduct({
+     html: await fixture('fwp-own-brand-product.html'),
+     pageUrl: 'https://ferriswheelpress.com/products/carousel-fountain-pen',
+     retrievedAt: '2026-07-13T08:00:00Z'
+   });
+@@ -75,89 +77,99 @@ test('leaves an unreviewed source type in needs-input', async () => {
+ });
+ 
+ test('fails closed when generic evidence is conflicting or truncated', () => {
+   const conflicting = `<script type="application/ld+json">{"@type":"Product","name":"A"}</script><script type="application/ld+json">{"@type":"Product","name":"B"}</script>`;
+   const parsed = parseFerrisWheelPressProduct({ html: conflicting, pageUrl: 'https://ferriswheelpress.com/products/a', retrievedAt: '2026-07-13' });
+   assert.equal(parsed.status, 'needs-input');
+   assert.equal(parsed.decision.reason, 'unresolved-generic-evidence');
+   assert.equal(parsed.genericEvidence.warnings[0].code, 'conflicting-evidence');
+ });
+ 
+-test('blocks named IP and collaboration signals with auditable evidence', async () => {
++test('records named IP and collaboration signals as non-blocking observations', () => {
+   const named = ['Harry Potter', 'Batman', 'The Lord of the Rings'];
+   for (const title of named) {
+     const result = classifyFerrisProduct({ productType: 'Pen and Ink Gift Set', title });
+-    assert.equal(result.status, 'blocked');
+-    assert.equal(result.reason, 'licensed-or-third-party-ip');
+-    assert.equal(result.exclusions[0].field, 'title');
+-    assert.equal(result.exclusions[0].value, title);
++    assert.equal(result.status, 'reviewable');
++    assert.equal(result.reason, null);
++    assert.equal(result.observations[0].field, 'title');
++    assert.equal(result.observations[0].value, title);
+   }
+   for (const evidence of [
+     { productType: 'Fountain Pen', vendor: 'Warner Bros. x Ferris Wheel Press' },
+     { productType: 'Fountain Pen', tags: ['collaboration'] },
+     { productType: 'Fountain Pen', url: 'https://ferriswheelpress.com/products/batman-gotham' }
+-  ]) assert.equal(classifyFerrisProduct(evidence).status, 'blocked');
++  ]) {
++    const result = classifyFerrisProduct(evidence);
++    assert.equal(result.status, 'reviewable');
++    assert.equal(result.observations.length > 0, true);
++  }
++
++  assert.equal(classifyFerrisProduct({ productType: 'Fountain Pen', title: 'The Carousel Fountain Pen - Malibu Blush', vendor: 'Ferris Wheel Press' }).status, 'reviewable');
++});
+ 
+-  const licensed = parseFerrisWheelPressProduct({
++test('keeps licensed IP crawlable and records non-blocking observations', async () => {
++  const result = parseFerrisWheelPressProduct({
+     html: await fixture('fwp-licensed-product.html'),
+-    pageUrl: 'https://ferriswheelpress.com/products/warner-bros-harry-potter-set', retrievedAt: '2026-07-13'
++    pageUrl: 'https://ferriswheelpress.com/products/warner-bros-harry-potter-set',
++    retrievedAt: '2026-07-13T00:00:00.000Z'
+   });
+-  assert.equal(licensed.status, 'blocked');
+-  assert.equal(licensed.decision.exclusions.some(({ field }) => field === 'title'), true);
+-  assert.notEqual(licensed.genericEvidence.fields.title, null);
+-  assert.equal(classifyFerrisProduct({ productType: 'Fountain Pen', title: 'The Carousel Fountain Pen - Malibu Blush', vendor: 'Ferris Wheel Press' }).status, 'reviewable');
++  assert.equal(result.status, 'reviewable');
++  assert.equal(result.category, 'Gift Sets');
++  assert.equal(result.decision.reason, null);
++  assert.equal(result.decision.observations.some(({ field }) => field === 'title'), true);
++  assert.equal(result.decision.observations.some(({ signal }) => signal === 'collaboration'), true);
+ });
+ 
+-test('does not downgrade an observed IP exclusion when other evidence conflicts', () => {
++test('keeps conflicting evidence fail-closed when the title also has an IP signal', () => {
+   const html = `<script type="application/ld+json">{"@type":"Product","name":"Batman Fountain Pen","description":"A gloss pen."}</script>
+     <script type="application/ld+json">{"@type":"Product","name":"Batman Pen","description":"A gloss pen."}</script>`;
+   const parsed = parseFerrisWheelPressProduct({ html, pageUrl: 'https://ferriswheelpress.com/products/batman', retrievedAt: '2026-07-13' });
+-  assert.equal(parsed.status, 'blocked');
+-  assert.equal(parsed.decision.reason, 'licensed-or-third-party-ip');
++  assert.equal(parsed.status, 'needs-input');
++  assert.equal(parsed.decision.reason, 'unresolved-generic-evidence');
+   assert.equal(parsed.genericEvidence.warnings.some(({ code }) => code === 'conflicting-evidence'), true);
+ });
+ 
+-test('blocks vendor-only and tag-only collaboration evidence end to end', () => {
++test('records vendor-only and tag-only collaboration evidence end to end', () => {
+   const base = { id: 7, title: 'Quiet Fountain Pen', product_type: 'Fountain Pen', variants: [{ id: 1, title: 'Default Title' }] };
+   const vendorOnly = parseFerrisWheelPressProduct({
+     html: shopify({ ...base, vendor: 'Warner Bros.', tags: [] }),
+     pageUrl: 'https://ferriswheelpress.com/products/quiet-pen', retrievedAt: '2026-07-13'
+   });
+-  assert.equal(vendorOnly.status, 'blocked');
+-  assert.equal(vendorOnly.decision.exclusions.some(({ field }) => field === 'vendor'), true);
++  assert.equal(vendorOnly.status, 'reviewable');
++  assert.equal(vendorOnly.decision.observations.some(({ field }) => field === 'vendor'), true);
+ 
+   const tagOnly = parseFerrisWheelPressProduct({
+     html: shopify({ ...base, vendor: 'Ferris Wheel Press', tags: ['licensed collaboration'] }),
+     pageUrl: 'https://ferriswheelpress.com/products/quiet-pen', retrievedAt: '2026-07-13'
+   });
+-  assert.equal(tagOnly.status, 'blocked');
+-  assert.equal(tagOnly.decision.exclusions.some(({ field }) => field === 'tags'), true);
++  assert.equal(tagOnly.status, 'reviewable');
++  assert.equal(tagOnly.decision.observations.some(({ field }) => field === 'tags'), true);
+ 
+   const control = parseFerrisWheelPressProduct({
+     html: shopify({ ...base, vendor: 'Ferris Wheel Press', tags: ['own-brand'] }),
+     pageUrl: 'https://ferriswheelpress.com/products/quiet-pen', retrievedAt: '2026-07-13'
+   });
+   assert.equal(control.status, 'reviewable');
+ });
+ 
+ test('matches IP only in the canonical product pathname, never query or fragment text', () => {
+   const control = classifyFerrisProduct({
+     productType: 'Fountain Pen', title: 'Quiet Pen', vendor: 'Ferris Wheel Press', tags: [],
+     url: 'https://ferriswheelpress.com/products/quiet-pen?utm_campaign=batman#harry-potter'
+   });
+   assert.equal(control.status, 'reviewable');
+   const licensed = classifyFerrisProduct({
+     productType: 'Fountain Pen', title: 'Quiet Pen', vendor: 'Ferris Wheel Press', tags: [],
+     url: 'https://ferriswheelpress.com/products/warner-bros-batman-pen?variant=1'
+   });
+-  assert.equal(licensed.status, 'blocked');
+-  assert.equal(licensed.exclusions[0].value, '/products/warner-bros-batman-pen');
++  assert.equal(licensed.status, 'reviewable');
++  assert.equal(licensed.observations[0].value, '/products/warner-bros-batman-pen');
+ });
+ 
+ test('keeps an invalid or partial source option matrix in needs-input', () => {
+   const html = shopify({
+     id: 8, title: 'Malformed Fountain Pen', product_type: 'Fountain Pen', vendor: 'Ferris Wheel Press', tags: ['own-brand'],
+     options: [{ name: 'Nib', position: 1, values: ['Fine'] }, { name: 'Trim', position: 2, values: ['Gold'] }],
+     variants: [{ id: 1, title: 'Medium / Gold', option1: 'Medium', option2: 'Gold', price: 2200, currency: 'USD', available: true }]
+   });
+   const parsed = parseFerrisWheelPressProduct({
+     html, pageUrl: 'https://ferriswheelpress.com/products/malformed-pen', retrievedAt: '2026-07-13'
+
+diff --git a/scripts/catalog/crawler/candidate-store.mjs b/scripts/catalog/crawler/candidate-store.mjs
+index 72e33b9..de6fa1e 100644
+--- a/scripts/catalog/crawler/candidate-store.mjs
++++ b/scripts/catalog/crawler/candidate-store.mjs
+@@ -1,15 +1,25 @@
+ import { createHash, randomUUID } from "node:crypto";
+ import { link, lstat, mkdir, open, readdir, realpath, rm } from "node:fs/promises";
+ import path from "node:path";
+ 
+ const SAFE_ID = /^(?!\.\.?$)[^<>:"/\\|?*\u0000-\u001f]{1,128}$/u;
++const RESERVED_ID = /^(?:con|prn|aux|nul|clock\$|com[1-9]|lpt[1-9])(?:\.|$)/iu;
++
++export function assertSafeCandidateIdentity(source, id) {
++  for (const [name, value] of [["source", source], ["id", id]]) {
++    if (typeof value !== "string" || !SAFE_ID.test(value) || /[. ]$/u.test(value) || RESERVED_ID.test(value)) {
++      throw new TypeError(`candidate ${name} must be a safe path identifier`);
++    }
++  }
++  return { source, id };
++}
+ 
+ export function compareCodeUnits(left, right) {
+   return left < right ? -1 : left > right ? 1 : 0;
+ }
+ 
+ function assertJson(value, seen = new Set()) {
+   if (value === null || typeof value === "string" || typeof value === "boolean") return;
+   if (typeof value === "number") {
+     if (!Number.isFinite(value)) throw new TypeError("candidate contains an unsupported JSON number");
+     return;
+@@ -110,21 +120,21 @@ async function readVerifiedFile(file, root) {
+       throw new Error(`candidate revision changed or became a symbolic link/reparse entry: ${file}`);
+     const containedAgain = await realpath(file);
+     assertContained(resolvedRoot, containedAgain);
+     return await handle.readFile("utf8");
+   } finally { await handle.close(); }
+ }
+ 
+ export async function writeCandidateRevision(candidate, root) {
+   if (!candidate || typeof candidate !== "object") throw new TypeError("candidate must be an object");
+   const { source, id } = candidate;
+-  if (!SAFE_ID.test(source ?? "") || !SAFE_ID.test(id ?? "")) throw new TypeError("candidate source and id must be safe path identifiers");
++  assertSafeCandidateIdentity(source, id);
+   const resolvedRoot = path.resolve(root);
+   await rejectLinks(resolvedRoot);
+   const bytes = canonicalJson(candidate);
+   const revision = createHash("sha256").update(bytes).digest("hex");
+   const candidateDir = path.join(resolvedRoot, source, id);
+   const revisionsDir = path.join(candidateDir, "revisions");
+   await mkdir(revisionsDir, { recursive: true });
+   await rejectLinks(revisionsDir);
+   const revisionPath = path.join(revisionsDir, `${revision}.json`);
+   const created = await atomicPublish(revisionPath, bytes);
+@@ -136,21 +146,21 @@ export async function writeCandidateRevision(candidate, root) {
+ }
+ 
+ function validTimestamp(candidate) {
+   const value = candidate.sourceRevisionTimestamp;
+   if (typeof value !== "string") return null;
+   const milliseconds = Date.parse(value);
+   return Number.isFinite(milliseconds) && new Date(milliseconds).toISOString() === value ? milliseconds : null;
+ }
+ 
+ export async function readCurrentCandidate(source, id, root) {
+-  if (!SAFE_ID.test(source ?? "") || !SAFE_ID.test(id ?? "")) throw new TypeError("candidate source and id must be safe path identifiers");
++  assertSafeCandidateIdentity(source, id);
+   const revisionsDir = path.join(path.resolve(root), source, id, "revisions");
+   await rejectLinks(revisionsDir);
+   let names;
+   try { names = await readdir(revisionsDir); } catch (error) { if (error.code === "ENOENT") throw new Error(`no candidate revisions for ${source}/${id}`); throw error; }
+   const verified = [];
+   for (const name of names.sort(compareCodeUnits)) {
+     if (!/^[a-f0-9]{64}\.json$/.test(name)) continue;
+     const file = path.join(revisionsDir, name);
+     const bytes = await readVerifiedFile(file, path.resolve(root));
+     const expected = name.slice(0, -5);
+
+diff --git a/scripts/catalog/crawler/cli.mjs b/scripts/catalog/crawler/cli.mjs
+index b26d56a..1f607cc 100644
+--- a/scripts/catalog/crawler/cli.mjs
++++ b/scripts/catalog/crawler/cli.mjs
+@@ -1,20 +1,21 @@
+ #!/usr/bin/env node
+ import { pathToFileURL } from "node:url";
+ import path from "node:path";
+ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+ import { createSourcePolicySnapshot, loadSourceRegistry } from "./source-registry.mjs";
+ import { isRobotsAllowed } from "./robots.mjs";
+ import { createFetcher } from "./fetcher.mjs";
+ import { discoverProductUrls } from "./discover.mjs";
+ import { parseFerrisWheelPressProduct } from "./adapters/ferris-wheel-press.mjs";
+-import { readCurrentCandidate, writeCandidateRevision, canonicalJson } from "./candidate-store.mjs";
++import { downloadCandidateImage } from "./media.mjs";
++import { assertSafeCandidateIdentity, readCurrentCandidate, writeCandidateRevision, canonicalJson } from "./candidate-store.mjs";
+ import { buildReviewManifest } from "./review.mjs";
+ import { importApprovedCandidates } from "./import-local.mjs";
+ import { validateCatalog } from "../validate-catalog.mjs";
+ import { validateImageManifest } from "../validate-images.mjs";
+ import { buildStorefrontProducts, renderStorefrontModule } from "../generate-storefront.mjs";
+ 
+ const SOURCE_NAMES = new Set(["ferris-wheel-press"]);
+ 
+ function clean(message) {
+   return String(message).replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim();
+@@ -72,60 +73,105 @@ export async function runCli(argv, deps) {
+     return { exitCode: 0, summary: `import ${parsed.options.dryRun ? "dry-run " : ""}ok added=${result.added} updated=${result.updated} unchanged=${result.unchanged}` };
+   } catch (error) {
+     return { exitCode: 1, summary: `${parsed.command} failed: ${clean(error.message)}` };
+   }
+ }
+ 
+ export async function orchestrateCrawl({ sourceName, deps }) {
+   const checkpoint = await deps.loadCheckpoint(sourceName) ?? { completed: [], failures: [] };
+   checkpoint.completed = [...new Set(checkpoint.completed ?? [])].sort();
+   checkpoint.failures = Array.isArray(checkpoint.failures) ? checkpoint.failures : [];
++  checkpoint.mediaRequests = Array.isArray(checkpoint.mediaRequests) ? checkpoint.mediaRequests : [];
++  if (deps.mediaPolicy !== undefined) {
++    const mediaPolicy = structuredClone(deps.mediaPolicy);
++    if (checkpoint.mediaPolicy !== undefined && canonicalJson(checkpoint.mediaPolicy) !== canonicalJson(mediaPolicy)) {
++      throw new Error("crawl checkpoint media policy differs from the reviewed policy");
++    }
++    checkpoint.mediaPolicy = mediaPolicy;
++  }
+   const urls = [...new Set(await deps.discover({ checkpoint }))].sort();
+   const completed = new Set(checkpoint.completed);
+   const records = [];
+   let blocked = 0;
+   for (const url of urls) {
+     if (completed.has(url)) continue;
+     try {
+       const html = await deps.fetchProduct(url);
+       const parsed = await deps.parseProduct(html, url);
++      assertSafeCandidateIdentity(sourceName, parsed.id);
+       const media = [];
+-      if (parsed.status === "reviewable") {
+-        for (const image of parsed.images ?? []) {
+-          const sourceUrl = typeof image === "string" ? image : image?.url;
+-          media.push(await deps.downloadMedia(image, parsed.id, {
+-            productUrl: url, imageEvidence: { productUrl: url, sourceUrl }
+-          }));
++      try {
++        if (parsed.mediaEligible === true) {
++          for (const image of parsed.images ?? []) {
++            const sourceUrl = typeof image === "string" ? image : image?.url;
++            media.push(await deps.downloadMedia(image, parsed.id, {
++              productUrl: url, imageEvidence: { productUrl: url, sourceUrl },
++              onAudit: (event) => checkpoint.mediaRequests.push(normalizeMediaAuditEvent(event))
++            }));
++          }
+         }
++      } catch (error) {
++        if (media.length > 0) {
++          const partialParsed = { ...parsed, status: "needs-input",
++            reasons: [...new Set([...(parsed.reasons ?? []), "media-acquisition-failed"])] };
++          const built = await deps.buildCandidate({ parsed: partialParsed, media, url, sourceName });
++          const candidate = { ...built, status: "needs-input",
++            reasons: [...new Set([...(built.reasons ?? []), "media-acquisition-failed"])] };
++          const revision = await deps.writeRevision(candidate);
++          records.push({ candidate, ...revision });
++        }
++        throw error;
+       }
+       const candidate = await deps.buildCandidate({ parsed, media, url, sourceName });
+       const revision = await deps.writeRevision(candidate);
+       records.push({ candidate, ...revision });
+       if (candidate.status === "blocked") blocked++;
+       completed.add(url);
+       checkpoint.completed = [...completed].sort();
+       checkpoint.failures = checkpoint.failures.filter((failure) => failure.url !== url);
+     } catch (error) {
+       checkpoint.failures = checkpoint.failures.filter((failure) => failure.url !== url);
+       checkpoint.failures.push({ url, error: clean(error.message) });
+       checkpoint.failures.sort((a, b) => a.url < b.url ? -1 : a.url > b.url ? 1 : 0);
+     }
+     await deps.saveCheckpoint(checkpoint, sourceName);
+   }
+   const summary = await deps.writeManifest(records);
+   return { discovered: urls.length, written: records.length, blocked, failed: checkpoint.failures.length, summary };
+ }
+ 
++function normalizeMediaAuditEvent(event) {
++  if (!event || typeof event !== "object" || Array.isArray(event) || Object.getPrototypeOf(event) !== Object.prototype ||
++      !["attempt", "response", "rejected"].includes(event.phase) || typeof event.host !== "string" || !event.host ||
++      typeof event.path !== "string" || !event.path.startsWith("/") || event.path.includes("?") || event.path.includes("#")) {
++    throw new TypeError("media audit event is malformed or may contain secrets");
++  }
++  const normalized = { phase: event.phase, host: event.host, path: event.path };
++  if (event.phase === "response") {
++    if (!Number.isInteger(event.status) || event.status < 100 || event.status > 599) throw new TypeError("media response audit status is malformed");
++    normalized.status = event.status;
++  } else if (event.phase === "rejected") {
++    if (!new Set(["media-policy", "network-safety"]).has(event.reason)) throw new TypeError("media rejection audit reason is malformed");
++    normalized.reason = event.reason;
++  }
++  return normalized;
++}
++
+ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(?:([A-Za-z]:))/, "$1")), "../../..");
+ const USER_AGENT = "SlowPaperCatalogCrawler/1.0";
+ 
+ export function buildCandidateArtifact({ parsed, media, url, sourceName, sourcePolicy }) {
++  const sourceRevisionTimestamp = parsed.source?.retrievedAt;
++  const sourceMilliseconds = typeof sourceRevisionTimestamp === "string" ? Date.parse(sourceRevisionTimestamp) : NaN;
++  if (!Number.isFinite(sourceMilliseconds) || new Date(sourceMilliseconds).toISOString() !== sourceRevisionTimestamp) {
++    throw new TypeError("candidate source retrieval time must be a canonical ISO timestamp");
++  }
+   const generic = parsed.genericEvidence?.evidence ?? {};
+   const variants = (parsed.product?.variants ?? []).map((variant) => ({
+     supplierVariantId: variant.id, title: variant.title, supplierSku: variant.sku,
+     options: structuredClone(variant.options), price: variant.price, priceScale: variant.priceScale,
+     currency: variant.currency, available: variant.available
+   }));
+   const specifications = structuredClone(parsed.product?.specifications ?? []);
+   const images = (media ?? []).map((image) => structuredClone(image));
+   const evidence = [];
+   const productId = parsed.supplier?.productId;
+@@ -136,36 +182,59 @@ export function buildCandidateArtifact({ parsed, media, url, sourceName, sourceP
+   if ((generic.title ?? []).some(({ value }) => value === title)) {
+     evidence.push({ field: "title", url, value: title, provenance: structuredClone(generic.title) });
+   }
+   if (variants.length > 0 && (generic.options ?? []).length > 0 && (generic.variants ?? []).length >= variants.length) {
+     evidence.push({ field: "options", url, value: variants.map(({ options }) => structuredClone(options)), provenance: structuredClone(generic.options) });
+     evidence.push({ field: "variants", url, value: structuredClone(variants), provenance: structuredClone(generic.variants) });
+   }
+   if (specifications.length > 0 && Array.isArray(parsed.specificationEvidence) && parsed.specificationEvidence.length > 0) {
+     evidence.push({ field: "specifications", url, value: structuredClone(specifications), provenance: structuredClone(parsed.specificationEvidence) });
+   }
++  const canonicalRightsReference = (image) => {
++    if (typeof image.rightsReferenceUrl !== "string") return null;
++    try {
++      const canonical = new URL(image.rightsReferenceUrl).href;
++      return canonical === image.rightsReferenceUrl && canonical !== image.sourceUrl && canonical !== url ? canonical : null;
++    } catch { return null; }
++  };
+   for (const image of images) {
+     if (typeof image.sourceUrl === "string") evidence.push({ field: "image", productUrl: url, url: image.sourceUrl });
+-    if (typeof image.rightsBasis === "string" && typeof image.rightsReferenceUrl === "string") {
+-      evidence.push({ field: "rights", url: image.sourceUrl, basis: image.rightsBasis, referenceUrl: image.rightsReferenceUrl });
++    const rightsReferenceUrl = canonicalRightsReference(image);
++    if (image.rightsBasis !== "unverified" && rightsReferenceUrl) {
++      evidence.push({ field: "rights", url: image.sourceUrl, basis: image.rightsBasis, referenceUrl: rightsReferenceUrl });
+     }
+   }
+   const required = ["identity", "title", "options", "variants", "specifications"];
+   const missing = required.filter((field) => !evidence.some((item) => item.field === field));
+-  if (images.length === 0) missing.push("media", "rights");
+-  else if (images.some((image) => !image.rightsBasis || !image.rightsReferenceUrl)) missing.push("rights");
++  const reviewed = images.every((image) => image.status === "eligible" && (image.rightsBasis !== "unverified" || (
++    image.visualReview === "passed" &&
++    image.semanticMatch === "exact-product" &&
++    image.watermark === false &&
++    typeof image.reviewer === "string" && image.reviewer.trim() &&
++    Number.isFinite(Date.parse(image.reviewedAt)) &&
++    typeof image.reviewReason === "string" && image.reviewReason.trim()
++  )));
++  if (images.length === 0) missing.push("media");
++  else if (!reviewed) missing.push("image-review");
++  const supportedRights = new Set(["unverified", "supplier-authorized", "manufacturer-authorized", "licensed-library", "merchant-owned"]);
++  const invalidRights = images.some((image) =>
++    !supportedRights.has(image.rightsBasis) ||
++    (image.rightsBasis !== "unverified" && !canonicalRightsReference(image))
++  );
++  if (invalidRights) missing.push("rights");
+   const status = parsed.status === "blocked" ? "blocked" : parsed.status === "reviewable" && missing.length === 0 ? "reviewable" : "needs-input";
+   const reasons = status === "blocked" ? [...new Set(parsed.reasons ?? [parsed.decision?.reason].filter(Boolean))]
+     : status === "needs-input" ? [...new Set([...(parsed.reasons ?? []), ...missing.map((field) => `missing-source-${field}-evidence`)])]
+     : [];
+   return {
+     source: sourceName, id: parsed.id, status, reasons,
++    sourceRevisionTimestamp,
+     sourceAdapter: sourcePolicy.adapter, sourceType: sourcePolicy.sourceType, retrievedAt: parsed.source?.retrievedAt,
+     evidence,
+     product: { ...structuredClone(parsed.product), category: parsed.category, vendor: "Ferris Wheel Press",
+       supplierProductId: productId, sourceProductUrl: url, variants, specifications, images }
+   };
+ }
+ 
+ async function defaultCrawl({ source: sourceName }) {
+   const registry = await loadSourceRegistry(path.join(ROOT, "data/catalog/crawler-sources.json"));
+   const policy = createSourcePolicySnapshot(registry);
+@@ -178,33 +247,58 @@ async function defaultCrawl({ source: sourceName }) {
+     userAgent: USER_AGENT, onRequest: (event) => requests.push(event) });
+   const robotsText = await fetchPage(`https://${source.host}${source.robots}`, source);
+   if (!isRobotsAllowed(robotsText, USER_AGENT, source.collection)) throw new Error("robots denied collection path");
+   const candidateRoot = path.join(ROOT, "data/catalog/candidates");
+   const checkpointPath = path.join(ROOT, "data/catalog/crawler-checkpoints/ferris-wheel-press.json");
+   const readCheckpoint = async () => JSON.parse(await readFile(checkpointPath, "utf8")).crawl ?? { completed: [], failures: [] };
+   const discovery = await discoverProductUrls({ source, robotsText, userAgent: USER_AGENT,
+     fetchPage: (url) => fetchPage(url, source), checkpoint: await readFile(checkpointPath, "utf8").then(JSON.parse).catch(() => ({})).then((v) => v.discovery) });
+   if (!discovery.productUrls.length) throw new Error("collection structure yielded no product links");
+   return orchestrateCrawl({ sourceName, deps: {
++    mediaPolicy: source.media,
+     loadCheckpoint: () => readCheckpoint().catch(() => ({ completed: [], failures: [] })),
+     saveCheckpoint: async (crawl) => { await mkdir(path.dirname(checkpointPath), { recursive: true });
+       await writeFile(checkpointPath, canonicalJson({ discovery: discovery.checkpoint, crawl, requests })); },
+     discover: async () => discovery.productUrls,
+     fetchProduct: async (url) => { const pathname = new URL(url).pathname;
+       if (!isRobotsAllowed(robotsText, USER_AGENT, pathname)) throw new Error(`robots denied product path: ${pathname}`);
+       return fetchPage(url, source); },
+     parseProduct: (html, url) => { const parsed = parseFerrisWheelPressProduct({ html, pageUrl: url, retrievedAt: new Date().toISOString() });
+       if (!parsed.product.title || !parsed.supplier.productId) throw new Error("unexpected product structure");
+-      if (parsed.status === "reviewable") parsed = { ...parsed, status: "needs-input",
+-        decision: { ...parsed.decision, reason: "missing-verified-candidate-media" } };
+       return { ...parsed, id: String(parsed.supplier.productId), images: parsed.product.images }; },
+-    downloadMedia: async () => { throw new Error("verified shared-scheduler media transport is unavailable"); },
++    downloadMedia: async (image, id, binding) => {
++      await new Promise((resolve) => setTimeout(resolve, source.delay));
++      const sourceUrl = typeof image === "string" ? image : image.url;
++      const revisionRoot = path.join(candidateRoot, sourceName, String(id), "revisions");
++      await mkdir(revisionRoot, { recursive: true });
++      const downloaded = await downloadCandidateImage({
++        url: sourceUrl,
++        productUrl: binding.productUrl,
++        imageEvidence: binding.imageEvidence,
++        candidateRoot: revisionRoot,
++        destination: "media",
++        mediaPolicy: source.media,
++        onAudit: binding.onAudit
++      });
++      const { mime, ...normalized } = downloaded;
++      return {
++        ...normalized,
++        mimeType: mime,
++        candidatePath: path.relative(revisionRoot, downloaded.candidatePath).replaceAll("\\", "/"),
++        sourceUrl,
++        sourceProductUrl: binding.productUrl,
++        rightsBasis: "unverified",
++        visualReview: "pending",
++        semanticMatch: "pending",
++        watermark: null
++      };
++    },
+     buildCandidate: (context) => buildCandidateArtifact({ ...context, sourceName, sourcePolicy }),
+     writeRevision: (candidate) => writeCandidateRevision(candidate, candidateRoot),
+     writeManifest: async () => defaultManifest(),
+   } });
+ }
+ 
+ async function candidateRecords(candidateRoot) {
+   const records = [];
+   for (const source of await readdir(candidateRoot, { withFileTypes: true }).catch((error) => error.code === "ENOENT" ? [] : Promise.reject(error))) {
+     if (!source.isDirectory()) continue;
+
+diff --git a/scripts/catalog/crawler/cli.test.mjs b/scripts/catalog/crawler/cli.test.mjs
+index 46bd0dc..d19e208 100644
+--- a/scripts/catalog/crawler/cli.test.mjs
++++ b/scripts/catalog/crawler/cli.test.mjs
+@@ -1,19 +1,20 @@
+ import assert from "node:assert/strict";
+ import { createHash } from "node:crypto";
+ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+ import os from "node:os";
+ import path from "node:path";
+ import { test } from "node:test";
++import sharp from "sharp";
+ 
+ import { buildReviewManifest } from "./review.mjs";
+-import { canonicalJson, writeCandidateRevision } from "./candidate-store.mjs";
++import { canonicalJson, readCurrentCandidate, writeCandidateRevision } from "./candidate-store.mjs";
+ import { createDefaultDependencies, orchestrateCrawl, runCli } from "./cli.mjs";
+ import * as cliModule from "./cli.mjs";
+ 
+ function harness(overrides = {}) {
+   const calls = [];
+   const deps = {
+     crawl: async (options) => { calls.push(["crawl", options]); return { discovered: 2, written: 2, blocked: 1 }; },
+     manifest: async () => { calls.push(["manifest"]); return { reviewable: 1, "needs-input": 0, blocked: 1 }; },
+     importApproved: async (options) => { calls.push(["import", options]); return { added: 0, updated: 0, unchanged: 1 }; },
+     ...overrides,
+@@ -69,44 +70,56 @@ test("pipeline failures have deterministic nonzero status and sanitized one-line
+   const { deps } = harness({ crawl: async () => { throw new Error("robots denied\nsecret"); } });
+   const result = await runCli(["crawl", "--source", "ferris-wheel-press"], deps);
+   assert.equal(result.exitCode, 1);
+   assert.equal(result.summary, "crawl failed: robots denied secret");
+ });
+ 
+ test("offline crawl runs discovery, parse, eligible media, revisions, checkpoint, and manifest without importing", async () => {
+   const calls = [];
+   const state = { completed: [], failures: [] };
+   const result = await orchestrateCrawl({ sourceName: "ferris-wheel-press", deps: {
++    mediaPolicy: [{ host: "cdn.shopify.com", pathPrefix: "/s/files/" }],
+     loadCheckpoint: async () => state,
+     saveCheckpoint: async (value) => { Object.assign(state, structuredClone(value)); calls.push("checkpoint"); },
+     discover: async () => ["https://example/products/own", "https://example/products/licensed"],
+     fetchProduct: async (url) => `<html>${url}</html>`,
+-    parseProduct: (_html, url) => ({ id: url.split("/").at(-1), status: url.endsWith("licensed") ? "blocked" : "reviewable",
+-      reasons: url.endsWith("licensed") ? ["licensed-or-third-party-ip"] : [], images: url.endsWith("own") ? ["https://img/own.jpg"] : [] }),
++    parseProduct: (_html, url) => ({ id: url.split("/").at(-1), status: url.endsWith("licensed") ? "needs-input" : "reviewable",
++      mediaEligible: true, reasons: [], images: [`https://img/${url.split("/").at(-1)}.jpg`] }),
+     downloadMedia: async (image, id, binding) => {
+-      assert.deepEqual(binding, { productUrl: "https://example/products/own",
+-        imageEvidence: { productUrl: "https://example/products/own", sourceUrl: image } });
++      const productUrl = `https://example/products/${id}`;
++      assert.equal(binding.productUrl, productUrl);
++      assert.deepEqual(binding.imageEvidence, { productUrl, sourceUrl: image });
++      assert.equal(typeof binding.onAudit, "function");
++      binding.onAudit({ phase: "attempt", host: "cdn.shopify.com", path: `/s/files/${id}.jpg` });
++      binding.onAudit({ phase: "response", host: "cdn.shopify.com", path: `/s/files/${id}.jpg`, status: 200 });
+       calls.push(`media:${id}`); return { candidatePath: "media/a.jpg", sha256: "a".repeat(64) };
+     },
+     buildCandidate: ({ parsed, media }) => ({ source: "ferris-wheel-press", id: parsed.id, status: parsed.status,
+       reasons: parsed.reasons, evidence: [{ field: "product" }], product: { images: media } }),
+     writeRevision: async (candidate) => { calls.push(`revision:${candidate.id}`); return { revision: candidate.id }; },
+-    writeManifest: async (records) => { calls.push(`manifest:${records.length}`); return { reviewable: 1, "needs-input": 0, blocked: 1 }; },
++    writeManifest: async (records) => { calls.push(`manifest:${records.length}`); return { reviewable: 1, "needs-input": 1, blocked: 0 }; },
+     importApproved: async () => { throw new Error("crawl imported"); },
+   } });
+-  assert.deepEqual(result, { discovered: 2, written: 2, blocked: 1, failed: 0,
+-    summary: { reviewable: 1, "needs-input": 0, blocked: 1 } });
+-  assert.deepEqual(calls.filter((x) => x.startsWith("media")), ["media:own"]);
++  assert.deepEqual(result, { discovered: 2, written: 2, blocked: 0, failed: 0,
++    summary: { reviewable: 1, "needs-input": 1, blocked: 0 } });
++  assert.deepEqual(calls.filter((x) => x.startsWith("media")), ["media:licensed", "media:own"]);
+   assert.equal(state.completed.length, 2);
++  assert.deepEqual(state.mediaRequests, [
++    { phase: "attempt", host: "cdn.shopify.com", path: "/s/files/licensed.jpg" },
++    { phase: "response", host: "cdn.shopify.com", path: "/s/files/licensed.jpg", status: 200 },
++    { phase: "attempt", host: "cdn.shopify.com", path: "/s/files/own.jpg" },
++    { phase: "response", host: "cdn.shopify.com", path: "/s/files/own.jpg", status: 200 }
++  ]);
++  assert.deepEqual(state.mediaPolicy, [{ host: "cdn.shopify.com", pathPrefix: "/s/files/" }]);
+ });
+ 
+-test("real candidate builder retains source facts and fails absent specifications media rights closed", () => {
++test("real candidate builder retains source facts and fails absent specifications and media closed", () => {
+   assert.equal(typeof cliModule.buildCandidateArtifact, "function");
+   const url = "https://ferriswheelpress.com/products/source-backed";
+   const variant = { id: 101, title: "Fine", sku: "PEN-F", options: { Nib: "Fine" },
+     price: 2200, priceScale: "minor", currency: "USD", available: true };
+   const parsed = {
+     id: "SUP-1", status: "reviewable", reasons: [], category: "Fountain Pens",
+     supplier: { productId: "SUP-1" }, source: { retrievedAt: "2026-07-13T00:00:00.000Z" },
+     product: { title: "Source Backed Pen", description: null, variants: [variant], specifications: [], images: [] },
+     genericEvidence: { evidence: {
+       supplierProductId: [{ source: "embedded-json", path: "scripts[0].$.product.id", value: "SUP-1" }],
+@@ -121,22 +134,112 @@ test("real candidate builder retains source facts and fails absent specification
+   assert.deepEqual({ sourceAdapter: candidate.sourceAdapter, sourceType: candidate.sourceType, retrievedAt: candidate.retrievedAt },
+     { sourceAdapter: policy.adapter, sourceType: policy.sourceType, retrievedAt: parsed.source.retrievedAt });
+   assert.equal(candidate.product.supplierProductId, "SUP-1");
+   assert.equal(candidate.product.sourceProductUrl, url);
+   assert.deepEqual(candidate.product.specifications, []);
+   assert.deepEqual(candidate.product.images, []);
+   assert.equal(candidate.product.variants[0].supplierVariantId, 101);
+   assert.equal(candidate.evidence.some(({ field }) => field === "title"), true);
+   assert.equal(candidate.evidence.some(({ field }) => field === "variants"), true);
+   assert.equal(candidate.evidence.some(({ field }) => field === "rights"), false);
+-  assert.match(candidate.reasons.join(" "), /specification|media|rights/i);
+-  assert.equal(candidate.reasons.some((reason) => reason.includes("rights")), true);
++  assert.match(candidate.reasons.join(" "), /specification|media/i);
++  assert.equal(candidate.reasons.some((reason) => reason.includes("rights")), false);
++});
++
++function completeParsedProduct() {
++  const variant = { id: 101, title: "Fine", sku: "PEN-F", options: { Nib: "Fine" },
++    price: 2200, priceScale: "minor", currency: "USD", available: true };
++  return {
++    id: "SUP-1", status: "reviewable", reasons: [], category: "Fountain Pens",
++    supplier: { productId: "SUP-1" }, source: { retrievedAt: "2026-07-14T00:00:00.000Z" },
++    product: { title: "Source Backed Pen", description: null, variants: [variant],
++      specifications: [{ name: "Material", value: "Resin" }], images: [] },
++    specificationEvidence: [{ source: "product-page", value: "Resin" }],
++    genericEvidence: { evidence: {
++      supplierProductId: [{ source: "embedded-json", value: "SUP-1" }],
++      title: [{ source: "embedded-json", value: "Source Backed Pen" }],
++      variants: [{ source: "embedded-json", value: variant }],
++      options: [{ source: "embedded-json", value: { name: "Nib", values: ["Fine"] } }]
++    } }
++  };
++}
++
++const reviewedUnverifiedImage = {
++  candidatePath: "media/unverified.jpg",
++  sourceUrl: "https://cdn.shopify.com/s/files/1/0001/unverified.jpg",
++  mimeType: "image/jpeg",
++  width: 2400,
++  height: 1800,
++  sha256: "a".repeat(64),
++  status: "eligible",
++  rightsBasis: "unverified",
++  visualReview: "passed",
++  semanticMatch: "exact-product",
++  watermark: false,
++  reviewer: "codex-image-review-2026-07-14",
++  reviewedAt: "2026-07-14T00:00:00.000Z",
++  reviewReason: "Exact product hero image; sharp 2400 x 1800 original with no visible watermark."
++};
++
++test("candidate builder retains reviewed unverified image provenance without fabricating rights evidence", () => {
++  const url = "https://ferriswheelpress.com/products/source-backed";
++  const candidate = cliModule.buildCandidateArtifact({ parsed: completeParsedProduct(), media: [reviewedUnverifiedImage], url,
++    sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
++  assert.equal(candidate.status, "reviewable");
++  assert.equal(candidate.product.images[0].rightsBasis, "unverified");
++  assert.deepEqual(candidate.evidence.filter(({ field }) => field === "image"), [
++    { field: "image", productUrl: url, url: reviewedUnverifiedImage.sourceUrl }
++  ]);
++  assert.equal(candidate.evidence.some(({ field }) => field === "rights"), false);
++  assert.equal(candidate.reasons.some((reason) => reason.includes("rights")), false);
++});
++
++test("candidate builder preserves the existing authorized image shape without unverified-only review fields", () => {
++  const url = "https://ferriswheelpress.com/products/source-backed";
++  const authorizedImage = {
++    candidatePath: "media/authorized.jpg", sourceUrl: "https://cdn.shopify.com/s/files/1/0001/authorized.jpg",
++    mimeType: "image/jpeg", width: 2400, height: 1800, sha256: "b".repeat(64), status: "eligible",
++    rightsBasis: "supplier-authorized",
++    rightsReferenceUrl: "https://ferriswheelpress.com/policies/media-authorization"
++  };
++  const candidate = cliModule.buildCandidateArtifact({ parsed: completeParsedProduct(), media: [authorizedImage], url,
++    sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
++  assert.equal(candidate.status, "reviewable");
++  assert.deepEqual(candidate.product.images, [authorizedImage]);
++  assert.deepEqual(candidate.evidence.filter(({ field }) => field === "rights"), [{
++    field: "rights", url: authorizedImage.sourceUrl, basis: authorizedImage.rightsBasis,
++    referenceUrl: authorizedImage.rightsReferenceUrl
++  }]);
++
++  for (const image of [
++    { ...authorizedImage, rightsBasis: "public-web" },
++    { ...authorizedImage, rightsReferenceUrl: undefined }
++  ]) {
++    const rejected = cliModule.buildCandidateArtifact({ parsed: completeParsedProduct(), media: [image], url,
++      sourceName: "ferris-wheel-press", sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
++    assert.equal(rejected.status, "needs-input");
++    assert.equal(rejected.reasons.includes("missing-source-rights-evidence"), true);
++  }
++});
++
++test("candidate builder keeps pending or low-resolution media out of review", () => {
++  for (const image of [
++    { ...reviewedUnverifiedImage, visualReview: "pending", semanticMatch: "pending", watermark: null,
++      reviewer: undefined, reviewedAt: undefined, reviewReason: undefined },
++    { ...reviewedUnverifiedImage, status: "blocked" }
++  ]) {
++    const candidate = cliModule.buildCandidateArtifact({ parsed: completeParsedProduct(), media: [image],
++      url: "https://ferriswheelpress.com/products/source-backed", sourceName: "ferris-wheel-press",
++      sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } });
++    assert.equal(candidate.status, "needs-input");
++    assert.equal(candidate.reasons.includes("missing-source-image-review-evidence"), true);
++  }
+ });
+ 
+ test("offline crawl resumes idempotently and records a per-product failure", async () => {
+   const checkpoint = { completed: ["https://example/products/done"], failures: [] };
+   const written = [];
+   const result = await orchestrateCrawl({ sourceName: "ferris-wheel-press", deps: {
+     loadCheckpoint: async () => checkpoint, saveCheckpoint: async (value) => Object.assign(checkpoint, structuredClone(value)),
+     discover: async () => ["https://example/products/done", "https://example/products/bad", "https://example/products/good"],
+     fetchProduct: async (url) => { if (url.endsWith("bad")) throw new Error("HTTP 503"); return url; },
+     parseProduct: (_html, url) => ({ id: url.split("/").at(-1), status: "needs-input", reasons: ["missing-category"], images: [] }),
+@@ -145,41 +248,169 @@ test("offline crawl resumes idempotently and records a per-product failure", asy
+       reasons: parsed.reasons, evidence: [{ field: "product" }], product: { images: [] } }),
+     writeRevision: async (candidate) => { written.push(candidate.id); return { revision: candidate.id }; },
+     writeManifest: async () => ({ reviewable: 0, "needs-input": 1, blocked: 0 }),
+   } });
+   assert.deepEqual(written, ["good"]);
+   assert.equal(result.failed, 1);
+   assert.deepEqual(checkpoint.failures, [{ url: "https://example/products/bad", error: "HTTP 503" }]);
+   assert.deepEqual(checkpoint.completed, ["https://example/products/done", "https://example/products/good"]);
+ });
+ 
++test("unsafe candidate identities fail before media contact or filesystem creation", async (t) => {
++  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-unsafe-id-"));
++  t.after(() => rm(root, { recursive: true, force: true }));
++  for (const id of ["../outside", "D:\\absolute", "nested/child", "CON", "unsafe."]) {
++    let mediaCalls = 0;
++    const checkpoint = { completed: [], failures: [] };
++    const result = await orchestrateCrawl({ sourceName: "ferris-wheel-press", deps: {
++      loadCheckpoint: async () => checkpoint,
++      saveCheckpoint: async (value) => Object.assign(checkpoint, structuredClone(value)),
++      discover: async () => ["https://example/products/unsafe"],
++      fetchProduct: async () => "<html></html>",
++      parseProduct: async () => ({ id, status: "reviewable", mediaEligible: true, images: ["https://img/unsafe.jpg"] }),
++      downloadMedia: async () => { mediaCalls++; await mkdir(path.join(root, "media")); return {}; },
++      buildCandidate: async () => assert.fail("unsafe candidate must not be built"),
++      writeRevision: async () => assert.fail("unsafe candidate must not be written"),
++      writeManifest: async () => ({ reviewable: 0, "needs-input": 0, blocked: 0 })
++    } });
++    assert.equal(result.failed, 1, id);
++    assert.equal(mediaCalls, 0, id);
++    assert.deepEqual(await readdir(root), [], id);
++  }
++});
++
++test("a later media failure retains shared or replaced files and writes immutable partial evidence", async (t) => {
++  for (const scenario of ["concurrent-adoption", "replacement"]) {
++    await t.test(scenario, async (t) => {
++    const root = await mkdtemp(path.join(os.tmpdir(), `crawler-media-${scenario}-`));
++    t.after(() => rm(root, { recursive: true, force: true }));
++    const acquired = path.join(root, "content-addressed.jpg");
++    const adoptedLink = path.join(root, "adopted-by-concurrent-crawl.jpg");
++    const unrelatedUserFile = path.join(root, "user-notes.txt");
++    await writeFile(unrelatedUserFile, "user");
++    const checkpoint = { completed: [], failures: [] };
++    const revisions = [];
++    const successfulMedia = {
++      candidatePath: "media/content-addressed.jpg", sourceUrl: "https://img/one.jpg",
++      sourceProductUrl: "https://example/products/two-images", mimeType: "image/jpeg",
++      width: 2400, height: 1800, sha256: "a".repeat(64), status: "eligible",
++      rightsBasis: "unverified", visualReview: "pending", semanticMatch: "pending", watermark: null
++    };
++    const result = await orchestrateCrawl({ sourceName: "ferris-wheel-press", deps: {
++      loadCheckpoint: async () => checkpoint,
++      saveCheckpoint: async (value) => Object.assign(checkpoint, structuredClone(value)),
++      discover: async () => ["https://example/products/two-images"],
++      fetchProduct: async () => "<html></html>",
++      parseProduct: async () => ({ id: "safe-id", status: "reviewable", mediaEligible: true,
++        images: ["https://img/one.jpg", "https://img/two.jpg"] }),
++      downloadMedia: async (image) => {
++        if (image.endsWith("one.jpg")) {
++          await writeFile(acquired, "first image bytes");
++          return successfulMedia;
++        }
++        if (scenario === "concurrent-adoption") await import("node:fs/promises").then(({ link }) => link(acquired, adoptedLink));
++        else await writeFile(acquired, "replacement bytes");
++        throw new Error("second image failed");
++      },
++      buildCandidate: async ({ parsed, media }) => ({ source: "ferris-wheel-press", id: parsed.id,
++        status: parsed.status, reasons: parsed.reasons, evidence: media.map((image) => ({
++          field: "image", productUrl: image.sourceProductUrl, url: image.sourceUrl
++        })), product: { images: structuredClone(media) } }),
++      writeRevision: async (candidate) => { revisions.push(structuredClone(candidate)); return { revision: "b".repeat(64) }; },
++      writeManifest: async () => ({ reviewable: 0, "needs-input": 1, blocked: 0 })
++    } });
++    assert.equal(result.failed, 1, scenario);
++    assert.equal(checkpoint.failures[0].error, "second image failed", scenario);
++    assert.deepEqual(checkpoint.completed, [], scenario);
++    assert.equal(await readFile(acquired, "utf8"), scenario === "replacement" ? "replacement bytes" : "first image bytes", scenario);
++    assert.equal(await readFile(unrelatedUserFile, "utf8"), "user", scenario);
++    if (scenario === "concurrent-adoption") assert.equal(await readFile(adoptedLink, "utf8"), "first image bytes");
++    assert.equal(revisions.length, 1, scenario);
++    assert.equal(revisions[0].status, "needs-input", scenario);
++    assert.deepEqual(revisions[0].evidence, [{ field: "image", productUrl: successfulMedia.sourceProductUrl,
++      url: successfulMedia.sourceUrl }], scenario);
++    assert.deepEqual(revisions[0].product.images, [successfulMedia], scenario);
++    });
++  }
++});
++
++test("a successful retry deterministically supersedes its immutable partial revision", async (t) => {
++  const candidateRoot = await mkdtemp(path.join(os.tmpdir(), "crawler-retry-revisions-"));
++  t.after(() => rm(candidateRoot, { recursive: true, force: true }));
++  const url = "https://ferriswheelpress.com/products/retry-product";
++  const checkpoint = { completed: [], failures: [] };
++  const sourcePolicy = { adapter: "ferris-wheel-press", sourceType: "retail" };
++  const run = (retrievedAt, failSecond) => orchestrateCrawl({ sourceName: "ferris-wheel-press", deps: {
++    loadCheckpoint: async () => checkpoint,
++    saveCheckpoint: async (value) => Object.assign(checkpoint, structuredClone(value)),
++    discover: async () => [url],
++    fetchProduct: async () => "<html></html>",
++    parseProduct: async () => ({ ...completeParsedProduct(), mediaEligible: true,
++      source: { url, retrievedAt }, images: ["https://img/one.jpg", "https://img/two.jpg"] }),
++    downloadMedia: async (image) => {
++      if (failSecond && image.endsWith("two.jpg")) throw new Error("second image failed");
++      return { ...reviewedUnverifiedImage, sourceUrl: image,
++        sha256: (image.endsWith("one.jpg") ? "a" : "b").repeat(64) };
++    },
++    buildCandidate: (context) => cliModule.buildCandidateArtifact({ ...context,
++      sourceName: "ferris-wheel-press", sourcePolicy }),
++    writeRevision: (candidate) => writeCandidateRevision(candidate, candidateRoot),
++    writeManifest: async () => ({ reviewable: failSecond ? 0 : 1, "needs-input": failSecond ? 1 : 0, blocked: 0 })
++  } });
++
++  const failed = await run("2026-07-14T00:00:00.000Z", true);
++  const partial = await readCurrentCandidate("ferris-wheel-press", "SUP-1", candidateRoot);
++  const retryableAfterFailure = checkpoint.completed.length === 0;
++  const succeeded = await run("2026-07-14T01:00:00.000Z", false);
++  const current = await readCurrentCandidate("ferris-wheel-press", "SUP-1", candidateRoot);
++
++  assert.equal(failed.failed, 1);
++  assert.equal(partial.candidate.status, "needs-input");
++  assert.equal(partial.candidate.sourceRevisionTimestamp, "2026-07-14T00:00:00.000Z");
++  assert.equal(retryableAfterFailure, true);
++  assert.equal(succeeded.failed, 0);
++  assert.deepEqual(checkpoint.completed, [url]);
++  assert.equal(current.candidate.status, "reviewable");
++  assert.equal(current.candidate.sourceRevisionTimestamp, "2026-07-14T01:00:00.000Z");
++  assert.notEqual(current.revision, partial.revision);
++});
++
++test("candidate builder rejects a non-canonical source retrieval timestamp", () => {
++  const parsed = completeParsedProduct();
++  parsed.source.retrievedAt = "2026-07-14";
++  assert.throws(() => cliModule.buildCandidateArtifact({ parsed, media: [reviewedUnverifiedImage],
++    url: "https://ferriswheelpress.com/products/source-backed", sourceName: "ferris-wheel-press",
++    sourcePolicy: { adapter: "ferris-wheel-press", sourceType: "retail" } }), /canonical.*timestamp/i);
++});
++
+ async function treeDigest(root) {
+   const hash = createHash("sha256");
+   async function visit(directory, prefix = "") {
+     for (const entry of await readdir(directory, { withFileTypes: true }).catch((error) => error.code === "ENOENT" ? [] : Promise.reject(error))) {
+       const relative = `${prefix}${entry.name}`; hash.update(relative);
+       if (entry.isDirectory()) await visit(path.join(directory, entry.name), `${relative}/`);
+       else hash.update(await readFile(path.join(directory, entry.name)));
+     }
+   }
+   await visit(root); return hash.digest("hex");
+ }
+ 
+ test("default import wiring dry-runs a valid approval with actual validators and writes zero temp production bytes", async (t) => {
+   const root = await mkdtemp(path.join(os.tmpdir(), "crawler-cli-import-"));
+   t.after(() => rm(root, { recursive: true, force: true }));
+   const catalogPath = path.join(root, "data/catalog/normalized/products.json");
+   const generatedPath = path.join(root, "src/data/catalog.generated.ts");
+   const publicRoot = path.join(root, "public");
+   await mkdir(path.dirname(catalogPath), { recursive: true }); await mkdir(path.dirname(generatedPath), { recursive: true }); await mkdir(publicRoot);
+   await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [{
+-    id: "ferris-wheel-press", host: "ferriswheelpress.com", sourceType: "retail", adapter: "ferris-wheel-press"
++    id: "ferris-wheel-press", host: "ferriswheelpress.com", sourceType: "retail", adapter: "ferris-wheel-press",
++    media: [{ host: "cdn.shopify.com", pathPrefix: "/s/files/" }]
+   }] }));
+   await writeFile(catalogPath, "[]\n"); await writeFile(generatedPath, "// unchanged\n");
+   const [template] = JSON.parse(await readFile(new URL("../../../data/catalog/normalized/products.json", import.meta.url), "utf8"));
+   const product = structuredClone(template); delete product.id; delete product.shopifyProductId;
+   const candidateMedia = [];
+   product.images = [];
+   for (const [index, templateImage] of template.images.entries()) {
+     const media = await readFile(new URL(`../../../${templateImage.localPath}`, import.meta.url));
+     const mediaHash = createHash("sha256").update(media).digest("hex");
+     const image = structuredClone(templateImage);
+@@ -221,10 +452,76 @@ test("default import wiring dry-runs a valid approval with actual validators and
+   const approvalPath = path.join(root, "approval.json");
+   await writeFile(approvalPath, canonicalJson({ manifest, approval: { approvedBy: "offline-test", candidateRevisions: [revision.revision],
+     manifestRevision: manifest.revision, signature: "offline-test-signature", source: candidate.source } }));
+   const before = await treeDigest(root);
+   const result = await runCli(["import", "--approval", approvalPath, "--dry-run"], createDefaultDependencies(root));
+   assert.equal(result.exitCode, 0, result.summary); assert.match(result.summary, /^import dry-run ok /);
+   assert.equal(await treeDigest(root), before);
+   const omitted = await runCli(["import"], createDefaultDependencies(root));
+   assert.equal(omitted.exitCode, 2); assert.equal(await treeDigest(root), before);
+ });
++
++test("local dry-run accepts three distinct decoded unverified images through catalog, image, and storefront validators", async (t) => {
++  const root = await mkdtemp(path.join(os.tmpdir(), "crawler-cli-unverified-import-"));
++  t.after(() => rm(root, { recursive: true, force: true }));
++  const catalogPath = path.join(root, "data/catalog/normalized/products.json");
++  const generatedPath = path.join(root, "src/data/catalog.generated.ts");
++  const publicRoot = path.join(root, "public");
++  await mkdir(path.dirname(catalogPath), { recursive: true }); await mkdir(path.dirname(generatedPath), { recursive: true }); await mkdir(publicRoot);
++  await writeFile(path.join(root, "data/catalog/crawler-sources.json"), JSON.stringify({ sources: [{
++    id: "ferris-wheel-press", host: "ferriswheelpress.com", sourceType: "retail", adapter: "ferris-wheel-press",
++    media: [{ host: "cdn.shopify.com", pathPrefix: "/s/files/" }]
++  }] }));
++  await writeFile(catalogPath, "[]\n"); await writeFile(generatedPath, "// unchanged\n");
++
++  const [template] = JSON.parse(await readFile(new URL("../../../data/catalog/normalized/products.json", import.meta.url), "utf8"));
++  const product = structuredClone(template);
++  delete product.id; delete product.shopifyProductId;
++  product.rightsNote = "Image reuse authorization is unverified.";
++  product.images = [];
++  const candidateMedia = [];
++  for (let index = 0; index < 3; index++) {
++    const bytes = await sharp({ create: { width: 1_600, height: 1_200, channels: 3,
++      background: { r: 40 + index * 60, g: 20 + index * 30, b: 150 - index * 40 } } }).jpeg().toBuffer();
++    const sourceUrl = `https://cdn.shopify.com/s/files/1/0001/reviewed-${index + 1}.jpg`;
++    const image = {
++      candidatePath: `media/reviewed-${index + 1}.jpg`, sourceUrl, sourceProductUrl: product.sourceProductUrl,
++      alt: `Exact reviewed product view ${index + 1}`, width: 1_600, height: 1_200, mimeType: "image/jpeg",
++      sha256: createHash("sha256").update(bytes).digest("hex"), rightsBasis: "unverified",
++      rightsScope: "Image reuse authorization has not been verified.", retrievedAt: "2026-07-14",
++      visualReview: "passed", semanticMatch: "exact-product", watermark: false,
++      reviewer: "offline-integration-reviewer", reviewedAt: "2026-07-14T00:00:00.000Z",
++      reviewReason: "Exact product view, fully decoded at 1600 by 1200 pixels, with no visible watermark."
++    };
++    product.images.push(image); candidateMedia.push({ path: image.candidatePath, bytes });
++  }
++  product.variants = template.variants.map((variant) => { const value = structuredClone(variant);
++    delete value.id; delete value.sku; delete value.imageId; delete value.shopifyVariantId;
++    value.supplierVariantId = variant.id; value.supplierSku = variant.sku; return value; });
++  const evidence = [
++    { field: "identity", url: template.sourceProductUrl, productId: product.supplierProductId },
++    { field: "title", url: template.sourceProductUrl, value: product.title },
++    { field: "options", url: template.sourceProductUrl, value: product.variants.map(({ options }) => options) },
++    { field: "variants", url: template.sourceProductUrl, value: product.variants },
++    { field: "specifications", url: template.sourceProductUrl, value: product.specifications },
++    ...product.images.map((image) => ({ field: "image", productUrl: template.sourceProductUrl, url: image.sourceUrl }))
++  ];
++  const candidate = { source: "ferris-wheel-press", id: "dry-run-unverified", status: "reviewable", reasons: [],
++    sourceAdapter: "ferris-wheel-press", sourceType: "retail", retrievedAt: "2026-07-14T00:00:00.000Z", evidence, product };
++  const candidateRoot = path.join(root, "data/catalog/candidates");
++  const revision = await writeCandidateRevision(candidate, candidateRoot);
++  for (const item of candidateMedia) {
++    const target = path.join(path.dirname(revision.path), item.path); await mkdir(path.dirname(target), { recursive: true }); await writeFile(target, item.bytes);
++  }
++  const sourcePolicy = { schemaVersion: 1, sources: [{ id: "ferris-wheel-press", adapter: "ferris-wheel-press",
++    sourceType: "retail", host: "ferriswheelpress.com" }] };
++  const manifest = buildReviewManifest([{ source: candidate.source, id: candidate.id, revision: revision.revision,
++    status: candidate.status, reasons: candidate.reasons, evidence: candidate.evidence, candidate }], sourcePolicy);
++  const approvalPath = path.join(root, "approval.json");
++  await writeFile(approvalPath, canonicalJson({ manifest, approval: { approvedBy: "offline-test", candidateRevisions: [revision.revision],
++    manifestRevision: manifest.revision, signature: "offline-test-signature", source: candidate.source } }));
++  const before = await treeDigest(root);
++  const result = await runCli(["import", "--approval", approvalPath, "--dry-run"], createDefaultDependencies(root));
++  assert.equal(result.exitCode, 0, result.summary);
++  assert.match(result.summary, /^import dry-run ok added=1 updated=0 unchanged=0$/);
++  assert.equal(await treeDigest(root), before);
++});
+
+diff --git a/scripts/catalog/crawler/import-local.test.mjs b/scripts/catalog/crawler/import-local.test.mjs
+index b14f76e..123ee63 100644
+--- a/scripts/catalog/crawler/import-local.test.mjs
++++ b/scripts/catalog/crawler/import-local.test.mjs
+@@ -1,20 +1,21 @@
+ import assert from "node:assert/strict";
+ import { createHash } from "node:crypto";
+ import { link, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, unlink, writeFile } from "node:fs/promises";
+ import { tmpdir } from "node:os";
+ import path from "node:path";
+ import test from "node:test";
+ 
+ import { canonicalJson } from "./candidate-store.mjs";
+ import { buildReviewManifest } from "./review.mjs";
+ import { importApprovedCandidates } from "./import-local.mjs";
++import { validateCatalog } from "../validate-catalog.mjs";
+ 
+ const fixture = JSON.parse(await readFile(new URL("./fixtures/approved-candidate.json", import.meta.url), "utf8"));
+ const hash = (value) => createHash("sha256").update(canonicalJson(value)).digest("hex");
+ const SOURCE_POLICY = { schemaVersion: 1, sources: [{ id: "paper-supplier", adapter: "paper-supplier", sourceType: "retail", host: "supplier.example" }] };
+ 
+ async function setup(t) {
+   const root = await mkdtemp(path.join(tmpdir(), "local-import-"));
+   t.after(() => rm(root, { recursive: true, force: true }));
+   const candidateRoot = path.join(root, "candidates");
+   const catalogPath = path.join(root, "data", "products.json");
+@@ -126,20 +127,47 @@ test("dry-run is deterministic and performs zero production writes", async (t) =
+   const paths = await setup(t);
+   const beforeCatalog = await readFile(paths.catalogPath);
+   const beforeFiles = await readdir(path.join(paths.publicRoot, "products"));
+   const first = await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true });
+   const second = await importApprovedCandidates({ ...paths, runValidation: validate, dryRun: true });
+   assert.deepEqual(first, second);
+   assert.deepEqual(await readFile(paths.catalogPath), beforeCatalog);
+   assert.deepEqual(await readdir(path.join(paths.publicRoot, "products")), beforeFiles);
+ });
+ 
++test("dry-run accepts an approved reviewed candidate with truthful unverified image rights without production writes", async (t) => {
++  const paths = await setup(t);
++  const candidate = structuredClone(paths.candidate);
++  candidate.evidence = candidate.evidence.filter(({ field }) => field !== "rights");
++  for (const image of candidate.product.images) {
++    Object.assign(image, {
++      rightsBasis: "unverified",
++      visualReview: "passed",
++      semanticMatch: "exact-product",
++      watermark: false,
++      reviewer: "codex-image-review-2026-07-14",
++      reviewedAt: "2026-07-14T00:00:00.000Z",
++      reviewReason: "Exact source product view, high resolution, and no visible watermark.",
++    });
++    delete image.rightsReferenceUrl;
++  }
++  await replaceCandidate(paths, candidate);
++  const before = await snapshot(paths);
++  const result = await importApprovedCandidates({ ...paths, dryRun: true, runValidation: async (context) => {
++    const rightsErrors = validateCatalog(context.catalog).filter((error) => error.includes("rightsBasis"));
++    assert.deepEqual(rightsErrors, []);
++    return validate(context);
++  } });
++  assert.equal(result.added, 1);
++  assert.deepEqual(await snapshot(paths), before);
++});
++
+ test("rejects tampered, missing, and symlink candidate media before production writes", async (t) => {
+   for (const mode of ["tampered", "missing", "symlink"]) {
+     await t.test(mode, async (t) => {
+       const paths = await setup(t);
+       const media = path.join(path.dirname(paths.revisionPath), "media", "blue.jpg");
+       if (mode === "tampered") await writeFile(media, "changed");
+       else await rm(media);
+       if (mode === "symlink") {
+         const outside = path.join(paths.root, "outside.jpg"); await writeFile(outside, "outside");
+         try { await symlink(outside, media, "file"); }
+
+diff --git a/scripts/catalog/crawler/media.mjs b/scripts/catalog/crawler/media.mjs
+index f2d4e95..51da555 100644
+--- a/scripts/catalog/crawler/media.mjs
++++ b/scripts/catalog/crawler/media.mjs
+@@ -1,20 +1,21 @@
+ import { createHash, randomUUID } from "node:crypto";
+ import { lookup as dnsLookup } from "node:dns/promises";
+ import { lstat, link, mkdir, open, realpath, rm } from "node:fs/promises";
+ import http from "node:http";
+ import https from "node:https";
+ import { isIP } from "node:net";
+ import path from "node:path";
+ import { Readable } from "node:stream";
+ 
+ import sharp from "sharp";
++import { resolveAllowedMediaUrl } from "./source-registry.mjs";
+ 
+ const DEFAULT_MAX_BYTES = 25 * 1024 * 1024;
+ const LONGEST_EDGE_MINIMUM = 1_600;
+ const FORMATS = new Map([
+   ["jpeg", { mime: "image/jpeg", extension: "jpg" }], ["png", { mime: "image/png", extension: "png" }],
+   ["webp", { mime: "image/webp", extension: "webp" }], ["gif", { mime: "image/gif", extension: "gif" }],
+   ["avif", { mime: "image/avif", extension: "avif" }], ["tiff", { mime: "image/tiff", extension: "tif" }]
+ ]);
+ 
+ function positiveInteger(value, name, maximum = Infinity) {
+@@ -91,25 +92,43 @@ async function resolvePublic(url, resolver, signal) {
+   const hostname = url.hostname.replace(/^\[|\]$/g, "");
+   const literalFamily = isIP(hostname);
+   const answers = literalFamily ? [{ address: hostname, family: literalFamily }]
+     : await abortable(Promise.resolve(resolver(hostname, { signal })), signal);
+   if (!Array.isArray(answers) || answers.length === 0) throw new Error("DNS returned no addresses");
+   if (answers.some(({ address }) => !isPublicAddress(address))) throw new Error("DNS must resolve only to public addresses");
+   const selected = answers[0];
+   return { address: selected.address, family: Number(selected.family) || isIP(selected.address) };
+ }
+ 
+-async function requestWithRedirects({ url, resolver, transport, signal, maxRedirects }) {
++function auditEvent(onAudit, phase, url, details = {}) {
++  if (!onAudit) return;
++  onAudit({ phase, host: url.hostname, path: url.pathname, ...details });
++}
++
++async function requestWithRedirects({ url, resolver, transport, signal, maxRedirects, mediaPolicy, onAudit }) {
+   let current = url;
+   for (let redirects = 0; ; redirects++) {
+-    const pinned = await resolvePublic(current, resolver, signal);
+-    const response = await abortable(Promise.resolve(transport({ url: current, ...pinned, signal })), signal);
++    try { current = resolveAllowedMediaUrl(current, mediaPolicy); }
++    catch (error) {
++      auditEvent(onAudit, "rejected", current, { reason: "media-policy" });
++      throw error;
++    }
++    auditEvent(onAudit, "attempt", current);
++    let response;
++    try {
++      const pinned = await resolvePublic(current, resolver, signal);
++      response = await abortable(Promise.resolve(transport({ url: current, ...pinned, signal })), signal);
++    } catch (error) {
++      auditEvent(onAudit, "rejected", current, { reason: "network-safety" });
++      throw error;
++    }
++    auditEvent(onAudit, "response", current, { status: response.status });
+     if (![301, 302, 303, 307, 308].includes(response.status)) return response;
+     const location = response.headers?.get("location");
+     await response.body?.cancel("Following validated redirect");
+     if (!location) throw new Error(`Redirect ${response.status} has no location`);
+     if (redirects >= maxRedirects) throw new Error("Too many redirects");
+     current = parsePublicUrl(new URL(location, current).href);
+   }
+ }
+ 
+ function contained(root, target) {
+@@ -196,47 +215,48 @@ async function validateWinner(file, root) {
+   if (!contained(root, file)) throw new Error("Candidate hash entry escapes candidate root");
+   const stats = await lstat(file);
+   if (stats.isSymbolicLink() || !stats.isFile()) {
+     throw new Error("Candidate hash entry must be a regular non-symbolic, non-reparse file");
+   }
+ }
+ 
+ export async function downloadCandidateImage({
+   url: rawUrl, productUrl: rawProductUrl, imageEvidence, candidateRoot, destination, resolver = defaultResolver, transport = defaultTransport,
+   minWidth = 1, minHeight = 1, maxBytes = DEFAULT_MAX_BYTES, timeoutMs = 10_000, maxRedirects = 3,
+-  writerFactory = (file) => open(file, "wx")
++  writerFactory = (file) => open(file, "wx"), mediaPolicy, onAudit
+ }) {
+   const url = parsePublicUrl(rawUrl);
+   const productUrl = parsePublicUrl(rawProductUrl);
+   const plainEvidence = imageEvidence && typeof imageEvidence === "object" && !Array.isArray(imageEvidence) &&
+     Object.getPrototypeOf(imageEvidence) === Object.prototype && Object.keys(imageEvidence).sort().join(",") === "productUrl,sourceUrl" &&
+     ["productUrl", "sourceUrl"].every((key) => {
+       const descriptor = Object.getOwnPropertyDescriptor(imageEvidence, key);
+       return descriptor?.enumerable && "value" in descriptor;
+     });
+   if (!plainEvidence || imageEvidence.productUrl !== productUrl.href || imageEvidence.sourceUrl !== url.href) {
+     throw new Error("Image evidence must match the canonical product page and exact source image URL");
+   }
+   positiveInteger(minWidth, "minWidth"); positiveInteger(minHeight, "minHeight"); positiveInteger(maxBytes, "maxBytes");
+   positiveInteger(timeoutMs, "timeoutMs", 60_000);
+   if (!Number.isInteger(maxRedirects) || maxRedirects < 0 || maxRedirects > 10) throw new RangeError("maxRedirects must be from 0 to 10");
+-  if (typeof resolver !== "function" || typeof transport !== "function" || typeof writerFactory !== "function") {
+-    throw new TypeError("resolver, transport, and writerFactory must be functions");
++  if (typeof resolver !== "function" || typeof transport !== "function" || typeof writerFactory !== "function" ||
++      (onAudit !== undefined && typeof onAudit !== "function")) {
++    throw new TypeError("resolver, transport, writerFactory, and optional onAudit must be functions");
+   }
+   const safe = await safeDestination(candidateRoot, destination);
+   const temporaryPath = path.join(safe.directory, `.download-${randomUUID()}.tmp`);
+   const controller = new AbortController();
+   const timer = setTimeout(() => controller.abort(new Error("Image request timed out")), timeoutMs);
+   let handle;
+   let reader;
+   try {
+-    const response = await requestWithRedirects({ url, resolver, transport, signal: controller.signal, maxRedirects });
++    const response = await requestWithRedirects({ url, resolver, transport, signal: controller.signal, maxRedirects, mediaPolicy, onAudit });
+     if (!response?.ok) {
+       await response?.body?.cancel("Image request was not successful");
+       throw new Error(`Image request failed with HTTP ${response?.status ?? "unknown"}`);
+     }
+     const declaredLength = Number(response.headers?.get("content-length"));
+     if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+       await response.body?.cancel("Image response is too large"); throw new Error("Image response is too large");
+     }
+     if (!response.body) throw new Error("Image response has no body");
+     handle = await writerFactory(temporaryPath);
+
+diff --git a/scripts/catalog/crawler/media.test.mjs b/scripts/catalog/crawler/media.test.mjs
+index fe7395b..66b5d7a 100644
+--- a/scripts/catalog/crawler/media.test.mjs
++++ b/scripts/catalog/crawler/media.test.mjs
+@@ -22,21 +22,22 @@ async function sandbox(t) {
+   const parent = await mkdtemp(path.join(tmpdir(), "crawler-media-"));
+   t.after(() => rm(parent, { recursive: true, force: true }));
+   const candidateRoot = path.join(parent, "candidates");
+   await import("node:fs/promises").then(({ mkdir }) => mkdir(candidateRoot));
+   return { parent, candidateRoot, destination: "incoming" };
+ }
+ 
+ function options(paths, bytes = clearBytes) {
+   return { ...paths, url: "https://cdn.example/product.bin", productUrl: "https://shop.example/products/product",
+     imageEvidence: { productUrl: "https://shop.example/products/product", sourceUrl: "https://cdn.example/product.bin" }, resolver: publicResolution,
+-    transport: async () => response(bytes), minWidth: 1_600, minHeight: 1, timeoutMs: 5_000 };
++    transport: async () => response(bytes), mediaPolicy: [{ host: "cdn.example", pathPrefix: "/" }],
++    minWidth: 1_600, minHeight: 1, timeoutMs: 5_000 };
+ }
+ 
+ test("rejects product-page and exact-image evidence mismatches before network contact", async (t) => {
+   const paths = await sandbox(t);
+   let contacts = 0;
+   for (const update of [
+     { imageEvidence: { productUrl: "https://shop.example/products/other", sourceUrl: "https://cdn.example/product.bin" } },
+     { imageEvidence: { productUrl: "https://shop.example/products/product", sourceUrl: "https://cdn.example/other.bin" } }
+   ]) {
+     await assert.rejects(downloadCandidateImage({ ...options(paths), ...update,
+@@ -100,30 +101,75 @@ test("rejects reserved IPv4 and IPv6 DNS answers before contact", async (t) => {
+       transport: async () => { contacts++; return response(clearBytes); }
+     }), /public.*address/i);
+   }
+   assert.equal(contacts, 0);
+ });
+ 
+ test("validates every manual redirect before contacting its target", async (t) => {
+   const paths = await sandbox(t);
+   let contacts = 0;
+   await assert.rejects(downloadCandidateImage({ ...options(paths),
++    mediaPolicy: [...options(paths).mediaPolicy, { host: "private.example", pathPrefix: "/" }],
+     resolver: async (hostname) => hostname === "private.example"
+       ? [{ address: "127.0.0.1", family: 4 }] : publicResolution(),
+     transport: async () => {
+       contacts++;
+-      return new Response(null, { status: 302, headers: { location: "http://private.example/image.jpg" } });
++      return new Response(null, { status: 302, headers: { location: "https://private.example/image.jpg" } });
+     }
+   }), /public.*address/i);
+   assert.equal(contacts, 1);
+ });
+ 
++test("rejects unknown, lookalike, and out-of-policy media URLs before contact", async (t) => {
++  const paths = await sandbox(t);
++  let contacts = 0;
++  for (const url of [
++    "https://cdn.example.evil.test/product.bin",
++    "https://unknown.example/product.bin",
++    "https://cdn.example-outside.test/product.bin"
++  ]) {
++    await assert.rejects(downloadCandidateImage({ ...options(paths), url,
++      imageEvidence: { productUrl: "https://shop.example/products/product", sourceUrl: url },
++      transport: async () => { contacts++; return response(clearBytes); }
++    }), /media|policy|allowlist|host|path/i);
++  }
++  await assert.rejects(downloadCandidateImage({ ...options(paths), url: "https://cdn.example/outside/product.bin",
++    mediaPolicy: [{ host: "cdn.example", pathPrefix: "/s/files/" }],
++    imageEvidence: { productUrl: "https://shop.example/products/product", sourceUrl: "https://cdn.example/outside/product.bin" },
++    transport: async () => { contacts++; return response(clearBytes); }
++  }), /media|policy|allowlist|path/i);
++  assert.equal(contacts, 0);
++});
++
++test("audits a redirect policy rejection without contacting or recording secrets for the forbidden target", async (t) => {
++  const paths = await sandbox(t);
++  let contacts = 0;
++  const audit = [];
++  await assert.rejects(downloadCandidateImage({ ...options(paths),
++    url: "https://cdn.example/s/files/product.bin?token=initial-secret",
++    imageEvidence: { productUrl: "https://shop.example/products/product", sourceUrl: "https://cdn.example/s/files/product.bin?token=initial-secret" },
++    mediaPolicy: [{ host: "cdn.example", pathPrefix: "/s/files/" }],
++    onAudit: (event) => audit.push(event),
++    transport: async () => {
++      contacts++;
++      return new Response(null, { status: 302, headers: { location: "https://forbidden.example/image.jpg?key=redirect-secret" } });
++    }
++  }), /media|policy|allowlist|host/i);
++  assert.equal(contacts, 1);
++  assert.deepEqual(audit, [
++    { phase: "attempt", host: "cdn.example", path: "/s/files/product.bin" },
++    { phase: "response", host: "cdn.example", path: "/s/files/product.bin", status: 302 },
++    { phase: "rejected", host: "forbidden.example", path: "/image.jpg", reason: "media-policy" }
++  ]);
++  assert.equal(JSON.stringify(audit).includes("secret"), false);
++});
++
+ test("bounds redirect hops", async (t) => {
+   const paths = await sandbox(t);
+   let contacts = 0;
+   await assert.rejects(downloadCandidateImage({ ...options(paths), maxRedirects: 2,
+     transport: async ({ url }) => {
+       contacts++;
+       return new Response(null, { status: 302, headers: { location: new URL(`/hop-${contacts}`, url) } });
+     }
+   }), /too many redirects/i);
+   assert.equal(contacts, 3);
+@@ -190,21 +236,21 @@ test("fully decodes corrupt image bytes and cleans them up", async (t) => {
+   const paths = await sandbox(t);
+   const corrupt = clearBytes.subarray(0, Math.floor(clearBytes.length / 2));
+   await assert.rejects(downloadCandidateImage(options(paths, corrupt)), /decode|corrupt|image/i);
+   assert.deepEqual(await readdir(path.join(paths.candidateRoot, paths.destination)), []);
+ });
+ 
+ test("publishes concurrent identical downloads without replacement", async (t) => {
+   const paths = await sandbox(t);
+   const run = (url) => downloadCandidateImage({ ...options(paths), url,
+     imageEvidence: { productUrl: "https://shop.example/products/product", sourceUrl: url } });
+-  const [first, second] = await Promise.all([run("https://one.example/a"), run("https://two.example/b")]);
++  const [first, second] = await Promise.all([run("https://cdn.example/a"), run("https://cdn.example/b")]);
+   assert.equal(first.candidatePath, second.candidatePath);
+   assert.deepEqual(await readFile(first.candidatePath), clearBytes);
+   assert.deepEqual((await readdir(path.dirname(first.candidatePath))).filter((name) => !name.startsWith(".")), [path.basename(first.candidatePath)]);
+ });
+ 
+ test("rejects a pre-planted hash-name symlink or junction without touching its target", async (t) => {
+   const paths = await sandbox(t);
+   const directory = path.join(paths.candidateRoot, paths.destination);
+   await mkdir(directory);
+   const outside = path.join(paths.parent, "reviewed");
+
+diff --git a/scripts/catalog/crawler/review.mjs b/scripts/catalog/crawler/review.mjs
+index b07760b..7699fbb 100644
+--- a/scripts/catalog/crawler/review.mjs
++++ b/scripts/catalog/crawler/review.mjs
+@@ -1,16 +1,22 @@
+ import { createHash } from "node:crypto";
+ 
+ import { canonicalJson, compareCodeUnits } from "./candidate-store.mjs";
+ import { assertPlainData } from "./plain-data.mjs";
+ 
+ const STATUSES = new Set(["reviewable", "needs-input", "blocked"]);
++const AUTHORIZED_IMAGE_RIGHTS = new Set([
++  "supplier-authorized",
++  "manufacturer-authorized",
++  "licensed-library",
++  "merchant-owned"
++]);
+ const HASH = /^[a-f0-9]{64}$/;
+ const SAFE_ID = /^(?!\.\.?$)[^<>:"/\\|?*\u0000-\u001f]{1,128}$/u;
+ 
+ function hash(value) {
+   return createHash("sha256").update(canonicalJson(value)).digest("hex");
+ }
+ 
+ function canonicalClone(value) {
+   return JSON.parse(canonicalJson(value));
+ }
+@@ -143,36 +149,58 @@ export function assertSourceBackedCandidate(candidate, sourcePolicy) {
+     throw new Error("specifications require nonempty exact field-level evidence");
+   }
+   if (!Array.isArray(product.images) || product.images.length === 0) throw new Error("image-only results are not products; exact product-page image evidence is required");
+   const imageEvidence = evidence.filter((item) => item.field === "image");
+   const rightsEvidence = evidence.filter((item) => item.field === "rights");
+   const imageUrls = product.images.map((image) => image?.sourceUrl);
+   const evidenceImageUrls = imageEvidence.map((item) => item.url);
+   const rightsImageUrls = rightsEvidence.map((item) => item.url);
+   if (new Set(imageUrls).size !== imageUrls.length || new Set(evidenceImageUrls).size !== evidenceImageUrls.length ||
+       new Set(rightsImageUrls).size !== rightsImageUrls.length ||
+-      canonicalJson([...imageUrls].sort(compareCodeUnits)) !== canonicalJson([...evidenceImageUrls].sort(compareCodeUnits)) ||
+-      canonicalJson([...imageUrls].sort(compareCodeUnits)) !== canonicalJson([...rightsImageUrls].sort(compareCodeUnits))) {
++      canonicalJson([...imageUrls].sort(compareCodeUnits)) !== canonicalJson([...evidenceImageUrls].sort(compareCodeUnits))) {
+     throw new Error("candidate image URL and evidence sets contain duplicates or extras");
+   }
++  const authorizedImageUrls = [];
+   for (const image of product.images) {
+     assertPlainRecord(image, "candidate image");
+     const sourceUrl = validSourceUrl(image?.sourceUrl, "source image URL");
+     if (typeof image.rightsBasis !== "string" || !image.rightsBasis.trim()) throw new Error("image reuse rights basis is unrecorded");
+     if (!exactEvidence(evidence, "image", (item) => item.productUrl === productUrl && item.url === sourceUrl)) {
+       throw new Error("product-page and exact source image evidence do not match");
+     }
+-    if (!exactEvidence(evidence, "rights", (item) => item.url === sourceUrl && item.basis === image.rightsBasis &&
++    if (image.rightsBasis === "unverified") {
++      if (rightsEvidence.some((item) => item.url === sourceUrl)) {
++        throw new Error("unverified image must not carry contradictory authorization evidence");
++      }
++      if (image.visualReview !== "passed" || image.semanticMatch !== "exact-product" || image.watermark !== false) {
++        throw new Error("unverified image requires passed exact-product visual review and watermark review");
++      }
++      const reviewedAt = image.reviewedAt;
++      const reviewedAtTime = typeof reviewedAt === "string" ? Date.parse(reviewedAt) : Number.NaN;
++      if (typeof image.reviewer !== "string" || !image.reviewer.trim() ||
++          !Object.hasOwn(image, "reviewedAt") || !Number.isFinite(reviewedAtTime) ||
++          new Date(reviewedAtTime).toISOString() !== reviewedAt ||
++          typeof image.reviewReason !== "string" || !image.reviewReason.trim()) {
++        throw new Error("unverified image review requires reviewer, canonical reviewed timestamp, and reason");
++      }
++      continue;
++    }
++    authorizedImageUrls.push(sourceUrl);
++    if (!AUTHORIZED_IMAGE_RIGHTS.has(image.rightsBasis) ||
++        !exactEvidence(evidence, "rights", (item) => item.url === sourceUrl && item.basis === image.rightsBasis &&
+         typeof item.referenceUrl === "string" && item.referenceUrl !== sourceUrl && item.referenceUrl !== productUrl)) {
+       throw new Error("image reuse rights basis lacks explicit evidence");
+     }
+   }
++  if (canonicalJson([...authorizedImageUrls].sort(compareCodeUnits)) !== canonicalJson([...rightsImageUrls].sort(compareCodeUnits))) {
++    throw new Error("candidate rights evidence contains missing or extra authorized image URLs");
++  }
+ }
+ 
+ function assertCandidateArtifact(candidate, revision, source, id, label) {
+   if (!candidate || typeof candidate !== "object") throw new TypeError(`${label} candidate artifact is malformed`);
+   if (!HASH.test(revision ?? "") || hash(candidate) !== revision) throw new Error(`${label} candidate artifact revision mismatch`);
+   if (candidate.source !== source || candidate.id !== id) throw new Error(`${label} candidate artifact identity mismatch`);
+   if (!STATUSES.has(candidate.status)) throw new TypeError(`${label} candidate artifact status is malformed`);
+   if (!Array.isArray(candidate.reasons) || candidate.reasons.some((reason) => typeof reason !== "string" || !reason.trim()))
+     throw new TypeError(`${label} candidate artifact reasons are malformed`);
+   if (candidate.status !== "reviewable" && candidate.reasons.length === 0) throw new TypeError(`${label} candidate artifact requires reasons`);
+
+diff --git a/scripts/catalog/crawler/review.test.mjs b/scripts/catalog/crawler/review.test.mjs
+index 113d610..a206d19 100644
+--- a/scripts/catalog/crawler/review.test.mjs
++++ b/scripts/catalog/crawler/review.test.mjs
+@@ -139,20 +139,90 @@ const records = () => [
+     previous: prior({ source: "fwp", id: "ready", status: "reviewable", reasons: [],
+       evidence: [{ field: "title", url: "https://example.test/old" }], title: "Old", price: "20.00" }) }),
+   make({ source: "fwp", id: "input", status: "needs-input", reasons: ["missing currency"],
+     evidence: [...baseEvidence("input", "Input"), { field: "price", url: "https://example.test/input" }],
+     candidate: { source: "fwp", id: "input", title: "Input", ...baseCandidate("input", "Input") } }),
+   make({ source: "fwp", id: "blocked", status: "blocked", reasons: ["licensed character"],
+     evidence: [...baseEvidence("blocked", "Blocked"), { field: "rights", url: "https://example.test/blocked" }],
+     candidate: { source: "fwp", id: "blocked", title: "Blocked", ...baseCandidate("blocked", "Blocked") } })
+ ];
+ 
++const reviewedUnverifiedRecord = () => {
++  const value = records()[0];
++  Object.assign(value.candidate.product.images[0], {
++    rightsBasis: "unverified",
++    visualReview: "passed",
++    semanticMatch: "exact-product",
++    watermark: false,
++    reviewer: "codex-image-review-2026-07-14",
++    reviewedAt: "2026-07-14T00:00:00.000Z",
++    reviewReason: "Exact product image, high resolution, and no visible watermark."
++  });
++  value.candidate.evidence = value.candidate.evidence.filter(({ field }) => field !== "rights");
++  value.evidence = value.candidate.evidence;
++  value.revision = revision(value.candidate);
++  return value;
++};
++
++test("accepts reviewed unverified images without authorization evidence", () => {
++  const manifest = buildReviewManifest([reviewedUnverifiedRecord()]);
++  assert.equal(manifest.summary.reviewable, 1);
++  assert.equal(manifest.records[0].candidate.product.images[0].rightsBasis, "unverified");
++});
++
++test("requires complete passed review metadata for unverified images", () => {
++  for (const [label, mutate, pattern] of [
++    ["missing semantic match", (image) => delete image.semanticMatch, /semantic|visual review/i],
++    ["wrong semantic match", (image) => { image.semanticMatch = "similar-product"; }, /semantic|visual review/i],
++    ["watermark not reviewed", (image) => delete image.watermark, /watermark|visual review/i],
++    ["watermark present", (image) => { image.watermark = true; }, /watermark|visual review/i],
++    ["failed visual review", (image) => { image.visualReview = "failed"; }, /visual review/i],
++    ["missing reviewer", (image) => delete image.reviewer, /reviewer/i],
++    ["missing reviewed date", (image) => delete image.reviewedAt, /date|reviewed/i],
++    ["missing reason", (image) => delete image.reviewReason, /reason/i],
++    ["fake verified rights", (image) => { image.rightsBasis = "supplier-authorized"; }, /rights|reference/i]
++  ]) {
++    const value = reviewedUnverifiedRecord();
++    mutate(value.candidate.product.images[0]);
++    value.revision = revision(value.candidate);
++    assert.throws(() => buildReviewManifest([value]), pattern, label);
++  }
++});
++
++for (const [label, reviewedAt] of [
++  ["date-only reviewed timestamp", "2026-07-14"],
++  ["offset reviewed timestamp", "2026-07-14T08:00:00+08:00"],
++  ["locale reviewed timestamp", "July 14, 2026 00:00:00 UTC"],
++  ["numeric zero reviewed timestamp", 0],
++  ["numeric year reviewed timestamp", 2026]
++]) {
++  test(`rejects ${label}`, () => {
++    const value = reviewedUnverifiedRecord();
++    value.candidate.product.images[0].reviewedAt = reviewedAt;
++    value.revision = revision(value.candidate);
++    assert.throws(() => buildReviewManifest([value]), /canonical|date|timestamp|reviewed/i);
++  });
++}
++
++test("rejects contradictory authorization evidence on unverified images", () => {
++  const value = reviewedUnverifiedRecord();
++  value.candidate.evidence.push({
++    field: "rights",
++    url: value.candidate.product.images[0].sourceUrl,
++    basis: "supplier-authorized",
++    referenceUrl: "https://example.test/rights/supplier-authorization"
++  });
++  value.evidence = value.candidate.evidence;
++  value.revision = revision(value.candidate);
++  assert.throws(() => buildReviewManifest([value]), /contradictory|authorization|unverified/i);
++});
++
+ test("fails incomplete, mismatched, unsupported, rights-free, and archive reviewable evidence closed", () => {
+   const mutations = [
+     ["image-only", (candidate) => { candidate.product.supplierProductId = null; candidate.evidence = candidate.evidence.filter(({ field }) => field === "image"); }],
+     ["page-image mismatch", (candidate) => { candidate.evidence.find(({ field }) => field === "image").productUrl = "https://example.test/products/other"; }],
+     ["unsupported option", (candidate) => { candidate.product.variants[0].options.Size = "A4"; }],
+     ["missing rights", (candidate) => { delete candidate.product.images[0].rightsBasis; candidate.evidence = candidate.evidence.filter(({ field }) => field !== "rights"); }],
+     ["archive as retail", (candidate) => { candidate.sourceType = "archive"; }]
+   ];
+   for (const [label, mutate] of mutations) {
+     const value = records()[0];
+
+diff --git a/scripts/catalog/crawler/source-registry.mjs b/scripts/catalog/crawler/source-registry.mjs
+index eeb630e..b36aa13 100644
+--- a/scripts/catalog/crawler/source-registry.mjs
++++ b/scripts/catalog/crawler/source-registry.mjs
+@@ -16,26 +16,57 @@ export function createSourcePolicySnapshot(registry) {
+   }
+   const sources = registry.sources.map((source) => {
+     if (!source || typeof source !== "object" || Array.isArray(source) || Object.getPrototypeOf(source) !== Object.prototype ||
+         ["id", "adapter", "sourceType", "host"].some((key) => {
+           const descriptor = Object.getOwnPropertyDescriptor(source, key);
+           return !descriptor?.enumerable || !("value" in descriptor);
+         })) throw new TypeError("Source policy metadata must use plain own-property records");
+     const { id, adapter, sourceType, host } = source;
+     if (![id, adapter, sourceType, host].every((value) => typeof value === "string" && value.trim()) ||
+         !["retail", "archive"].includes(sourceType)) throw new TypeError("Source policy metadata is malformed");
++    validateMediaPolicy(source.media);
+     return { id, adapter, sourceType, host };
+   }).sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
+   if (new Set(sources.map(({ id }) => id)).size !== sources.length) throw new Error("Source policy IDs must be unique");
+   return { schemaVersion: 1, sources };
+ }
+ 
++function validateMediaPolicy(policy) {
++  if (!Array.isArray(policy) || policy.length === 0) throw new TypeError("Source media policy must be a non-empty array");
++  const normalized = policy.map((entry) => {
++    if (!entry || typeof entry !== "object" || Array.isArray(entry) || Object.getPrototypeOf(entry) !== Object.prototype ||
++        Object.keys(entry).sort().join(",") !== "host,pathPrefix") throw new TypeError("Source media policy entries must be plain closed records");
++    const { host, pathPrefix } = entry;
++    if (typeof host !== "string" || !host || host !== host.toLowerCase() || host.includes(":") ||
++        typeof pathPrefix !== "string" || !pathPrefix.startsWith("/") || !pathPrefix.endsWith("/") || pathPrefix.includes("?") || pathPrefix.includes("#")) {
++      throw new TypeError("Source media policy host/path is malformed");
++    }
++    return { host, pathPrefix };
++  });
++  if (new Set(normalized.map(({ host, pathPrefix }) => `${host}\0${pathPrefix}`)).size !== normalized.length) {
++    throw new Error("Source media policy entries must be unique");
++  }
++  return normalized.sort((left, right) => left.host.localeCompare(right.host) || left.pathPrefix.localeCompare(right.pathPrefix));
++}
++
++export function resolveAllowedMediaUrl(rawUrl, policy) {
++  const url = new URL(rawUrl);
++  if (url.protocol !== "https:") throw new Error("Media policy permits HTTPS URLs only");
++  if (url.username || url.password) throw new Error("Credentials are not allowed in media URLs");
++  if (url.hash) throw new Error("Fragments are not allowed in media URLs");
++  const reviewed = validateMediaPolicy(policy);
++  if (!reviewed.some(({ host, pathPrefix }) => url.hostname === host && url.pathname.startsWith(pathPrefix))) {
++    throw new Error(`Media host/path is not allowlisted: ${url.hostname}${url.pathname}`);
++  }
++  return url;
++}
++
+ export function resolveAllowedUrl(rawUrl, source) {
+   const url = new URL(rawUrl);
+ 
+   if (url.protocol !== "http:" && url.protocol !== "https:") {
+     throw new Error("Only HTTP(S) source URLs are supported");
+   }
+   if (url.host !== source.host) {
+     throw new Error(`Host is not allowlisted: ${url.host}`);
+   }
+   if (url.username || url.password) {
+
+diff --git a/scripts/catalog/crawler/source-registry.test.mjs b/scripts/catalog/crawler/source-registry.test.mjs
+index 2a345a9..529367b 100644
+--- a/scripts/catalog/crawler/source-registry.test.mjs
++++ b/scripts/catalog/crawler/source-registry.test.mjs
+@@ -16,20 +16,21 @@ test("loads the configured Ferris Wheel Press collection", async () => {
+       id: "ferris-wheel-press",
+       host: "ferriswheelpress.com",
+       sourceType: "retail",
+       adapter: "ferris-wheel-press",
+       robots: "/robots.txt",
+       collection: "/collections/all",
+       productPrefix: "/products/",
+       delay: 750,
+       concurrency: 1,
+       genericFallback: true,
++      media: [{ host: "cdn.shopify.com", pathPrefix: "/s/files/" }],
+     },
+   ]);
+ });
+ 
+ test("labels the reviewed source as retail and binds its source adapter", async () => {
+   const { sources: [source] } = await loadSourceRegistry(registryPath);
+   assert.equal(source.sourceType, "retail");
+   assert.equal(source.adapter, "ferris-wheel-press");
+ });
+ 
+@@ -82,10 +83,23 @@ test("rejects credentials, fragments, and paths outside configured boundaries",
+   assert.throws(() => resolveAllowedUrl("https://user:pass@ferriswheelpress.com/products/blue-ink", source));
+   assert.throws(() => resolveAllowedUrl("https://ferriswheelpress.com/products/blue-ink#details", source));
+   assert.throws(() => resolveAllowedUrl("https://ferriswheelpress.com/products-archive/blue-ink", source));
+ });
+ 
+ test("rejects a cross-host redirect target", async () => {
+   const { sources: [source] } = await loadSourceRegistry(registryPath);
+   const redirectLocation = new URL("https://example.com/products/blue-ink");
+   assert.throws(() => resolveAllowedUrl(redirectLocation, source));
+ });
++
++test("accepts only the reviewed Ferris CDN host and s/files path", async () => {
++  const { sources: [source] } = await loadSourceRegistry(registryPath);
++  assert.equal(typeof registryModule.resolveAllowedMediaUrl, "function");
++  assert.equal(registryModule.resolveAllowedMediaUrl("https://cdn.shopify.com/s/files/1/0001/product.jpg?v=1", source.media).href,
++    "https://cdn.shopify.com/s/files/1/0001/product.jpg?v=1");
++  for (const value of [
++    "https://cdn.shopify.com.evil.example/s/files/1/0001/product.jpg",
++    "https://shopify.com/s/files/1/0001/product.jpg",
++    "https://cdn.shopify.com/files/1/0001/product.jpg",
++    "https://cdn.shopify.com/s/files-archive/product.jpg"
++  ]) assert.throws(() => registryModule.resolveAllowedMediaUrl(value, source.media), /media|policy|allowlist|path|host/i);
++});
+
+diff --git a/scripts/catalog/generate-storefront.mjs b/scripts/catalog/generate-storefront.mjs
+index 0f8897b..95543be 100644
+--- a/scripts/catalog/generate-storefront.mjs
++++ b/scripts/catalog/generate-storefront.mjs
+@@ -1,15 +1,16 @@
+ import { readFile, writeFile } from "node:fs/promises";
+ import path from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ import { buildConceptProducts } from "./concepts/generate.mjs";
++import { storefrontRightsNote } from "./image-rights-policy.mjs";
+ 
+ export const CATEGORIES = ["Fountain Pens", "Inks", "Ballpoint & Rollerball Pens", "Paper", "Desk Accessories", "Leather Accessories", "Refills & Converters", "Gift Sets"];
+ 
+ export function buildStorefrontProducts(catalog) {
+   return catalog.map((product) => {
+     const available = product.variants.filter((variant) => variant.available);
+     if (!available.length) throw new Error(`${product.handle}: no available variant`);
+     if (!product.images.length) throw new Error(`${product.handle}: no approved image`);
+     const defaultVariant = available[0];
+     const lowest = available.reduce((best, variant) => variant.price < best.price ? variant : best);
+@@ -18,21 +19,21 @@ export function buildStorefrontProducts(catalog) {
+       catalogStatus: product.catalogStatus ?? "audited",
+       handle: product.handle,
+       shopifyProductId: null,
+       defaultVariantId: defaultVariant.id,
+       title: product.title,
+       category: product.category,
+       vendor: product.vendor,
+       supplierProductId: product.supplierProductId,
+       sourceProductUrl: product.sourceProductUrl,
+       sourceRetrievedAt: product.sourceRetrievedAt,
+-      rightsNote: product.rightsNote,
++      rightsNote: storefrontRightsNote(product),
+       price: lowest.price,
+       currency: lowest.currency,
+       ...(lowest.compareAtPrice == null ? {} : { compareAtPrice: lowest.compareAtPrice }),
+       image: product.images[0].src,
+       imageAlt: product.images[0].alt,
+       description: product.description,
+       materials: product.materials,
+       safetyNotes: product.safetyNotes,
+       specifications: product.specifications,
+       tags: product.tags,
+
+diff --git a/scripts/catalog/generate-storefront.test.mjs b/scripts/catalog/generate-storefront.test.mjs
+index f8b4c39..9c4cf2d 100644
+--- a/scripts/catalog/generate-storefront.test.mjs
++++ b/scripts/catalog/generate-storefront.test.mjs
+@@ -24,20 +24,29 @@ const product = {
+ test("uses first approved image, lowest available price, and first available default", () => {
+   const [result] = buildStorefrontProducts([product]);
+   assert.equal(result.image, "/products/p1/first.jpg");
+   assert.equal(result.imageAlt, "First view");
+   assert.equal(result.price, 24);
+   assert.equal(result.currency, "USD");
+   assert.equal(result.compareAtPrice, 28);
+   assert.equal(result.defaultVariantId, "v2");
+   assert.equal(result.shopifyProductId, null);
+   assert.equal(result.stockStatus, "in-stock");
++  assert.equal(result.rightsNote, product.rightsNote);
++});
++
++test("emits the fixed truthful storefront note when any image rights are unverified", () => {
++  const input = structuredClone(product);
++  input.rightsNote = "Image reuse authorization is unverified.";
++  input.images[1].rightsBasis = "unverified";
++  const [result] = buildStorefrontProducts([input]);
++  assert.equal(result.rightsNote, "Image reuse authorization is unverified.");
+ });
+ 
+ test("reviewed storefront excludes rejected concepts and includes approved concepts", () => {
+   assert.equal(typeof storefront.buildReviewedStorefrontProducts, "function");
+   const { buildReviewedStorefrontProducts } = storefront;
+   const rawConcept = {
+     handle: "midnight-fountain-pen",
+     title: "Midnight Fountain Pen",
+     category: "Fountain Pens",
+     price: 28,
+
+diff --git a/scripts/catalog/image-rights-policy.mjs b/scripts/catalog/image-rights-policy.mjs
+new file mode 100644
+index 0000000..10dd8b1
+--- /dev/null
++++ b/scripts/catalog/image-rights-policy.mjs
+@@ -0,0 +1,15 @@
++export const UNVERIFIED_IMAGE_RIGHTS_NOTE = "Image reuse authorization is unverified.";
++
++export function hasUnverifiedImage(product) {
++  return (product?.images ?? []).some((image) => image?.rightsBasis === "unverified");
++}
++
++export function storefrontRightsNote(product) {
++  return hasUnverifiedImage(product) ? UNVERIFIED_IMAGE_RIGHTS_NOTE : product.rightsNote;
++}
++
++export function validateRightsNote(product, label) {
++  return hasUnverifiedImage(product) && product.rightsNote !== UNVERIFIED_IMAGE_RIGHTS_NOTE
++    ? [`${label}.rightsNote must be \"${UNVERIFIED_IMAGE_RIGHTS_NOTE}\" when image reuse authorization is unverified`]
++    : [];
++}
+
+diff --git a/scripts/catalog/validate-catalog.mjs b/scripts/catalog/validate-catalog.mjs
+index 80a505d..5f9dd7b 100644
+--- a/scripts/catalog/validate-catalog.mjs
++++ b/scripts/catalog/validate-catalog.mjs
+@@ -1,17 +1,18 @@
+ import fs from "node:fs";
+ import path from "node:path";
+ import { fileURLToPath } from "node:url";
++import { validateRightsNote } from "./image-rights-policy.mjs";
+ 
+ const CATEGORIES = ["Fountain Pens", "Inks", "Ballpoint & Rollerball Pens", "Paper", "Desk Accessories", "Leather Accessories", "Refills & Converters", "Gift Sets"];
+ const CURRENCIES = new Set(["USD", "CAD", "EUR", "GBP", "AUD", "JPY"]);
+-const RIGHTS = ["supplier-authorized", "manufacturer-authorized", "licensed-library", "merchant-owned"];
++const RIGHTS = ["unverified", "supplier-authorized", "manufacturer-authorized", "licensed-library", "merchant-owned"];
+ const SKU_PATTERN = /^SP-(LW|JR|PL|DW|GS)-[A-Z0-9-]+$/;
+ 
+ export function validateCatalog(catalog, { allowEmpty = false } = {}) {
+   const errors = [];
+   const handles = new Set();
+   const skus = new Set();
+   const ids = new Set();
+ 
+   if (!Array.isArray(catalog)) return ["catalog must be an array"];
+   if (!catalog.length && !allowEmpty) errors.push("catalog must not be empty");
+@@ -41,20 +42,21 @@ export function validateCatalog(catalog, { allowEmpty = false } = {}) {
+       requireText(specification?.label, `${at}.specifications[${index}].label`, errors);
+       requireText(specification?.value, `${at}.specifications[${index}].value`, errors);
+     }
+     if (!Array.isArray(product.sourceWarnings)) errors.push(`${at}.sourceWarnings must be an array`);
+     if (!Array.isArray(product.safetyNotes)) errors.push(`${at}.safetyNotes must be an array`);
+     if (Array.isArray(product.sourceWarnings) && product.sourceWarnings.length && !(product.safetyNotes?.length)) {
+       errors.push(`${at}.safetyNotes required because source warnings are declared`);
+     }
+ 
+     requireArray(product.images, `${at}.images`, errors);
++    errors.push(...validateRightsNote(product, at));
+     const imageIds = new Set();
+     for (const [imageIndex, image] of (product.images ?? []).entries()) {
+       const imageAt = `${at}.images[${imageIndex}]`;
+       for (const field of ["id", "src", "localPath", "alt", "mimeType", "sha256", "sourceUrl"]) {
+         requireText(image?.[field], `${imageAt}.${field}`, errors);
+       }
+       if (imageIds.has(image?.id)) errors.push(`${imageAt}.id duplicate image ID: ${image?.id}`);
+       imageIds.add(image?.id);
+       if (!RIGHTS.includes(image?.rightsBasis)) errors.push(`${imageAt}.rightsBasis unsupported rightsBasis: ${image?.rightsBasis}`);
+       if (!isHttpUrl(image?.sourceUrl)) errors.push(`${imageAt}.sourceUrl must be an HTTP(S) URL`);
+
+diff --git a/scripts/catalog/validate-catalog.test.mjs b/scripts/catalog/validate-catalog.test.mjs
+index 7c1fd9c..5f0a337 100644
+--- a/scripts/catalog/validate-catalog.test.mjs
++++ b/scripts/catalog/validate-catalog.test.mjs
+@@ -49,20 +49,33 @@ const product = (overrides = {}) => ({
+     weightGrams: 44,
+     imageId: "img-1",
+   }],
+   ...overrides,
+ });
+ 
+ test("accepts a complete normalized catalog", () => {
+   assert.deepEqual(validateCatalog([product()]), []);
+ });
+ 
++test("accepts truthful unverified image rights while rejecting unsupported public-web rights", () => {
++  assert.deepEqual(validateCatalog([product({ rightsNote: "Image reuse authorization is unverified.",
++    images: [{ ...image(), rightsBasis: "unverified" }] })]), []);
++  const errors = validateCatalog([product({ images: [{ ...image(), rightsBasis: "public-web" }] })]);
++  assert(errors.some((error) => error.includes("rightsBasis")));
++});
++
++test("rejects an authorization claim that contradicts an unverified image", () => {
++  const errors = validateCatalog([product({ rightsNote: "Supplier-authorized and rights-cleared for reuse.",
++    images: [{ ...image(), rightsBasis: "unverified" }] })]);
++  assert(errors.some((error) => /rightsNote|unverified|authorization/i.test(error)));
++});
++
+ test("rejects an empty catalog unless explicitly allowed", () => {
+   assert(validateCatalog([]).some((error) => error.includes("empty")));
+   assert.deepEqual(validateCatalog([], { allowEmpty: true }), []);
+ });
+ 
+ test("allows omitted compare-at price and accepts the 59.99 upper bound", () => {
+   const variant = { ...product().variants[0], price: 59.99 };
+   assert.deepEqual(validateCatalog([product({ variants: [variant] })]), []);
+ });
+ 
+
+diff --git a/scripts/catalog/validate-images.mjs b/scripts/catalog/validate-images.mjs
+index 2c895b3..a48a749 100644
+--- a/scripts/catalog/validate-images.mjs
++++ b/scripts/catalog/validate-images.mjs
+@@ -19,38 +19,50 @@ async function inspectImage(buffer) {
+ export async function validateImageManifest(products, { rootDir = process.cwd(), approvedHandles, approvedPortals, portalFileIds, portalSourceUrls } = {}) {
+   const errors = [];
+   const hashes = new Map();
+   for (const product of products) {
+     if (!product.handle) errors.push("product is missing handle");
+     if (approvedHandles && !approvedHandles.has(product.handle)) errors.push(`${product.handle ?? "unknown"}: not in approved source scope`);
+     if (!Array.isArray(product.images) || product.images.length < 3) errors.push(`${product.handle ?? "unknown"}: at least 3 images are required`);
+     const productHashes = new Set();
+     for (const [index, image] of (product.images ?? []).entries()) {
+       const label = `${product.handle ?? "unknown"} image ${index + 1}`;
+-      for (const field of ["localPath", "width", "height", "mimeType", "sha256", "sourceUrl", "sourceProductUrl", "assetPortalUrl", "portalAllowlistPath", "rightsBasis", "rightsEvidencePath", "rightsScope", "retrievedAt", "alt", "visualReview"]) {
++      const isUnverified = image.rightsBasis === "unverified";
++      const requiredFields = isUnverified
++        ? ["localPath", "width", "height", "mimeType", "sha256", "sourceUrl", "sourceProductUrl", "rightsBasis", "rightsScope", "retrievedAt", "alt", "visualReview", "semanticMatch", "watermark", "reviewer", "reviewedAt", "reviewReason"]
++        : ["localPath", "width", "height", "mimeType", "sha256", "sourceUrl", "sourceProductUrl", "assetPortalUrl", "portalAllowlistPath", "rightsBasis", "rightsEvidencePath", "rightsScope", "retrievedAt", "alt", "visualReview"];
++      for (const field of requiredFields) {
+         if (image[field] === undefined || image[field] === null || image[field] === "") errors.push(`${label}: missing provenance field ${field}`);
+       }
+-      for (const field of ["sourceUrl", "sourceProductUrl", "assetPortalUrl"]) {
++      for (const field of isUnverified ? ["sourceUrl", "sourceProductUrl"] : ["sourceUrl", "sourceProductUrl", "assetPortalUrl"]) {
+         try { if (new URL(image[field]).protocol !== "https:") throw new Error(); } catch { errors.push(`${label}: ${field} must be a valid HTTPS URL`); }
+       }
+-      if (!['supplier-authorized', 'manufacturer-authorized', 'licensed-library', 'merchant-owned'].includes(image.rightsBasis)) errors.push(`${label}: unsupported rightsBasis`);
++      if (!['unverified', 'supplier-authorized', 'manufacturer-authorized', 'licensed-library', 'merchant-owned'].includes(image.rightsBasis)) errors.push(`${label}: unsupported rightsBasis`);
+       if (typeof image.rightsScope !== "string" || image.rightsScope.length < 20) errors.push(`${label}: rightsScope is not meaningful`);
+       if (typeof image.visualReview !== "string" || !image.visualReview.startsWith("passed")) errors.push(`${label}: visualReview is not passed`);
++      if (isUnverified) {
++        if (image.semanticMatch !== "exact-product") errors.push(`${label}: semanticMatch must be exact-product`);
++        if (image.watermark !== false) errors.push(`${label}: watermark review must confirm no visible watermark`);
++        if (typeof image.reviewer !== "string" || !image.reviewer.trim()) errors.push(`${label}: reviewer is required`);
++        const reviewedAtTime = typeof image.reviewedAt === "string" ? Date.parse(image.reviewedAt) : Number.NaN;
++        if (!Number.isFinite(reviewedAtTime) || new Date(reviewedAtTime).toISOString() !== image.reviewedAt) errors.push(`${label}: reviewedAt must be a valid canonical timestamp`);
++        if (typeof image.reviewReason !== "string" || !image.reviewReason.trim()) errors.push(`${label}: reviewReason is required`);
++      }
+       if (typeof image.alt !== "string" || image.alt.length < 10) errors.push(`${label}: alt text is not descriptive`);
+       if (!/^\d{4}-\d{2}-\d{2}$/.test(image.retrievedAt ?? "")) errors.push(`${label}: retrievedAt must be an ISO date`);
+       if (image.rightsEvidencePath) {
+         try { await access(path.resolve(rootDir, image.rightsEvidencePath)); } catch { errors.push(`${label}: rights evidence file is missing`); }
+       }
+       if (image.portalAllowlistPath) {
+         try { await access(path.resolve(rootDir, image.portalAllowlistPath)); } catch { errors.push(`${label}: portal allowlist evidence file is missing`); }
+       }
+-      if (approvedPortals?.has(product.handle)) {
++      if (!isUnverified && approvedPortals?.has(product.handle)) {
+         const approvedPortal = approvedPortals.get(product.handle);
+         if (image.assetPortalUrl !== approvedPortal) errors.push(`${label}: assetPortalUrl does not exactly match the approved candidate portal`);
+         let fileId;
+         try {
+           const source = new URL(image.sourceUrl);
+           if (source.hostname !== "drive.google.com" || source.pathname !== "/uc") throw new Error();
+           fileId = source.searchParams.get("id");
+         } catch { /* reported by membership gate below */ }
+         if (!fileId || !portalFileIds?.get(product.handle)?.has(fileId) || !portalSourceUrls?.get(product.handle)?.has(image.sourceUrl)) errors.push(`${label}: sourceUrl is not a member of the authorized asset portal allowlist`);
+       }
+
+diff --git a/scripts/catalog/validate-images.test.mjs b/scripts/catalog/validate-images.test.mjs
+index 1384ddf..4de016a 100644
+--- a/scripts/catalog/validate-images.test.mjs
++++ b/scripts/catalog/validate-images.test.mjs
+@@ -5,20 +5,102 @@ import path from "node:path";
+ import test from "node:test";
+ import sharp from "sharp";
+ 
+ import { findOrphanProductAssets, validateDisposition, validateImageManifest } from "./validate-images.mjs";
+ 
+ const onePixelPng = Buffer.from(
+   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+   "base64",
+ );
+ 
++const unverifiedReview = {
++  rightsBasis: "unverified",
++  rightsScope: "reuse authorization has not been verified",
++  visualReview: "passed exact-product review; no visible watermark",
++  semanticMatch: "exact-product",
++  watermark: false,
++  reviewer: "codex-image-review-2026-07-14",
++  reviewedAt: "2026-07-14T00:00:00.000Z",
++  reviewReason: "Exact source product view, high resolution, and no visible watermark.",
++};
++
++async function reviewedUnverifiedManifest({ widths = [1600, 1600, 1600] } = {}) {
++  const root = await mkdtemp(path.join(os.tmpdir(), "catalog-image-test-"));
++  const images = [];
++  for (let index = 0; index < 3; index++) {
++    const buffer = await sharp({ create: { width: widths[index], height: 10, channels: 3, background: { r: index + 1, g: 0, b: 0 } } }).jpeg().toBuffer();
++    const localPath = `public/products/sample/0${index + 1}-view.jpg`;
++    await mkdir(path.dirname(path.join(root, localPath)), { recursive: true });
++    await writeFile(path.join(root, localPath), buffer);
++    images.push({
++      localPath,
++      width: widths[index],
++      height: 10,
++      mimeType: "image/jpeg",
++      sha256: (await import("node:crypto")).createHash("sha256").update(buffer).digest("hex"),
++      sourceUrl: `https://supplier.example/media/${index + 1}.jpg`,
++      sourceProductUrl: "https://supplier.example/products/sample",
++      retrievedAt: "2026-07-14",
++      alt: `Sample product view ${index + 1}.`,
++      ...unverifiedReview,
++    });
++  }
++  return { root, manifest: [{ handle: "sample", images }] };
++}
++
++test("accepts three distinct decoded reviewed images with unverified reuse authorization", async (t) => {
++  const { root, manifest } = await reviewedUnverifiedManifest();
++  t.after(() => import("node:fs/promises").then(({ rm }) => rm(root, { recursive: true, force: true })));
++  const result = await validateImageManifest(manifest, { rootDir: root, approvedHandles: new Set(["sample"]) });
++  assert.deepEqual(result.errors, []);
++});
++
++test("reviewed unverified images retain decode, size, hash, distinctness, provenance, semantic, and watermark gates", async (t) => {
++  for (const [label, prepare, pattern] of [
++    ["decode", async ({ root, manifest }) => writeFile(path.join(root, manifest[0].images[0].localPath), Buffer.from("not-an-image")), /fully decode/],
++    ["minimum longest edge", async ({ root, manifest }) => {
++      const buffer = await sharp({ create: { width: 1599, height: 10, channels: 3, background: { r: 1, g: 0, b: 0 } } }).jpeg().toBuffer();
++      await writeFile(path.join(root, manifest[0].images[0].localPath), buffer);
++      Object.assign(manifest[0].images[0], {
++        width: 1599,
++        sha256: (await import("node:crypto")).createHash("sha256").update(buffer).digest("hex"),
++      });
++    }, /below 1600/],
++    ["hash", async ({ manifest }) => Object.assign(manifest[0].images[0], { sha256: "0".repeat(64) }), /SHA-256/],
++    ["three distinct images", async ({ root, manifest }) => {
++      const first = await import("node:fs/promises").then(({ readFile }) => readFile(path.join(root, manifest[0].images[0].localPath)));
++      const firstHash = manifest[0].images[0].sha256;
++      for (const image of manifest[0].images.slice(1)) {
++        await writeFile(path.join(root, image.localPath), first);
++        image.sha256 = firstHash;
++      }
++    }, /at least 3 distinct/],
++    ["source product URL", async ({ manifest }) => Object.assign(manifest[0].images[0], { sourceProductUrl: "not-a-url" }), /sourceProductUrl.*HTTPS/],
++    ["visual review", async ({ manifest }) => Object.assign(manifest[0].images[0], { visualReview: "failed" }), /visualReview/],
++    ["semantic review", async ({ manifest }) => Object.assign(manifest[0].images[0], { semanticMatch: "similar-product" }), /semanticMatch/],
++    ["watermark review", async ({ manifest }) => Object.assign(manifest[0].images[0], { watermark: true }), /watermark/],
++    ["reviewer", async ({ manifest }) => Object.assign(manifest[0].images[0], { reviewer: "" }), /reviewer/],
++    ["numeric review timestamp", async ({ manifest }) => Object.assign(manifest[0].images[0], { reviewedAt: 0 }), /reviewedAt/],
++    ["date-only review timestamp", async ({ manifest }) => Object.assign(manifest[0].images[0], { reviewedAt: "2026-07-14" }), /reviewedAt/],
++    ["offset review timestamp", async ({ manifest }) => Object.assign(manifest[0].images[0], { reviewedAt: "2026-07-14T08:00:00.000+08:00" }), /reviewedAt/],
++    ["review reason", async ({ manifest }) => Object.assign(manifest[0].images[0], { reviewReason: "" }), /reviewReason/],
++  ]) {
++    await t.test(label, async (t) => {
++      const value = await reviewedUnverifiedManifest();
++      t.after(() => import("node:fs/promises").then(({ rm }) => rm(value.root, { recursive: true, force: true })));
++      await prepare(value);
++      const result = await validateImageManifest(value.manifest, { rootDir: value.root, approvedHandles: new Set(["sample"]) });
++      assert.match(result.errors.join("\n"), pattern);
++    });
++  }
++});
++
+ test("audited orphan detection ignores the isolated concept media root", async () => {
+   const root = await mkdtemp(path.join(os.tmpdir(), "catalog-image-test-"));
+   const reviewed = "public/products/reviewed/01.jpg";
+   const auditedOrphan = "public/products/unreviewed/01.jpg";
+   const conceptAsset = "public/products/local-concepts/concept/01.jpg";
+   for (const relativePath of [reviewed, auditedOrphan, conceptAsset]) {
+     await mkdir(path.dirname(path.join(root, relativePath)), { recursive: true });
+     await writeFile(path.join(root, relativePath), onePixelPng);
+   }
+ 
+
+diff --git a/src/data/catalog.schema.ts b/src/data/catalog.schema.ts
+index 5dd57b4..28a34d9 100644
+--- a/src/data/catalog.schema.ts
++++ b/src/data/catalog.schema.ts
+@@ -9,20 +9,21 @@ export type CatalogImage = {
+   height: number;
+   mimeType: "image/jpeg" | "image/png" | "image/webp";
+   sha256: string;
+   sourceUrl: string;
+   sourcePageUrl?: string;
+   licenseId?: string;
+   licenseUrl?: string;
+   creator?: string;
+   retrievedAt?: string;
+   rightsBasis:
++    | "unverified"
+     | "supplier-authorized"
+     | "manufacturer-authorized"
+     | "licensed-library"
+     | "merchant-owned";
+ };
+ 
+ export type ProductVariant = {
+   id: string;
+   sku: string;
+   supplierSku?: string;
+

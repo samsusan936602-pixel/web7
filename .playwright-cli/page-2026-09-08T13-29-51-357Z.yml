@@ -1,0 +1,53 @@
+- generic [active] [ref=e1]:
+  - main [ref=e2]:
+    - generic [ref=e3]:
+      - link "COBR FORTEX home" [ref=e4] [cursor=pointer]:
+        - /url: /
+        - generic [ref=e5]: COBR
+        - generic [ref=e6]: FORTEX
+      - button "Open shopping bag" [ref=e7] [cursor=pointer]:
+        - text: Bag
+        - generic [ref=e8]: "0"
+    - generic [ref=e9]:
+      - region "Product gallery" [ref=e10]:
+        - img "The Roundabout Rollerball Pen - French Vanilla" [ref=e12]
+        - generic "Choose product image" [ref=e13]:
+          - button "View product image 1" [pressed] [ref=e14] [cursor=pointer]
+          - button "View product image 2" [ref=e15] [cursor=pointer]
+      - article [ref=e16]:
+        - navigation "Breadcrumb" [ref=e17]:
+          - link "Store" [ref=e18] [cursor=pointer]:
+            - /url: /
+          - text: /
+          - link "Ballpoint & Rollerball Pens" [ref=e19] [cursor=pointer]:
+            - /url: /#shop
+        - paragraph [ref=e20]: Ballpoint & Rollerball Pens
+        - heading "The Roundabout Rollerball Pen - French Vanilla" [level=1] [ref=e21]
+        - paragraph [ref=e22]: $35.00
+        - paragraph [ref=e23]: The Roundabout Rollerball Pen - French Vanilla. A writing instrument for the steady rhythm of daily notes and correspondence.
+        - generic "Product availability and order limit" [ref=e24]:
+          - paragraph [ref=e25]: In stock
+          - paragraph [ref=e26]:
+            - text: "Order limit:"
+            - strong [ref=e27]: 12 per order
+        - button "Add The Roundabout Rollerball Pen - French Vanilla to bag" [ref=e28] [cursor=pointer]: Add to bag
+        - region [ref=e29]:
+          - heading "Details" [level=2] [ref=e30]
+          - generic [ref=e31]:
+            - generic [ref=e32]:
+              - term [ref=e33]: Category
+              - definition [ref=e34]: Ballpoint & Rollerball Pens
+            - generic [ref=e35]:
+              - term [ref=e36]: Image views
+              - definition [ref=e37]: "2"
+            - generic [ref=e38]:
+              - term [ref=e39]: Availability
+              - definition [ref=e40]: In stock
+            - generic [ref=e41]:
+              - term [ref=e42]: Order limit
+              - definition [ref=e43]: 12 per order
+            - generic [ref=e44]:
+              - term [ref=e45]: Selection
+              - definition [ref=e46]: One default selection
+  - paragraph [ref=e47]
+  - alert [ref=e48]

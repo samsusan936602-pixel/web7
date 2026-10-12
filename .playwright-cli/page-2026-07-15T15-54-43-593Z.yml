@@ -1,0 +1,69 @@
+- generic [ref=e1]:
+  - main [ref=e766]:
+    - generic [ref=e767]:
+      - link "SLOW PAPER" [ref=e768] [cursor=pointer]:
+        - /url: /
+        - text: SLOWPAPER
+      - button "Open shopping bag" [ref=e769] [cursor=pointer]:
+        - text: Bag
+        - generic [ref=e770]: "1"
+    - generic [ref=e771]:
+      - region "Product gallery" [ref=e772]:
+        - img "Limited Edition 2023 | The Blue Legacy 38ml Ink Carriage" [ref=e774]
+        - generic "Choose product image" [ref=e775]:
+          - button "View product image 1" [pressed] [ref=e776] [cursor=pointer]
+          - button "View product image 2" [ref=e777] [cursor=pointer]
+      - article [ref=e778]:
+        - navigation "Breadcrumb" [ref=e779]:
+          - link "Store" [ref=e780] [cursor=pointer]:
+            - /url: /
+          - text: /
+          - link "Inks" [ref=e781] [cursor=pointer]:
+            - /url: /#shop
+        - paragraph [ref=e782]: Ferris Wheel Press
+        - heading "Limited Edition 2023 | The Blue Legacy 38ml Ink Carriage" [level=1] [ref=e783]
+        - paragraph [ref=e784]: CA$25.00
+        - generic "Product availability and order limit" [ref=e785]:
+          - paragraph [ref=e786]: In stock
+          - paragraph [ref=e787]:
+            - text: "Order limit:"
+            - strong [ref=e788]: 12 per order
+        - button "Add Limited Edition 2023 | The Blue Legacy 38ml Ink Carriage to bag" [ref=e789] [cursor=pointer]: Add to bag
+        - generic [ref=e790]:
+          - heading "Details" [level=2] [ref=e791]
+          - generic [ref=e792]:
+            - generic [ref=e793]:
+              - term [ref=e794]: Category
+              - definition [ref=e795]: Inks
+            - generic [ref=e796]:
+              - term [ref=e797]: Maker
+              - definition [ref=e798]: Ferris Wheel Press
+  - paragraph [ref=e755]: Added to bag.
+  - button "Open Next.js Dev Tools" [ref=e761] [cursor=pointer]
+  - alert [ref=e765]: Limited Edition 2023 | The Blue Legacy 38ml Ink Carriage
+  - complementary "Shopping bag" [ref=e799]:
+    - dialog [ref=e801]:
+      - generic [ref=e802]:
+        - generic [ref=e803]:
+          - paragraph [ref=e804]: Local bag
+          - heading "Shopping bag" [level=2] [ref=e805]
+          - paragraph [ref=e806]: 1 item
+        - button "Close shopping bag" [active] [ref=e807] [cursor=pointer]
+      - article [ref=e811]:
+        - generic [ref=e812]:
+          - heading "Limited Edition 2023 | The Blue Legacy 38ml Ink Carriage" [level=3] [ref=e813]
+          - paragraph [ref=e814]: Default selection
+          - paragraph [ref=e815]: Local selection
+          - paragraph [ref=e816]: CA$25.00
+          - generic [ref=e817]:
+            - generic [ref=e818]:
+              - button "Decrease quantity" [ref=e819] [cursor=pointer]: "-"
+              - generic [ref=e820]: "1"
+              - button "Increase quantity" [ref=e821] [cursor=pointer]: +
+            - button "Remove Limited Edition 2023 | The Blue Legacy 38ml Ink Carriage" [ref=e822] [cursor=pointer]
+      - generic [ref=e823]:
+        - generic [ref=e824]:
+          - generic [ref=e825]: Subtotal
+          - strong [ref=e826]: CA$25.00
+        - link "Checkout" [ref=e827] [cursor=pointer]:
+          - /url: /checkout

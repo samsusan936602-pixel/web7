@@ -1,0 +1,86 @@
+- generic [ref=f2e1]:
+  - main [ref=f2e2]:
+    - generic [ref=f2e3]:
+      - link "COBR FORTEX home" [ref=f2e4] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f2e5]: COBR
+        - generic [ref=f2e6]: FORTEX
+      - button "Open shopping bag" [ref=f2e7] [cursor=pointer]:
+        - text: Bag
+        - generic [ref=f2e8]: "2"
+    - generic [ref=f2e9]:
+      - region "Product gallery" [ref=f2e10]:
+        - img "The Roundabout Rollerball Pen - French Vanilla" [ref=f2e12]
+        - generic "Choose product image" [ref=f2e13]:
+          - button "View product image 1" [pressed] [ref=f2e14] [cursor=pointer]
+          - button "View product image 2" [ref=f2e15] [cursor=pointer]
+      - article [ref=f2e16]:
+        - navigation "Breadcrumb" [ref=f2e17]:
+          - link "Store" [ref=f2e18] [cursor=pointer]:
+            - /url: /
+          - text: /
+          - link "Ballpoint & Rollerball Pens" [ref=f2e19] [cursor=pointer]:
+            - /url: /#shop
+        - paragraph [ref=f2e20]: Ballpoint & Rollerball Pens
+        - heading "The Roundabout Rollerball Pen - French Vanilla" [level=1] [ref=f2e21]
+        - paragraph [ref=f2e22]: $35.00
+        - paragraph [ref=f2e23]: The Roundabout Rollerball Pen - French Vanilla. A writing instrument for the steady rhythm of daily notes and correspondence.
+        - generic "Product availability and order limit" [ref=f2e24]:
+          - paragraph [ref=f2e25]: In stock
+          - paragraph [ref=f2e26]:
+            - text: "Order limit:"
+            - strong [ref=f2e27]: 12 per order
+        - button "Add The Roundabout Rollerball Pen - French Vanilla to bag" [ref=f2e28] [cursor=pointer]: Add to bag
+        - region [ref=f2e29]:
+          - heading "Details" [level=2] [ref=f2e30]
+          - generic [ref=f2e31]:
+            - generic [ref=f2e32]:
+              - term [ref=f2e33]: Category
+              - definition [ref=f2e34]: Ballpoint & Rollerball Pens
+            - generic [ref=f2e35]:
+              - term [ref=f2e36]: Image views
+              - definition [ref=f2e37]: "2"
+            - generic [ref=f2e38]:
+              - term [ref=f2e39]: Availability
+              - definition [ref=f2e40]: In stock
+            - generic [ref=f2e41]:
+              - term [ref=f2e42]: Order limit
+              - definition [ref=f2e43]: 12 per order
+            - generic [ref=f2e44]:
+              - term [ref=f2e45]: Selection
+              - definition [ref=f2e46]: One default selection
+  - paragraph [ref=f2e47]: Added to bag.
+  - alert [ref=f2e48]
+  - complementary "Shopping bag" [ref=f2e49]:
+    - dialog [ref=f2e51]:
+      - generic [ref=f2e52]:
+        - generic [ref=f2e53]:
+          - paragraph [ref=f2e54]: Local bag
+          - heading "Shopping bag" [level=2] [ref=f2e55]
+          - paragraph [ref=f2e56]: 2 items
+        - button "Close shopping bag" [active] [ref=f2e57] [cursor=pointer]
+      - article [ref=f2e61]:
+        - generic [ref=f2e62]:
+          - heading "The Roundabout Rollerball Pen - French Vanilla" [level=3] [ref=f2e63]
+          - paragraph [ref=f2e64]: Default selection
+          - paragraph [ref=f2e65]: Local selection
+          - paragraph [ref=f2e66]: $70.00
+          - generic [ref=f2e67]:
+            - generic [ref=f2e68]:
+              - button "Decrease quantity" [ref=f2e69] [cursor=pointer]: "-"
+              - generic [ref=f2e70]: "2"
+              - button "Increase quantity" [ref=f2e71] [cursor=pointer]: +
+            - button "Remove The Roundabout Rollerball Pen - French Vanilla" [ref=f2e72] [cursor=pointer]
+      - generic [ref=f2e73]:
+        - generic [ref=f2e74]:
+          - generic [ref=f2e75]: Subtotal
+          - strong [ref=f2e76]: $70.00
+        - generic [ref=f2e77]:
+          - generic [ref=f2e78]: Shipping
+          - strong [ref=f2e79]: Free
+        - generic [ref=f2e80]:
+          - generic [ref=f2e81]: Total before tax
+          - strong [ref=f2e82]: $70.00
+        - paragraph [ref=f2e83]: 15-day delivery · Free shipping on $70+
+        - link "Checkout" [ref=f2e84] [cursor=pointer]:
+          - /url: /checkout

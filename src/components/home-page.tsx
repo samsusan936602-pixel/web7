@@ -10,11 +10,8 @@ import {
   CaretRight,
   Cookie,
   MagnifyingGlass,
-  Notebook,
   Package,
-  PenNib,
   Plus,
-  SealCheck,
   ShieldCheck,
   ShoppingBagOpen,
   Truck,
@@ -165,9 +162,9 @@ export function HomePage() {
   return (
     <main className="site">
       <header className="site-header">
-        <a className="brand-mark" href="#top" aria-label="SLOW PAPER home">
-          <span>SLOW</span>
-          <span>PAPER</span>
+        <a className="brand-mark" href="#top" aria-label="COBR FORTEX home">
+          <span>COBR</span>
+          <span>FORTEX</span>
         </a>
 
         <nav className="desktop-nav" aria-label="Primary navigation">
@@ -179,12 +176,12 @@ export function HomePage() {
         </nav>
 
         <div className="header-actions">
-          <button className="icon-button" aria-label="Search">
+          <Link className="icon-button" href="/search" aria-label="Search">
             <MagnifyingGlass size={20} weight="regular" />
-          </button>
-          <button className="icon-button" aria-label="Account">
+          </Link>
+          <Link className="icon-button" href="/account" aria-label="Account">
             <UserCircle size={21} weight="regular" />
-          </button>
+          </Link>
           <button className="bag-button" onClick={openCart} aria-label="Open shopping bag">
             <ShoppingBagOpen size={20} weight="regular" />
             <span>{cartCount}</span>
@@ -204,7 +201,7 @@ export function HomePage() {
         <div className="hero-vignette" />
 
         <div className="hero-copy">
-          <h1>SLOW PAPER</h1>
+          <h1>COBR FORTEX</h1>
           <p className="hero-line">Make room for words that stay.</p>
           <p className="hero-subline">Stationery for letters, journals and everyday notes.</p>
           <div className="hero-ctas">
@@ -267,96 +264,53 @@ export function HomePage() {
         )}
       </motion.section>
 
-      <motion.section className="letters-section" id="letters" {...reveal()}>
-        <div className="letter-panel">
-          <div className="letter-copy">
-            <h2>The writing ritual, given room.</h2>
+      <motion.section className="editorial-rail" id="letters" {...reveal()}>
+        <div className="editorial-rail-main">
+          <div className="editorial-rail-copy">
+            <p className="editorial-rail-kicker">For letters, journals, and daily notes</p>
+            <h2 id="journaling">Make room for the page.</h2>
             <p>
-              Begin with a clear surface, unhurried attention, and a writing tool that feels comfortable in hand.
+              Choose the thought worth keeping, then give it a clear surface and a writing tool that feels comfortable in hand.
             </p>
-            <a href="#kits" className="text-link">
-              Explore the ritual
+            <a href="#shop" className="text-link">
+              Browse the collection
               <CaretRight size={17} weight="bold" />
             </a>
           </div>
-          <div className="letter-stack" aria-hidden="true">
+
+          <figure className="editorial-rail-image" id="kits">
             <Image
               src="https://images.unsplash.com/photo-1774891937561-da8dd95bd9c9?auto=format&fit=crop&w=1200&q=85"
-              alt=""
+              alt="Writing materials arranged on a desk"
               width={900}
               height={720}
             />
-            <Image
-              src="https://images.unsplash.com/photo-1560867486-c5c696b93505?auto=format&fit=crop&w=1000&q=85"
-              alt=""
-              width={520}
-              height={420}
-            />
+            <figcaption>A simple writing ritual</figcaption>
+          </figure>
+        </div>
+
+        <div className="editorial-rail-assurances" aria-label="Store assurances">
+          <div>
+            <ShieldCheck size={22} weight="regular" aria-hidden="true" />
+            <div>
+              <h3>Privacy by design</h3>
+              <p>Nonessential analytics and marketing remain off.</p>
+            </div>
           </div>
-        </div>
-      </motion.section>
-
-      <motion.section className="kit-section" id="kits" data-presentation="typography-led" {...reveal()}>
-        <div className="kit-control">
-          <h2>Make room for the page.</h2>
-        </div>
-
-        <div className="kit-builder">
-          <div className="editorial-lead">
-            <p>Notes on attention</p>
-            <blockquote>“A page asks for less speed and more notice.”</blockquote>
+          <div>
+            <Truck size={22} weight="regular" aria-hidden="true" />
+            <div>
+              <h3>Honest store status</h3>
+              <p>Browser-local order records only. Payment and shipping are unavailable.</p>
+            </div>
           </div>
-          <div className="kit-details">
-            <p>A simple writing ritual</p>
-            <h3>Begin with attention.</h3>
-            <p className="editorial-copy">
-              Clear a small place at the desk. Choose the thought worth keeping, then write slowly enough to notice the words.
-            </p>
+          <div>
+            <Package size={22} weight="regular" aria-hidden="true" />
+            <div>
+              <h3>Source-backed product facts</h3>
+              <p>Materials, specifications, variants, availability, and source notes are shown only when recorded.</p>
+            </div>
           </div>
-        </div>
-      </motion.section>
-
-      <motion.section className="journaling-section" id="journaling" {...reveal()}>
-        <div className="section-heading">
-          <h2>For journals that keep evidence of a life.</h2>
-          <p>
-            Planner pages, stickers, tape, tabs, and writing tools that make daily notes feel less disposable.
-          </p>
-        </div>
-        <div className="journal-grid">
-          <article>
-            <Notebook size={28} weight="regular" />
-            <h3>Lay-flat paper</h3>
-            <p>Thread-sewn journals and planner spreads designed for long sessions.</p>
-          </article>
-          <article>
-            <SealCheck size={28} weight="regular" />
-            <h3>Collectible details</h3>
-            <p>Seals, labels, and seasonal sheets create repeatable drop moments.</p>
-          </article>
-          <article>
-            <PenNib size={28} weight="regular" />
-            <h3>Desk writing</h3>
-            <p>Pens, inks, pouches, and stands keep the category open for higher AOV.</p>
-          </article>
-        </div>
-      </motion.section>
-
-      <motion.section className="trust-section" {...reveal()}>
-        <div>
-          <ShieldCheck size={26} weight="regular" />
-          <h3>Privacy by design</h3>
-          <p>Nonessential analytics and marketing remain off.</p>
-        </div>
-        <div>
-          <Truck size={26} weight="regular" />
-          <h3>Honest store status</h3>
-          <p>Browser-local order records only. Payment, shipping, and support are unavailable.</p>
-        </div>
-        <div>
-          <Package size={26} weight="regular" />
-          <h3>Source-backed product facts</h3>
-          <p>Materials, specifications, variants, availability, and source notes are shown only when recorded.</p>
         </div>
       </motion.section>
 
@@ -373,24 +327,30 @@ export function HomePage() {
       </motion.section>
 
       <section className="footer-assurance" aria-label="Returns policy">
-        <span aria-hidden="true">•</span> 7-day returns
+        <span aria-hidden="true">•</span> 7-day returns · <Link href="/policies/shipping">15-day delivery · $5 shipping · Free shipping on $70+</Link>
       </section>
 
       <footer className="site-footer" id="policies">
         <div>
-          <a className="brand-mark footer-brand" href="#top" aria-label="SLOW PAPER home">
-            <span>SLOW</span>
-            <span>PAPER</span>
+          <a className="brand-mark footer-brand" href="#top" aria-label="COBR FORTEX home">
+            <span>COBR</span>
+            <span>FORTEX</span>
           </a>
-          <p>Slow paper goods for letters, journals and everyday notes.</p>
+          <p>COBR FORTEX goods for letters, journals and everyday notes.</p>
         </div>
-        <div className="footer-status">
-          <p className="footer-heading">Store status</p>
-          <p>Storefront information</p>
-          <p>Browser-local order records are available. Payment, shipping, newsletter, and customer support are unavailable.</p>
-        </div>
+        <nav className="footer-links" aria-label="Store navigation">
+          <p className="footer-heading">Store</p>
+          <a href="#shop">Shop</a>
+          <a href="#letters">Letters</a>
+          <a href="#journaling">Journaling</a>
+          <a href="#kits">Ritual</a>
+        </nav>
         <div className="footer-links" aria-label="Customer care policies">
           <p className="footer-heading">Customer care</p>
+          <a className="footer-support" href="mailto:support@cobrfortex.com">
+            <span>Email support</span>
+            <span>support@cobrfortex.com</span>
+          </a>
           {policies.filter(({ slug }) => ["shipping", "returns", "payments", "contact", "accessibility", "product-safety"].includes(slug)).map((policy) => (
             <Link href={`/policies/${policy.slug}`} key={policy.slug}>{policy.title}</Link>
           ))}
@@ -400,6 +360,13 @@ export function HomePage() {
           {policies.filter(({ slug }) => ["privacy", "terms", "cookies"].includes(slug)).map((policy) => (
             <Link href={`/policies/${policy.slug}`} key={policy.slug}>{policy.title}</Link>
           ))}
+          <div className="company-authorization">
+            <p className="footer-heading">Business identity</p>
+            <p>COBR FORTEX INC</p>
+            <p>910 S Oakhurst Dr STE 300<br />Beverly Hills, CA 90212, United States</p>
+            <a href="tel:+18543021357">854-302-1357</a>
+            <Link href="/policies/business-information">Business Information</Link>
+          </div>
         </div>
       </footer>
 
@@ -416,6 +383,8 @@ export function HomePage() {
           ))}
         </ul>
       </section>
+
+      <p className="footer-copyright">&copy; 2026 COBR FORTEX. All rights reserved.</p>
 
       <AnimatePresence>
         {cookieVisible && !cartOpen ? (

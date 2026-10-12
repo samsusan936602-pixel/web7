@@ -11,5 +11,7 @@ test("returns policy defines a seven-day, condition-based return rule without in
   assert.match(copy, /unused/i);
   assert.match(copy, /original condition/i);
   assert.match(copy, /contact the store/i);
-  assert.doesNotMatch(copy, /return address|refund within|return shipping is free|taxes|duties/i);
+  assert.match(copy, /support@cobrfortex\.com/);
+  assert.match(copy, /original payment method/);
+  assert.doesNotMatch(copy, /refund within|return shipping is free|taxes|duties/i);
 });

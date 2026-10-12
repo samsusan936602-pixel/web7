@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
+    // Keep external editorial images compatible with the Node-hosted storefront.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",

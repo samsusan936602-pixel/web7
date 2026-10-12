@@ -27,7 +27,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Roundabout Rollerball Pen - French Vanilla",
     "vendor": "Ferris Wheel Press",
     "price": 35,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6657698791518/1.jpg",
     "images": [
@@ -47,7 +47,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Scribe Ballpoint Pen - Red Carpet",
     "vendor": "Ferris Wheel Press",
     "price": 35,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6657699872862/1.jpg",
     "images": [
@@ -67,7 +67,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Roundabout Rollerball Pen - Feathered Flight",
     "vendor": "Ferris Wheel Press",
     "price": 35,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6904057233502/1.jpg",
     "images": [
@@ -87,7 +87,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Scribe Ballpoint Pen - Lady Didot",
     "vendor": "Ferris Wheel Press",
     "price": 35,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6922952900702/1.jpg",
     "images": [
@@ -107,7 +107,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Scribe Ballpoint Pen - Madame Burgues",
     "vendor": "Ferris Wheel Press",
     "price": 35,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6922954670174/1.jpg",
     "images": [
@@ -127,7 +127,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Scribe Ballpoint Pen - Forged Ferrous",
     "vendor": "Ferris Wheel Press",
     "price": 35,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6922955751518/1.jpg",
     "images": [
@@ -147,7 +147,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Roundabout Rollerball Pen - Billowing Blush",
     "vendor": "Ferris Wheel Press",
     "price": 35,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6945984872542/1.jpg",
     "images": [
@@ -167,7 +167,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Roundabout Rollerball Pen - Oinking Embers",
     "vendor": "Ferris Wheel Press",
     "price": 35,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7172986339422/1.jpg",
     "images": [
@@ -187,7 +187,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Honorary Edition | The Roundabout Rollerball Pen - Little Miss Jubilee",
     "vendor": "Ferris Wheel Press",
     "price": 35,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7173006164062/1.jpg",
     "images": [
@@ -207,7 +207,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Roundabout Rollerball Pen - Tides of Midas",
     "vendor": "Ferris Wheel Press",
     "price": 35,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7267222782046/1.jpg",
     "images": [
@@ -227,7 +227,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Roundabout Rollerball Pen - Granite Guardians",
     "vendor": "Ferris Wheel Press",
     "price": 35,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7304285061214/1.jpg",
     "images": [
@@ -247,7 +247,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Roundabout Rollerball Pen - Lost in the Leaves",
     "vendor": "Ferris Wheel Press",
     "price": 35,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7369077948510/1.jpg",
     "images": [
@@ -607,7 +607,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Carousel Inkwell - Modern Antiques",
     "vendor": "Ferris Wheel Press",
     "price": 45,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6813468426334/1.jpg",
     "images": [
@@ -627,7 +627,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Carousel Inkwell Polished Edition - Modern Antiques",
     "vendor": "Ferris Wheel Press",
     "price": 45,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7172991221854/1.jpg",
     "images": [
@@ -647,7 +647,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Carousel Inkwell  - Sunset Gold",
     "vendor": "Ferris Wheel Press",
     "price": 45,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7300081352798/1.jpg",
     "images": [
@@ -667,7 +667,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Carousel Fountain Pen - French Vanilla",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6657699184734/1.jpg",
     "images": [
@@ -687,7 +687,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Carousel Fountain Pen - Tattler's Teal",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6657699381342/1.jpg",
     "images": [
@@ -707,7 +707,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Carousel Fountain Pen - Seaside Glass",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6657699446878/1.jpg",
     "images": [
@@ -727,7 +727,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Carousel Fountain Pen - Malibu Blush",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6767942860894/1.jpg",
     "images": [
@@ -747,7 +747,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Carousel Fountain Pen - Hearty Harvest",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6822410682462/1.jpg",
     "images": [
@@ -767,7 +767,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Aluminum Carousel Fountain Pen - Plaited Gold Tress",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6849419313246/1.jpg",
     "images": [
@@ -787,7 +787,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Aluminum Carousel Fountain Pen - Harlequin Dream",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6878328520798/1.jpg",
     "images": [
@@ -807,7 +807,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Bijou Fountain Pen - Printmaker's Teal",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6878333665374/1.jpg",
     "images": [
@@ -827,7 +827,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Bijou Fountain Pen - Luna Celeste",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6878344282206/1.jpg",
     "images": [
@@ -847,7 +847,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Joule Fountain Pen - Luna Celeste",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6878352965726/1.jpg",
     "images": [
@@ -867,7 +867,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Joule Fountain Pen - Engravers Teal",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6878358011998/1.jpg",
     "images": [
@@ -887,7 +887,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Limited Edition 2024 | Aluminum Carousel Fountain Pen - Aurorealis",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6894184890462/1.jpg",
     "images": [
@@ -907,7 +907,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Bijou Fountain Pen - Fabled Feather",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6894189936734/1.jpg",
     "images": [
@@ -927,7 +927,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Carousel Fountain Pen - Feathered Flight",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6904055070814/1.jpg",
     "images": [
@@ -947,7 +947,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Joule Fountain Pen - Chantilly Lacewood",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6904057495646/1.jpg",
     "images": [
@@ -967,7 +967,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Bijou Fountain Pen - Emerald Gardens",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6922965123166/1.jpg",
     "images": [
@@ -987,7 +987,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Joule Fountain Pen - Juniper Moss",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6924050301022/1.jpg",
     "images": [
@@ -1007,7 +1007,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Carousel Fountain Pen - Billowing Blush",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6945984675934/1.jpg",
     "images": [
@@ -1027,7 +1027,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Bijou Fountain Pen - Forget Me Not",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6945986707550/1.jpg",
     "images": [
@@ -1047,7 +1047,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Bijou Fountain Pen - Sandcastle Clay",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7034866368606/1.jpg",
     "images": [
@@ -1067,7 +1067,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Aluminum Carousel Fountain Pen - Terracotta Canyon",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7034872004702/1.jpg",
     "images": [
@@ -1087,7 +1087,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Bijou Fountain Pen - Echoes of Eaton",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7091436879966/1.jpg",
     "images": [
@@ -1107,7 +1107,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Bijou Fountain Pen - Huffin Puff Pink",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7148097044574/1.jpg",
     "images": [
@@ -1127,7 +1127,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Carousel Fountain Pen - Oinking Embers",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7172985880670/1.jpg",
     "images": [
@@ -1147,7 +1147,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Aluminum Carousel Fountain Pen - Bearrington Black",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7172987060318/1.jpg",
     "images": [
@@ -1167,7 +1167,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Honorary Edition | Aluminum Carousel Fountain Pen - Little Miss Jubilee",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7172990468190/1.jpg",
     "images": [
@@ -1187,7 +1187,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Honorary Edition | The Carousel Fountain Pen - Little Miss Jubilee",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7172990730334/1.jpg",
     "images": [
@@ -1207,7 +1207,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Bijou Fountain Pen - Ambrosia Indulgence",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7193801621598/1.jpg",
     "images": [
@@ -1227,7 +1227,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Carousel Fountain Pen - Tides of Midas",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7231391891550/1.jpg",
     "images": [
@@ -1247,7 +1247,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Aluminum Carousel Fountain Pen - Rose Petal Plush",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7232800456798/1.jpg",
     "images": [
@@ -1267,7 +1267,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Marquise Fountain Pen - Pearl Drop Blue",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7269485772894/1.jpg",
     "images": [
@@ -1287,7 +1287,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Marquise Fountain Pen - After Hours",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7269485805662/1.jpg",
     "images": [
@@ -1307,7 +1307,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Marquise Fountain Pen - Aubergine",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7269485838430/1.jpg",
     "images": [
@@ -1327,7 +1327,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Marquise Fountain Pen - Nevermore Noir",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7269485871198/1.jpg",
     "images": [
@@ -1347,7 +1347,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Joule Fountain Pen - Viola Mulberry",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7269486100574/1.jpg",
     "images": [
@@ -1367,7 +1367,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Bijou Fountain Pen - Moonbeam Meadows",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7284846559326/1.jpg",
     "images": [
@@ -1387,7 +1387,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Fête Chinoise | Aluminum Carousel Fountain Pen - Serpentine Blooms",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7284846657630/1.jpg",
     "images": [
@@ -1407,7 +1407,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Limited Edition 2025 | The Joule Fountain Pen - Blue Revelry",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7287710449758/1.jpg",
     "images": [
@@ -1427,7 +1427,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Limited Edition 2025 | Aluminum Carousel Fountain Pen - Blue Revelry",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7287710515294/1.jpg",
     "images": [
@@ -1447,7 +1447,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Limited Edition 2025 | The Bijou Fountain Pen - Blue Revelry",
     "vendor": "Ferris Wheel Press",
     "price": 95,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7287710548062/1.jpg",
     "images": [
@@ -1467,7 +1467,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Scribe Ink Refill Set - Telltale Teal",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6657697087582/1.jpg",
     "images": [
@@ -1487,7 +1487,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Scribe Ink Refill Set - Jelly Bean Blue",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6657697153118/1.jpg",
     "images": [
@@ -1507,7 +1507,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Scribe Ink Refill Set - Black Tie",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6657697218654/1.jpg",
     "images": [
@@ -1527,7 +1527,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Limited Edition 2023 | The Blue Legacy 38ml Ink Carriage",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6833123983454/1.jpg",
     "images": [
@@ -1547,7 +1547,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "FerriTales | The Wild Swans | Radiant Rosewing 85ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6878266916958/1.jpg",
     "images": [
@@ -1567,7 +1567,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "FerriTales | The Wild Swans | Knitted Nettle 85ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6894183612510/1.jpg",
     "images": [
@@ -1587,7 +1587,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "FerriTales | The Wild Swans | Unfettered Flight 85ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6904053858398/1.jpg",
     "images": [
@@ -1607,7 +1607,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Ink Charger Set - The Midnight Masquerade Collection",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6904054317150/1.jpg",
     "images": [
@@ -1627,7 +1627,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "FerriTales | The Beauty and the Beast | Emerald Gardens 85ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6922961846366/1.jpg",
     "images": [
@@ -1647,7 +1647,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "FerriTales | The Beauty and the Beast | Valiant Blue 85ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7034867810398/1.jpg",
     "images": [
@@ -1667,7 +1667,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Ink Charger Set - The Southern Charm Collection",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7034872692830/1.jpg",
     "images": [
@@ -1687,7 +1687,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "FerriTales | The Three Little Pigs | Curious Woods 85ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7091437174878/1.jpg",
     "images": [
@@ -1707,7 +1707,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Everyday Collection | Leadcast Letters 10ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7091437273182/1.jpg",
     "images": [
@@ -1727,7 +1727,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "FerriTales | The Three Little Pigs | Curious Woods 10ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7091439009886/1.jpg",
     "images": [
@@ -1747,7 +1747,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "FerriTales | The Three Little Pigs | Galeforce Green 85ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7148096979038/1.jpg",
     "images": [
@@ -1767,7 +1767,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "FerriTales | The Three Little Pigs | Oinking Embers 85ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7172985389150/1.jpg",
     "images": [
@@ -1787,7 +1787,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "FerriTales | King Midas | Ambrosia Indulgence 85ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7210659774558/1.jpg",
     "images": [
@@ -1807,7 +1807,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "FerriTales | King Midas |  Ambrosia Indulgence 10ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7210668687454/1.jpg",
     "images": [
@@ -1827,7 +1827,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "FerriTales | The Three Little Pigs |  Galeforce Green 10ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7210671964254/1.jpg",
     "images": [
@@ -1847,7 +1847,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "FerriTales | The Three Little Pigs |  Oinking Embers 10ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7210673143902/1.jpg",
     "images": [
@@ -1867,7 +1867,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Everyday Collection | Russet Typecase 10ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7210683367518/1.jpg",
     "images": [
@@ -1887,7 +1887,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Everyday Collection | Bearrington Black 10ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7210695163998/1.jpg",
     "images": [
@@ -1907,7 +1907,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Everyday Collection | Dearest Navy 10ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7210701684830/1.jpg",
     "images": [
@@ -1927,7 +1927,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Everyday Collection | Queen Allium 10ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7210709450846/1.jpg",
     "images": [
@@ -1947,7 +1947,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Everyday Collection | Festival Grove 10ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7210729603166/1.jpg",
     "images": [
@@ -1967,7 +1967,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "20ml Ink Carriage - Gold Polished Edition",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7216126623838/1.jpg",
     "images": [
@@ -1987,7 +1987,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "20ml Ink Carriage - Forged Edition",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7216128163934/1.jpg",
     "images": [
@@ -2007,7 +2007,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "38ml Ink Carriage - Gold Polished Edition",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7216130392158/1.jpg",
     "images": [
@@ -2027,7 +2027,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "FerriTales | King Midas | Age of Aurum 85ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7229587095646/1.jpg",
     "images": [
@@ -2047,7 +2047,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "FerriTales | King Midas | Age of Aurum 10ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7229635264606/1.jpg",
     "images": [
@@ -2067,7 +2067,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Everyday Collection | Tunes of Tinseltown 10ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7229943316574/1.jpg",
     "images": [
@@ -2087,7 +2087,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Write Your Own Fairy Tale - Pen and Ink Gift Set - Fine Nib",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7230082285662/1.jpg",
     "images": [
@@ -2107,7 +2107,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Write Your Own Fairy Tale - Pen and Ink Gift Set - Medium Nib",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7264997671006/1.jpg",
     "images": [
@@ -2127,7 +2127,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "FerriTales | King Midas | Tides of Midas 85ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7266762391646/1.jpg",
     "images": [
@@ -2147,7 +2147,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "FerriTales | King Midas | Tides of Midas 10ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7267221799006/1.jpg",
     "images": [
@@ -2167,7 +2167,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Everyday Collection | Mulberry Majesty 10ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7267223339102/1.jpg",
     "images": [
@@ -2187,7 +2187,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "FerriTales | Bestiary Series | Moonbeam Meadows 85ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7284846493790/1.jpg",
     "images": [
@@ -2207,7 +2207,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "FerriTales | Bestiary Series | Moonbeam Meadows 10ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7284846526558/1.jpg",
     "images": [
@@ -2227,7 +2227,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Everyday Collection | Bluebell Brushstrokes 10ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7284846723166/1.jpg",
     "images": [
@@ -2247,7 +2247,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "FerriTales | Bestiary Series | Lores of the Loch 85ml Ink",
     "vendor": "Ferris Wheel Press",
     "price": 25,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7300066246750/1.jpg",
     "images": [
@@ -2267,7 +2267,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Leather Stationery Collection - The Pendant Folio A5 / Light Blue",
     "vendor": "Ferris Wheel Press",
     "price": 55,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6883569860702/1.jpg",
     "images": [
@@ -2287,7 +2287,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Leather Stationery Collection - The Pendant Purse / Light Blue",
     "vendor": "Ferris Wheel Press",
     "price": 55,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6884436672606/1.jpg",
     "images": [
@@ -2307,7 +2307,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Leather Stationery Collection - The Pendant Folio A5 / Navy",
     "vendor": "Ferris Wheel Press",
     "price": 55,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6884478419038/1.jpg",
     "images": [
@@ -2327,7 +2327,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Leather Stationery Collection - The Pendant Purse / Navy",
     "vendor": "Ferris Wheel Press",
     "price": 55,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6884478451806/1.jpg",
     "images": [
@@ -2347,7 +2347,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Leather Stationery Collection - The Pendant Folio A5 / Deep Teal",
     "vendor": "Ferris Wheel Press",
     "price": 55,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6884478779486/1.jpg",
     "images": [
@@ -2367,7 +2367,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Leather Stationery Collection - The Pendant Purse / Deep Teal",
     "vendor": "Ferris Wheel Press",
     "price": 55,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6884479107166/1.jpg",
     "images": [
@@ -2387,7 +2387,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "Full Grain Leather Pen Sleeve",
     "vendor": "Ferris Wheel Press",
     "price": 55,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/7406272446558/1.jpg",
     "images": [
@@ -2407,7 +2407,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Colour Spectrum Swatchbook",
     "vendor": "Ferris Wheel Press",
     "price": 20,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/4816979066974/1.jpg",
     "images": [
@@ -2427,7 +2427,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Sketchbook A5: Enveloped in Rattan - Midnight",
     "vendor": "Ferris Wheel Press",
     "price": 20,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6657697251422/1.jpg",
     "images": [
@@ -2447,7 +2447,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Sketchbook A5: Enveloped in Rattan - Violet Blue",
     "vendor": "Ferris Wheel Press",
     "price": 20,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6657697316958/1.jpg",
     "images": [
@@ -2467,7 +2467,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Sketchbook A5: Enveloped in Rattan - Pink",
     "vendor": "Ferris Wheel Press",
     "price": 20,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6657697349726/1.jpg",
     "images": [
@@ -2487,7 +2487,7 @@ export const previewProducts: LocalPreviewProduct[] = [
     "title": "The Sketchbook A5: Enveloped in Rattan - Teal",
     "vendor": "Ferris Wheel Press",
     "price": 20,
-    "currency": "CAD",
+    "currency": "USD",
     "priceKind": "estimated",
     "image": "/products/local-preview/ferris-wheel-press/6657697480798/1.jpg",
     "images": [

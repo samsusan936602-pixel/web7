@@ -38,7 +38,7 @@ test("local detail copy gives every storefront category its own English use cont
   for (const [category, context] of categoryContexts) {
     const copy = getLocalProductDetailCopy(product(category));
     assert.match(copy.description, /The Correspondence Piece/);
-    assert.match(copy.description, /Slow Paper/);
+    assert.doesNotMatch(copy.description, /Slow Paper/);
     assert.match(copy.description, new RegExp(context, "i"));
     assert.doesNotMatch(copy.description, /preview|test|demo/i);
   }
@@ -47,7 +47,6 @@ test("local detail copy gives every storefront category its own English use cont
 test("local detail copy exposes only verified local facts", () => {
   assert.deepEqual(getLocalProductDetailCopy(product("Paper")).details, [
     { label: "Category", value: "Paper" },
-    { label: "Maker", value: "Slow Paper" },
     { label: "Image views", value: "2" },
     { label: "Availability", value: "Few left" },
     { label: "Order limit", value: "3 per order" },
@@ -56,7 +55,7 @@ test("local detail copy exposes only verified local facts", () => {
 });
 
 test("local detail copy uses singular image wording and has a safe fallback", () => {
-  assert.deepEqual(getLocalProductDetailCopy(product("Unknown", ["/one.jpg"])).details[2], {
+  assert.deepEqual(getLocalProductDetailCopy(product("Unknown", ["/one.jpg"])).details[1], {
     label: "Image view",
     value: "1",
   });
